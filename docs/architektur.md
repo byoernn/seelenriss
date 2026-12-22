@@ -88,7 +88,7 @@ const state = createRun({ seed, character, rift, depth });
 const { state: next, events } = step(state, commands);   // 1 Tick = 1/30 s
 // commands: [{ tick, actor, t: 'move', dir: [dx, dy] },
 //            { tick, actor, t: 'attack', aim: [x, y] },
-//            { tick, actor, t: 'crystal', slot: 2, aim: [x, y] },
+//            { tick, actor, t: 'crystal', slot: 2, aim: [x, y] },   // slot 0–2
 //            { tick, actor, t: 'dodge' }, { tick, actor, t: 'bind', target: id }]
 // events: [{ t: 'hit', ... }, { t: 'exhausted', id }, { t: 'bound', id, crystal }, { t: 'soulTear', ... }]
 hash(state);  // Prüfsumme für Tests und später Koop
@@ -272,7 +272,9 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
 | Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt, in Wesen aus Seelenfragmenten (später) |
 | Veredeln | Rohkristalle in der Stadt zu einem Bannkristall machen |
-| Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle |
+| Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle: 3 aktive Plätze und 2 Fassungen |
+| Aktiver Platz | Kristall-Platz mit Knopf: Fähigkeit und passive Boni |
+| Fassung | Kristall-Platz ohne Knopf: nur passive Boni |
 | Kristall-Satz | Die eingesetzten Essenzkristalle eines Charakters |
 | Kristall-Fähigkeit | Aktive Fähigkeit aus einem Essenzkristall |
 | Resonanz | Zusatzbonus für bestimmte Kombinationen im Kristall-Satz |
@@ -285,7 +287,6 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Riss-Anker | Ausgang am Ende einer Ebene zurück in die Stadt |
 | Rastpunkt | Ruhiger Ort alle 5 Ebenen, später direkt erreichbar |
 | Riss-Boss | Fest vorgegebenes starkes Wesen vor einem Rastpunkt |
-| Riss-Echo | Bonus nur für einen Abstieg (Vorschlag) |
 | Seelenangriff | Angriff, der die Seelenleiste senkt |
 | Tutorial-Riss | Riss auf dem Marktplatz im Prolog |
 | Gildenriss | Verwalteter Riss unter der Stadt, Standard-Dungeon |

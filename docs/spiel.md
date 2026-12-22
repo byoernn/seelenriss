@@ -16,8 +16,8 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 | --- | --- |
 | Name | Seelenriss, als Eigenname in allen Sprachen gleich. Riftmancer heißen in der Spielwelt die Menschen, die die Risse herausfordern. |
 | Genre | Action-Rollenspiel in Echtzeit, Querformat, isometrisch (2.5D) |
-| Steuerung | Wie in Arena-Spielen: Stick links; rechts Waffenangriff, 5 Kristall-Knöpfe mit Ziehen zum Zielen, Ausweichen |
-| Fähigkeiten | Der normale Angriff kommt von der Waffe. Aktive Fähigkeiten kommen nur aus 5 Kristallen. |
+| Steuerung | Wie in Arena-Spielen: Stick links; rechts Waffenangriff, 3 Kristall-Knöpfe mit Ziehen zum Zielen, Ausweichen |
+| Fähigkeiten | Der normale Angriff kommt von der Waffe. Aktive Fähigkeiten kommen nur aus Kristallen. 5 Kristall-Plätze: 3 aktive Plätze mit Knopf, 2 Fassungen nur mit passiven Boni (Entscheidung vom 22.12.2026). |
 | Kristalle | Bringen auch Boni und passive Effekte und sind zentral für die Story |
 | Talentbaum | Passiv. Jede Klasse hat mehrere Pfade, jeder Charakter bekommt zufällig 3. |
 | Ausrüstung | Zweitrangig, aber wichtig |
@@ -71,7 +71,7 @@ Ausbau für später: Mit der Zeit entstehen neue Wesen aus Seelenfragmenten dies
 | 2. Der stille Wald | Der Wald vor der Stadt ist ganz zum Riss geworden. Ein Gildenmitglied ist dort verschwunden. Seine Spur führt zum ersten Riss-Boss. Dort trifft die Person das erste Wesen mit einem Erinnerungsfetzen. | Waldriss |
 | Später | Was ist die andere Dimension? Warum öffnet sie sich? Warum entstehen Wesen aus Seelen dieser Welt? | weitere Risse |
 
-Story-Kristalle: Bestimmte Wesen sind fest vorgegeben und nicht prozedural. Wer sie bannt, bekommt einen Kernkristall mit eigener Fähigkeit. Kernkristalle tragen Wissen über die andere Dimension, später auch Erinnerungsfetzen. Ein Kernkristall füllt einen normalen Kristall-Platz. So tragen Kristalle die Story.
+Story-Kristalle: Bestimmte Wesen sind fest vorgegeben und nicht prozedural. Wer sie bannt, bekommt einen Kernkristall mit eigener Fähigkeit. Kernkristalle tragen Wissen über die andere Dimension, später auch Erinnerungsfetzen. Ein Kernkristall passt in einen aktiven Platz oder eine Fassung. So tragen Kristalle die Story.
 
 Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. Es gibt kein Blut und keine Leichen.
 
@@ -174,14 +174,14 @@ Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, 
 │ [Leben ███████░░] [Seele ██████░░░]           Tiefe 3   [II] │
 │                                                              │
 │                                                              │
-│                         Spielfeld                    (K3)    │
-│                                                 (K2)    (K4) │
-│    ╭───╮                                    (K1)          (K5)│
+│                         Spielfeld                            │
+│                                                   (K2)  (K3) │
+│    ╭───╮                                    (K1)             │
 │    │ ● │  Stick                                  ╭─────╮     │
 │    ╰───╯                               [Bannen]  │ Waffe│ (A) │
 │                                                  ╰─────╯     │
 └──────────────────────────────────────────────────────────────┘
-K1–K5 = Kristall-Knöpfe im Bogen · A = Ausweichen · II = Pause
+K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II = Pause
 ```
 
 - **Links:** Virtueller Stick erscheint dort, wo der Daumen aufsetzt (linke Bildhälfte).
@@ -197,7 +197,7 @@ K1–K5 = Kristall-Knöpfe im Bogen · A = Ausweichen · II = Pause
 | --- | --- | --- |
 | Laufen | WASD | linker Stick |
 | Waffe | linke Maustaste (zielt zur Maus) | R2 |
-| Kristall 1–5 | 1–5 oder Q, E, R, F, rechte Maustaste | L1, R1, X, Y, B |
+| Kristall 1–3 | 1–3 oder Q, E, R | L1, R1, Y |
 | Ausweichen | Leertaste | A |
 | Bannen | G | L2 |
 | Pause, Menü | Esc | Start |
@@ -361,9 +361,17 @@ Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dan
 
 ### Kristall-Plätze
 
-- Der Charakter hat 5 Kristall-Plätze. Der Prototyp hat 3.
-- Vorschlag: Platz 1 bis 3 gibt es ab dem Tutorial, Platz 4 mit Kapitel 1, Platz 5 mit dem ersten Riss-Boss.
-- Jeder Essenzkristall bringt 1 aktive Fähigkeit und 1 bis 2 passive Boni.
+Entscheidung vom 22.12.2026: Der Charakter hat 5 Kristall-Plätze, davon 3 aktive Plätze und 2 Fassungen.
+
+| Platz | Wirkung des Essenzkristalls | Knopf |
+| --- | --- | --- |
+| Aktiver Platz (3) | Aktive Fähigkeit und 1 bis 2 passive Boni | ja |
+| Fassung (2) | Nur die 1 bis 2 passiven Boni, um 50 % verstärkt (Vorschlag) | nein |
+
+- Alle 5 Kristalle zählen für die Resonanz.
+- Begründung: Auf dem Handy erreicht der rechte Daumen Waffe, Ausweichen, Bannen und 3 Kristall-Knöpfe sicher. 5 Kristalle erhalten trotzdem Bauvielfalt und Resonanz.
+- Ein Wesen mit schwacher Fähigkeit, aber starkem passivem Bonus ist für eine Fassung wertvoll.
+- Die 3 aktiven Plätze gibt es ab dem Tutorial. Vorschlag: Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
 - Kristalle wechselt man in der Stadt und an Rastpunkten im Riss.
 - Nicht eingesetzte Essenzkristalle liegen im Kristallkasten.
 
@@ -384,7 +392,7 @@ Jede Fähigkeit hat eine sichtbare Zielform: Linie, Kegel, Kreis am Zielpunkt od
 
 ### Resonanz
 
-Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni.
+Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni. Aktive Plätze und Fassungen zählen gleich.
 
 | Resonanz | Bedingung | Bonus (Vorschlag) |
 | --- | --- | --- |
@@ -422,9 +430,9 @@ Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni.
 - Waldriss: Lichtungen als Kreise, Pfade dazwischen, Bäume und Felsen füllen den Rest. Zellulärer Automat glättet die Ränder.
 - Jede Karte prüft beim Erzeugen: Ausgang erreichbar, Mindestgröße, keine eingeschlossenen Wesen.
 
-### Riss-Echos (Vorschlag)
+### Zufall im Riss
 
-Vorschlag: Nach jeder Ebene wählt man 1 von 3 Riss-Echos. Ein Riss-Echo ist ein Bonus nur für diesen Abstieg, zum Beispiel „Bannfenster +1 s“ oder „Frost springt über“. Das ist der Roguelite-Teil der Risse. Beim Verlassen des Risses verfallen alle Riss-Echos.
+Entscheidung vom 22.12.2026: Den Zufall bringt die prozedurale Erzeugung von Karten, Wesen und Beute. Es gibt keine Boni, die nur für einen Abstieg gelten. Seelenriss spielt sich wie ein Action-Adventure-RPG: Fortschritt kommt aus Level, Kristallen, Talenten und Ausrüstung.
 
 ### Belohnung
 
@@ -445,9 +453,9 @@ Vorschlag: Nach jeder Ebene wählt man 1 von 3 Riss-Echos. Ein Riss-Echo ist ein
 - Seelenangriffe: Manche Wesen und alle Bosse haben Angriffe, die an der Seele zehren. Sie leuchten violett. Ein Treffer kostet 5 bis 20 Punkte.
 - Rastpunkte füllen die Seelenleiste um 30 Punkte. Die Stadt füllt sie ganz.
 
-### Zusammenbruch (Vorschlag)
+### Zusammenbruch
 
-Vorschlag: Wenn das Leben auf 0 fällt, bricht der Charakter zusammen. Der Riss wirft ihn hinaus in die Stadt. Die Seelenleiste verliert 40 Punkte. Die Hälfte der Rohkristalle und des Materials aus diesem Abstieg bleibt im Riss. Essenzkristalle, Ausrüstung und XP bleiben erhalten. Wenn die Seelenleiste dabei auf 0 fällt, folgt das Seelenreißen.
+Entscheidung vom 22.12.2026: Wenn das Leben auf 0 fällt, bricht der Charakter zusammen. Der Riss wirft ihn hinaus in die Stadt. Die Seelenleiste verliert 40 Punkte. Die Hälfte der Rohkristalle und des Materials aus diesem Abstieg bleibt im Riss. Essenzkristalle, Ausrüstung und XP bleiben erhalten. Wenn die Seelenleiste dabei auf 0 fällt, folgt das Seelenreißen.
 
 ### Seelenreißen
 
@@ -534,7 +542,7 @@ Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN
 | --- | --- |
 | IndexedDB `seelenriss`, Speicher `characters` | Je Charakter: Werte, Ausrüstung, Kristalle, Talente, Modus, Seelenanker |
 | IndexedDB, Speicher `world` | Bestiarium, Gedenktafel, Truhe, freie Rastpunkte, Story-Fortschritt |
-| IndexedDB, Speicher `run` | Laufender Abstieg: Startwert, Ebene, Riss-Echos, Beute |
+| IndexedDB, Speicher `run` | Laufender Abstieg: Startwert, Ebene, Beute |
 | `localStorage` `sr.v1.settings` | Einstellungen |
 | `localStorage` `sr.v1.lang` | Sprache |
 | `localStorage` `truegames.progress` | Fortschritt für die TrueGames-App |
@@ -627,8 +635,8 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 
 1. **M0** Design abgenommen, offene Fragen beantwortet, Name geprüft.
 2. **M1** Technik-Probe: Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
-3. **M2** Prototyp: Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 Kristall-Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
-4. **M3** Erster spielbarer Stand: Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 5 Kristall-Plätze, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
+3. **M2** Prototyp: Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 aktive Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
+4. **M3** Erster spielbarer Stand: Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 2 Fassungen dazu, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
 5. **M4** Version 1, Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline, Katalog-Eintrag.
 6. **M5** Ausbau: weitere Klassen und Risse, Tagesriss mit festem Startwert, Build-Codes zum Teilen des Kristall-Satzes.
 7. **M6** Koop, wenn `truegames-core` eine Echtzeit-Schnittstelle hat.
