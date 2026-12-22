@@ -4,6 +4,7 @@ export function createInput(zone, knobBase, knob) {
   const st = { dx: 0, dy: 0, action: false };
   let touch = null;
   addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return; // Namensfeld
     if (['Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat) st.action = true;
     keys.add(e.code);
     if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();

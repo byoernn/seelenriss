@@ -1,0 +1,701 @@
+{
+ "_hinweis": "Talentpfade: 10 Stufen, Gabelung auf Stufe 4 und 8. Werte in Prozent, außer leben, seele, regeneration (Punkte), bannfenster (Sekunden) und ladung (Ticks).",
+ "pfade": {
+  "bollwerk": [
+   [
+    {
+     "ruestung": 3
+    }
+   ],
+   [
+    {
+     "leben": 15
+    }
+   ],
+   [
+    {
+     "ruestung": 3
+    }
+   ],
+   [
+    {
+     "lebenProzent": 5
+    },
+    {
+     "regeneration": 2
+    }
+   ],
+   [
+    {
+     "ruestung": 4
+    }
+   ],
+   [
+    {
+     "leben": 20
+    }
+   ],
+   [
+    {
+     "ruestung": 4
+    }
+   ],
+   [
+    {
+     "lebenProzent": 8
+    },
+    {
+     "ausweichen": 10
+    }
+   ],
+   [
+    {
+     "ruestung": 5
+    }
+   ],
+   [
+    {
+     "leben": 40
+    }
+   ]
+  ],
+  "klingentanz": [
+   [
+    {
+     "angriffstempo": 4
+    }
+   ],
+   [
+    {
+     "kraft": 4
+    }
+   ],
+   [
+    {
+     "angriffstempo": 4
+    }
+   ],
+   [
+    {
+     "kraft": 6
+    },
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "angriffstempo": 5
+    }
+   ],
+   [
+    {
+     "kraft": 6
+    }
+   ],
+   [
+    {
+     "angriffstempo": 5
+    }
+   ],
+   [
+    {
+     "kraft": 10
+    },
+    {
+     "ladung": 2
+    }
+   ],
+   [
+    {
+     "angriffstempo": 6
+    }
+   ],
+   [
+    {
+     "kraft": 12
+    }
+   ]
+  ],
+  "kristallschliff": [
+   [
+    {
+     "fokus": 3
+    }
+   ],
+   [
+    {
+     "kristallkraft": 4
+    }
+   ],
+   [
+    {
+     "fokus": 3
+    }
+   ],
+   [
+    {
+     "kristallkraft": 6
+    },
+    {
+     "ladung": 1
+    }
+   ],
+   [
+    {
+     "fokus": 4
+    }
+   ],
+   [
+    {
+     "kristallkraft": 6
+    }
+   ],
+   [
+    {
+     "fokus": 4
+    }
+   ],
+   [
+    {
+     "kristallkraft": 10
+    },
+    {
+     "kraft": 8
+    }
+   ],
+   [
+    {
+     "fokus": 5
+    }
+   ],
+   [
+    {
+     "kristallkraft": 12
+    }
+   ]
+  ],
+  "seelenhueter": [
+   [
+    {
+     "seele": 5
+    }
+   ],
+   [
+    {
+     "regeneration": 1
+    }
+   ],
+   [
+    {
+     "seele": 5
+    }
+   ],
+   [
+    {
+     "leben": 20
+    },
+    {
+     "ruestung": 5
+    }
+   ],
+   [
+    {
+     "seele": 10
+    }
+   ],
+   [
+    {
+     "regeneration": 1
+    }
+   ],
+   [
+    {
+     "seele": 10
+    }
+   ],
+   [
+    {
+     "seelenschutz": 25
+    },
+    {
+     "bannfenster": 0.5
+    }
+   ],
+   [
+    {
+     "seele": 10
+    }
+   ],
+   [
+    {
+     "regeneration": 2
+    }
+   ]
+  ],
+  "glutblut": [
+   [
+    {
+     "el_glut": 5
+    }
+   ],
+   [
+    {
+     "leben": 10
+    }
+   ],
+   [
+    {
+     "el_glut": 5
+    }
+   ],
+   [
+    {
+     "kraft": 6
+    },
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "leben": 15
+    }
+   ],
+   [
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "kristallkraft": 8
+    },
+    {
+     "regeneration": 2
+    }
+   ],
+   [
+    {
+     "el_glut": 10
+    }
+   ],
+   [
+    {
+     "el_glut": 12
+    }
+   ]
+  ],
+  "jaeger": [
+   [
+    {
+     "jaeger": 8
+    }
+   ],
+   [
+    {
+     "bannfenster": 0.3
+    }
+   ],
+   [
+    {
+     "jaeger": 8
+    }
+   ],
+   [
+    {
+     "banntempo": 15
+    },
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "jaeger": 10
+    }
+   ],
+   [
+    {
+     "bannfenster": 0.5
+    }
+   ],
+   [
+    {
+     "jaeger": 10
+    }
+   ],
+   [
+    {
+     "banntempo": 20
+    },
+    {
+     "kraft": 8
+    }
+   ],
+   [
+    {
+     "jaeger": 12
+    }
+   ],
+   [
+    {
+     "roh": 25
+    }
+   ]
+  ],
+  "scharfschuss": [
+   [
+    {
+     "kraft": 4
+    }
+   ],
+   [
+    {
+     "reichweite": 5
+    }
+   ],
+   [
+    {
+     "kraft": 5
+    }
+   ],
+   [
+    {
+     "angriffstempo": 6
+    },
+    {
+     "jaeger": 10
+    }
+   ],
+   [
+    {
+     "kraft": 6
+    }
+   ],
+   [
+    {
+     "reichweite": 8
+    }
+   ],
+   [
+    {
+     "kraft": 8
+    }
+   ],
+   [
+    {
+     "angriffstempo": 8
+    },
+    {
+     "kristallkraft": 8
+    }
+   ],
+   [
+    {
+     "kraft": 10
+    }
+   ],
+   [
+    {
+     "kraft": 12
+    }
+   ]
+  ],
+  "windlauf": [
+   [
+    {
+     "tempo": 4
+    }
+   ],
+   [
+    {
+     "ausweichen": 8
+    }
+   ],
+   [
+    {
+     "tempo": 4
+    }
+   ],
+   [
+    {
+     "leben": 15
+    },
+    {
+     "angriffstempo": 6
+    }
+   ],
+   [
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "ausweichen": 10
+    }
+   ],
+   [
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "ruestung": 5
+    },
+    {
+     "regeneration": 2
+    }
+   ],
+   [
+    {
+     "ausweichen": 12
+    }
+   ],
+   [
+    {
+     "tempo": 6
+    }
+   ]
+  ],
+  "frostsplitter": [
+   [
+    {
+     "el_frost": 5
+    }
+   ],
+   [
+    {
+     "kristallkraft": 3
+    }
+   ],
+   [
+    {
+     "el_frost": 5
+    }
+   ],
+   [
+    {
+     "fokus": 4
+    },
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "kristallkraft": 5
+    }
+   ],
+   [
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "leben": 25
+    },
+    {
+     "el_moder": 8
+    }
+   ],
+   [
+    {
+     "el_frost": 10
+    }
+   ],
+   [
+    {
+     "el_frost": 12
+    }
+   ]
+  ],
+  "funkenflug": [
+   [
+    {
+     "el_funke": 5
+    }
+   ],
+   [
+    {
+     "angriffstempo": 3
+    }
+   ],
+   [
+    {
+     "el_funke": 5
+    }
+   ],
+   [
+    {
+     "fokus": 4
+    },
+    {
+     "el_moder": 8
+    }
+   ],
+   [
+    {
+     "el_funke": 8
+    }
+   ],
+   [
+    {
+     "angriffstempo": 5
+    }
+   ],
+   [
+    {
+     "el_funke": 8
+    }
+   ],
+   [
+    {
+     "kristallkraft": 8
+    },
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "el_funke": 10
+    }
+   ],
+   [
+    {
+     "el_funke": 12
+    }
+   ]
+  ],
+  "seelenpfeil": [
+   [
+    {
+     "kristallkraft": 4
+    }
+   ],
+   [
+    {
+     "seele": 5
+    }
+   ],
+   [
+    {
+     "kristallkraft": 5
+    }
+   ],
+   [
+    {
+     "fokus": 4
+    },
+    {
+     "ladung": 2
+    }
+   ],
+   [
+    {
+     "kristallkraft": 6
+    }
+   ],
+   [
+    {
+     "seele": 10
+    }
+   ],
+   [
+    {
+     "kristallkraft": 8
+    }
+   ],
+   [
+    {
+     "seelenschutz": 25
+    },
+    {
+     "regeneration": 2
+    }
+   ],
+   [
+    {
+     "kristallkraft": 10
+    }
+   ],
+   [
+    {
+     "fokus": 6
+    }
+   ]
+  ],
+  "faehrte": [
+   [
+    {
+     "banntempo": 10
+    }
+   ],
+   [
+    {
+     "jaeger": 6
+    }
+   ],
+   [
+    {
+     "bannfenster": 0.3
+    }
+   ],
+   [
+    {
+     "roh": 15
+    },
+    {
+     "tempo": 5
+    }
+   ],
+   [
+    {
+     "banntempo": 15
+    }
+   ],
+   [
+    {
+     "jaeger": 8
+    }
+   ],
+   [
+    {
+     "bannfenster": 0.5
+    }
+   ],
+   [
+    {
+     "jaeger": 10
+    },
+    {
+     "material": 25
+    }
+   ],
+   [
+    {
+     "roh": 20
+    }
+   ],
+   [
+    {
+     "banntempo": 20
+    }
+   ]
+  ]
+ }
+}

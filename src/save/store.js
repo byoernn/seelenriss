@@ -37,6 +37,11 @@ export async function save(store, key, value) {
   mem[store].set(key, copy);
   await tx(store, 'readwrite', (s) => s?.put(copy, key));
 }
+/** Alle Einträge eines Speichers. */
+export async function all(store) {
+  const v = await tx(store, 'readonly', (s) => (s ? s.getAll() : null));
+  return v ?? [...mem[store].values()];
+}
 export async function wipe() {
   mem.characters.clear(); mem.world.clear();
   await tx('characters', 'readwrite', (s) => s?.clear());

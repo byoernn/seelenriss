@@ -4,13 +4,18 @@ import hollerfurtJson from './content/karten/hollerfurt.json';
 import herbergeJson from './content/karten/herberge.json';
 import gildenhausJson from './content/karten/gildenhaus.json';
 import schleifereiJson from './content/karten/schleiferei.json';
-import { load, save, wipe } from './save/store.js';
-import { newCharacter, soulTear, memorial } from './game/soul.js';
+import schmiedeJson from './content/karten/schmiede.json';
+import archivJson from './content/karten/archiv.json';
+import { load, save, wipe, all } from './save/store.js';
+import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
+import { werte } from './game/stats.js';
+import { erzeuge } from './game/items.js';
+import { ergaenze } from './game/crystals.js';
 import { openService, initServices } from './ui/services.js';
 import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED } from './world/world.js';
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
-import { charFrames } from './art/chars.js';
+import { charFrames, heldLook } from './art/chars.js';
 import { createInput } from './input/input.js';
 import { canvas } from './art/noise.js';
 import { text, wrap, measure } from './art/font.js';
@@ -24,7 +29,7 @@ import { log, setDiag, flushDiag, addSink, diagOn, diagCount, diagText, clearDia
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
-const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson };
+const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson, schmiede: schmiedeJson, archiv: archivJson };
 const maps = {}, scenes = {};
 const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
@@ -72,12 +77,20 @@ document.addEventListener('visibilitychange', () => { log('sichtbar', { an: !doc
 const perf = { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 };
 
 // Spielzustand (M2: ohne Speichern, jeder Start beginnt mit dem Prolog)
-const heroFrames = charFrames('held');
+let heroFrames = charFrames('held');
 const player = { x: 0, y: 0, dir: 0, moving: false, frames: heroFrames };
+/** Aussehen und Werte nach einem Wechsel des Charakters. */
+function refreshHero() {
+  const h = game.hero;
+  heroFrames = charFrames(heldLook(h.aussehen, h.klasse)); player.frames = heroFrames;
+  h.hpMax = werte(h).hpMax; h.hp = Math.min(h.hp, h.hpMax);
+  for (const a of [...h.crystals, ...h.fassungen, ...h.kasten]) if (a) ergaenze(a);
+}
+const newWorld = () => ({ flags: { prolog: true, tutorial: false }, gedenktafel: [], bestiar: {}, truhe: { normal: { kristalle: [], items: [] }, hardcore: { kristalle: [], items: [] } }, naechsteId: 2, aktiv: 1 });
 const game = {
   mode: 'welt', map: 'hollerfurt', dialog: null, fade: null, time: 0, near: null, cam: { x: 0, y: 0 },
   flags: { prolog: true, tutorial: false }, hero: newCharacter(1, 'Riftmancer'), run: null, riftScene: null, hint: null, acc: 0, seen: new Set(),
-  world: { flags: { prolog: true, tutorial: false }, gedenktafel: [], bestiarium: {}, naechsteId: 2, aktiv: 1 }, choice: null, ebene: 0, art: null,
+  world: newWorld(), choice: null, ebene: 0, art: null,
 };
 game.flags = game.world.flags;
 
@@ -89,10 +102,33 @@ async function persist() {
 async function restore() {
   const w = await load('world', 'stand');
   if (!w) return false;
-  game.world = w; game.flags = w.flags;
+  game.world = { ...newWorld(), ...w }; game.flags = game.world.flags;
   const h = await load('characters', w.aktiv);
-  if (h && !h.tot) game.hero = h;
+  if (h && !h.tot) game.hero = migrate(h);
+  refreshHero();
   return true;
+}
+// Schnittstelle für die Fenster der Dienste
+const api = {
+  t, persist,
+  characters: () => all('characters'),
+  async switchHero(id) {
+    await persist();
+    const h = await load('characters', id);
+    if (!h || h.tot) return;
+    game.hero = migrate(h); game.world.aktiv = id; refreshHero(); await persist();
+    log('wechsel', { id, klasse: h.klasse, level: h.level });
+  },
+  async createHero(f) {
+    if (game.hero && !game.hero.tot && game.hero.name !== '…') await persist();
+    const id = game.world.naechsteId++;
+    game.hero = newCharacter(id, f.name, f.modus, { klasse: f.klasse, aussehen: f.aussehen, pfade: f.pfade, seed: f.seed });
+    game.world.aktiv = id; refreshHero(); await persist();
+    log('neu', { id, klasse: f.klasse, modus: f.modus, pfade: f.pfade });
+  },
+};
+function newCharacterScreen(grund, danach) {
+  openService('neu', game, api, { pflicht: true, grund, danach });
 }
 Object.assign(player, getMap('hollerfurt').start);
 const input = createInput($('stick-zone'), $('stick-base'), $('stick-knob'));
@@ -119,16 +155,17 @@ function openDialog(target) {
   const key = talkKey(target);
   let then = null;
   if (key === 'talk.ysolde_k1') then = () => { game.flags.kapitel1 = true; game.hero.fassungFrei = Math.max(game.hero.fassungFrei, 1); game.hint = { key: 'hint.fassung', t: 5 }; persist(); };
-  if (target.obj.dienst) then = () => openService(target.obj.dienst, game, { t, persist });
+  if (target.obj.dienst) then = () => openService(target.obj.dienst, game, api);
   say(key, target.obj, then);
 }
 
 // Prolog: Ein Riss bricht auf dem Marktplatz auf. Kaja rettet die Person und gibt ihr den ersten Bannkristall.
 rissObj.hidden = true;
 game.fade = { t: 0.25, done: true, to: 'hollerfurt', dir: 0 };
+const prolog = () => setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
 restore().then((had) => {
   if (had && !game.flags.prolog) { rissObj.hidden = false; return; }
-  setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
+  if (!had) { game.hero.name = '…'; newCharacterScreen('ui.neu_start', prolog); } else prolog();
 });
 
 // ---------- Auswahl ----------
@@ -153,6 +190,7 @@ function enterRift(art = null, ebene = 1) {
   art ||= tut ? 'tutorial' : 'uebung';
   const seed = art === 'tutorial' ? 1337 : (Date.now() & 0x7fffffff);
   const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene);
+  refreshHero();
   game.run = createRun(seed, map, game.hero, spawns, art === 'gilde' ? ebene : 1);
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene;
@@ -162,7 +200,7 @@ function enterRift(art = null, ebene = 1) {
 }
 function nextLevel() {
   const h = game.hero;
-  h.roh += game.run.beute.roh; game.run.beute.roh = 0;
+  bankLoot(game.run);
   game.fade = { t: 0, then: () => enterRift('gilde', game.ebene + 1) };
 }
 function askGilde() {
@@ -172,11 +210,20 @@ function askGilde() {
   const warn = h.modus === 'hardcore' || (h.level <= 2 && h.seelenanker === 0);
   say(warn ? 'talk.keller_warnung' : 'talk.keller', null, () => choose(opts));
 }
+/** Beute des Abstiegs in den Besitz des Charakters. Gegenstände entstehen erst jetzt aus ihrem Startwert. */
+function bankLoot(run) {
+  const h = game.hero, b = run.beute;
+  const items = b.items.map((x) => erzeuge(x.seed, { level: x.level, seltenheit: x.seltenheit || undefined }));
+  h.roh += b.roh; h.material += b.material; h.inventar.push(...items);
+  log('beute', { roh: b.roh, material: b.material, items: items.map((g) => `${g.platz}/${g.seltenheit}`) });
+  b.roh = 0; b.material = 0; b.items = [];
+  return { items };
+}
 function leaveRift(how) {
   const run = game.run, h = game.hero;
   const st = game.stats || runStats();
   log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, sekunden: Math.round((performance.now() - st.start) / 1000), ticks: run.tick, beute: run.beute.roh, uebrig: run.mobs.filter((m) => m.state !== 'weg').length, stat: { ...st, start: undefined }, held: heroInfo() });
-  h.roh += run.beute.roh;
+  const loot = bankLoot(run);
   h.hp = h.hpMax;
   if (game.art === 'gilde') h.tiefste = Math.max(h.tiefste, game.ebene);
   const wasTut = !game.flags.tutorial;
@@ -189,11 +236,11 @@ function leaveRift(how) {
     key = 'story.reissen_' + res; who = null;
     if (res === 'tod') {
       game.world.gedenktafel.push(memorial(h, game.art === 'gilde' ? `gildenriss:${game.ebene}` : 'riss'));
-      const id = game.world.naechsteId++;
-      game.hero = newCharacter(id, 'Riftmancer ' + id, h.modus);
-      game.world.aktiv = id;
+      save('characters', h.id, h);
+      game.dead = true;
     }
-  } else if (how !== 'zusammenbruch') h.soul = Math.max(h.soul, how === 'geschafft' ? 100 : h.soul);
+  } else if (how !== 'zusammenbruch') h.soul = Math.max(h.soul, how === 'geschafft' ? werte(h).seeleMax : h.soul);
+  if (loot.items.length) game.hint = { key: 'hint.beute', t: 4, vars: { name: loot.items.map((g) => t('platz.' + g.platz)).join(', ') } };
   game.mode = 'welt'; game.run = null;
   if (game.art === 'gilde') {
     game.map = 'gildenhaus';
@@ -205,7 +252,8 @@ function leaveRift(how) {
     game.map = 'hollerfurt';
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
   }
-  say(key, who);
+  const dead = game.dead; game.dead = false;
+  say(key, who, dead ? () => newCharacterScreen('ui.neu_tod') : null);
   log('riss_ende', { text: key, held: heroInfo() });
   persist();
   flushDiag(true);
@@ -235,9 +283,11 @@ function onEvents(run) {
     }
     if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element) } };
     if (e.type === 'level') game.hint = { key: 'hint.level', t: 3, vars: { level: e.level } };
+    if (e.type === 'level' && game.flags.tutorial) game.talentHint = true;
     if (e.type === 'gebannt' || e.type === 'zerschlagen') {
-      const m = run.mobs[e.id], k = m.c.form + '/' + m.c.element, b = game.world.bestiarium[k] ||= { gebannt: 0, zerschlagen: 0, stufe: 0 };
-      b[e.type]++; b.stufe = Math.max(b.stufe, m.c.stufe);
+      const c = run.mobs[e.id].c, B = game.world.bestiar;
+      const count = (kat, x) => { const o = ((B[kat] ||= {})[x] ||= { besiegt: 0, gebannt: 0 }); o.besiegt++; if (e.type === 'gebannt') o.gebannt++; };
+      count('form', c.form); count('element', c.element); count('huelle', c.huelle); for (const x of c.eigenschaften) count('eigenschaft', x);
     }
     if (e.type === 'boss') { game.hero.fassungFrei = 2; if (run.r.chance(W.gildenriss.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
@@ -346,7 +396,7 @@ function updateRift(dt) {
 function heartChoice() {
   const run = game.run, h = game.hero, p = run.p;
   p.y += 14;
-  if (isBossLevel(game.ebene) && h.rast < game.ebene) { h.rast = game.ebene; h.soul = Math.min(100, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
+  if (isBossLevel(game.ebene) && h.rast < game.ebene) { h.rast = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
   const opts = [];
   if (game.ebene < W.gildenriss.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
   opts.push({ label: t('ui.anker'), fn: () => { run.ende = 'anker'; game.fade = { t: 0, how: 'anker' }; } });
@@ -415,7 +465,7 @@ function draw() {
 }
 
 // ---------- Bedienelemente ----------
-const actBtn = $('btn-act'), combat = $('combat');
+const actBtn = $('btn-act'), combat = $('combat'), charBtn = $('btn-char');
 actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.st.action = true; });
 $('btn-hit').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.hit = true; btn.hitHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-hit').addEventListener(ev, () => { btn.hitHeld = false; });
@@ -433,6 +483,7 @@ $('opt-diag').addEventListener('change', (e) => { settings.diagnose = e.target.c
 $('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
 $('btn-diag-save').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diagText()], { type: 'text/plain' })); a.download = `seelenriss-diagnose-${diagSession()}.txt`; a.click(); });
 $('btn-diag-clear').addEventListener('click', () => { clearDiag(); syncSettings(); });
+$('btn-char').addEventListener('click', () => { if (game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.fade) { game.talentHint = false; openService('charakter', game, api); } });
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
@@ -449,6 +500,10 @@ function syncButtons() {
   if (combat.hidden === !!inRift) combat.hidden = !inRift;
   const showAct = !inRift && !game.choice && !game.service && !!(game.dialog || game.near);
   if (actBtn.hidden === showAct) actBtn.hidden = !showAct;
+  const showChar = game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.flags.prolog;
+  if (charBtn.hidden === showChar) charBtn.hidden = !showChar;
+  const dot = game.hero.level - 1 > game.hero.talente.length;
+  if (charBtn.classList.contains('neu') !== dot) charBtn.classList.toggle('neu', dot);
   actBtn.textContent = game.dialog ? t('ui.next') : t('ui.talk');
   if (!inRift) return;
   const run = game.run, p = run.p;
@@ -493,7 +548,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { diagText, game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+window.__sr = { diagText, api, openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

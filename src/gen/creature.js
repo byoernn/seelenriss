@@ -33,6 +33,7 @@ export function abilityOf(c) {
   const power = (1 + 0.1 * (c.stufe - 1)) * (c.selten ? 1.15 : 1);
   return {
     art, element: c.element, eigenschaften: c.eigenschaften, stufe: c.stufe, name: c.name,
+    form: c.form, huelle: c.huelle, biom: W.huellen[c.huelle].biom, selten: !!c.selten, schliff: 0, verschmolzen: 0,
     schaden: Math.round(A.schaden * power * (c.eigenschaften.includes('sammelt') ? 1.4 : 1)),
     abklingen: Math.round(A.abklingen * (c.eigenschaften.includes('sammelt') ? 1.2 : 1)),
     ziel: A.ziel, passiv: { art: W.huellen[c.huelle].passiv, wert: W.huellen[c.huelle].wert },

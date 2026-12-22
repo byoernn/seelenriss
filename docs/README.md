@@ -28,6 +28,35 @@ Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Reg
 - „Kopieren“ und „Herunterladen“ geben das Protokoll heraus. Das Spiel sendet nichts von selbst. Das passt zum Grundsatz „kein Tracking“.
 - Ausnahme Testfassung als Artifact: Dort ist der Modus an, und das Protokoll geht zusätzlich in die Datenbank des Artifacts (Sammlung `diagnose`). Claude liest es nach dem Testspiel.
 
+## M3 Teil 2: Stand vom 22.12.2026
+
+Gebaut:
+- Charakter anlegen: Name (Regeln aus `truegames-core`, Kapitel 8.6), Klasse, Modus, 6 Farbsätze, 3 Talentpfade mit 1-mal neu würfeln. Beim ersten Start vor dem Prolog und nach dem endgültigen Tod.
+- 2 Klassen: Klingenwacht (Schwert, 150 Leben, Ladung 5) und Splitterschütze (Armbrust mit Bolzen, Reichweite 130, 120 Leben, Tempo +8 %, Ladung 3).
+- Talentbaum: 12 Pfade, je Klasse 6, je 10 Stufen, Gabelung auf Stufe 4 und 8. 1 Talentpunkt je Level. Nach Levelverlust ruhen die zuletzt gelernten Talente.
+- Werte aus Klasse, Level, Talenten, Ausrüstung, Kristallen und Resonanz (`src/game/stats.js`). Rüstung, Elementwehr, Seelenschutz, Jäger, Bannfenster und Bann-Tempo wirken jetzt im Kampf.
+- Ausrüstung: 8 Plätze, 3 Seltenheiten, 5 rissgezeichnete Effekte. Beute: 7 % je Wesen, 25 % bei seltenen Wesen, Boss sicher. Material aus zerschlagenen Wesen.
+- Schmiede (Berit, neuer Innenraum): fertigen, verbessern bis +5, zerlegen.
+- Herberge (Olm): Charaktere wechseln, neuer Charakter (höchstens 6), Truhe je Modus, Gedenktafel.
+- Archiv (Fenno, neuer Innenraum): Bestiarium mit Körperformen, Elementen, Eigenschaften und Hüllen, Anteil in Prozent.
+- Kristallschleiferei: Schleifen (Rohkristalle, bis Schliff 5), Verschmelzen (Eigenschaft nach Wahl), Auflösen gibt die Hälfte der Schliff-Kosten zurück.
+- Resonanz: Gleichklang, Vollklang, Vielklang, Formklang, Biomklang.
+- Charakter-Fenster über den Knopf ☰ oben rechts: Werte, Talente, Ausrüstung. Der Knopf leuchtet bei freien Talentpunkten.
+- Englisch: alle neuen Texte. Alte Spielstände aus Teil 1 werden ergänzt (Klingenwacht, 3 gewürfelte Pfade).
+- 31 Tests.
+
+Von Claude in Teil 2 festgelegt (Startwerte):
+- Es gibt noch kein Gold. Material ersetzt es in der Schmiede: fertigen 4 + Level/2, verbessern 3 je Stufe.
+- Formklang gibt +25 % Schaden der Art. Biomklang wirkt erst mit mehreren Biomen, heute gibt es nur den Gildenriss.
+- Vollklang verlängert die Zustände noch nicht.
+- Fokus heißt im Spiel „Abklingzeit“. „Kristallkraft“ erhöht den Schaden der Fähigkeiten.
+- Die Talentdaten stammen aus dem ersten Anlauf und sind nicht abgestimmt.
+
+Fragen an den Inhaber:
+1. Gold: Brauchen wir eine 2. Währung neben Rohkristallen und Material, zum Beispiel für Talente zurücksetzen?
+2. Talente zurücksetzen: erlauben (gegen Kosten) oder nie?
+3. Aussehen: Reichen 6 Farbsätze, oder getrennt Haare, Haut und Kleidung wählen?
+
 ## M3 Teil 1: Stand vom 22.12.2026
 
 Gebaut:
@@ -46,9 +75,7 @@ Von Claude in M3 festgelegt (Startwerte):
 - Fassung 1 gibt es beim ersten Gespräch mit Ysolde (Beginn von Kapitel 1), Fassung 2 nach dem ersten Riss-Boss.
 - Riss-Boss: 3,2-faches Leben, 2 Stufen über der Ebene, Chance 10 % auf einen Seelenanker.
 - Die Fenster der Dienste sind in Teil 1 HTML-Fenster über dem Bild, nicht Pixelgrafik im Canvas. Grund: schneller gebaut und gut lesbar. Vorschlag: Mit M4 als Pixel-Fenster umsetzen.
-- Es gibt vorerst einen Charakter, Modus normal. Charakter anlegen mit Klasse und Modus kommt in Teil 2.
-
-M3 Teil 2 (offen): 2 Klassen mit Talentbaum, Charakter anlegen und wechseln in der Herberge, Schmiede mit Ausrüstung, Archiv mit Bestiarium, Verschmelzen und Schleifen, Resonanz, Englisch prüfen.
+- Es gab in Teil 1 einen Charakter, Modus normal. Teil 2 ergänzt Charakter anlegen mit Klasse und Modus.
 
 ## M2 Prototyp (Neustart): Stand vom 22.12.2026
 

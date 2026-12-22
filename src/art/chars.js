@@ -15,6 +15,19 @@ export const LOOKS = {
   olm: { hair: '#8a6a4a', hairL: '#a88a6a', body: '#7a3a2a', bodyL: '#9a5a3a', bodyD: '#4a2018', leg: '#3a2a20', skin: '#f0b890', apron: '#efe4cc', beard: true },
 };
 
+/** Aussehen der spielbaren Charaktere: 6 Farbsätze, Waffe nach Klasse. */
+export const HELD_FARBEN = [
+  { hair: '#5a3a22', hairL: '#7a5232', body: '#2f8a8a', bodyL: '#4fb0a8', bodyD: '#1f5a60', cape: '#6a3050', capeL: '#8a4068', skin: '#f0c09a' },
+  { hair: '#d8b050', hairL: '#f0d070', body: '#8e3329', bodyL: '#b5473a', bodyD: '#5a1f18', cape: '#2c4678', capeL: '#3a5a9a', skin: '#f0c09a' },
+  { hair: '#1e1622', hairL: '#3a2e44', body: '#3a7a52', bodyL: '#5a9c6a', bodyD: '#1f3a2e', cape: '#7a5236', capeL: '#9a6a46', skin: '#b07850' },
+  { hair: '#b5473a', hairL: '#d46a50', body: '#4a3a6a', bodyL: '#6a5a8a', bodyD: '#2a1e40', cape: '#3a7a52', capeL: '#5a9c6a', skin: '#e8b48a' },
+  { hair: '#e8e0d0', hairL: '#ffffff', body: '#5a5560', bodyL: '#7a7280', bodyD: '#3a3640', cape: '#8e3329', capeL: '#b5473a', skin: '#8a5a3a' },
+  { hair: '#3a2a1a', hairL: '#5a4a3a', body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', cape: '#2a2a44', capeL: '#3a3a5a', skin: '#d89a6a' },
+];
+export function heldLook(aussehen = 0, klasse = 'klingenwacht') {
+  return { ...HELD_FARBEN[aussehen % HELD_FARBEN.length], leg: '#3a2e4a', sword: klasse !== 'splitterschuetze', bow: klasse === 'splitterschuetze' };
+}
+
 const O = '#1e1622';
 /** Zeichnet eine Figur. dir: 0 unten, 1 links, 2 rechts, 3 oben. frame 0–3. */
 function drawChar(x, a, b, L, dir, frame) {
@@ -38,6 +51,7 @@ function drawChar(x, a, b, L, dir, frame) {
     p(O, a - 2, top + 4); p('#d89a7a', a - 5, top + 5); p('#d89a7a', a - 1, top + 6);
     if (L.beard) { f(L.hair, a - 3, top + 6, 4, 3); }
     if (L.sword) { f('#3c3640', a + 3, top + 6, 2, 2); f('#d8d8e8', a + 4, top + 4, 1, 3); f('#8a8aa0', a + 3, top + 8, 1, 8); }
+    if (L.bow) { f('#6a4a2a', a - 6, top + 13, 7, 2); f('#3c3640', a - 6, top + 11, 1, 6); p('#d8d8e8', a - 7, top + 13); }
     return;
   }
   // Beine
@@ -50,6 +64,7 @@ function drawChar(x, a, b, L, dir, frame) {
     if (L.cape) { f(L.cape, a - 5, top + 9, 10, 10); f(L.capeL, a - 5, top + 9, 2, 9); f(O, a - 5, top + 18, 10, 1); }
     f(O, a - 7, top + 9, 2, 7); f(O, a + 5, top + 9, 2, 7); f(L.skin, a - 7, top + 15, 1, 1); f(L.skin, a + 6, top + 15, 1, 1);
     if (L.sword) { f('#d8d8e8', a + 2, top + 2, 1, 6); f('#3c3640', a + 1, top + 8, 3, 1); f('#8a8aa0', a + 2, top + 9, 1, 7); }
+    if (L.bow) { f('#6a4a2a', a - 1, top + 9, 2, 9); f('#3c3640', a - 4, top + 10, 8, 1); }
     f(O, a - 5, top, 10, 9); f(L.hair, a - 4, top, 8, 8); f(L.hairL, a - 3, top, 4, 2); f(L.hair, a - 5, top + 2, 10, 5);
     return;
   }
@@ -61,6 +76,7 @@ function drawChar(x, a, b, L, dir, frame) {
   const sw = frame === 1 ? 1 : frame === 3 ? -1 : 0;
   f(O, a - 7, top + 9 + sw, 2, 7); f(O, a + 5, top + 9 - sw, 2, 7); f(L.skin, a - 7, top + 15 + sw, 1, 1); f(L.skin, a + 6, top + 15 - sw, 1, 1);
   if (L.sword) { f('#d8d8e8', a + 5, top + 1, 1, 6); p('#ffffff', a + 5, top + 1); }
+  if (L.bow) { f('#6a4a2a', a + 5, top + 12, 2, 6); f('#3c3640', a + 3, top + 12, 6, 1); }
   f(O, a - 5, top, 10, 9); f(L.skin, a - 4, top + 1, 8, 7); f('#d89a7a', a + 2, top + 4, 2, 4);
   f(L.hair, a - 5, top - 1, 10, 4); f(L.hairL, a - 4, top - 1, 4, 1); f(L.hair, a - 5, top + 2, 2, 4); p(L.hair, a + 3, top + 2);
   f(O, a - 2, top + 4, 1, 2); f(O, a + 1, top + 4, 1, 2); p('#ffffff', a - 2, top + 4); p('#ffffff', a + 1, top + 4);
@@ -69,7 +85,7 @@ function drawChar(x, a, b, L, dir, frame) {
 
 /** Bilder-Atlas einer Figur: frames[dir][frame] = { cv, ox, oy } */
 export function charFrames(name) {
-  const L = LOOKS[name] || LOOKS.held, out = [];
+  const L = typeof name === 'object' ? name : LOOKS[name] || LOOKS.held, out = [];
   for (let dir = 0; dir < 4; dir++) {
     out[dir] = [];
     for (let fr = 0; fr < 4; fr++) {

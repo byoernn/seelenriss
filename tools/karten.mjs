@@ -46,9 +46,9 @@ function tiled(name, w, h, data, objects, props = {}) {
   const houses = [
     { type: 'haus', name: 'herberge', x: 270, y: 160, breite: 96, dach: 'rot', schild: 1, ziel: 'herberge' },
     { type: 'haus', name: 'gildenhaus', x: 528, y: 160, breite: 112, dach: 'blau', schild: 1, ziel: 'gildenhaus' },
-    { type: 'haus', name: 'archiv', x: 424, y: 96, breite: 80, dach: 'blau', schild: 1 },
+    { type: 'haus', name: 'archiv', x: 424, y: 96, breite: 80, dach: 'blau', schild: 1, ziel: 'archiv' },
     { type: 'haus', name: 'kraeuterstube', x: 150, y: 200, breite: 76, dach: 'gruen', schild: 1 },
-    { type: 'haus', name: 'schmiede', x: 200, y: 440, breite: 84, dach: 'braun', schild: 1 },
+    { type: 'haus', name: 'schmiede', x: 200, y: 440, breite: 84, dach: 'braun', schild: 1, ziel: 'schmiede' },
     { type: 'haus', name: 'schleiferei', x: 540, y: 448, breite: 76, dach: 'gruen', schild: 1, ziel: 'schleiferei' },
     { type: 'haus', name: 'wohnhaus1', x: 44, y: 200, breite: 68, dach: 'rot' },
     { type: 'haus', name: 'wohnhaus2', x: 60, y: 452, breite: 62, dach: 'braun' },
@@ -74,8 +74,8 @@ function tiled(name, w, h, data, objects, props = {}) {
   for (const [x, y] of [[360, 190], [600, 190], [360, 346], [600, 346], [200, 236], [80, 236], [690, 236], [452, 500], [470, 128]]) o.push({ type: 'laterne', x, y });
   o.push({ type: 'riss', name: 'uebungsriss', x: 512, y: 296 });
   const people = [
-    ['kaja', 440, 316], ['haendler', 568, 300], ['berit', 300, 470],
-    ['wilma', 240, 224], ['fenno', 520, 120], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270],
+    ['kaja', 440, 316], ['haendler', 568, 300],
+    ['wilma', 240, 224], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270],
   ];
   for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n });
   o.push({ type: 'zaun', x: 32, y: 300, laenge: 7 }, { type: 'zaun', x: 132, y: 300, laenge: 5 });
@@ -116,7 +116,7 @@ function tiled(name, w, h, data, objects, props = {}) {
   const o = [
     { type: 'ausgang', x: 160, y: 222, breite: 32, ziel: 'hollerfurt', zx: 318, zy: 172 },
     { type: 'tresen', x: 40, y: 104, breite: 96 },
-    { type: 'person', name: 'olm', x: 76, y: 82, aussehen: 'olm', text: 'olm', reichweite: 34 },
+    { type: 'person', name: 'olm', x: 76, y: 82, aussehen: 'olm', text: 'olm', reichweite: 34, dienst: 'herberge' },
     { type: 'regal', x: 36, y: 48 }, { type: 'regal', x: 84, y: 48 },
     { type: 'kamin', x: 280, y: 48 },
     { type: 'fenster', x: 168, y: 40 }, { type: 'fenster', x: 216, y: 40 },
@@ -159,5 +159,17 @@ interior('schleiferei', 16, 11, [
   { type: 'fenster', x: 104, y: 40 },
   { type: 'kristalle', x: 30, y: 140 }, { type: 'kristalle', x: 222, y: 130 },
   { type: 'fass', x: 210, y: 150 },
+]);
+interior('schmiede', 16, 11, [
+  { type: 'tresen', x: 56, y: 88, breite: 96 },
+  { type: 'person', name: 'berit', x: 96, y: 66, aussehen: 'berit', text: 'berit', reichweite: 34, dienst: 'schmiede' },
+  { type: 'kamin', x: 200, y: 48 }, { type: 'regal', x: 20, y: 48 },
+  { type: 'kiste', x: 24, y: 140 }, { type: 'kiste', x: 36, y: 152 }, { type: 'fass', x: 214, y: 140 },
+]);
+interior('archiv', 16, 11, [
+  { type: 'tresen', x: 56, y: 88, breite: 96 },
+  { type: 'person', name: 'fenno', x: 96, y: 66, aussehen: 'fenno', text: 'fenno', reichweite: 34, dienst: 'archiv' },
+  { type: 'regal', x: 20, y: 48 }, { type: 'regal', x: 52, y: 48 }, { type: 'regal', x: 164, y: 48 }, { type: 'regal', x: 196, y: 48 },
+  { type: 'fenster', x: 112, y: 40 }, { type: 'teppich', x: 72, y: 120, breite: 64 }, { type: 'tisch', x: 196, y: 140 },
 ]);
 console.log('Karten geschrieben');

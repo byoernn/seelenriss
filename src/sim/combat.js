@@ -4,6 +4,8 @@ import W from '../content/wesen.json' with { type: 'json' };
 import { rng } from './rng.js';
 import { move, free } from '../world/world.js';
 import { abilityOf } from '../gen/creature.js';
+import { werte } from '../game/stats.js';
+import { beuteChance } from '../game/items.js';
 
 export const TICK = 30;
 const HELD = W.held;
@@ -24,11 +26,6 @@ export function elementFactor(att, def) {
 
 export function levelFor(xp) { let l = 1; while (l < W.xp.length && xp >= W.xp[l]) l++; return Math.min(l, W.xp.length - 1); }
 
-/** Neuer Charakter für den Riss (M2: ohne Speichern). */
-export function createHero() {
-  return { level: 1, xp: 0, hpMax: HELD.hp, hp: HELD.hp, soul: 100, crystals: [null, null, null], bannkristalle: 2, roh: 0, essenzen: [] };
-}
-
 /** Startet einen Abstieg in eine Riss-Ebene. map: Karte aus gen/rift.js, spawns: [{x,y,c,raum}] */
 export function createRun(seed, map, hero, spawns, ebene = 1) {
   return {
@@ -38,7 +35,7 @@ export function createRun(seed, map, hero, spawns, ebene = 1) {
       id: i, c: s.c, x: s.x, y: s.y, raum: s.raum, hp: s.c.hp, hpMax: s.c.hp, state: 'ruhe', t: 0, aim: { x: 0, y: 1 },
       st: {}, flash: 0, wach: false, dash: null,
     })),
-    shots: [], fx: [], events: [], beute: { roh: 0 }, ende: null,
+    shots: [], fx: [], events: [], beute: { roh: 0, material: 0, items: [] }, ende: null, w: werte(hero, 'gilde'),
   };
 }
 
@@ -51,12 +48,13 @@ function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
   if (m.state === 'erschoepft') { if (weapon || dmg > 0) smash(run, m); return; }
   let d = dmg * elementFactor(element, m.c.element) * (m.st.geschwaecht ? 1.2 : 1);
   if (weapon) d *= weaponShare(run.hero.level, m.c.stufe);
+  if (run.w.jaeger && m.hp < m.hpMax * 0.5) d *= 1 + run.w.jaeger / 100;
   d = Math.max(1, Math.round(d));
   m.hp -= d; m.flash = 4;
   run.fx.push({ k: 'zahl', x: m.x, y: m.y - 20, v: d, t: 24, el: element });
   if (element) applyStatus(run, m, element, d);
   if (m.hp <= m.hpMax * 0.25) {
-    m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.t = 4 * TICK; m.dash = null;
+    m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.t = Math.round(run.w.bannfenster * TICK); m.dash = null;
     ev(run, 'erschoepft', { id: m.id });
   } else if (m.state === 'ruhe') { m.state = 'jagt'; wakeRoom(run, m); }
 }
@@ -74,7 +72,8 @@ function applyStatus(run, m, element, d) {
 
 function smash(run, m) {
   m.state = 'weg';
-  run.beute.roh += 1 + (m.c.selten ? 1 : 0) + (m.c.boss ? 4 : 0) + Math.floor(m.c.stufe / 5);
+  run.beute.roh += Math.round((1 + (m.c.selten ? 1 : 0) + (m.c.boss ? 4 : 0) + Math.floor(m.c.stufe / 5)) * (1 + run.w.roh / 100));
+  run.beute.material += Math.round((1 + (m.c.boss ? 3 : 0) + Math.floor(m.c.stufe / 4)) * (1 + run.w.material / 100));
   gainXp(run, m);
   run.fx.push({ k: 'splitter', x: m.x, y: m.y - 8, t: 20 });
   ev(run, 'zerschlagen', { id: m.id });
@@ -85,7 +84,8 @@ function gainXp(run, m) {
   const h = run.hero, before = h.level;
   h.xp += 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
   h.level = levelFor(h.xp);
-  if (h.level > before) { h.hpMax = HELD.hp + HELD.hpProLevel * (h.level - 1); h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
+  if (h.level > before) { run.w = werte(h, 'gilde'); h.hpMax = run.w.hpMax; h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
+  if (run.r.chance(beuteChance(m.c))) run.beute.items.push({ seed: (run.seed ^ (m.id * 7919)) >>> 0, level: m.c.stufe, seltenheit: m.c.boss ? 'rissgezeichnet' : m.c.selten ? 'verstaerkt' : null });
   if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; ev(run, 'boss'); }
 }
 
@@ -104,9 +104,11 @@ function nearest(run, x, y, r, filter = () => true) {
 }
 
 /** Schaden am Helden. */
-function hurtHero(run, dmg, soul = 0) {
-  const p = run.p, h = run.hero;
+function hurtHero(run, dmg, soul = 0, element = null) {
+  const p = run.p, h = run.hero, w = run.w;
   if (p.iframes > 0 || p.leap) return;
+  dmg *= (1 - w.ruestung / 100) * (element ? 1 - w.elementwehr / 100 : 1);
+  soul = Math.round(soul * (1 - w.seelenschutz / 100));
   if (p.shield > 0) { const a = Math.min(p.shield, dmg); p.shield -= a; dmg -= a; }
   if (dmg > 0) {
     h.hp = Math.max(0, h.hp - Math.round(dmg)); p.hurt = 8;
@@ -122,6 +124,7 @@ function collapse(run) {
   if (run.ende) return;
   run.hero.soul = Math.max(0, run.hero.soul - 40);
   run.beute.roh = Math.floor(run.beute.roh / 2);
+  run.beute.material = Math.floor(run.beute.material / 2);
   run.ende = 'zusammenbruch';
   ev(run, 'zusammenbruch');
 }
@@ -130,7 +133,7 @@ function collapse(run) {
 function area(run, x, y, r, dmg, seite, element, soul = 0) {
   run.fx.push({ k: 'ring', x, y, r, t: 10, el: element });
   if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && len(m.x - x, m.y - y) <= r + m.c.r) hurtMob(run, m, dmg, { element }); }
-  else if (len(run.p.x - x, run.p.y - y) <= r + 4) hurtHero(run, dmg, soul);
+  else if (len(run.p.x - x, run.p.y - y) <= r + 4) hurtHero(run, dmg, soul, element);
 }
 
 function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
@@ -140,7 +143,7 @@ function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
     return along >= -r && along <= l + r && side <= w / 2 + r;
   };
   if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && test(m.x, m.y - 4, m.c.r)) hurtMob(run, m, dmg, { element }); }
-  else if (test(run.p.x, run.p.y - 4, 4)) hurtHero(run, dmg, soul);
+  else if (test(run.p.x, run.p.y - 4, 4)) hurtHero(run, dmg, soul, element);
 }
 
 /** Ein Tick. inp: { mx, my, hit, dodge, cast (0..2 oder -1), bann (gehalten) } */
@@ -160,7 +163,7 @@ export function step(run, inp) {
   if (p.shieldT > 0 && --p.shieldT === 0) p.shield = 0;
 
   // Bewegung, Ausweichen, Sprung
-  const speed = 2.4 * (1 + passive(h, 'tempo') / 100);
+  const w = run.w, speed = 2.4 * w.tempo;
   if (p.leap) {
     const L = p.leap; L.t++;
     move(map, p, L.dx / L.n, L.dy / L.n);
@@ -178,7 +181,7 @@ export function step(run, inp) {
     if (inp.dodge && p.cdDodge === 0) {
       const d = m > 0.15 ? norm(inp.mx, inp.my) : p.face, n = HELD.ausweichen.dauer;
       p.dodge = { dx: d.x * HELD.ausweichen.weg / n, dy: d.y * HELD.ausweichen.weg / n, t: n };
-      p.iframes = n; p.cdDodge = HELD.ausweichen.abklingen; p.bann = null;
+      p.iframes = n; p.cdDodge = w.ausweichen; p.bann = null;
       ev(run, 'ausweichen');
     }
   }
@@ -186,22 +189,26 @@ export function step(run, inp) {
 
   // Waffe: Ziel automatisch, wenn ein Wesen nah ist
   if (inp.hit && p.cdHit === 0 && !p.dodge && !p.leap) {
-    const tgt = nearest(run, p.x, p.y, 44, (m) => m.state !== 'ruhe' || true);
+    const fern = !!w.waffe.geschoss, reach = w.reichweite;
+    const tgt = nearest(run, p.x, p.y, fern ? reach : 44);
     if (tgt) p.face = norm(tgt.x - p.x, tgt.y - p.y);
-    p.cdHit = HELD.waffe.abklingen; p.swing = 8; p.bann = null;
-    const dmg = HELD.waffe.schaden + HELD.waffe.schadenProLevel * (h.level - 1);
-    const reach = HELD.waffe.reichweite;
+    p.cdHit = w.waffeAbklingen; p.swing = fern ? 0 : 8; p.shot = fern ? 6 : 0; p.bann = null;
+    const dmg = w.waffeSchaden;
     let any = false;
-    for (const m of run.mobs) {
+    if (fern) {
+      const v = w.waffe.geschoss;
+      run.shots.push({ seite: 'held', x: p.x + p.face.x * 6, y: p.y - 10 + p.face.y * 4, vx: p.face.x * v, vy: p.face.y * v, r: 2, rest: reach, dmg, el: null, hit: new Set(), waffe: true, bolzen: true });
+    }
+    if (!fern) for (const m of run.mobs) {
       if (m.state === 'weg') continue;
       const dx = m.x - p.x, dy = (m.y - 4) - (p.y - 4), d = len(dx, dy);
       if (d > reach + m.c.r + 4) continue;
       if (d > 6 && (dx * p.face.x + dy * p.face.y) / d < 0.1) continue;
-      hurtMob(run, m, dmg * (1 + passive(h, 'kraft') / 100), { weapon: true });
+      hurtMob(run, m, dmg, { weapon: true });
       any = true;
     }
-    if (any) for (let i = 0; i < 3; i++) p.cds[i] = Math.max(0, p.cds[i] - 5); // Waffe lädt Kristalle
-    ev(run, 'schlag', { treffer: any });
+    if (any) charge(run);
+    if (!fern) ev(run, 'schlag', { treffer: any });
   }
 
   // Kristall-Fähigkeit
@@ -209,8 +216,9 @@ export function step(run, inp) {
     const a = h.crystals[inp.cast];
     const tgt = nearest(run, p.x, p.y, 120);
     if (tgt && a.ziel !== 'selbst') p.face = norm(tgt.x - p.x, tgt.y - p.y);
-    cast(run, a);
-    p.cds[inp.cast] = Math.round(a.abklingen * (1 - passive(h, 'fokus') / 100));
+    const mul = (1 + (w.kristallkraft + (w.b['el_' + a.element] || 0) + (w.b['form_' + a.art] || 0)) / 100) * (1 + 0.1 * (a.schliff || 0));
+    cast(run, { ...a, schaden: Math.round(a.schaden * mul) });
+    p.cds[inp.cast] = Math.round(a.abklingen * (1 - w.fokus / 100));
     p.bann = null;
     ev(run, 'kristall', { art: a.art });
   }
@@ -220,13 +228,14 @@ export function step(run, inp) {
     const tgt = p.bann ? run.mobs[p.bann.id] : nearest(run, p.x, p.y, 48, (m) => m.state === 'erschoepft');
     if (tgt && tgt.state === 'erschoepft' && bannGrade(h, tgt.c.stufe) && len(tgt.x - p.x, tgt.y - p.y) < 56) {
       if (!p.bann) { p.bann = { id: tgt.id, t: 0 }; ev(run, 'bann_start'); }
-      if (++p.bann.t >= 36) banish(run, tgt);
+      if (++p.bann.t >= w.bannTicks) banish(run, tgt);
     } else p.bann = null;
   } else if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
 
   // Regeneration aus Hüllen
-  const reg = passive(h, 'regeneration');
-  if (reg && run.tick % (5 * TICK) === 0) h.hp = Math.min(h.hpMax, h.hp + reg);
+  if (p.shot > 0) p.shot--;
+  const reg = w.regeneration;
+  if (reg && run.tick % (5 * TICK) === 0) h.hp = Math.min(h.hpMax, h.hp + Math.round(reg));
 
   for (const m of run.mobs) stepMob(run, m);
   stepShots(run);
@@ -234,11 +243,8 @@ export function step(run, inp) {
   run.fx = run.fx.filter((f) => f.t > 0);
 }
 
-export function passive(h, art) {
-  let v = 0;
-  for (const c of [...h.crystals, ...(h.fassungen || [])]) if (c && c.passiv.art === art) v += c.passiv.wert;
-  return v;
-}
+/** Waffentreffer laden die Kristalle. */
+function charge(run) { for (let i = 0; i < 3; i++) run.p.cds[i] = Math.max(0, run.p.cds[i] - run.w.ladung); }
 
 /** Wegsuche: Breitensuche über die Kacheln vom Helden aus. Jede Kachel kennt ihren Abstand. */
 export function flowField(map, x, y) {
@@ -290,6 +296,7 @@ function banish(run, m) {
   if (m.c.boss) a.kern = true;
   const slot = h.crystals.indexOf(null);
   if (slot >= 0) h.crystals[slot] = a; else (h.kasten ||= []).push(a);
+  run.w = werte(h, 'gilde');
   gainXp(run, m);
   run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 });
   ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element });
@@ -362,7 +369,7 @@ function stepMob(run, m) {
       if (m.t <= 0) { attack(run, m, F); m.state = 'erholung'; m.t = F.erholung; }
       break;
     case 'erholung':
-      if (m.dash) { move(run.map, m, m.dash.x, m.dash.y); if (len(p.x - m.x, p.y - m.y) < 10 && !m.dash.hit) { m.dash.hit = true; hurtHero(run, m.c.schaden, m.c.seelenangriff ? 6 : 0); } if (--m.dash.t <= 0) m.dash = null; }
+      if (m.dash) { move(run.map, m, m.dash.x, m.dash.y); if (len(p.x - m.x, p.y - m.y) < 10 && !m.dash.hit) { m.dash.hit = true; hurtHero(run, m.c.schaden, m.c.seelenangriff ? 6 : 0, m.c.element); } if (--m.dash.t <= 0) m.dash = null; }
       if (m.t <= 0) { m.state = 'jagt'; m.t = 10; }
       break;
     case 'erschoepft':
@@ -398,13 +405,15 @@ function stepShots(run) {
       for (const m of run.mobs) {
         if (m.state === 'weg' || s.hit.has(m.id)) continue;
         if (len(m.x - s.x, m.y - 6 - s.y) <= s.r + m.c.r + 2) {
-          s.hit.add(m.id); hurtMob(run, m, s.dmg, { element: s.el }); s.heal?.(s.dmg);
+          s.hit.add(m.id); hurtMob(run, m, s.dmg, { element: s.el, weapon: !!s.waffe }); s.heal?.(s.dmg);
+          if (s.waffe) { charge(run); ev(run, 'schlag', { treffer: true }); }
           if (!s.pierce) { s.rest = 0; break; }
         }
       }
     } else if (len(run.p.x - s.x, run.p.y - 6 - s.y) <= s.r + 4 && !s.hit.has('p')) {
-      s.hit.add('p'); if (run.p.iframes <= 0) { hurtHero(run, s.dmg, s.soul); if (!s.pierce) s.rest = 0; }
+      s.hit.add('p'); if (run.p.iframes <= 0) { hurtHero(run, s.dmg, s.soul, s.el); if (!s.pierce) s.rest = 0; }
     }
+    if (s.rest <= 0 && s.waffe && !s.hit.size) { s.waffe = false; ev(run, 'schlag', { treffer: false }); }
     if (s.rest <= 0 && s.platzt) area(run, s.x, s.y + 6, 22, s.dmg * 0.6, 'held', s.el);
   }
   run.shots = run.shots.filter((s) => s.rest > 0);

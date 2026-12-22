@@ -1,6 +1,6 @@
 # Seelenriss – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: Neustart, M2 abgenommen, M3 Teil 1 gebaut · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M2 abgenommen, M3 gebaut (Teil 1 und 2) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, in Pixelgrafik schräg von oben, mit einem Bild wie auf einem Röhrenmonitor. Man läuft frei durch eine Stadt und ihr Umland. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
 
@@ -728,7 +728,7 @@ Neustart:
 1. **M0** Neues Design: Der Inhaber hat am 22.12.2026 die Arbeit freigegeben („Du kannst deine Arbeit fortsetzen“). Die Vorschläge zu Auflösung, Röhren-Effekt und Größe gelten damit als angenommen.
 2. **M1** Grafik-Probe (abgenommen am 22.12.2026: „Sieht gut aus“): Ein Teil von Hollerfurt als Kachelkarte, eine Figur läuft frei mit Kollision, Pixelgrafik mit Röhren-Effekt, Touch-Stick, ein Haus mit Innenraum. Klärt: Gefällt der Stil, und läuft es flüssig auf einem Mittelklasse-Handy?
 3. **M2** Prototyp (abgenommen am 22.12.2026: „Ja weiter so“): ganz Hollerfurt mit Personen und Gesprächen, Prolog, Tutorial-Riss als prozeduraler Dungeon, Kampf mit Waffe und Kristallen, Wesen aus Pixel-Teilen, Bannen oder Zerschlagen, Seelenleiste. Klärt: Macht Erkunden und Kämpfen Spaß?
-4. **M3** Erster spielbarer Stand (Teil 1 gebaut am 22.12.2026: Gildenriss, Schleiferei, Seelenreißen, Speichern): Dienste in den Gebäuden (Kristallschleiferei, Schmiede, Archiv, Herberge), Gildenriss, 2 Klassen mit Talentbaum, Bestiarium, Seelenreißen in beiden Modi, Speichern, Deutsch und Englisch.
+4. **M3** Erster spielbarer Stand (gebaut am 22.12.2026, Teil 1: Gildenriss, Schleiferei, Seelenreißen, Speichern; Teil 2: Klassen, Talente, Ausrüstung, Herberge, Archiv, Resonanz): Dienste in den Gebäuden (Kristallschleiferei, Schmiede, Archiv, Herberge), Gildenriss, 2 Klassen mit Talentbaum, Bestiarium, Seelenreißen in beiden Modi, Speichern, Deutsch und Englisch.
 5. **M4** Version 1: Umland Hollerfelder, Waldriss mit eigenen Wesen, Story bis Kapitel 2, Riss-Bosse, Seelenanker, Musik, PWA offline. Danach Deploy auf Anweisung des Inhabers.
 6. **M5** Story fertig: Kapitel 3 mit drittem Riss und neuem Gebiet, Abschluss der Geschichte, weitere Klassen, Tagesriss, Build-Codes.
    - Entscheidung vom 22.12.2026: Seelenriss kommt erst in den TrueGames-Katalog, wenn die Story fertig ist. Grund: Der Katalog verlangt ein vollständiges Spiel ohne gesperrte Inhalte.

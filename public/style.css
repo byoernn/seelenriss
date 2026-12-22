@@ -58,3 +58,25 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service .label { margin: 4px 0 4px; }
 #service .slot { min-height: 44px; min-width: 104px; }
 #service .primary { min-height: 40px; }
+/* Charakter-Knopf und M3 Teil 2 */
+#btn-char { position: fixed; right: calc(64px + env(safe-area-inset-right, 0px)); top: 10px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(201,180,138,.6); background: rgba(30,22,34,.6); color: #efe6d4; font-size: 20px; }
+#btn-char[hidden] { display: none; }
+#btn-char.neu { border: 2px solid #7cf0d8; box-shadow: 0 0 10px 2px rgba(124,240,216,.5); }
+#service-body .row button.on, #service-body .row button.on:disabled { background: #7cf0d8; color: #10202a; border-color: #7cf0d8; opacity: 1; }
+.slot.ziel { box-shadow: 0 0 0 2px #f2c050; }
+.werte { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 14px; }
+.werte span { color: #a79fbd; }
+.pfad { display: flex; gap: 3px; margin: 2px 0 4px; }
+.pfad .stufe { width: 26px; height: 22px; border-radius: 4px; border: 1px solid #5a4a6a; background: #1a1428; color: #a79fbd; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.pfad .stufe.gabel { border-style: dashed; }
+.pfad .stufe.an { background: #2a8a8a; color: #e8fff8; border-color: #7cf0d8; }
+#service-body input[type=text] { width: 100%; min-height: 42px; padding: 0 10px; border-radius: 8px; border: 1px solid #5a4a6a; background: #120e1e; color: #efe6d4; font: 16px system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+#service-body .row button.farbe { width: 48px; min-height: 40px; padding: 0; }
+#service-body .row button.farbe.on { box-shadow: 0 0 0 3px #7cf0d8; }
+.char { align-self: center; font-size: 14px; flex: 1; }
+#service-close[hidden] { display: none; }
+.karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px; }
+.karte { padding: 4px 8px; border-radius: 6px; border: 1px solid #5a4a6a; background: #1a1428; display: flex; flex-direction: column; font-size: 13px; }
+.karte small { color: #a79fbd; }
+.karte.leer { opacity: .5; }
+#service #service-close { position: sticky; bottom: 0; box-shadow: 0 -6px 10px rgba(30,24,48,.9); }

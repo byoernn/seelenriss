@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createDungeon, checkDungeon } from '../src/gen/dungeon.js';
 import { createRift } from '../src/gen/rift.js';
 import { createCreature, abilityOf } from '../src/gen/creature.js';
-import { createRun, createHero, step, weaponShare, elementFactor, roomClear } from '../src/sim/combat.js';
+import { createRun, step, weaponShare, elementFactor, roomClear } from '../src/sim/combat.js';
 import { free } from '../src/world/world.js';
 
 const idle = { mx: 0, my: 0, hit: false, dodge: false, cast: -1, bann: false };
@@ -42,7 +42,7 @@ test('Waffenanteil und Elemente', () => {
 
 function setup() {
   const { map, spawns } = createRift(1337, 'tutorial');
-  const run = createRun(1337, map, createHero(), spawns);
+  const run = createRun(1337, map, newCharacter(1, 'T'), spawns);
   return run;
 }
 
@@ -101,6 +101,7 @@ test('Herz-Kammer ist erst frei, wenn ihre Wesen weg sind', () => {
 });
 
 import { soulTear, newCharacter } from '../src/game/soul.js';
+import { lernen as lernenT } from '../src/game/talents.js';
 import { stufeFor, isBossLevel } from '../src/gen/rift.js';
 import { flowField } from '../src/sim/combat.js';
 
@@ -129,4 +130,30 @@ test('Wegsuche: Jede Kammer hat einen Weg zum Start', () => {
   const { map } = createRift(4242, 'gilde', 1, 3);
   const f = flowField(map, map.start.x, map.start.y);
   for (const r of map.dungeon.rooms) assert.ok(f.dist[r.cy * map.w + r.cx] >= 0, 'Kammer erreichbar');
+});
+
+test('Splitterschütze: Bolzen treffen aus Abstand und erschöpfen ein Wesen', () => {
+  const { map, spawns } = createRift(1337, 'tutorial');
+  const run = createRun(1337, map, newCharacter(1, 'S', 'normal', { klasse: 'splitterschuetze' }), spawns);
+  const m = run.mobs[0];
+  run.p.x = m.x; run.p.y = m.y + 70; // Abstand, kein Nahkampf möglich
+  let n = 0;
+  while (m.state !== 'erschoepft' && m.state !== 'weg' && n++ < 3000) { step(run, { ...idle, hit: true }); run.hero.hp = run.hero.hpMax; }
+  assert.ok(['erschoepft', 'weg'].includes(m.state), 'Bolzen haben getroffen');
+});
+
+test('Talente wirken im Kampf: Rüstung senkt den Schaden', () => {
+  const play = (talente) => {
+    const { map, spawns } = createRift(1337, 'tutorial');
+    const h = newCharacter(1, 'T');
+    h.pfade = ['bollwerk', 'jaeger', 'glutblut']; h.level = 10; h.xp = 9999;
+    if (talente) for (let i = 0; i < 9; i++) lernenT(h, 'bollwerk');
+    const run = createRun(1337, map, h, spawns);
+    const m = run.mobs[0]; run.p.x = m.x; run.p.y = m.y + 10; m.state = 'jagt';
+    let dmg = 0;
+    for (let i = 0; i < 600; i++) { step(run, idle); for (const e of run.events) if (e.type === 'schaden') dmg += e.dmg; run.events.length = 0; run.hero.hp = run.hero.hpMax; }
+    return dmg;
+  };
+  const ohne = play(false), mit = play(true);
+  assert.ok(ohne > 0 && mit < ohne, `${mit} < ${ohne}`);
 });

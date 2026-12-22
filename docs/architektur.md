@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: Neustart, M3 Teil 1 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M3 gebaut (Teil 1 und 2) · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -77,10 +77,10 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
-| Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel. Reine Funktionen. | `sim`, `content` |
+| Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
 | Diagnose | `src/diag/` | Protokoll für Testspiele: Start, Fehler, Leistung, Karten, Risse, Kampf, Dienste. Aus als Standard. | – |
-| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei) | `game`, `content`, `art` |
+| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv), Charakter, Charakter anlegen | `game`, `content`, `art` |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 
@@ -309,6 +309,9 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch |
 | Diagnosemodus | Einstellung für Testspiele. Das Spiel schreibt dann ein Protokoll auf dem Gerät. |
 | Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |
+| Gepäck | Ablage des Charakters für Ausrüstung, die er nicht trägt |
+| Schliff | Stufe 0 bis 5 eines Essenzkristalls. Jede Stufe gibt +10 % Schaden der Fähigkeit. |
+| Talentpunkt | Punkt für 1 Talent. Jedes Level ab 2 gibt 1 Talentpunkt. |
 | Abstieg | Ein Gang in einen Riss, vom Betreten bis zur Rückkehr |
 | Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |
 | Riss-Anker | Ausgang am Ende einer Ebene zurück in die Stadt |
@@ -380,6 +383,9 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Kristallschleiferei | crystal cutter |
 | Kristallkasten | crystal case |
 | Material | material |
+| Gepäck | pack |
+| Schliff | cut |
+| Talentpunkt | talent point |
 | Leben | health |
 | Seelenleiste | soul gauge |
 | Zusammenbruch | collapse |

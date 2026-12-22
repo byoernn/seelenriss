@@ -1,61 +1,110 @@
-// Dienste in der Stadt als Fenster über dem Bild. M3: Kristallschleiferei.
+// Dienste und Menüs als Fenster über dem Bild: Kristallschleiferei, Schmiede, Herberge, Archiv,
+// Charakter und Charakter anlegen. Das Fenster zeigt immer den Zustand aus `game`.
 import W from '../content/wesen.json' with { type: 'json' };
+import CL from '../content/klassen.json' with { type: 'json' };
 import { ELEMENT_FARBE } from '../art/creatures.js';
+import { HELD_FARBEN } from '../art/chars.js';
 import { log } from '../diag/log.js';
+import { werte, resonanz } from '../game/stats.js';
+import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade } from '../game/talents.js';
+import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigenKosten, verbessern, verbessernKosten, zerlegen, zerlegenWert } from '../game/items.js';
+import { schleifen, schliffKosten, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
+import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const button = (text, fn, { disabled = false, cls = null, title = null } = {}) => {
+  const b = el('button', cls, text); b.disabled = disabled; if (title) b.title = title;
+  b.addEventListener('click', fn); return b;
+};
+const row = (...kids) => { const r = el('div', 'row'); r.append(...kids); return r; };
 
 let ctx = null;
 
-export function openService(name, game, api) {
-  ctx = { name, game, api, sel: null };
+/** api: { t, persist, characters(), switchHero(id), createHero(o), onClose() } */
+export function openService(name, game, api, opts = {}) {
+  ctx = { name, game, api, sel: null, opts, tab: opts.tab || null };
   game.service = name;
-  log('dienst', { name, roh: game.hero.roh });
+  log('dienst', { name, roh: game.hero.roh, material: game.hero.material });
   $('service').hidden = false;
+  $('service-close').hidden = !!opts.pflicht;
   render();
+  document.querySelector('#service .panel').scrollTop = 0;
 }
 export function closeService() {
   if (!ctx) return;
-  const h = ctx.game.hero;
-  log('dienst_zu', { roh: h.roh, bann: h.bannkristalle, kristalle: h.crystals.map((c) => c && c.art), fass: h.fassungen.map((c) => c && c.art), kasten: h.kasten.length });
-  ctx.game.service = null; ctx.api.persist(); ctx = null;
+  const h = ctx.game.hero, api = ctx.api;
+  log('dienst_zu', { name: ctx.name, roh: h.roh, material: h.material, bann: h.bannkristalle, kristalle: h.crystals.map((c) => c && c.art), fass: h.fassungen.map((c) => c && c.art), kasten: h.kasten.length, talente: h.talente.length, inventar: h.inventar.length });
+  h.hpMax = werte(h).hpMax; h.hp = Math.min(h.hp, h.hpMax);
+  ctx.game.service = null; api.persist(); ctx = null;
   $('service').hidden = true;
+  api.onClose?.();
 }
 
-function crystalLabel(a, t) {
-  return `${t('art.' + a.art)} · ${t('el.' + a.element)}`;
-}
-function crystalInfo(a, t) {
-  const eig = a.eigenschaften.map((e) => t('eig.' + e)).join(', ');
-  return `${t('ui.schaden')} ${a.schaden} · ${(a.abklingen / 30).toFixed(1)} s${eig ? ' · ' + eig : ''} · ${t('pas.' + a.passiv.art)} +${a.passiv.wert}${a.passiv.art === 'regeneration' ? '' : ' %'}${a.kern ? ' · ' + t('ui.kern') : ''}`;
-}
+const t = (k) => ctx.api.t(k);
+const rerender = () => render();
 
 function render() {
-  const { game, api: { t } } = ctx, h = game.hero, box = $('service-body');
+  const box = $('service-body');
   $('service-title').textContent = t('dienst.' + ctx.name);
   box.replaceChildren();
-  // Vorrat
-  const stock = el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${t('ui.bann1')}: ${h.bannkristalle} · ${t('ui.bann2')}: ${h.bannkristalle2 || 0}`);
-  box.append(stock);
-  const row = el('div', 'row');
-  const refine = (grade, cost, minLevel) => {
-    const b = el('button', null, `${t(grade === 1 ? 'ui.veredeln1' : 'ui.veredeln2')} (${cost} ${t('ui.roh')})`);
-    b.disabled = h.roh < cost || h.level < minLevel;
-    if (h.level < minLevel) b.title = t('ui.abLevel').replace('{n}', minLevel);
-    b.addEventListener('click', () => { h.roh -= cost; if (grade === 1) h.bannkristalle++; else h.bannkristalle2 = (h.bannkristalle2 || 0) + 1; render(); });
-    row.append(b);
-  };
-  refine(1, W.schleiferei.veredeln, 1);
-  refine(2, W.schleiferei.veredeln * 3, 8);
-  box.append(row);
-  // Kristall-Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
+  ({ schleiferei, schmiede, herberge, archiv, charakter, neu })[ctx.name](box, ctx.game.hero);
+}
+
+// ---------- Formatierung ----------
+const PUNKTE = new Set(['leben', 'seele', 'regeneration', 'ladung', 'waffe']);
+export function fmtWert(k, v) {
+  const n = Math.round(v * 10) / 10;
+  if (k === 'bannfenster') return `${t('wert.' + k)} +${n} s`;
+  if (k === 'fokus' || k === 'ausweichen') return `${t('wert.' + k)} −${n} %`;
+  if (k.startsWith('form_')) return `${t('art.' + k.slice(5))} +${n} %`;
+  return `${t('wert.' + k)} +${n}${PUNKTE.has(k) ? '' : ' %'}`;
+}
+const fmtWerte = (o) => Object.entries(o).map(([k, v]) => fmtWert(k, v)).join(' · ');
+
+const crystalLabel = (a) => `${t('art.' + a.art)} · ${t('el.' + a.element)}${a.schliff ? ' ◆' + a.schliff : ''}`;
+function crystalInfo(a) {
+  const eig = a.eigenschaften.map((e) => t('eig.' + e)).join(', ');
+  const parts = [`${t('ui.stufe')} ${a.stufe}`, `${t('ui.schaden')} ${Math.round(a.schaden * (1 + 0.1 * (a.schliff || 0)))}`, `${(a.abklingen / 30).toFixed(1)} s`];
+  if (eig) parts.push(eig);
+  parts.push(fmtWert(a.passiv.art === 'leben' ? 'lebenProzent' : a.passiv.art, a.passiv.wert));
+  if (a.schliff) parts.push(`${t('ui.schliff')} ${a.schliff}/${MAX_SCHLIFF}`);
+  if (a.verschmolzen) parts.push(`${t('ui.verschmolzen')} ${a.verschmolzen}×`);
+  if (a.kern) parts.push(t('ui.kern'));
+  return parts.join(' · ');
+}
+const itemName = (g, h) => {
+  const key = g.platz === 'waffe' ? 'name.' + CL[h.klasse || 'klingenwacht'].waffe.art : 'name.' + g.platz;
+  const names = ctx.api.t(key);
+  return (Array.isArray(names) ? names[g.form % names.length] : names) + (g.stufe ? ` +${g.stufe}` : '');
+};
+const itemInfo = (g) => `${t('platz.' + g.platz)} · ${t('ui.level')} ${g.level} · ${t('selten.' + g.seltenheit)} · ${fmtWerte(gegenstandWerte(g))}${g.effekt ? ' · ' + t('effekt.' + g.effekt) : ''}`;
+
+function resonanzBlock(box, h) {
+  const res = resonanz(h);
+  box.append(el('p', 'label', t('ui.resonanz')));
+  if (!res.length) { box.append(el('p', 'hint', t('ui.resonanz_keine'))); return; }
+  for (const r of res) {
+    const name = t('res.' + r.id) + (r.element ? ` (${t('el.' + r.element)})` : r.art ? ` (${t('art.' + r.art)})` : r.biom ? ` (${t('biom.' + r.biom)})` : '');
+    box.append(el('p', 'info', `${name}: ${t('res.' + r.id + '_text')}`));
+  }
+}
+
+// ---------- Kristallschleiferei ----------
+function schleiferei(box, h) {
+  for (const a of [...h.crystals, ...h.fassungen, ...h.kasten]) if (a) ergaenze(a);
+  box.append(el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${t('ui.bann1')}: ${h.bannkristalle} · ${t('ui.bann2')}: ${h.bannkristalle2 || 0}`));
+  const refine = (grade, cost, minLevel) => button(`${t(grade === 1 ? 'ui.veredeln1' : 'ui.veredeln2')} (${cost} ${t('ui.roh')})`, () => {
+    h.roh -= cost; if (grade === 1) h.bannkristalle++; else h.bannkristalle2 = (h.bannkristalle2 || 0) + 1; rerender();
+  }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
+  box.append(row(refine(1, W.schleiferei.veredeln, 1), refine(2, W.schleiferei.veredeln * 3, 8)));
+  // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
   box.append(el('p', 'label', t('ui.satz')));
   const slots = el('div', 'slots');
   const slot = (list, i, kind, locked) => {
-    const a = list[i], b = el('button', 'slot' + (a ? ' full' : '') + (ctx.sel && ctx.sel.list === list && ctx.sel.i === i ? ' sel' : ''));
+    const a = list[i], s = ctx.sel, b = el('button', 'slot' + (a ? ' full' : '') + (s && s.list === list && s.i === i ? ' sel' : '') + (ctx.fuse && a && passtZusammen(ctx.fuse.a, a) ? ' ziel' : ''));
     b.style.setProperty('--col', a ? ELEMENT_FARBE[a.element][3] : '#3a3448');
-    b.append(el('small', null, kind), el('span', null, locked ? t('ui.gesperrt') : a ? crystalLabel(a, t) : t('ui.leer')));
+    b.append(el('small', null, kind), el('span', null, locked ? t('ui.gesperrt') : a ? crystalLabel(a) : t('ui.leer')));
     b.disabled = locked;
     b.addEventListener('click', () => pick(list, i));
     slots.append(b);
@@ -66,41 +115,254 @@ function render() {
   box.append(el('p', 'label', `${t('ui.kasten')} (${h.kasten.length})`));
   const kasten = el('div', 'slots');
   h.kasten.forEach((a, i) => {
-    const b = el('button', 'slot full' + (ctx.sel && ctx.sel.list === h.kasten && ctx.sel.i === i ? ' sel' : ''));
+    const s = ctx.sel, b = el('button', 'slot full' + (s && s.list === h.kasten && s.i === i ? ' sel' : '') + (ctx.fuse && passtZusammen(ctx.fuse.a, a) ? ' ziel' : ''));
     b.style.setProperty('--col', ELEMENT_FARBE[a.element][3]);
-    b.append(el('span', null, crystalLabel(a, t)));
+    b.append(el('span', null, crystalLabel(a)));
     b.addEventListener('click', () => pick(h.kasten, i));
     kasten.append(b);
   });
-  // freier Platz im Kasten zum Ablegen
-  const drop = el('button', 'slot drop', t('ui.ablegen'));
-  drop.addEventListener('click', () => pick(h.kasten, h.kasten.length));
-  kasten.append(drop);
+  kasten.append(button(t('ui.ablegen'), () => pick(h.kasten, h.kasten.length), { cls: 'slot drop' }));
   box.append(kasten);
   // Auswahl
-  if (ctx.sel) {
+  if (ctx.fuse && ctx.fuse.b) {
+    const { a, b } = ctx.fuse, eig = [...new Set([...a.eigenschaften, ...b.eigenschaften])];
+    box.append(el('p', 'info', t('ui.verschmelzen_wahl')));
+    box.append(row(...eig.map((e) => button(t('eig.' + e), () => fuse(e)))), row(button(t('ui.abbrechen'), () => { ctx.fuse = null; rerender(); })));
+  } else if (ctx.fuse) {
+    box.append(el('p', 'info', t('ui.verschmelzen_hilfe')), row(button(t('ui.abbrechen'), () => { ctx.fuse = null; rerender(); })));
+  } else if (ctx.sel && ctx.sel.list[ctx.sel.i]) {
     const a = ctx.sel.list[ctx.sel.i];
-    if (a) {
-      box.append(el('p', 'info', crystalInfo(a, t)));
-      const act = el('div', 'row');
-      const dis = el('button', null, `${t('ui.aufloesen')} (+${W.schleiferei.aufloesen} ${t('ui.roh')})`);
-      dis.addEventListener('click', () => { ctx.sel.list.splice(ctx.sel.i, 1, ...(ctx.sel.list === h.kasten ? [] : [null])); h.roh += W.schleiferei.aufloesen; ctx.sel = null; render(); });
-      act.append(dis);
-      box.append(act);
-    }
+    box.append(el('p', 'info', crystalInfo(a)));
+    const k = schliffKosten(a), all = [...h.crystals, ...h.fassungen, ...h.kasten].filter(Boolean);
+    box.append(row(
+      button(`${t('ui.schleifen')} (${k} ${t('ui.roh')})`, () => { schleifen(h, a); rerender(); }, { disabled: (a.schliff || 0) >= MAX_SCHLIFF || h.roh < k }),
+      button(t('ui.verschmelzen'), () => { ctx.fuse = { a, from: ctx.sel }; ctx.sel = null; rerender(); }, { disabled: !all.some((b) => passtZusammen(a, b)), title: t('ui.verschmelzen_bedingung') }),
+      button(`${t('ui.aufloesen')} (+${aufloesenWert(a)} ${t('ui.roh')})`, () => {
+        const { list, i } = ctx.sel; h.roh += aufloesenWert(a);
+        if (list === h.kasten) list.splice(i, 1); else list[i] = null;
+        ctx.sel = null; rerender();
+      }),
+    ));
   } else box.append(el('p', 'hint', t('ui.satz_hilfe')));
+  resonanzBlock(box, h);
 }
 
-/** Erst einen Kristall wählen, dann einen Platz: tauscht beide. */
+/** Erst einen Kristall wählen, dann einen Platz: tauscht beide. Beim Verschmelzen: zweiten Kristall wählen. */
 function pick(list, i) {
   const h = ctx.game.hero;
-  if (!ctx.sel) { if (list[i]) ctx.sel = { list, i }; render(); return; }
+  if (ctx.fuse) {
+    const b = list[i];
+    if (b && passtZusammen(ctx.fuse.a, b)) { ctx.fuse.b = b; ctx.fuse.to = { list, i }; }
+    rerender(); return;
+  }
+  if (!ctx.sel) { if (list[i]) ctx.sel = { list, i }; rerender(); return; }
   const from = ctx.sel; ctx.sel = null;
-  if (from.list === list && from.i === i) { render(); return; }
+  if (from.list === list && from.i === i) { rerender(); return; }
   const a = from.list[from.i], b = list[i] ?? null;
-  if (list === h.kasten && i >= list.length) { list.push(a); } else list[i] = a;
+  if (list === h.kasten && i >= list.length) list.push(a); else list[i] = a;
   if (from.list === h.kasten) { if (b) from.list[from.i] = b; else from.list.splice(from.i, 1); } else from.list[from.i] = b;
-  render();
+  rerender();
+}
+
+function fuse(eig) {
+  const h = ctx.game.hero, { a, b, from, to } = ctx.fuse;
+  const n = verschmelzen(a, b, eig);
+  from.list[from.i] = n;
+  if (to.list === h.kasten) to.list.splice(to.i, 1); else to.list[to.i] = null;
+  log('verschmelzen', { art: n.art, element: n.element, stufe: n.stufe });
+  ctx.fuse = null; rerender();
+}
+
+// ---------- Schmiede ----------
+function schmiede(box, h) {
+  box.append(el('p', 'stock', `${t('ui.material')}: ${h.material}`));
+  const k = fertigenKosten(h);
+  box.append(el('p', 'label', `${t('ui.fertigen')} (${k} ${t('ui.material')})`));
+  box.append(row(...['waffe', 'kopf', 'koerper', 'haende', 'fuesse', 'amulett', 'ring1'].map((p) => button(t('platz.' + p), () => {
+    const g = fertigen(h, p); if (g) { log('fertigen', { platz: g.platz, selten: g.seltenheit }); ctx.sel = { inv: h.inventar.length - 1 }; } rerender();
+  }, { disabled: h.material < k }))));
+  ausruestungBlock(box, h, true);
+}
+
+const SELTEN_FARBE = { gewoehnlich: '#8a8aa0', verstaerkt: '#4fb0a8', rissgezeichnet: '#c070f0' };
+function ausruestungBlock(box, h, schmiedeAn) {
+  box.append(el('p', 'label', t('ui.ausruestung')));
+  const slots = el('div', 'slots');
+  for (const p of PLAETZE) {
+    const g = h.ausruestung[p], s = ctx.sel;
+    const b = el('button', 'slot' + (g ? ' full' : '') + (s && s.platz === p ? ' sel' : ''));
+    b.style.setProperty('--col', g ? SELTEN_FARBE[g.seltenheit] : '#3a3448');
+    b.append(el('small', null, t('platz.' + p)), el('span', null, g ? itemName(g, h) : t('ui.leer')));
+    b.addEventListener('click', () => { ctx.sel = g ? { platz: p } : null; rerender(); });
+    slots.append(b);
+  }
+  box.append(slots);
+  box.append(el('p', 'label', `${t('ui.inventar')} (${h.inventar.length})`));
+  const inv = el('div', 'slots');
+  h.inventar.forEach((g, i) => {
+    const b = el('button', 'slot full' + (ctx.sel && ctx.sel.inv === i ? ' sel' : ''));
+    b.style.setProperty('--col', SELTEN_FARBE[g.seltenheit]);
+    b.append(el('small', null, t('platz.' + g.platz)), el('span', null, itemName(g, h)));
+    b.addEventListener('click', () => { ctx.sel = { inv: i }; rerender(); });
+    inv.append(b);
+  });
+  if (!h.inventar.length) inv.append(el('p', 'hint', t('ui.inventar_leer')));
+  box.append(inv);
+  const s = ctx.sel;
+  const g = s?.platz ? h.ausruestung[s.platz] : s?.inv != null ? h.inventar[s.inv] : null;
+  if (!g) return;
+  box.append(el('p', 'info', itemInfo(g)));
+  const acts = [];
+  if (s.platz) acts.push(button(t('ui.ablegen_g'), () => { anlegen(h, s.platz, null); ctx.sel = null; rerender(); }));
+  else {
+    const ziel = PLAETZE.find((p) => passt(g, p) && !h.ausruestung[p]) || PLAETZE.find((p) => passt(g, p));
+    const alt = h.ausruestung[ziel];
+    acts.push(button(t('ui.anlegen') + (alt ? ` (${t('ui.statt')} ${itemName(alt, h)})` : ''), () => { anlegen(h, ziel, s.inv); ctx.sel = { platz: ziel }; rerender(); }));
+  }
+  if (schmiedeAn) {
+    const vk = verbessernKosten(g);
+    acts.push(button(`${t('ui.verbessern')} (${vk} ${t('ui.material')})`, () => { verbessern(h, g); rerender(); }, { disabled: g.stufe >= MAX_STUFE || h.material < vk }));
+    if (s.inv != null) acts.push(button(`${t('ui.zerlegen')} (+${zerlegenWert(g)} ${t('ui.material')})`, () => { zerlegen(h, s.inv); ctx.sel = null; rerender(); }));
+  }
+  box.append(row(...acts));
+}
+
+// ---------- Charakter ----------
+function charakter(box, h) {
+  const tabs = ['werte', 'talente', 'ausruestung'];
+  ctx.tab ||= 'werte';
+  const frei = punkte(h) - h.talente.length;
+  box.append(el('p', 'stock', `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}${h.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}`));
+  box.append(row(...tabs.map((x) => button(t('tab.' + x) + (x === 'talente' && frei > 0 ? ` (${frei})` : ''), () => { ctx.tab = x; ctx.sel = null; rerender(); }, { cls: ctx.tab === x ? 'on' : null }))));
+  if (ctx.tab === 'werte') {
+    const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
+    const lines = [
+      [t('ui.xp'), `${h.xp} / ${xpNext}`],
+      [t('wert.leben'), `${h.hp} / ${w.hpMax}`], [t('wert.seele'), `${h.soul} / ${w.seeleMax}`],
+      [t('wert.waffe'), `${Math.round(w.waffeSchaden)} · ${(30 / w.waffeAbklingen).toFixed(1)} ${t('ui.proSekunde')}`],
+      [t('wert.tempo'), `${Math.round((w.tempo - 1) * 100)} %`], [t('wert.ruestung'), `${Math.round(w.ruestung)} %`],
+      [t('wert.kristallkraft'), `${Math.round(w.kristallkraft)} %`], [t('wert.fokus'), `−${Math.round(w.fokus)} %`],
+      [t('wert.ladung'), `${Math.round(w.ladung)}`], [t('wert.seelenschutz'), `${Math.round(w.seelenschutz)} %`],
+      [t('wert.regeneration'), `${Math.round(w.regeneration)}`], [t('wert.bannfenster'), `${w.bannfenster.toFixed(1)} s`],
+      [t('wert.jaeger'), `${Math.round(w.jaeger)} %`], [t('ui.roh'), `${h.roh}`], [t('ui.material'), `${h.material}`],
+      [t('ui.tiefste'), `${h.tiefste || 0}`], [t('ui.anker'), `${h.seelenanker}`],
+    ];
+    const tb = el('div', 'werte');
+    for (const [k, v] of lines) tb.append(el('span', null, k), el('b', null, v));
+    box.append(tb);
+    resonanzBlock(box, h);
+  } else if (ctx.tab === 'talente') {
+    box.append(el('p', 'hint', t('ui.talente_info').replace('{n}', Math.max(0, frei)) + (ruhend(h) ? ' ' + t('ui.talente_ruhen').replace('{n}', ruhend(h)) : '')));
+    for (const pfad of h.pfade) {
+      const n = fortschritt(h, pfad), steps = PFADE[pfad];
+      box.append(el('p', 'label', `${t('pfad.' + pfad)} · ${n}/${steps.length}`));
+      const bar = el('div', 'pfad');
+      steps.forEach((opts, i) => {
+        const got = h.talente.find((x) => x.pfad === pfad && x.stufe === i);
+        const d = el('span', 'stufe' + (got ? ' an' : '') + (opts.length > 1 ? ' gabel' : ''), String(i + 1));
+        d.title = opts.map((o) => fmtWerte(o)).join(' | ');
+        bar.append(d);
+      });
+      box.append(bar);
+      if (n < steps.length) {
+        const opts = steps[n];
+        box.append(row(...opts.map((o, wahl) => button(`${opts.length > 1 ? t('ui.wahl') + ' ' + (wahl + 1) + ': ' : ''}${fmtWerte(o)}`, () => { lernen(h, pfad, wahl); log('talent', { pfad, stufe: n, wahl }); rerender(); }, { disabled: !kannLernen(h, pfad) }))));
+      }
+    }
+  } else ausruestungBlock(box, h, false);
+}
+
+// ---------- Herberge ----------
+function herberge(box, h) {
+  const list = ctx.chars;
+  if (!list) { ctx.api.characters().then((l) => { if (ctx && ctx.name === 'herberge') { ctx.chars = l; rerender(); } }); box.append(el('p', 'hint', '…')); return; }
+  box.append(el('p', 'label', t('ui.charaktere')));
+  const lebend = list.filter((c) => !c.tot);
+  for (const c of lebend) {
+    const me = c.id === h.id;
+    box.append(row(el('span', 'char', `${c.name} · ${t('klasse.' + (c.klasse || 'klingenwacht'))} · ${t('ui.level')} ${c.level}${c.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}`),
+      me ? el('em', null, t('ui.aktiv_char')) : button(t('ui.spielen'), async () => { await ctx.api.switchHero(c.id); ctx.chars = null; rerender(); })));
+  }
+  box.append(row(button(t('ui.neuer_char'), () => { ctx.api.persist(); openService('neu', ctx.game, ctx.api); }, { disabled: lebend.length >= MAX_CHARAKTERE })));
+  // Truhe des Modus
+  const tr = ctx.game.world.truhe[h.modus];
+  box.append(el('p', 'label', `${t('ui.truhe')} (${t('modus.' + h.modus)})`));
+  const tbox = el('div', 'slots');
+  tr.kristalle.forEach((a, i) => tbox.append(button(`${crystalLabel(a)} ↑`, () => { h.kasten.push(...tr.kristalle.splice(i, 1)); rerender(); }, { cls: 'slot full' })));
+  tr.items.forEach((g, i) => tbox.append(button(`${itemName(g, h)} ↑`, () => { h.inventar.push(...tr.items.splice(i, 1)); rerender(); }, { cls: 'slot full' })));
+  if (!tr.kristalle.length && !tr.items.length) tbox.append(el('p', 'hint', t('ui.truhe_leer')));
+  box.append(tbox);
+  const ein = el('div', 'slots');
+  h.kasten.forEach((a, i) => ein.append(button(`${crystalLabel(a)} ↓`, () => { tr.kristalle.push(...h.kasten.splice(i, 1)); rerender(); }, { cls: 'slot' })));
+  h.inventar.forEach((g, i) => ein.append(button(`${itemName(g, h)} ↓`, () => { tr.items.push(...h.inventar.splice(i, 1)); rerender(); }, { cls: 'slot' })));
+  if (ein.children.length) { box.append(el('p', 'hint', t('ui.truhe_hilfe'))); box.append(ein); }
+  // Gedenktafel
+  const g = ctx.game.world.gedenktafel;
+  box.append(el('p', 'label', t('ui.gedenktafel')));
+  if (!g.length) box.append(el('p', 'hint', t('ui.gedenktafel_leer')));
+  for (const m of g.slice(-8).reverse()) box.append(el('p', 'info', `${m.name} · ${t('klasse.' + (m.klasse || 'klingenwacht'))} · ${t('ui.level')} ${m.level} · ${t('ui.tiefste')} ${m.tiefste || 0} · ${m.datum}${m.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}`));
+}
+
+// ---------- Charakter anlegen ----------
+function neu(box) {
+  const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: 0, seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
+  f.pfade ||= wuerfelPfade(f.klasse, f.seed);
+  if (ctx.opts.pflicht) box.append(el('p', 'hint', t(ctx.opts.grund || 'ui.neu_start')));
+  box.append(el('p', 'label', t('ui.name')));
+  const inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = f.name; inp.autocomplete = 'off'; inp.id = 'neu-name';
+  const err = el('p', 'hint');
+  box.append(inp, err);
+  box.append(el('p', 'label', t('ui.klasse')));
+  box.append(row(...KLASSEN.map((k) => button(t('klasse.' + k), () => { f.klasse = k; f.pfade = wuerfelPfade(k, f.seed); rerender(); }, { cls: f.klasse === k ? 'on' : null }))));
+  box.append(el('p', 'hint', t('klasse.' + f.klasse + '_text')));
+  box.append(el('p', 'label', t('ui.modus')));
+  box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { cls: f.modus === m ? 'on' : null }))));
+  box.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
+  box.append(el('p', 'label', t('ui.aussehen')));
+  const looks = el('div', 'row');
+  HELD_FARBEN.forEach((c, i) => {
+    const b = button('', () => { f.aussehen = i; rerender(); }, { cls: 'farbe' + (f.aussehen === i ? ' on' : '') });
+    b.style.background = `linear-gradient(90deg, ${c.hair} 0 33%, ${c.body} 33% 66%, ${c.cape} 66%)`;
+    b.setAttribute('aria-label', `${t('ui.aussehen')} ${i + 1}`);
+    looks.append(b);
+  });
+  box.append(looks);
+  box.append(el('p', 'label', t('ui.pfade')));
+  box.append(el('p', 'info', f.pfade.map((p) => t('pfad.' + p)).join(' · ')));
+  box.append(row(button(t('ui.neu_wuerfeln'), () => { f.gewuerfelt = true; f.seed = (f.seed * 48271 + 11) >>> 0; f.pfade = wuerfelPfade(f.klasse, f.seed); rerender(); }, { disabled: f.gewuerfelt })));
+  const ok = button(t('ui.anlegen_char'), async () => {
+    if (pruefeName(f.name) || ctx.busy) return;
+    const my = ctx; my.busy = true; ok.disabled = true;
+    await my.api.createHero({ ...f, name: f.name.trim() });
+    if (ctx !== my) return;
+    const fin = my.opts.danach; my.form = null; closeService(); fin?.();
+  }, { cls: 'primary', disabled: !!pruefeName(f.name) });
+  inp.addEventListener('input', () => { f.name = inp.value; const e = pruefeName(f.name); err.textContent = e && f.name ? t('name.' + e) : ''; ok.disabled = !!e; });
+  box.append(row(ok));
+}
+
+// ---------- Archiv: Bestiarium ----------
+export const KATEGORIEN = { form: Object.keys(W.formen), element: Object.keys(W.elemente), eigenschaft: W.eigenschaften, huelle: Object.keys(W.huellen) };
+export function bestiarAnteil(b) {
+  let n = 0, all = 0;
+  for (const [k, keys] of Object.entries(KATEGORIEN)) for (const x of keys) { all++; if (b[k]?.[x]?.besiegt) n++; }
+  return Math.round(100 * n / all);
+}
+function archiv(box) {
+  const b = ctx.game.world.bestiar;
+  box.append(el('p', 'stock', `${t('ui.bestiarium')}: ${bestiarAnteil(b)} %`));
+  const name = { form: (x) => t('form.' + x), element: (x) => t('el.' + x), eigenschaft: (x) => t('eig.' + x), huelle: (x) => t('huelle.' + x) };
+  for (const [k, keys] of Object.entries(KATEGORIEN)) {
+    box.append(el('p', 'label', t('kat.' + k)));
+    const g = el('div', 'karten');
+    for (const x of keys) {
+      const e = b[k]?.[x], c = el('div', 'karte' + (e?.besiegt ? '' : ' leer'));
+      c.append(el('b', null, e?.besiegt ? name[k](x) : '???'), el('small', null, e?.besiegt ? `${e.besiegt} ${t('ui.besiegt')}${e.gebannt ? ` · ${e.gebannt} ${t('ui.gebannt')}` : ''}` : '–'));
+      g.append(c);
+    }
+    box.append(g);
+  }
+  box.append(el('p', 'hint', t('ui.bestiarium_hilfe')));
 }
 
 export function initServices() {

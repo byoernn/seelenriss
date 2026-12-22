@@ -1,0 +1,22 @@
+{
+ "_hinweis": "Ausrüstung. Werte gelten für Gegenstandslevel 1 und wachsen um 8 % je Level. Verbessern: +10 % je Stufe, höchstens 5.",
+ "plaetze": ["waffe", "kopf", "koerper", "haende", "fuesse", "amulett", "ring1", "ring2"],
+ "basis": {
+  "waffe": [{ "wert": "waffe", "v": 6 }, { "wert": "kraft", "v": 4 }, { "wert": "angriffstempo", "v": 4 }],
+  "kopf": [{ "wert": "leben", "v": 10 }, { "wert": "ruestung", "v": 2 }, { "wert": "seele", "v": 3 }],
+  "koerper": [{ "wert": "leben", "v": 18 }, { "wert": "ruestung", "v": 3 }, { "wert": "regeneration", "v": 1 }],
+  "haende": [{ "wert": "angriffstempo", "v": 3 }, { "wert": "kraft", "v": 3 }, { "wert": "kristallkraft", "v": 3 }],
+  "fuesse": [{ "wert": "tempo", "v": 3 }, { "wert": "ausweichen", "v": 5 }, { "wert": "leben", "v": 8 }],
+  "amulett": [{ "wert": "seele", "v": 5 }, { "wert": "kristallkraft", "v": 4 }, { "wert": "fokus", "v": 3 }],
+  "ring": [{ "wert": "el_glut", "v": 5 }, { "wert": "el_frost", "v": 5 }, { "wert": "el_funke", "v": 5 }, { "wert": "el_moder", "v": 5 }, { "wert": "fokus", "v": 3 }, { "wert": "regeneration", "v": 1 }]
+ },
+ "rissgezeichnet": [
+  { "id": "ladung", "wert": "ladung", "v": 3 },
+  { "id": "bannhand", "wert": "banntempo", "v": 30 },
+  { "id": "seelenwehr", "wert": "seelenschutz", "v": 30 },
+  { "id": "jagdfieber", "wert": "jaeger", "v": 25 },
+  { "id": "kristallherz", "wert": "kristallkraft", "v": 15 }
+ ],
+ "schmiede": { "fertigen": 4, "fertigenProLevel": 0.5, "verbessern": 3, "maxStufe": 5 },
+ "beute": { "chance": 0.07, "selten": 0.25, "boss": 1 }
+}

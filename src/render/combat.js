@@ -114,6 +114,7 @@ export function heroDrawer(run, frames) {
         for (let r = 9; r <= 20; r += 1) x.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r * 0.8), 1, 1);
       }
     }
+    if (p.shot > 0) { x.fillStyle = '#fffbd0'; x.globalAlpha = p.shot / 6; x.fillRect(Math.round(p.x - cam.x + p.face.x * 9) - 1, Math.round(p.y - 10 - cam.y + p.face.y * 6) - 1, 3, 3); x.globalAlpha = 1; }
     if (p.shield > 0) {
       x.globalAlpha = 0.5 + 0.2 * Math.sin(t * 8); x.fillStyle = '#c8e8f0';
       for (let a = 0; a < Math.PI * 2; a += 0.15) x.fillRect(Math.round(p.x - cam.x + Math.cos(a) * 12), Math.round(p.y - 9 - cam.y + Math.sin(a) * 13), 1, 1);
@@ -136,6 +137,7 @@ export function topFx(run, t) {
   return (x, cam) => {
     for (const s of run.shots) {
       const P = EL(s.el), sx = Math.round(s.x - cam.x), sy = Math.round(s.y - cam.y);
+      if (s.bolzen) { const l = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / l, dy = s.vy / l; for (let i = 0; i < 6; i++) { x.fillStyle = i < 2 ? '#e8fff8' : '#8a6a4a'; x.fillRect(Math.round(sx - dx * i), Math.round(sy - dy * i), 1, 1); } continue; }
       if (s.art === 'welle') { x.fillStyle = P[2]; x.fillRect(sx - 5, sy + 1, 10, 3); x.fillStyle = P[4]; x.fillRect(sx - 3, sy, 6, 2); continue; }
       x.fillStyle = s.seite === 'gegner' && s.soul ? '#c070f0' : P[3]; x.fillRect(sx - 2, sy - 2, 4, 4);
       x.fillStyle = P[4]; x.fillRect(sx - 1, sy - 1, 2, 2);
