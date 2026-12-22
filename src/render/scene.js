@@ -3,6 +3,7 @@ import { renderGround } from '../art/terrain.js';
 import { spriteFor } from '../art/props.js';
 import { charFrames } from '../art/chars.js';
 import { canvas, hash } from '../art/noise.js';
+import { nebelFuer, drawNebel, nebelDichte } from './nebel.js';
 
 const LIGHT = {
   nachmittag: { tint: 'rgba(255,196,140,0.16)', edge: 'rgb(150,140,178)', lamps: 0.35 },
@@ -95,9 +96,13 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
     const ph = (t * 0.25 + k / 6) % 1, sx = s.x + Math.round(Math.sin(ph * 5 + k) * 3 + ph * 8) - cam.x, sy = s.y - Math.round(ph * 30) - cam.y;
     x.fillStyle = `rgba(225,225,235,${0.45 * (1 - ph)})`; x.fillRect(sx, sy, 3 + Math.round(ph * 5), 2 + Math.round(ph * 3));
   }
+  // Seelennebel (Kapitel 2): über den Bäumen, unter der Lichtstimmung
+  const nebel = opt.nebel > 0 && sc.map.nebel ? (sc.nebel ||= nebelFuer(sc.map.nebel)) : null;
+  if (nebel) drawNebel(x, nebel, cam, t, W, H, opt.nebel, player);
   // Lichtstimmung
   const L = sc.light;
   x.globalCompositeOperation = 'soft-light'; x.fillStyle = L.tint; x.fillRect(0, 0, W, H);
+  if (nebel) { x.globalAlpha = opt.nebel * nebelDichte(nebel, cam, W) * 0.7; x.fillStyle = '#5a3a9a'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
   x.globalCompositeOperation = 'multiply';
   if (!sc.vig || sc.vig.width !== W || sc.vig.height !== H) {
     sc.vig = canvas(W, H); const v = sc.vig.getContext('2d');

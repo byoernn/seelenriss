@@ -11,7 +11,7 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 ## Neustart: offene Fragen (22.12.2026)
 
 - [ ] Neues Design abnehmen: spiel.md (Kapitel 1, 2, 4, 10, 11, 14) und architektur.md (Kapitel 8.2 und 9).
-- [x] Umland (Antwort vom 22.12.2026): Zu Beginn Wildtiere jagen und Kräuter sammeln. Der Hollerwald wird in Kapitel 2 durch Miasma aus Seelenkraft zum Waldriss. Danach kämpft man nur im Riss.
+- [x] Umland (Antwort vom 22.12.2026): Zu Beginn Wildtiere jagen und Kräuter sammeln. Der Hollerwald wird in Kapitel 2 durch Seelennebel zum Waldriss. Danach kämpft man nur im Riss.
 - [ ] Auflösung: **Vorschlag:** Grafik in 480 × 270, Ausgabe in voller Geräte-Auflösung (Handy 1080p: 4-fach).
 - [x] Röhren-Effekt (Antwort vom 22.12.2026): weiche Kanten und Leuchten wie Composite, keine Streifen. **Vorschlag:** Standard „leicht“.
 - [ ] Größe: **Vorschlag:** Hollerfurt 2 × 2 Bildschirme mit 9 Orten (spiel.md, Stadtplan), Umland 3 × 3 Bildschirme.
@@ -45,9 +45,12 @@ Teil 2 (Antwort des Inhabers vom 22.12.2026: Variante B, dazu Seelenkraft als Qu
 - Heller und Seelensplitter mit den Werten aus spiel.md, Kapitel 3. Alte Spielstände: XP wird zur vorhandenen Seelenkraft.
 - 39 Tests.
 
+Teil 3 (Antwort des Inhabers vom 22.12.2026: Startwerte der Währung passen, Nebel heißt Seelennebel):
+- Seelennebel in den Hollerfeldern ab Kapitel 2: violette und türkise Schwaden aus Pixeln, dicht im Hollerwald, dünner bis zum Bach, am dichtesten am Waldriss. Funken aus Seelenkraft steigen am Riss auf. Um die Spielfigur wird der Nebel dünner. Beim ersten Anblick erscheint ein Hinweis.
+- Vor dem Waldriss steht kein Baum mehr. Vorher verdeckte eine Baumkrone den Riss.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
-- Miasma im Hollerwald als sichtbarer Nebel ab Kapitel 2.
 - Feste Pixel-Fenster statt HTML-Fenster für die Dienste (Vorschlag aus M3).
 - Aussehen später im Spiel ändern (zum Beispiel beim Barbier). Turban als 2. Kopfbedeckung. Vorschlag des Agenten, niedrige Priorität.
 
@@ -72,7 +75,7 @@ Antwort des Inhabers (22.12.2026): Variante B umsetzen. Seelenkraft kann man zus
 Von Claude festgelegt (Startwerte, änderbar): Währung pro Charakter. Splitter gehen beim Zusammenbruch nicht verloren, weil die Gilde sie sofort zahlt. Der Seelenspiegel bleibt einmalig.
 
 Offene Fragen an den Inhaber:
-1. Passen die Startwerte (Binden 20 · Level Seelenkraft je Splitter, 2 Splitter je neue Ebene, 15 je Boss)?
+1. Startwerte der Währung: passen (Antwort des Inhabers vom 22.12.2026).
 2. Wildtiere: später (Antwort des Inhabers vom 22.12.2026).
 3. Soll es einen Laden für Heller geben (zum Beispiel Ausrüstung beim Händler), oder reichen Heiltränke zum Start?
 

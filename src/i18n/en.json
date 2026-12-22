@@ -540,5 +540,6 @@
  "ui.trank_kaufen": "Buy healing potion ({n} pennies)",
  "ui.kraut_verkaufen": "Sell 1 elderherb (+{n} pennies)",
  "hint.boss_splitter": "The guild pays {n} soul shards for the boss.",
- "hint.seele_gering": "Careful! Your soul power is low. A soul tear would be your end."
+ "hint.seele_gering": "Careful! Your soul power is low. A soul tear would be your end.",
+ "hint.seelennebel": "Violet mist lies over the Hollerwald. It is made of soul power: soul mist."
 }

@@ -68,6 +68,7 @@ export function addGeometry(map, o) {
     case 'teppich': o.sortY = -1; o.floor = true; break;
     case 'rand': map.doors.push({ ...box(o.x, o.y, o.breite, o.hoehe), ziel: o.ziel, dir: o.seite, zx: o.zx, zy: o.zy }); o.sortY = -1; o.hidden = true; break;
     case 'pilze': o.sortY = o.y; break;
+    case 'nebel': map.nebel = { x0: o.x, y0: o.y, x1: o.x + o.breite, y1: o.y + o.hoehe, quelle: { x: o.qx, y: o.qy } }; o.sortY = -1; o.hidden = true; break;
     case 'feld': s.push(box(o.x, o.y - 3, o.breite, 3)); o.sortY = o.y; break;
     case 'kraut': o.sortY = o.y; map.herbs ||= []; map.herbs.push(o); break;
     case 'revier': o.sortY = -1; o.hidden = true; map.reviere ||= []; map.reviere.push(o); break;

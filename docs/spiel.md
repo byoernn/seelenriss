@@ -101,10 +101,10 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 | --- | --- |
 | Hollerfurt (Anfängerstadt) | Kompakte, begehbare Stadt mit Mauer, etwa 2 × 2 Bildschirme (60 × 34 Kacheln). Von Tor zu Tor läuft man etwa 15 Sekunden. Orte: siehe „Stadtplan“. |
 | Hollerfelder (Umland) | Begehbares Umland vor dem Stadttor, etwa 3 × 3 Bildschirme: Felder, ein Bach mit Brücke, ein Gehöft, Wege und der Hollerwald. Zu Beginn ist die Person noch ein normaler Mensch: Sie jagt Wildtiere und sammelt Kräuter. Wildtiere geben Leder und Fleisch, Kräuter werden zu Heiltränken. |
-| Hollerwald | Zu Beginn ein echter Wald mit Wildtieren und Kräutern. In Kapitel 2 sammelt sich dort Seelenkraft wie ein Nebel (Miasma). Der Wald wird Schritt für Schritt zum Waldriss. Die Wildtiere fliehen, danach kämpft man nur noch im Riss. |
+| Hollerwald | Zu Beginn ein echter Wald mit Wildtieren und Kräutern. In Kapitel 2 sammelt sich dort Seelenkraft als Seelennebel. Der Wald wird Schritt für Schritt zum Waldriss. Die Wildtiere fliehen, danach kämpft man nur noch im Riss. |
 | Tutorial-Riss | Bricht im Prolog auf dem Marktplatz auf. Eine kurze Ebene mit festen Wesen. Lehrt Laufen, Waffe, Ausweichen, Kristall und das erste Bannen. |
 | Gildenriss | Verwalteter Riss unter der Stadt, der Standard-Dungeon. Der Eingang liegt im Keller des Gildenhauses. Keller, Gewölbe und Kanalisation mit Gängen, Türen und Kammern. Klassische Wesen: Schleim-, Ratten- und Knochengeister. |
-| Waldriss | Der Hollerwald, nachdem das Miasma ihn zum Riss gemacht hat. Der Eingang liegt dort, wo vorher der Waldweg begann. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
+| Waldriss | Der Hollerwald, nachdem der Seelennebel ihn zum Riss gemacht hat. Der Eingang liegt dort, wo vorher der Waldweg begann. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
 
 ### Stadtplan Hollerfurt
 

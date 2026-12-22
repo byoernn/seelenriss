@@ -71,7 +71,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
 | Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
 | Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
-| Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
+| Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation, Seelennebel), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
 | Eingabe | `src/input/` | Touch-Stick, Tastatur → Richtung und Aktion | – |
 | Inhalte | `src/content/` | Karten im Format von Tiled, Bausteine der Wesen und Startwerte (`wesen.json`) | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
@@ -270,6 +270,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Seelenreißen | Seelenleiste auf 0: Der Riss reißt an der Seele |
 | Seelenanker | Seltener Gegenstand, fängt ein Seelenreißen im normalen Modus ab |
 | Seelenspiegel | Gegenstand von Ysolde. Setzt einmal alle Talente zurück, erst nach dem ersten besiegten Riss-Boss. |
+| Seelennebel | Sichtbarer Nebel aus Seelenkraft im Hollerwald ab Kapitel 2. Er macht den Wald zum Waldriss. |
 | Hollerkraut | Kraut am Wegrand der Hollerfelder. Wächst nach 5 Minuten nach. |
 | Heiltrank | Trank aus 3 Hollerkraut. Heilt im Riss 40 % des Lebens. |
 | Lauern | Verhalten im Waldriss: Das Wesen sieht aus wie ein Busch, bis man nah herankommt. |
@@ -416,6 +417,7 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Lichtung | clearing |
 | Rudel | pack |
 | Seelenspiegel | soul mirror |
+| Seelennebel | soul mist |
 | Hollerkraut | elderherb |
 | Heiltrank | healing potion |
 | Lauern | lurk |

@@ -211,6 +211,8 @@ interior('archiv', 16, 11, [
   o.push({ type: 'schild', x: 60 * 16, y: 22 * 16 + 4, text: 'schild_wald' });
   // Waldriss-Eingang: dort, wo der Waldweg beginnt. Er erscheint erst in Kapitel 2.
   o.push({ type: 'riss', name: 'waldriss', x: 64 * 16, y: (weg(64) + 1) * 16, kapitel: 2 });
+  // Seelennebel ab Kapitel 2: dicht im Hollerwald, dünner bis zum Bach. qx, qy: Quelle (der Waldriss).
+  o.push({ type: 'nebel', x: 44 * 16, y: 0, breite: 46 * 16, hoehe: 50 * 16, qx: 64 * 16, qy: (weg(64) + 1) * 16 - 12 });
   o.push({ type: 'rand', x: 0, y: 23 * 16, breite: 14, hoehe: 48, seite: 'west', ziel: 'hollerfurt', zx: 59 * 16 - 4, zy: 16 * 16 + 4 });
   // Kräuter-Stellen und Wildtier-Reviere
   for (const [x, y] of [[12, 30], [44, 10], [50, 34], [70, 14], [74, 32], [80, 22], [66, 40], [8, 44]]) o.push({ type: 'kraut', x: x * 16, y: y * 16 });
@@ -235,7 +237,9 @@ interior('archiv', 16, 11, [
     const wald = tx > 58 ? Math.min(1, (tx - 58) / 6) : 0;
     const p = rand < 2.5 ? 0.85 : Math.max(wald * 0.55, 0.04);
     const r = rnd();
-    if (r < p && !busy(px, py, wald > 0.5 ? 10 : 14)) o.push({ type: 'baum', x: px, y: py, groesse: rnd() < (wald > 0.5 ? 0.45 : 0.25) ? 2 : 1 });
+    // Vor dem Waldriss bleibt Platz frei, damit keine Baumkrone ihn verdeckt.
+    const vorRiss = Math.abs(px - 64 * 16) < 40 && py > (weg(64) - 1) * 16 && py < (weg(64) + 5) * 16;
+    if (r < p && !vorRiss && !busy(px, py, wald > 0.5 ? 10 : 14)) o.push({ type: 'baum', x: px, y: py, groesse: rnd() < (wald > 0.5 ? 0.45 : 0.25) ? 2 : 1 });
     else if (r < p + 0.04 && !busy(px, py, 10)) o.push({ type: rnd() < 0.65 ? 'busch' : 'stein', x: px, y: py });
   }
   const map = tiled('hollerfelder', W, H, g, o, { name: 'hollerfelder', start: '40,392', licht: 'nachmittag' });

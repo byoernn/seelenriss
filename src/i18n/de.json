@@ -540,5 +540,6 @@
  "ui.trank_kaufen": "Heiltrank kaufen ({n} Heller)",
  "ui.kraut_verkaufen": "1 Hollerkraut verkaufen (+{n} Heller)",
  "hint.boss_splitter": "Die Gilde zahlt {n} Seelensplitter für den Boss.",
- "hint.seele_gering": "Vorsicht! Deine Seelenkraft ist gering. Ein Seelenreißen wäre dein Ende."
+ "hint.seele_gering": "Vorsicht! Deine Seelenkraft ist gering. Ein Seelenreißen wäre dein Ende.",
+ "hint.seelennebel": "Violetter Nebel liegt über dem Hollerwald. Er ist aus Seelenkraft: Seelennebel."
 }

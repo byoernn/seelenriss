@@ -365,6 +365,7 @@ function kraeuterZeigen(map) {
   (map.herbs || []).forEach((o, i) => { o.hidden = now - (k[map.name + i] || 0) < NACHWACHSEN; });
   for (const r of map.rifts) if (r.obj.kapitel) r.obj.hidden = !game.flags['kapitel' + r.obj.kapitel];
   for (const o of map.objects) if (o.flag) o.hidden = !game.flags[o.flag];
+  if (map.nebel && game.flags.kapitel2 && !game.flags.nebelGesehen && game.map === map.name) { game.flags.nebelGesehen = true; game.hint = { key: 'hint.seelennebel', t: 7 }; log('kapitel', { n: 2, stand: 'seelennebel' }); }
 }
 function sammeln(map) {
   if (!map.zeit || Date.now() - map.zeit > 2000) { map.zeit = Date.now(); kraeuterZeigen(map); }
@@ -538,7 +539,7 @@ function draw() {
   } else {
     let sp = player;
     if (game.shake) sp = { ...player, x: player.x + Math.sin(game.time * 60) * 3 * game.shake };
-    game.cam = drawScene(lx, getScene(game.map), player, game.time, LW, LH, { debug: settings.debug, camFor: sp });
+    game.cam = drawScene(lx, getScene(game.map), player, game.time, LW, LH, { debug: settings.debug, camFor: sp, nebel: game.flags.kapitel2 ? 1 : 0 });
   }
   drawUi();
   if (game.fade) { lx.fillStyle = `rgba(0,0,0,${1 - Math.abs(game.fade.t - 0.25) / 0.25})`; lx.fillRect(0, 0, LW, LH); }
