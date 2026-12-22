@@ -20,6 +20,14 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
+## Diagnosemodus (22.12.2026, Wunsch des Inhabers)
+
+- Schalter in den Einstellungen: „Diagnosemodus“. Aus als Standard. Mit `#diagnose` in der Adresse ist er beim Start an.
+- Das Protokoll hat bis zu 4000 Einträge als Textzeilen (JSON) in `localStorage` (`seelenriss.diagnose`). Es bleibt auf dem Gerät.
+- Inhalt: Gerät und Bildgröße beim Start, Fehler mit Stapel, alle 10 s Bilder pro Sekunde und Zeichenzeit, Kartenwechsel, Gespräche, Auswahl, Dienste, Riss betreten und verlassen mit Wesen und Statistik (Schläge, Treffer, Ausweichen, Kristalle, Schaden, Bannen), Kampf-Ereignisse.
+- „Kopieren“ und „Herunterladen“ geben das Protokoll heraus. Das Spiel sendet nichts von selbst. Das passt zum Grundsatz „kein Tracking“.
+- Ausnahme Testfassung als Artifact: Dort ist der Modus an, und das Protokoll geht zusätzlich in die Datenbank des Artifacts (Sammlung `diagnose`). Claude liest es nach dem Testspiel.
+
 ## M3 Teil 1: Stand vom 22.12.2026
 
 Gebaut:

@@ -192,5 +192,13 @@
  "ui.tiefer": "Deeper: level {n}",
  "ui.anker": "Rift anchor: return",
  "ui.wipe": "Delete save",
- "ui.wipe_frage": "Really delete all characters and progress?"
+ "ui.wipe_frage": "Really delete all characters and progress?",
+ "ui.diag": "Diagnostic mode (log for test play)",
+ "ui.diag_info": "{n} entries on this device.",
+ "ui.diag_claude": "The test build also passes them on to Claude.",
+ "ui.diag_copy": "Copy",
+ "ui.diag_save": "Download",
+ "ui.diag_clear": "Clear",
+ "ui.diag_kopiert": "Log copied.",
+ "ui.diag_fehler": "Copy not possible. Use “Download”."
 }

@@ -79,6 +79,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
 | Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel. Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
+| Diagnose | `src/diag/` | Protokoll für Testspiele: Start, Fehler, Leistung, Karten, Risse, Kampf, Dienste. Aus als Standard. | – |
 | Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei) | `game`, `content`, `art` |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
@@ -306,6 +307,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Zielhilfe | Waffe und Kristalle drehen die Figur zum nächsten Wesen |
 | Ankündigung | Rote oder violette Fläche am Boden vor einem starken Angriff |
 | Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch |
+| Diagnosemodus | Einstellung für Testspiele. Das Spiel schreibt dann ein Protokoll auf dem Gerät. |
 | Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |
 | Abstieg | Ein Gang in einen Riss, vom Betreten bis zur Rückkehr |
 | Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |

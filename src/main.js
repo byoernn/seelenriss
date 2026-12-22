@@ -20,6 +20,7 @@ import W from './content/wesen.json' with { type: 'json' };
 import { createRun, step, roomClear, TICK, bannGrade } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
+import { log, setDiag, flushDiag, addSink, diagOn, diagCount, diagText, clearDiag, diagSession } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
@@ -29,9 +30,9 @@ const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', fps: false, debug: location.hash.includes('debug') };
+const settings = { crt: 'leicht', fps: false, debug: location.hash.includes('debug'), diagnose: location.hash.includes('diagnose') };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
-const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, fps: settings.fps })); } catch { /* ohne Speicher */ } };
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, fps: settings.fps, diagnose: settings.diagnose })); } catch { /* ohne Speicher */ } };
 
 // Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
 const view = $('view');
@@ -46,6 +47,29 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 const out = createOutput(view);
+
+// ---------- Diagnose ----------
+// Testfassung als Artifact: Protokoll zusätzlich in die Datenbank des Artifacts, damit Claude es lesen kann.
+if (window.claude?.use) {
+  settings.diagnose = true;
+  window.claude.use('db').then((db) => {
+    if (!db) return;
+    addSink((b) => db.collection('diagnose').add({ ...b, zeit: new Date().toISOString() }));
+    diagState.sink = true;
+  }).catch(() => {});
+}
+const diagState = { sink: false };
+setDiag(settings.diagnose);
+const startInfo = () => log('start', {
+  version: t('ui.version'), ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, low: `${LW}x${LH}`,
+  out: `${view.width}x${view.height}`, gl: out.kind, crt: settings.crt, sprache: lang, touch: 'ontouchstart' in window,
+});
+startInfo();
+addEventListener('error', (e) => log('fehler', { msg: String(e.message), ort: `${e.filename}:${e.lineno}:${e.colno}`, stack: String(e.error?.stack || '').slice(0, 800) }));
+addEventListener('unhandledrejection', (e) => log('fehler', { msg: String(e.reason?.message || e.reason), stack: String(e.reason?.stack || '').slice(0, 800) }));
+addEventListener('resize', () => log('groesse', { w: innerWidth, h: innerHeight }));
+document.addEventListener('visibilitychange', () => { log('sichtbar', { an: !document.hidden }); if (document.hidden) flushDiag(true); });
+const perf = { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 };
 
 // Spielzustand (M2: ohne Speichern, jeder Start beginnt mit dem Prolog)
 const heroFrames = charFrames('held');
@@ -77,6 +101,7 @@ const rissObj = getMap('hollerfurt').objects.find((o) => o.type === 'riss');
 
 // ---------- Gespräche ----------
 function say(key, who = null, then = null) {
+  log('dialog', { key });
   const lines = t(key);
   game.dialog = { lines: Array.isArray(lines) ? lines : [lines], i: 0, who, then };
 }
@@ -109,16 +134,20 @@ restore().then((had) => {
 // ---------- Auswahl ----------
 const choiceEl = $('choice');
 function choose(options) {
+  log('auswahl', { optionen: options.map((o) => o.label) });
   game.choice = options;
   choiceEl.replaceChildren(...options.map((o) => {
     const b = document.createElement('button'); b.textContent = o.label;
-    b.addEventListener('click', () => { game.choice = null; choiceEl.hidden = true; o.fn(); });
+    b.addEventListener('click', () => { log('gewaehlt', { label: o.label }); game.choice = null; choiceEl.hidden = true; o.fn(); });
     return b;
   }));
   choiceEl.hidden = false;
 }
 
 // ---------- Riss ----------
+const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: h.bannkristalle, bann2: h.bannkristalle2 || 0, kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
+const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
+
 function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
@@ -127,6 +156,8 @@ function enterRift(art = null, ebene = 1) {
   game.run = createRun(seed, map, game.hero, spawns, art === 'gilde' ? ebene : 1);
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene;
+  game.stats = runStats();
+  log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
   game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'gilde' ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene } } : null;
 }
 function nextLevel() {
@@ -143,6 +174,8 @@ function askGilde() {
 }
 function leaveRift(how) {
   const run = game.run, h = game.hero;
+  const st = game.stats || runStats();
+  log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, sekunden: Math.round((performance.now() - st.start) / 1000), ticks: run.tick, beute: run.beute.roh, uebrig: run.mobs.filter((m) => m.state !== 'weg').length, stat: { ...st, start: undefined }, held: heroInfo() });
   h.roh += run.beute.roh;
   h.hp = h.hpMax;
   if (game.art === 'gilde') h.tiefste = Math.max(h.tiefste, game.ebene);
@@ -173,13 +206,29 @@ function leaveRift(how) {
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
   }
   say(key, who);
+  log('riss_ende', { text: key, held: heroInfo() });
   persist();
+  flushDiag(true);
 }
 
 // Tutorial-Hinweise nach Ereignissen
 const TUT = { gesehen: 'tut.waffe', anlauf: 'tut.ausweichen', erschoepft: 'tut.bannen', gebannt: 'tut.kristall', zerschlagen: 'tut.zerschlagen' };
 function onEvents(run) {
+  const st = game.stats;
   for (const e of run.events) {
+    if (st) {
+      if (e.type === 'schlag') { st.schlaege++; if (e.treffer) st.treffer++; }
+      else if (e.type === 'ausweichen') st.ausweichen++;
+      else if (e.type === 'kristall') st.kristall[e.art] = (st.kristall[e.art] || 0) + 1;
+      else if (e.type === 'schaden') { st.schaden += e.dmg; st.seele += e.soul || 0; }
+      else if (e.type === 'bann_abbruch') st.bannAbbruch++;
+      else if (e.type === 'erholt') st.erholt++;
+      else if (st[e.type] !== undefined) st[e.type]++;
+    }
+    if (!['schlag', 'ausweichen', 'kristall', 'anlauf', 'bann_start'].includes(e.type)) {
+      const m = e.id != null ? run.mobs[e.id] : null;
+      log('kampf', { e: e.type, tick: e.tick, ...(e.dmg ? { dmg: e.dmg, hp: e.hp, seele: e.soul || 0 } : {}), ...(m ? { wesen: `${m.c.form}/${m.c.element}/S${m.c.stufe}` } : {}), ...(e.level ? { level: e.level } : {}) });
+    }
     if (!game.flags.tutorial && TUT[e.type] && !game.seen.has(e.type)) {
       game.seen.add(e.type);
       game.hint = { key: TUT[e.type], t: 6 };
@@ -220,6 +269,7 @@ function updateWorld(dt) {
       else if (game.fade.then) game.fade.then();
       else {
         game.map = game.fade.to;
+        log('karte', { karte: game.map });
         const m = getMap(game.map);
         const pos = game.fade.pos || doorExit(m, from);
         player.x = pos.x; player.y = pos.y; player.dir = game.fade.dir;
@@ -379,10 +429,17 @@ $('btn-close').addEventListener('click', () => { $('settings').hidden = true; })
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
 $('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
+$('opt-diag').addEventListener('change', (e) => { settings.diagnose = e.target.checked; setDiag(settings.diagnose); if (settings.diagnose) startInfo(); saveSettings(); syncSettings(); });
+$('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
+$('btn-diag-save').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diagText()], { type: 'text/plain' })); a.download = `seelenriss-diagnose-${diagSession()}.txt`; a.click(); });
+$('btn-diag-clear').addEventListener('click', () => { clearDiag(); syncSettings(); });
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
-  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug;
+  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = settings.diagnose;
+  $('diag-row').hidden = !settings.diagnose;
+  $('btn-diag-save').hidden = !!window.claude?.use; // im Artifact gibt es keine Downloads
+  $('diag-info').textContent = t('ui.diag_info').replace('{n}', diagCount()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '');
 }
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
 initServices();
@@ -411,13 +468,21 @@ function syncButtons() {
 // ---------- Schleife ----------
 let last = performance.now(), frames = 0, fpsT = 0, fps = 0, drawMs = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = now - last;
+  const dt = Math.min(0.05, raw / 1000); last = now;
   const t0 = performance.now();
   update(dt);
   draw();
   out.draw(low, settings.crt);
   drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
   syncButtons();
+  const fms = performance.now() - t0;
+  perf.frames++; perf.ms += fms; if (dt > 0.05 - 1e-4) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += dt;
+  if (perf.t >= 10) {
+    log('leistung', { fps: Math.round(perf.frames / perf.t), zeichnenMs: +(perf.ms / perf.frames).toFixed(1), langsam: perf.slow, schlimmsteMs: Math.round(perf.worst), modus: game.mode, karte: game.mode === 'riss' ? `${game.art}:${game.ebene}` : game.map, ...(game.mode === 'riss' && game.run ? { wesen: game.run.mobs.filter((m) => m.state !== 'weg').length, hp: game.hero.hp, seele: game.hero.soul } : {}) });
+    Object.assign(perf, { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 });
+  }
+  flushDiag();
   frames++; fpsT += dt;
   if (fpsT >= 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; $('fps').textContent = settings.fps ? `${fps} fps · ${out.kind} · ${LW}×${LH} → ${view.width}×${view.height}` : ''; }
   requestAnimationFrame(frame);
@@ -428,7 +493,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+window.__sr = { diagText, game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

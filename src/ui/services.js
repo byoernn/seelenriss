@@ -1,6 +1,7 @@
 // Dienste in der Stadt als Fenster über dem Bild. M3: Kristallschleiferei.
 import W from '../content/wesen.json' with { type: 'json' };
 import { ELEMENT_FARBE } from '../art/creatures.js';
+import { log } from '../diag/log.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -10,11 +11,14 @@ let ctx = null;
 export function openService(name, game, api) {
   ctx = { name, game, api, sel: null };
   game.service = name;
+  log('dienst', { name, roh: game.hero.roh });
   $('service').hidden = false;
   render();
 }
 export function closeService() {
   if (!ctx) return;
+  const h = ctx.game.hero;
+  log('dienst_zu', { roh: h.roh, bann: h.bannkristalle, kristalle: h.crystals.map((c) => c && c.art), fass: h.fassungen.map((c) => c && c.art), kasten: h.kasten.length });
   ctx.game.service = null; ctx.api.persist(); ctx = null;
   $('service').hidden = true;
 }

@@ -110,6 +110,7 @@ function hurtHero(run, dmg, soul = 0) {
   if (p.shield > 0) { const a = Math.min(p.shield, dmg); p.shield -= a; dmg -= a; }
   if (dmg > 0) {
     h.hp = Math.max(0, h.hp - Math.round(dmg)); p.hurt = 8;
+    ev(run, 'schaden', { dmg: Math.round(dmg), soul, hp: h.hp });
     if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
   }
   if (soul) { h.soul = Math.max(0, h.soul - soul); run.fx.push({ k: 'seele', x: p.x, y: p.y - 20, t: 20 }); }

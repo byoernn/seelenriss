@@ -192,5 +192,13 @@
  "ui.tiefer": "Tiefer: Ebene {n}",
  "ui.anker": "Riss-Anker: zurück",
  "ui.wipe": "Spielstand löschen",
- "ui.wipe_frage": "Wirklich alle Charaktere und den Fortschritt löschen?"
+ "ui.wipe_frage": "Wirklich alle Charaktere und den Fortschritt löschen?",
+ "ui.diag": "Diagnosemodus (Protokoll für Testspiele)",
+ "ui.diag_info": "{n} Einträge auf diesem Gerät.",
+ "ui.diag_claude": "Die Testfassung gibt sie auch an Claude weiter.",
+ "ui.diag_copy": "Kopieren",
+ "ui.diag_save": "Herunterladen",
+ "ui.diag_clear": "Leeren",
+ "ui.diag_kopiert": "Protokoll kopiert.",
+ "ui.diag_fehler": "Kopieren nicht möglich. Nutze „Herunterladen“."
 }
