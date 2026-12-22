@@ -1,12 +1,47 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut und deployed, Test durch den Inhaber offen
+Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (spiel.md, Kapitel 1)
 
 | Datei | Inhalt |
 | --- | --- |
 | [spiel.md](spiel.md) | Lore, Charakter, Kampf, Wesen, Kristalle, Risse, Seele und Tod, Bildschirme, Daten, Tests, Meilensteine |
 | [architektur.md](architektur.md) | Architektur des Spiels nach arc42, Glossar |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
+
+## Neustart: offene Fragen (22.12.2026)
+
+- [ ] Neues Design abnehmen: spiel.md (Kapitel 1, 2, 4, 10, 11, 14) und architektur.md (Kapitel 8.2 und 9).
+- [x] Umland (Antwort vom 22.12.2026): Zu Beginn Wildtiere jagen und Kräuter sammeln. Der Hollerwald wird in Kapitel 2 durch Miasma aus Seelenkraft zum Waldriss. Danach kämpft man nur im Riss.
+- [ ] Auflösung: **Vorschlag:** Grafik in 480 × 270, Ausgabe in voller Geräte-Auflösung (Handy 1080p: 4-fach).
+- [x] Röhren-Effekt (Antwort vom 22.12.2026): weiche Kanten und Leuchten wie Composite, keine Streifen. **Vorschlag:** Standard „leicht“.
+- [ ] Größe: **Vorschlag:** Hollerfurt 2 × 2 Bildschirme mit 9 Orten (spiel.md, Stadtplan), Umland 3 × 3 Bildschirme.
+- [ ] Neue Person Wilma Tann, Kräuterkundige, für Heiltränke. Damit ist auch die alte Frage „Heilen im Riss“ beantwortet: mit Heiltränken.
+- [ ] Worker `seelenriss` vom Netz nehmen (Inhaber, Cloudflare-Dashboard).
+
+Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
+
+## M1 Grafik-Probe (Neustart): Stand vom 22.12.2026
+
+Gebaut:
+- Hollerfurt als Kachelkarte mit 60 × 34 Kacheln: Marktplatz, 6 Häuser, Fluss mit Brücke, Wege, Bäume, Beete, Laternen.
+- Herberge mit Innenraum: Tresen, Wirt Olm, Kamin mit Feuer, Tische mit Kerzen, Treppe. Hinein und hinaus durch die Tür.
+- Freie Bewegung mit Kollision. Die Figur gleitet an Hindernissen entlang und rutscht um Ecken.
+- Figuren mit 4 Richtungen und Laufbildern. Gespräche mit Kaja, dem Händler, Olm und einem Schild.
+- Röhren-Effekt in WebGL2 mit 3 Stufen, Einstellung bleibt auf dem Gerät. Ohne WebGL2 ein einfaches Bild.
+- Licht: Tönung pro Ort, Laternen, Fenster und Kamin leuchten. Rauch, Feuer und Wasser bewegen sich.
+
+Gemessen (Chromium, Pixel 7 quer, Software-Grafik ohne GPU): 7 ms pro Bild bei 4-fach gedrosselter CPU. 8 Tests grün. Die Messung auf einem echten Handy ist offen.
+
+Von Claude in M1 festgelegt:
+- Breite des kleinen Bildes: 270 Zeilen, Breite 400 bis 640 Pixel nach Seitenverhältnis. Auf Handys mit 20:9 sind das 600 Pixel.
+- Bewegung in der Welt mit Gleitkomma. Die Welt braucht keinen Determinismus. Die Simulation der Risse (ab M2) rechnet weiter in Festkomma.
+- Texte im Textfenster nutzen in M1 die Systemschrift. Die eigene Pixelschrift kommt in M2.
+- Die Karten erzeugt `tools/karten.mjs` als erste Fassung. Danach pflegt man sie in Tiled. Ein neuer Lauf des Skripts überschreibt sie.
+- Ist die Figur hinter einem Haus, verdeckt das Dach sie ganz. Vorschlag für M2: Umriss der Figur durchscheinen lassen.
+
+Offen:
+- [ ] Test auf dem Handy durch den Inhaber: Stil, Detail, Tempo, Steuerung.
+- [ ] Katalog-Bilder in `catalog/assets/` zeigen noch den ersten Anlauf. Neue Bilder kommen mit M4.
 
 ## Namensprüfung (22.12.2026)
 

@@ -1,0 +1,76 @@
+// Figuren 16 × 24 Pixel in 4 Richtungen mit 4 Lauf-Bildern. Anker: Mitte der Füße.
+import { canvas, pen } from './noise.js';
+
+export const LOOKS = {
+  held: { hair: '#5a3a22', hairL: '#7a5232', body: '#2f8a8a', bodyL: '#4fb0a8', bodyD: '#1f5a60', leg: '#3a2e4a', cape: '#6a3050', capeL: '#8a4068', skin: '#f0c09a', sword: true },
+  kaja: { hair: '#d8d0c0', hairL: '#f4f0e8', body: '#7a3a6a', bodyL: '#a05a8a', bodyD: '#4a2040', leg: '#3a2e3a', cape: '#2a2a44', capeL: '#3a3a5a', skin: '#e8b48a' },
+  haendler: { hair: '#2a1a10', hairL: '#4a3020', body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', leg: '#4a3a2a', skin: '#d89a6a', apron: '#e8e0d0' },
+  olm: { hair: '#8a6a4a', hairL: '#a88a6a', body: '#7a3a2a', bodyL: '#9a5a3a', bodyD: '#4a2018', leg: '#3a2a20', skin: '#f0b890', apron: '#efe4cc', beard: true },
+};
+
+const O = '#1e1622';
+/** Zeichnet eine Figur. dir: 0 unten, 1 links, 2 rechts, 3 oben. frame 0–3. */
+function drawChar(x, a, b, L, dir, frame) {
+  const { f, p, shadow } = pen(x);
+  const bob = frame === 1 || frame === 3 ? -1 : 0;
+  const stepA = frame === 1 ? 2 : frame === 3 ? -2 : 0; // Beinversatz
+  shadow(a - 6, b - 2, 12, 4, 0.35);
+  const top = b - 24 + bob;
+  if (dir === 1 || dir === 2) {
+    // Seitenansicht, nach links gezeichnet; rechts wird gespiegelt
+    f(O, a - 3 + stepA, b - 7, 3, 7); f(L.leg, a - 2 + stepA, b - 7, 2, 6);
+    f(O, a - 1 - stepA, b - 7, 3, 7); f(L.leg, a - stepA, b - 7, 2, 6);
+    f('#3a2818', a - 3 + stepA, b - 1, 3, 1); f('#3a2818', a - 1 - stepA, b - 1, 3, 1);
+    if (L.cape) { f(L.cape, a + 1, top + 9, 4, 12); f(L.capeL, a + 1, top + 9, 1, 10); }
+    f(O, a - 4, top + 8, 9, 10); f(L.body, a - 3, top + 9, 7, 8); f(L.bodyL, a - 3, top + 9, 3, 6); f(L.bodyD, a + 2, top + 9, 2, 8);
+    if (L.apron) f(L.apron, a - 3, top + 12, 3, 6);
+    f('#3a2818', a - 3, top + 15, 7, 1);
+    // Arm schwingt
+    f(O, a - 1 + stepA / 2, top + 10, 3, 7); f(L.bodyD, a + stepA / 2, top + 10, 1, 6); f(L.skin, a + stepA / 2, top + 16, 1, 1);
+    f(O, a - 4, top, 9, 9); f(L.skin, a - 4, top + 2, 7, 6); f(L.hair, a - 3, top, 8, 4); f(L.hair, a + 1, top + 2, 4, 5); f(L.hairL, a - 2, top, 4, 1);
+    p(O, a - 2, top + 4); p('#d89a7a', a - 5, top + 5); p('#d89a7a', a - 1, top + 6);
+    if (L.beard) { f(L.hair, a - 3, top + 6, 4, 3); }
+    if (L.sword) { f('#3c3640', a + 3, top + 6, 2, 2); f('#d8d8e8', a + 4, top + 4, 1, 3); f('#8a8aa0', a + 3, top + 8, 1, 8); }
+    return;
+  }
+  // Beine
+  const l1 = frame === 1 ? -1 : 0, l2 = frame === 3 ? -1 : 0;
+  f(O, a - 4, b - 7 + l1, 3, 7 - l1); f(L.leg, a - 3, b - 7 + l1, 2, 6 - l1);
+  f(O, a + 1, b - 7 + l2, 3, 7 - l2); f(L.leg, a + 2, b - 7 + l2, 2, 6 - l2);
+  f('#3a2818', a - 4, b - 1 + l1, 3, 1); f('#3a2818', a + 1, b - 1 + l2, 3, 1);
+  if (dir === 3) { // von hinten
+    f(O, a - 6, top + 8, 12, 10); f(L.body, a - 5, top + 9, 10, 8);
+    if (L.cape) { f(L.cape, a - 5, top + 9, 10, 10); f(L.capeL, a - 5, top + 9, 2, 9); f(O, a - 5, top + 18, 10, 1); }
+    f(O, a - 7, top + 9, 2, 7); f(O, a + 5, top + 9, 2, 7); f(L.skin, a - 7, top + 15, 1, 1); f(L.skin, a + 6, top + 15, 1, 1);
+    if (L.sword) { f('#d8d8e8', a + 2, top + 2, 1, 6); f('#3c3640', a + 1, top + 8, 3, 1); f('#8a8aa0', a + 2, top + 9, 1, 7); }
+    f(O, a - 5, top, 10, 9); f(L.hair, a - 4, top, 8, 8); f(L.hairL, a - 3, top, 4, 2); f(L.hair, a - 5, top + 2, 10, 5);
+    return;
+  }
+  // von vorn
+  if (L.cape) { f(L.cape, a - 6, top + 9, 1, 10); f(L.cape, a + 5, top + 9, 1, 10); }
+  f(O, a - 6, top + 8, 12, 10); f(L.body, a - 5, top + 9, 10, 8); f(L.bodyL, a - 5, top + 9, 3, 6); f(L.bodyD, a + 3, top + 9, 2, 8);
+  if (L.apron) { f(L.apron, a - 3, top + 11, 6, 7); f('#c8c0b0', a + 1, top + 11, 2, 7); }
+  f('#3a2818', a - 5, top + 15, 10, 1); p('#e0c070', a, top + 15);
+  const sw = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+  f(O, a - 7, top + 9 + sw, 2, 7); f(O, a + 5, top + 9 - sw, 2, 7); f(L.skin, a - 7, top + 15 + sw, 1, 1); f(L.skin, a + 6, top + 15 - sw, 1, 1);
+  if (L.sword) { f('#d8d8e8', a + 5, top + 1, 1, 6); p('#ffffff', a + 5, top + 1); }
+  f(O, a - 5, top, 10, 9); f(L.skin, a - 4, top + 1, 8, 7); f('#d89a7a', a + 2, top + 4, 2, 4);
+  f(L.hair, a - 5, top - 1, 10, 4); f(L.hairL, a - 4, top - 1, 4, 1); f(L.hair, a - 5, top + 2, 2, 4); p(L.hair, a + 3, top + 2);
+  f(O, a - 2, top + 4, 1, 2); f(O, a + 1, top + 4, 1, 2); p('#ffffff', a - 2, top + 4); p('#ffffff', a + 1, top + 4);
+  if (L.beard) { f(L.hair, a - 3, top + 6, 6, 3); f(L.hairL, a - 2, top + 6, 2, 1); } else p('#c07a6a', a, top + 7);
+}
+
+/** Bilder-Atlas einer Figur: frames[dir][frame] = { cv, ox, oy } */
+export function charFrames(name) {
+  const L = LOOKS[name] || LOOKS.held, out = [];
+  for (let dir = 0; dir < 4; dir++) {
+    out[dir] = [];
+    for (let fr = 0; fr < 4; fr++) {
+      const cv = canvas(20, 28), x = cv.getContext('2d');
+      if (dir === 2) { x.translate(20, 0); x.scale(-1, 1); }
+      drawChar(x, 10, 26, L, dir, fr);
+      out[dir][fr] = { cv, ox: 10, oy: 26 };
+    }
+  }
+  return out;
+}

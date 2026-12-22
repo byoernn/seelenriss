@@ -1,452 +1,168 @@
-// Einstieg von Seelenriss: Menüs, Abstieg mit festen Ticks, Speichern, Offline-Betrieb.
-
-import { createRun, step, hashState, TICK_HZ, bindTarget, bindBlocked, defaultLoadout, ACTIVE } from './sim/index.js';
-import { hashString } from './sim/rng.js';
-import { BOSSES } from './gen/rift.js';
-import { newWorld } from './game/character.js';
-import { migrateChar } from './game/story.js';
-import { applyRun, buildLoadout, COLLAPSE_SOUL } from './game/run.js';
-import * as db from './save/db.js';
-import { writeProgress } from './save/progress.js';
-import { createRenderer, EL_CSS } from './render/iso.js';
+// Seelenriss, M1 Grafik-Probe: begehbare Stadt als Kachelkarte, freie Bewegung,
+// Pixelgrafik in niedriger Auflösung, Ausgabe mit Röhren-Effekt.
+import hollerfurtJson from './content/karten/hollerfurt.json';
+import herbergeJson from './content/karten/herberge.json';
+import { loadMap, move, doorAt, talkAt, doorExit, SPEED } from './world/world.js';
+import { prepareScene, drawScene } from './render/scene.js';
+import { createOutput } from './render/crt.js';
+import { charFrames } from './art/chars.js';
 import { createInput } from './input/input.js';
-import { initLang, applyStatic, t } from './i18n/index.js';
-import { createMenus, crystalName, crystalSet } from './ui/menus.js';
-import { h } from './ui/dom.js';
+import { canvas } from './art/noise.js';
+import { t, lang } from './i18n/index.js';
 
-const TICK_MS = 1000 / TICK_HZ;
-const MAX_STEPS = 4;
 const $ = (id) => document.getElementById(id);
+document.documentElement.lang = lang;
+const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson };
+const maps = {}, scenes = {};
+const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
+const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
-initLang();
-applyStatic();
+// Einstellungen (nur auf diesem Gerät)
+const settings = { crt: 'leicht', fps: true, debug: location.hash.includes('debug') };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, fps: settings.fps })); } catch { /* ohne Speicher */ } };
 
-const canvas = $('view');
-const renderer = createRenderer(canvas);
-window.addEventListener('resize', () => renderer.resize());
-
-// ---- Spielstand ----
-let world = newWorld();
-let chars = [];
-let current = null;
-const runs = new Set();     // Charaktere mit gespeichertem Abstieg
-let storageOk = false;
-
-const settings = { vibrate: true };
-try { Object.assign(settings, JSON.parse(localStorage.getItem('sr.v1.settings') || '{}')); } catch { /* Standard */ }
-function saveSettings() {
-  try { localStorage.setItem('sr.v1.settings', JSON.stringify(settings)); } catch { /* ohne Speicher */ }
+// Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
+const view = $('view');
+const low = canvas(480, 270), lx = low.getContext('2d');
+let LW = 480, LH = 270;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  LH = 270; LW = Math.max(400, Math.min(640, Math.round(270 * w / h)));
+  low.width = LW; low.height = LH;
+  const dpr = Math.min(devicePixelRatio || 1, 1440 / h, 3);
+  view.width = Math.round(w * dpr); view.height = Math.round(h * dpr);
 }
-function lastId() {
-  try { return Number(localStorage.getItem('sr.v1.last')) || 0; } catch { return 0; }
-}
+addEventListener('resize', resize); resize();
+const out = createOutput(view);
 
-/** Speichert Charakter und Welt. Fehler zeigt das Spiel, es spielt aber weiter. */
-async function save(ch = current) {
-  writeProgress(world, chars);
-  if (!storageOk) return;
-  try {
-    if (ch && !ch.dead) await db.saveCharacter(ch);
-    await db.saveWorld(world);
-  } catch {
-    toast(t('save.failed'), 3000);
+// Spielzustand
+const player = { x: 0, y: 0, dir: 0, moving: false, frames: charFrames('held') };
+const game = { map: 'hollerfurt', dialog: null, fade: null, time: 0, near: null };
+Object.assign(player, getMap('hollerfurt').start);
+const input = createInput($('stick-zone'), $('stick-base'), $('stick-knob'));
+
+function openDialog(target) {
+  const lines = t('talk.' + target.text);
+  game.dialog = { lines: Array.isArray(lines) ? lines : [lines], i: 0, who: target.obj };
+  if (target.obj.frames) {
+    const dx = player.x - (target.obj.x + 8), dy = player.y - target.obj.y;
+    target.obj.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
   }
 }
 
-let state = null;
-let input = null;
-let screen = 'menu';     // menu | run | result
-const prev = new Map();
-let paused = false;
-let acc = 0;
-let last = 0;
-
-const player = () => state && state.ents.find((e) => e.id === state.playerId);
-
-const menus = createMenus({
-  get world() { return world; },
-  get chars() { return chars; },
-  get storageOk() { return storageOk; },
-  settings,
-  saveSettings,
-  lastId,
-  current: () => current,
-  hasRun: (id) => runs.has(id),
-  select: selectChar,
-  save,
-  async addChar(ch) { chars.push(ch); await save(ch); },
-  async deleteChar(ch) {
-    chars = chars.filter((c) => c !== ch);
-    if (current === ch) current = null;
-    runs.delete(ch.id);
-    if (storageOk) { await db.deleteCharacter(ch.id); await db.clearRun(ch.id); }
-    await save(null);
-  },
-  startRun,
-  exportBackup: db.exportBackup,
-  async importBackup(text) {
-    await db.importBackup(text);
-    await load();
-    current = null;
-    menus.title();
-  },
-});
-
-async function load() {
-  storageOk = await db.available();
-  if (!storageOk) return;
-  await db.persist();
-  world = (await db.loadWorld()) || newWorld();
-  chars = ((await db.loadCharacters()) || []).map(migrateChar);
-  runs.clear();
-  for (const c of chars) if (await db.loadRun(c.id)) runs.add(c.id);
-}
-
-/** Charakter wählen. Ein gespeicherter Abstieg geht am Anfang seiner Ebene weiter. */
-async function selectChar(ch) {
-  current = ch;
-  try { localStorage.setItem('sr.v1.last', String(ch.id)); } catch { /* egal */ }
-  if (storageOk && runs.has(ch.id)) {
-    const saved = await db.loadRun(ch.id);
-    if (saved) { resumeRun(saved); return; }
-  }
-  showTown();
-}
-
-// ---- Stadt ----
-function showTown() {
-  screen = 'menu';
-  state = null;
-  $('result').hidden = true;
-  $('crystal-panel').hidden = true;
-  setControls(false);
-  if (current) menus.town();
-  else menus.title();
-}
-
-// ---- Abstieg ----
-let tutorialStep = 0;
-let tutTimer = 0;
-
-function beginRun() {
-  screen = 'run';
-  paused = false;
-  prev.clear();
-  input.reset();
-  perf.reset();
-  clearTimeout(tutTimer);
-  $('btn-crystals').hidden = !state.canSwap;
-  $('crystal-panel').hidden = true;
-  $('pause-menu').hidden = true;
-  $('result').hidden = true;
-  menus.hide();
-  setControls(true);
-}
-
-function startRun(rift, layer = 1) {
-  const ch = current;
-  const seed = hashString(`${ch.id}:${ch.seed}:${ch.runs}:${rift}:${layer}`);
-  state = createRun({ seed, rift, loadout: buildLoadout(ch), startLayer: layer });
-  beginRun();
-  tutorialStep = rift === 'tutorial' ? 1 : 0;
-  if (tutorialStep) toast(t('tut.1'), 6000);
-  else toast(t('hud.layerN', { n: layer }), 1500);
-  saveRunState();
-}
-
-function resumeRun(saved) {
-  state = saved;
-  beginRun();
-  tutorialStep = 0;
-  toast(t('run.resumed', { n: state.layer }), 2500);
-}
-
-function startStress() {
-  current = null;
-  state = createRun({ seed: hashString('m3:stress'), rift: 'stress', loadout: defaultLoadout() });
-  beginRun();
-}
-
-/** Abstieg sichern, immer am Anfang einer Ebene. */
-function saveRunState() {
-  if (!storageOk || !current || !state || state.rift === 'stress') return;
-  runs.add(current.id);
-  db.saveRun(current.id, state).catch(() => toast(t('save.failed'), 3000));
-}
-
-function setControls(on) {
-  for (const id of ['hud', 'buttons', 'stick-zone']) $(id).hidden = !on;
-  if (!on) $('boss-bar').hidden = true;
-}
-
-function onEvents(events, now) {
-  renderer.pushEvents(events, now);
-  const p = player();
-  for (const ev of events) {
-    if (ev.t === 'hurt' && settings.vibrate && navigator.vibrate) { try { navigator.vibrate(10); } catch { /* egal */ } }
-    if (ev.t === 'levelUp') toast(t('event.levelUp', { n: ev.level }));
-    if (ev.t === 'bound') {
-      toast(t('event.bound', { name: crystalName(ev.ess) }));
-      if (tutorialStep === 1) { tutorialStep = 2; tutTimer = setTimeout(() => toast(t('tut.2'), 6000), 1800); }
+function update(dt) {
+  game.time += dt;
+  for (const o of getMap(game.map).objects) if (o.type === 'person' && !game.dialog) o.dir = o.dir ?? 0;
+  if (game.fade) {
+    game.fade.t += dt;
+    if (!game.fade.done && game.fade.t >= 0.25) {
+      game.fade.done = true;
+      const from = game.map;
+      game.map = game.fade.to;
+      const m = getMap(game.map);
+      const pos = game.fade.pos || doorExit(m, from);
+      player.x = pos.x; player.y = pos.y; player.dir = game.fade.dir;
     }
-    if (ev.t === 'shattered' && tutorialStep === 2) { tutorialStep = 3; toast(t('tut.3'), 6000); }
-    if (ev.t === 'exhausted' && tutorialStep !== 1 && p) {
-      const e = state.ents.find((x) => x.id === ev.id);
-      const ok = e && p.bindCrystals.some((n) => n > 0);
-      toast(!ok ? t('event.noBind') : bindBlocked(state, p) === e ? t('event.noGrade') : t('event.exhausted'), 1500);
-    }
-    if (ev.t === 'wave') toast(t('event.wave'), 1200);
-    if (ev.t === 'ambush') toast(t('event.ambush'), 1000);
-    if (ev.t === 'howl') toast(t('event.howl'), 1200);
-    if (ev.t === 'lurk') toast(t('event.lurk'), 1200);
-    if (ev.t === 'summon') toast(t('event.summon'), 1200);
-    if (ev.t === 'item') toast(t('event.item'), 1400);
-    if (ev.t === 'anchor') toast(t('event.anchor'), 3000);
-    if (ev.t === 'bossDown') toast(t('event.bossDown'), 2500);
-    if (ev.t === 'cleared') {
-      $('btn-crystals').hidden = !state.canSwap;
-      $('rest-help').textContent = state.rift === 'tutorial' ? t('rest.helpTutorial') : state.haven ? t('rest.haven') : t('rest.help');
-      toast(state.haven ? t('event.haven') : t('event.cleared'), 2500);
-    }
-    if (ev.t === 'layer') {
-      $('btn-crystals').hidden = true;
-      prev.clear();
-      const b = BOSSES[state.rift]?.[ev.layer];
-      toast(b ? t('event.bossLayer', { n: ev.layer, boss: t('boss.' + b.id) }) : t('hud.layerN', { n: ev.layer }), 2200);
-      saveRunState();
-    }
-    if (ev.t === 'done') finishRun();
+    if (game.fade.t >= 0.5) game.fade = null;
+    input.take();
+    player.moving = false;
+    return;
   }
-}
-
-// ---- Ergebnis ----
-async function finishRun() {
-  if (!state || screen !== 'run') return;
-  if (state.rift === 'stress') { setTimeout(startStress, 500); return; }
-  screen = 'result';
-  const ch = current;
-  const sum = applyRun(ch, world, state);
-  // Erst speichern, dann zeigen. Ein Tod ist damit sicher geschrieben.
-  runs.delete(ch.id);
-  if (storageOk) {
-    try {
-      await db.clearRun(ch.id);
-      if (sum.died) await db.deleteCharacter(ch.id);
-    } catch { /* weiter */ }
+  const act = input.take();
+  if (game.dialog) {
+    player.moving = false;
+    if (act) { game.dialog.i++; if (game.dialog.i >= game.dialog.lines.length) game.dialog = null; }
+    return;
   }
-  if (sum.died) { chars = chars.filter((c) => c !== ch); current = null; }
-  await save(sum.died ? null : ch);
-  setTimeout(() => showResult(sum), 900);
-}
-
-function showResult(sum) {
-  setControls(false);
-  $('crystal-panel').hidden = true;
-  $('result-title').textContent = t('result.' + sum.reason);
-  const lines = [
-    t('result.layer', { n: sum.layer }),
-    t('result.loot', sum),
-    t('result.gold', { n: sum.gold }),
-  ];
-  if (sum.essences) lines.push(t('result.essences', { n: sum.essences }));
-  if (sum.items.length) lines.push(t('result.items', { n: sum.items.length }));
-  if (sum.anchor) lines.push(t('result.anchor2'));
-  if (sum.level > sum.levelBefore) lines.push(t('result.levelUp', { n: sum.level }));
-  if (sum.reason === 'collapse') lines.push(t('result.lost', { raw: sum.lostRaw, material: sum.lostMaterial, soul: COLLAPSE_SOUL }));
-  if (sum.tear) {
-    if (sum.tear.died) lines.push(t(sum.mode === 'hardcore' ? 'result.diedHc' : 'result.died'));
-    else if (sum.tear.anchor) lines.push(t('result.anchorBroke'));
-    else lines.push(t('result.tear', { from: sum.tear.before.level, to: sum.tear.level }));
+  const { dx, dy } = input.poll();
+  const map = getMap(game.map);
+  player.moving = Math.hypot(dx, dy) > 0.15;
+  if (player.moving) {
+    if (Math.abs(dx) > Math.abs(dy) * 1.1) player.dir = dx < 0 ? 1 : 2; else player.dir = dy < 0 ? 3 : 0;
+    move(map, player, dx * SPEED * dt, dy * SPEED * dt);
+    const door = doorAt(map, player, dy);
+    if (door) {
+      const target = getMap(door.ziel);
+      game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' ? 3 : 0, pos: door.dir === 'up' ? { ...target.start } : null };
+    }
   }
-  $('result-body').replaceChildren(...lines.map((l) => h('p', { text: l })));
-  $('result').hidden = false;
-}
-$('btn-result-ok').addEventListener('click', () => {
-  $('result').hidden = true;
-  if (current) showTown();
-  else { screen = 'menu'; state = null; menus.characters(); }
-});
-
-// ---- Kristalle wechseln nach einer geschafften Ebene ----
-function openCrystalPanel() {
-  const p = player();
-  if (!p || !state.canSwap) return;
-  $('crystal-panel').hidden = false;
-  $('rest-crystals').replaceChildren(...crystalSet(p.slots, p.box, ACTIVE + p.settings, (slot, id) => {
-    input.push({ t: 'equip', slot, id });
-    setTimeout(openCrystalPanel, 80);   // nach dem nächsten Tick neu zeichnen
-  }, state.biome));
-}
-$('btn-crystals').addEventListener('click', openCrystalPanel);
-$('btn-crystals-close').addEventListener('click', () => { $('crystal-panel').hidden = true; });
-
-let toastTimer = 0;
-function toast(text, ms = 2200) {
-  const el = $('toast');
-  el.textContent = text;
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+  game.near = talkAt(map, player);
+  if (act && game.near) openDialog(game.near);
 }
 
-// ---- Messung der Bildrate ----
-const perf = {
-  frames: [], sim: 0, draw: 0, lowSince: 0, scaleStep: 0,
-  reset() { this.frames = []; this.lowSince = 0; },
-  add(ms) { this.frames.push(ms); if (this.frames.length > 300) this.frames.shift(); },
-  stats() {
-    const f = this.frames;
-    if (f.length < 10) return null;
-    const avg = f.reduce((a, b) => a + b, 0) / f.length;
-    const sorted = [...f].sort((a, b) => a - b);
-    return { fps: 1000 / avg, avgMs: avg, p95Ms: sorted[Math.floor(sorted.length * 0.95)] };
-  },
-};
-const SCALE_STEPS = [1, 0.8, 0.65];
-let lastFpsUpdate = 0;
+// Textfenster im kleinen Bild
+function wrap(text, width) {
+  const words = text.split(' '), lines = [];
+  let line = '';
+  for (const w of words) { const n = line ? line + ' ' + w : w; if (lx.measureText(n).width > width && line) { lines.push(line); line = w; } else line = n; }
+  if (line) lines.push(line);
+  return lines;
+}
+function drawUi() {
+  const d = game.dialog;
+  lx.font = '9px sans-serif'; lx.textBaseline = 'top';
+  if (!d && game.near) {
+    const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
+    lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
+    lx.fillStyle = '#1e1622'; lx.fillRect(bx - 3, by, 2, 2); lx.fillRect(bx, by, 2, 2); lx.fillRect(bx + 3, by, 2, 2); lx.fillRect(bx - 1, by + 5, 3, 2);
+  }
+  if (!d) return;
+  const W = Math.min(LW - 24, 420), H = 50, x0 = Math.round((LW - W) / 2), y0 = LH - H - 8;
+  lx.fillStyle = 'rgba(18,14,30,0.92)'; lx.fillRect(x0, y0, W, H);
+  lx.fillStyle = '#c9b48a'; lx.fillRect(x0, y0, W, 1); lx.fillRect(x0, y0 + H - 1, W, 1); lx.fillRect(x0, y0, 1, H); lx.fillRect(x0 + W - 1, y0, 1, H);
+  lx.fillStyle = '#5a4a3a'; lx.fillRect(x0 + 2, y0 + 2, W - 4, 1);
+  let tx = x0 + 10;
+  if (d.who.frames) {
+    const fr = d.who.frames[0][0];
+    lx.fillStyle = '#2a2238'; lx.fillRect(x0 + 6, y0 + 6, 36, 38);
+    lx.imageSmoothingEnabled = false;
+    lx.drawImage(fr.cv, 2, 0, 16, 18, x0 + 8, y0 + 7, 32, 36);
+    tx = x0 + 50;
+  }
+  lx.fillStyle = '#efe6d4';
+  wrap(d.lines[d.i], W - (tx - x0) - 10).slice(0, 3).forEach((l, i) => lx.fillText(l, tx, y0 + 8 + i * 12));
+  if (Math.floor(game.time * 2) % 2) { lx.fillStyle = '#7cf0d8'; lx.fillRect(x0 + W - 12, y0 + H - 9, 5, 2); lx.fillRect(x0 + W - 11, y0 + H - 7, 3, 1); }
+}
 
+// Bedienelemente
+const act = $('btn-act');
+act.addEventListener('pointerdown', (e) => { e.preventDefault(); input.st.action = true; });
+$('btn-gear').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
+$('btn-close').addEventListener('click', () => { $('settings').hidden = true; });
+for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
+$('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
+$('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
+function syncSettings() {
+  for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
+  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug;
+}
+for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+
+// Schleife
+let last = performance.now(), frames = 0, fpsT = 0, fps = 0, drawMs = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
-  if (!last) last = now;
-  const dt = Math.min(250, now - last);
-  last = now;
-  if (screen !== 'run') { if (state) render(now, 1); return; }
-  const blocked = paused || !$('crystal-panel').hidden;
-  if (blocked) { render(now, 1); return; }
-  perf.add(dt);
-
-  acc += dt;
-  let steps = 0;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t0 = performance.now();
-  while (acc >= TICK_MS && steps < MAX_STEPS && screen === 'run') {
-    for (const e of state.ents) prev.set(e.id, [e.x, e.y]);
-    const cmds = input.collect().map((c) => ({ ...c, tick: state.tick, actor: 0 }));
-    const { events } = step(state, cmds);
-    onEvents(events, now);
-    acc -= TICK_MS;
-    steps++;
-  }
-  if (steps === MAX_STEPS) acc = 0;
-  const t1 = performance.now();
-  render(now, acc / TICK_MS);
-  const t2 = performance.now();
-  perf.sim = perf.sim * 0.95 + (t1 - t0) * 0.05;
-  perf.draw = perf.draw * 0.95 + (t2 - t1) * 0.05;
-
-  if (now - lastFpsUpdate > 500) {
-    lastFpsUpdate = now;
-    const s = perf.stats();
-    if (s) {
-      $('fps').textContent = t('hud.fps', { fps: Math.round(s.fps) });
-      window.__perf = { ...s, simMs: perf.sim, drawMs: perf.draw, renderScale: SCALE_STEPS[perf.scaleStep], ents: state.ents.length };
-      if (s.fps < 50) {
-        if (!perf.lowSince) perf.lowSince = now;
-        if (now - perf.lowSince > 3000 && perf.scaleStep < SCALE_STEPS.length - 1) {
-          perf.scaleStep++;
-          renderer.setRenderScale(SCALE_STEPS[perf.scaleStep]);
-          perf.lowSince = 0;
-          perf.frames = [];
-        }
-      } else perf.lowSince = 0;
-    }
-  }
+  update(dt);
+  game.cam = drawScene(lx, getScene(game.map), player, game.time, LW, LH, { debug: settings.debug });
+  drawUi();
+  if (game.fade) { lx.fillStyle = `rgba(0,0,0,${1 - Math.abs(game.fade.t - 0.25) / 0.25})`; lx.fillRect(0, 0, LW, LH); }
+  out.draw(low, settings.crt);
+  drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
+  const showAct = !!(game.dialog || game.near);
+  if (act.hidden === showAct) act.hidden = !showAct;
+  act.textContent = game.dialog ? t('ui.next') : t('ui.talk');
+  frames++; fpsT += dt;
+  if (fpsT >= 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; $('fps').textContent = settings.fps ? `${fps} fps · ${out.kind} · ${LW}×${LH} → ${view.width}×${view.height}` : ''; }
+  requestAnimationFrame(frame);
 }
-
-function render(now, alpha) {
-  if (!state) return;
-  const p = player();
-  const bt = p && state.phase === 'fight' ? bindTarget(state, p) : null;
-  renderer.draw(state, prev, alpha, input.preview(), now, bt);
-  updateHud(p, bt);
-}
-
-const cdEls = [0, 1, 2].map((i) => $('btn-c' + i));
-const hudCache = {};
-function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
-/** Stil nur schreiben, wenn er sich ändert. Spart Layout-Arbeit pro Bild. */
-function setStyle(el, prop, v) {
-  const k = el.id + prop;
-  if (hudCache[k] !== v) { hudCache[k] = v; el.style.setProperty(prop, v); }
-}
-function setHidden(id, v) { const k = id + ':h'; if (hudCache[k] !== v) { hudCache[k] = v; $(id).hidden = v; } }
-const GR = ['I', 'II', 'III', 'IV'];
-function updateHud(p, bt) {
-  if (!p) return;
-  setStyle($('hp-fill'), 'width', Math.round((200 * Math.max(0, p.hp)) / p.hpMax) / 2 + '%');
-  setStyle($('soul-fill'), 'width', Math.round((200 * Math.max(0, p.soul)) / p.soulMax) / 2 + '%');
-  setText('layer', t('hud.layerN', { n: state.layer }));
-  setText('level', t('town.level', { n: p.level }));
-  setText('bind-count', p.bindCrystals.map((n, i) => (n ? `${GR[i]}×${n}` : '')).filter(Boolean).join(' ') || '0');
-  cdEls.forEach((el, i) => {
-    const ab = p.abs[i];
-    const key = ab ? ab.kind + ab.el : '';
-    if (el.dataset.key !== key) {
-      el.dataset.key = key;
-      el.classList.toggle('empty', !ab);
-      el.firstElementChild.className = 'ico' + (ab ? ' k-' + ab.kind : '');
-      setStyle(el, '--c', ab ? EL_CSS[ab.el] : '#555');
-      el.setAttribute('aria-label', ab ? crystalName(p.slots[i]) : t('btn.crystal', { n: i + 1 }));
-    }
-    setStyle(el, '--cd', p.cdMax[i] ? (Math.round((20 * p.cd[i]) / p.cdMax[i]) / 20).toString() : '0');
-  });
-  setStyle($('btn-dodge'), 'opacity', p.dodgeCd > 0 ? '0.45' : '1');
-  setHidden('btn-bind', !(state.phase === 'fight' && (p.bind || bt)));
-  setStyle($('bind-ring'), '--k', p.bind ? String(p.bind.t / p.bind.T) : '0');
-  const boss = state.boss ? state.ents.find((e) => e.id === state.boss && e.ai !== 'gone') : null;
-  setHidden('boss-bar', !boss);
-  if (boss) {
-    setText('boss-name', t('boss.' + boss.bossId));
-    setStyle($('boss-fill'), 'width', Math.round((200 * Math.max(0, boss.hp)) / boss.hpMax) / 2 + '%');
-  }
-}
-
-function setPaused(v) {
-  if (screen !== 'run') return;
-  paused = v;
-  $('pause-menu').hidden = !v;
-  last = 0;
-  acc = 0;
-}
-
-$('btn-pause').addEventListener('click', () => setPaused(!paused));
-$('btn-resume').addEventListener('click', () => setPaused(false));
-$('btn-quit').addEventListener('click', () => {
-  // Der Abstieg bleibt gespeichert und setzt am Anfang der Ebene fort.
-  setPaused(false);
-  $('pause-menu').hidden = true;
-  setControls(false);
-  const stress = state && state.rift === 'stress';
-  screen = 'menu';
-  state = null;
-  if (stress) menus.title();
-  else menus.characters();
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
-
-function route() {
-  if (/^#\/?stress$/.test(location.hash)) startStress();
-  else if (screen !== 'run') { screen = 'menu'; state = null; setControls(false); menus.title(); }
-}
-window.addEventListener('hashchange', route);
-
-input = createInput({ renderer, getPlayer: player, onPause: () => setPaused(!paused) });
-setControls(false);
 requestAnimationFrame(frame);
-load().then(() => {
-  writeProgress(world, chars);
-  route();
-  let seen = true;
-  try { seen = !!localStorage.getItem('sr.v1.ageSeen'); localStorage.setItem('sr.v1.ageSeen', '1'); } catch { /* egal */ }
-  if (!seen) toast(t('info.ageShort'), 6000);
-});
 
-// Start ohne Netz: Service Worker nur über https oder localhost, nicht in Vorschauen aus einer Datei.
+// Für Tests im Browser
+window.__sr = { game, player, settings, getMap, get fps() { return fps; }, get drawMs() { return drawMs; } };
+
+// Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  try { navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Betrieb */ }); } catch { /* ohne Offline-Betrieb */ }
+  try { navigator.serviceWorker.register('sw.js'); } catch { /* ohne Service Worker */ }
 }
-
-// Für Tests und Messungen (Playwright).
-window.__sr = {
-  get state() { return state; }, get current() { return current; }, get world() { return world; }, get chars() { return chars; },
-  hashState, startRun, startStress, menus, get input() { return input; },
-};

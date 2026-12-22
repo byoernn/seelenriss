@@ -13,67 +13,23 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-
-<div id="hud">
-  <div class="bars">
-    <div class="bar"><span data-i18n="hud.health"></span><div class="track"><div id="hp-fill" class="fill hp"></div></div></div>
-    <div class="bar"><span data-i18n="hud.soul"></span><div class="track"><div id="soul-fill" class="fill soul"></div></div></div>
-    <div class="info"><span id="layer"></span> · <span id="level"></span> · <span class="bc"></span><span id="bind-count"></span></div>
-  </div>
-  <div class="right">
-    <span id="fps"></span>
-    <button id="btn-crystals" class="hud-btn" data-i18n="btn.crystals" hidden></button>
-    <button id="btn-pause" class="hud-btn" data-i18n-label="hud.pause">II</button>
-  </div>
-</div>
-<div id="toast" hidden></div>
-
 <div id="stick-zone"><div id="stick-base" hidden><div id="stick-knob"></div></div></div>
-
-<div id="buttons">
-  <button id="btn-c0" class="crystal"><span class="ico"></span></button>
-  <button id="btn-c1" class="crystal"><span class="ico"></span></button>
-  <button id="btn-c2" class="crystal"><span class="ico"></span></button>
-  <button id="btn-bind" data-i18n-label="btn.bind" hidden><span data-i18n="btn.bind"></span><i id="bind-ring"></i></button>
-  <button id="btn-attack" data-i18n-label="btn.attack"><span class="ico sword"></span></button>
-  <button id="btn-dodge" data-i18n-label="btn.dodge"><span class="ico dodge"></span></button>
-</div>
-
-<div id="boss-bar" hidden><span id="boss-name"></span><div class="track"><div id="boss-fill" class="fill boss"></div></div></div>
-
-<div id="pause-menu" class="overlay" hidden>
+<button id="btn-act" hidden></button>
+<button id="btn-gear" aria-label="Einstellungen">⚙</button>
+<div id="fps"></div>
+<div id="settings" hidden>
   <div class="panel">
-    <h1 data-i18n="hud.pause"></h1>
-    <p data-i18n="pause.help"></p>
-    <p class="hint" data-i18n="pause.quitHint"></p>
-    <div class="col">
-      <button id="btn-resume" class="primary" data-i18n="hud.resume"></button>
-      <button id="btn-quit" data-i18n="pause.quit"></button>
-    </div>
+    <h1 data-i18n="ui.settings"></h1>
+    <p class="label" data-i18n="ui.crt"></p>
+    <div class="seg"><button data-crt="aus" data-i18n="ui.crt.aus"></button><button data-crt="leicht" data-i18n="ui.crt.leicht"></button><button data-crt="stark" data-i18n="ui.crt.stark"></button></div>
+    <label><input type="checkbox" id="opt-fps"> <span data-i18n="ui.fps"></span></label>
+    <label><input type="checkbox" id="opt-debug"> <span data-i18n="ui.debug"></span></label>
+    <p class="hint" data-i18n="ui.help"></p>
+    <p class="hint" data-i18n="ui.version"></p>
+    <button id="btn-close" class="primary" data-i18n="ui.close"></button>
   </div>
 </div>
-
-<div id="menu" class="overlay scroll" hidden>
-  <div id="menu-body" class="town"></div>
-</div>
-
-<div id="crystal-panel" class="overlay scroll" hidden>
-  <div class="town">
-    <header><h1 data-i18n="rest.title"></h1><button id="btn-crystals-close" class="btn" data-i18n="town.close"></button></header>
-    <p id="rest-help" class="hint"></p>
-    <section id="rest-crystals"></section>
-  </div>
-</div>
-
-<div id="result" class="overlay" hidden>
-  <div class="panel">
-    <h1 id="result-title"></h1>
-    <div id="result-body"></div>
-    <button id="btn-result-ok" class="primary wide" data-i18n="result.ok"></button>
-  </div>
-</div>
-
-<div id="rotate" data-i18n="hint.rotate"></div>
+<div id="rotate" data-i18n="ui.rotate"></div>
 <script src="app.js"></script>
 </body>
 </html>

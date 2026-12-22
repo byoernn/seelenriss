@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Seelenriss – isometrisches Action-Rollenspiel",
+  "description": "Seelenriss – Action-Rollenspiel in Pixelgrafik",
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --serve",

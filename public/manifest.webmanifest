@@ -1,7 +1,7 @@
 {
   "name": "Seelenriss",
   "short_name": "Seelenriss",
-  "description": "Isometrisches Action-Rollenspiel: Banne Seelenwesen und kämpfe mit ihrer Kraft.",
+  "description": "Action-Rollenspiel in Pixelgrafik: Banne Seelenwesen und kämpfe mit ihrer Kraft.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M1 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -67,17 +67,16 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 
 | Baustein | Ordner | Aufgabe | Darf nutzen |
 | --- | --- | --- | --- |
-| Simulation | `src/sim/` | Zustand, `step(state, commands)`, Kampf, Zustände, Wesen-Verhalten, Seele | `gen`, `content` |
-| Erzeugung | `src/gen/` | Wesen, Fähigkeiten, Karten (Räume im Gildenriss in `dungeon.js`, Lichtungen im Waldriss in `forest.js`), Beute aus Startwerten | `content` |
-| Inhalte | `src/content/` | Bausteine, Klassen, Pfade, Ausrüstung, Story als JSON | – |
-| Darstellung | `src/render/` | Isometrisches Canvas, Kamera, Wesen aus Teilen, Effekte | liest `sim`-Zustand |
-| Eingabe | `src/input/` | Touch, Tastatur, Maus, Gamepad → Befehle | – |
-| Oberfläche | `src/ui/` | Menüs und Stadt-Bildschirme (DOM). HUD und Spielschleife liegen in `src/main.js`. | `sim`, `game`, `i18n` |
-| Ton | `src/audio/` | Web Audio, reagiert auf Ereignisse der Simulation | – |
-| Spielstand | `src/game/` | Charakter, Talente, Ausrüstung, Kristalle, Beute übernehmen, Zusammenbruch, Seelenreißen, Truhe, Story mit Kapiteln und Szenen in `story.js` (reine Funktionen). `testchar.js` nur in der Testfassung. | `sim`, `gen`, `content` |
-| Speicher | `src/save/` | IndexedDB, Sicherungsdatei, `truegames.progress` | – |
+| Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
+| Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Farbrampen | `world` |
+| Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation), Ausgabe mit Röhren-Shader | `art`, `world` |
+| Eingabe | `src/input/` | Touch-Stick, Tastatur → Richtung und Aktion | – |
+| Inhalte | `src/content/karten/` | Karten im Format von Tiled | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
-| Werkzeuge | `tools/` | Build mit Service Worker (`build.mjs`, `sw.template.js`), App-Symbole (`icons.cjs`) | `sim`, `gen` |
+| Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
+| Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
+
+Ab M2 kommen Simulation (`src/sim/`), Erzeugung der Risse (`src/gen/`), Spielstand (`src/game/`) und Speicher (`src/save/`) dazu.
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 
@@ -145,12 +144,14 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 ### 8.2 Darstellung
 
-- Isometrie: 2:1-Kacheln mit 64 × 32 Pixel. Tiefensortierung nach Bildschirm-y, dann Höhe.
+- Ansicht schräg von oben: Kacheln mit 16 × 16 Pixel. Ebenen Boden, Objekte, Dach. Figuren und Objekte sortiert nach dem Fußpunkt (Bildschirm-y).
+- Das Spiel zeichnet in ein Canvas mit 480 × 270 Pixel. Ein WebGL2-Shader vergrößert es auf die volle Geräte-Auflösung und legt den Röhren-Effekt darüber: waagerechte Unschärfe, Leuchten nach Helligkeit, Farbsaum, Wölbung (spiel.md, Kapitel 11). Das Leuchten nutzt eine verkleinerte, unscharfe Kopie des Bildes.
+- Kamera folgt der Figur auf ganzen Pixeln, damit nichts flimmert.
 - Kacheln und Wände: Atlas als Bild, pro Biom. Statische Ebenen werden einmal in Chunks aus 16 × 16 Kacheln vorgerendert (`OffscreenCanvas`).
-- Wesen aus Teilen: Jedes Teil ist ein Vektorpfad. Das Spiel rendert jede Teilform pro Element und Hülle einmal in einen Atlas. Animation bewegt, dreht und skaliert die Teile.
+- Wesen aus Teilen: Jedes Teil ist ein Pixel-Raster. Das Spiel färbt jedes Teil pro Element und Hülle einmal in einen Atlas um. Animation verschiebt die Teile um ganze Pixel.
 - Leuchten mit `globalCompositeOperation = 'lighter'` und vorgerenderten Lichtflecken.
-- Auflösung: Canvas in Gerätepixeln, höchstens Faktor 2. Bei weniger als 50 Bildern pro Sekunde senkt das Spiel die Auflösung stufenweise.
-- Reserve: Wenn Canvas 2D nicht reicht, ersetzt WebGL2 die Darstellung. `render` hat dafür eine eigene Schnittstelle.
+- Ohne WebGL2 vergrößert Canvas 2D das Bild ohne Effekt.
+- Welt: Stadt, Innenräume und Umland sind Karten im JSON-Format des Editors Tiled. Kollision über eine Kachel-Ebene und Rechtecke. Die Figur bewegt sich frei in Festkomma und gleitet an Wänden entlang.
 
 ### 8.3 Eingabe
 
@@ -196,15 +197,16 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S1 | 22.12.2026 | Version 1 ohne Server, alles auf dem Gerät | Einzelspieler, offline, kein Betrieb nötig | Cloud-Speicher ab Version 1 |
 | S2 | 22.12.2026 | Feste Ticks mit 30 Hz, Darstellung interpoliert | Determinismus, gleiche Logik auf jedem Gerät, spätere Koop-Fähigkeit | Variable Zeitschritte |
 | S3 | 22.12.2026 | Festkomma und eigene Tabellen in der Simulation | Gleitkomma-Funktionen der Browser sind nicht überall gleich | Gleitkomma mit Toleranz |
-| S4 | 22.12.2026 | Canvas 2D, WebGL2 als Reserve | Einfach, überall verfügbar, im Ideen-Dokument festgelegt | Spiel-Engine von Dritten |
-| S5 | 22.12.2026 | Wesen aus animierten Teilen statt Einzelbildern | Passt zur Erzeugung aus Bausteinen, wenig Grafik-Aufwand | Handgezeichnete Einzelbilder je Wesen |
+| S4 | 22.12.2026, neu | Zeichnen mit Canvas 2D in niedriger Auflösung, Ausgabe mit WebGL2-Shader | Pixelgrafik ist klein und schnell; der Röhren-Effekt braucht einen Shader | Spiel-Engine von Dritten, isometrisches Canvas (erster Anlauf) |
+| S5 | 22.12.2026, neu | Wesen aus Pixel-Teilen statt Einzelbildern | Passt zur Erzeugung aus Bausteinen, wenig Grafik-Aufwand | Handgezeichnete Einzelbilder je Wesen, Vektorteile (erster Anlauf) |
 | S6 | 22.12.2026 | Inhalte als JSON mit Schema | Neue Risse ohne neuen Code | Inhalte im Code |
 | S7 | 22.12.2026 | Spielstand in IndexedDB | Größere Datenmengen als `localStorage`, Transaktionen | Nur `localStorage` |
 | S8 | 22.12.2026 | Hosting auf Cloudflare Workers mit Assets | Gleicher Host bleibt für späteren Koop, Assets im Free-Plan unbegrenzt | GitHub Pages |
 | S9 | 22.12.2026 | Bauen mit esbuild, Zufall mit `sfc32` | Schnell, keine Laufzeit-Abhängigkeit; `sfc32` ist klein, schnell und rechnet nur mit 32-Bit-Ganzzahlen | Vite (mehr als nötig), `xoshiro128**` (gleichwertig) |
-| S10 | 22.12.2026 | Grafik und Musik im Code erzeugt | Eigen, klein, keine Lizenzfragen; passt zu Wesen aus Teilen | Gekaufte oder fremde Grafik |
-| S11 | 22.12.2026 | Waldkarten im selben Format wie der Gildenriss: Lichtungen sind Räume | Simulation, Speichern und Darstellung bleiben gleich, nur die Erzeugung ist neu | Eigenes Kartenformat für offene Flächen |
-| S12 | 22.12.2026 | Story als Szenen mit Bedingung, gezeigt in der Stadt | Kein Story-Code in der Simulation, Szenen lassen sich nachlesen | Dialoge während des Abstiegs |
+| S10 | 22.12.2026, neu | Pixelgrafik als Text-Raster von Claude, Musik als Notendaten | Eigen, klein, keine Lizenzfragen; der Inhaber kann Grafik ersetzen | Gekaufte oder fremde Grafik |
+| S11 | 22.12.2026 | Neustart: Code neu, Ideen und Regeln bleiben | Begehbare Welt und Pixelgrafik ändern Darstellung, Eingabe und Bildschirme von Grund auf | Umbau des ersten Anlaufs |
+| S12 | 22.12.2026 | Feste Karten für Stadt und Umland im Format von Tiled, Risse prozedural | Handgebaute Orte für Story und Wiedererkennen, Zufall nur im Riss | Prozedurale Oberwelt |
+| S13 | 22.12.2026 | Gespräche und Story als Daten mit Bedingungen, gezeigt als Textfenster in der Welt | Kein Story-Code in der Simulation, Texte in `de.json` und `en.json` | Gespräche im Code |
 
 Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
 

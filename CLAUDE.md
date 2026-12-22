@@ -7,4 +7,4 @@
 - `src/sim` und `src/gen` sind rein und deterministisch: kein `Math.random`, keine Uhrzeit, kein DOM.
 - Name, Wesen, Begriffe und Aussehen sind eigen. Nichts darf an bekannte Monster-Sammelspiele erinnern (`docs/spiel.md`, Kapitel 5).
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
-- Status: Design abgenommen (M0), M1 bis M4 (Version 1) gebaut. Jeder Push auf `main` deployt über Cloudflare Workers Builds. Katalog-Eintrag erst mit M5.
+- Status: Neustart, Design freigegeben, M1 gebaut (Branch `neustart`). Achtung: Jeder Push auf `main` deployt über Cloudflare Workers Builds. Katalog-Eintrag erst mit M5.

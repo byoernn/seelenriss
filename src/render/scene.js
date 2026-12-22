@@ -1,0 +1,117 @@
+// Zeichnet eine Karte in das kleine Bild: Boden, sortierte Sprites, Animation, Licht.
+import { renderGround } from '../art/terrain.js';
+import { spriteFor } from '../art/props.js';
+import { charFrames } from '../art/chars.js';
+import { canvas, hash } from '../art/noise.js';
+
+const LIGHT = {
+  nachmittag: { tint: 'rgba(255,196,140,0.16)', edge: 'rgb(150,140,178)', lamps: 0.35 },
+  innen: { tint: 'rgba(255,170,90,0.18)', edge: 'rgb(110,90,100)', lamps: 0.6 },
+};
+const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };
+
+const glowCache = new Map();
+function glowSprite(r, kind) {
+  const key = r + kind;
+  if (!glowCache.has(key)) {
+    const c = canvas(r * 2, r * 2), x = c.getContext('2d'), [R, G, B] = GLOW[kind];
+    const g = x.createRadialGradient(r, r, 1, r, r, r);
+    g.addColorStop(0, `rgba(${R},${G},${B},0.5)`); g.addColorStop(0.4, `rgba(${R},${G},${B},0.18)`); g.addColorStop(1, `rgba(${R},${G},${B},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2);
+    glowCache.set(key, c);
+  }
+  return glowCache.get(key);
+}
+
+/** Bereitet eine Karte zum Zeichnen vor (einmal pro Karte). */
+export function prepareScene(map) {
+  const ground = renderGround(map);
+  const items = [];
+  for (const o of map.objects) {
+    if (o.type === 'person') { o.frames = charFrames(o.aussehen); o.dir = 0; items.push({ o, person: true, sortY: o.sortY }); continue; }
+    const s = spriteFor(o);
+    if (s) items.push({ o, s, sortY: o.sortY, floor: o.floor, wall: o.wall });
+  }
+  const lights = [], smoke = [], fires = [];
+  for (const it of items) {
+    if (it.s?.lights) lights.push(...it.s.lights);
+    if (it.s?.smoke) smoke.push(it.s.smoke);
+    if (it.s?.fire) fires.push(it.s.fire);
+  }
+  return { map, ground, items, lights, smoke, fires, light: LIGHT[map.light] || LIGHT.nachmittag };
+}
+
+/** Kamera: folgt der Figur, bleibt in der Karte, ganze Pixel. */
+export function camera(map, who, W, H) {
+  const cx = map.pw <= W ? -(W - map.pw) / 2 : Math.max(0, Math.min(map.pw - W, who.x - W / 2));
+  const cy = map.ph <= H ? -(H - map.ph) / 2 : Math.max(0, Math.min(map.ph - H, who.y - 12 - H / 2));
+  return { x: Math.round(cx), y: Math.round(cy) };
+}
+
+export function drawScene(x, sc, player, t, W, H, opt = {}) {
+  const cam = camera(sc.map, player, W, H);
+  x.fillStyle = '#0b0812'; x.fillRect(0, 0, W, H);
+  x.drawImage(sc.ground.canvas, -cam.x, -cam.y);
+  // Glitzern auf dem Wasser
+  for (const [px, py] of sc.ground.sparkle) {
+    const ph = (t * 1.3 + hash(px, py) * 7) % 3;
+    if (ph < 0.45) { x.fillStyle = ph < 0.2 ? '#ffffff' : '#d8f0f4'; x.fillRect(px - cam.x, py - cam.y, ph < 0.2 ? 2 : 1, 1); }
+  }
+  const vis = (o, s) => {
+    const sx = o.x - s.ox - cam.x, sy = o.y - s.oy - cam.y;
+    return sx < W && sy < H && sx + s.cv.width > 0 && sy + s.cv.height > 0;
+  };
+  for (const it of sc.items) if (it.floor || it.wall) if (vis(it.o, it.s)) x.drawImage(it.s.cv, it.o.x - it.s.ox - cam.x, it.o.y - it.s.oy - cam.y);
+  // Sortiert nach Fuß-Y
+  const list = sc.items.filter((it) => !it.floor && !it.wall);
+  list.push({ player: true, sortY: player.y });
+  list.sort((a, b) => a.sortY - b.sortY);
+  for (const it of list) {
+    if (it.player) { drawPerson(x, player, cam, t); continue; }
+    if (it.person) { drawPerson(x, it.o, cam, t); continue; }
+    if (vis(it.o, it.s)) x.drawImage(it.s.cv, it.o.x - it.s.ox - cam.x, it.o.y - it.s.oy - cam.y);
+  }
+  // Feuer im Kamin
+  for (const fz of sc.fires) {
+    for (let k = 0; k < 14; k++) {
+      const ph = (t * 3 + k * 0.37) % 1, ox = Math.round(Math.sin(k * 7.1 + t * 6) * 4), oy = -Math.round(ph * 14);
+      x.fillStyle = ph < 0.3 ? '#fff0b0' : ph < 0.6 ? '#ffb040' : '#d04a20';
+      x.fillRect(fz.x + ox - cam.x - 1, fz.y + oy - cam.y - 4, ph < 0.5 ? 3 : 2, 2);
+    }
+  }
+  // Rauch aus Schornsteinen
+  for (const s of sc.smoke) for (let k = 0; k < 6; k++) {
+    const ph = (t * 0.25 + k / 6) % 1, sx = s.x + Math.round(Math.sin(ph * 5 + k) * 3 + ph * 8) - cam.x, sy = s.y - Math.round(ph * 30) - cam.y;
+    x.fillStyle = `rgba(225,225,235,${0.45 * (1 - ph)})`; x.fillRect(sx, sy, 3 + Math.round(ph * 5), 2 + Math.round(ph * 3));
+  }
+  // Lichtstimmung
+  const L = sc.light;
+  x.globalCompositeOperation = 'soft-light'; x.fillStyle = L.tint; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'multiply';
+  if (!sc.vig || sc.vig.width !== W || sc.vig.height !== H) {
+    sc.vig = canvas(W, H); const v = sc.vig.getContext('2d');
+    const g = v.createRadialGradient(W * 0.45, H * 0.42, H * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, L.edge);
+    v.fillStyle = g; v.fillRect(0, 0, W, H);
+  }
+  x.drawImage(sc.vig, 0, 0);
+  x.globalCompositeOperation = 'lighter';
+  for (const [lx, ly, r, kind] of sc.lights) {
+    const flick = kind === 'fire' ? 0.85 + Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05 : 1;
+    x.globalAlpha = L.lamps * flick;
+    x.drawImage(glowSprite(r, kind), lx - r - cam.x, ly - r - cam.y);
+  }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  if (opt.debug) {
+    x.strokeStyle = 'rgba(255,0,0,.8)';
+    for (const s of sc.map.solids) x.strokeRect(s.x - cam.x + 0.5, s.y - cam.y + 0.5, s.w, s.h);
+    x.strokeStyle = 'rgba(0,255,255,.8)';
+    for (const s of sc.map.doors) x.strokeRect(s.x - cam.x + 0.5, s.y - cam.y + 0.5, s.w, s.h);
+  }
+  return cam;
+}
+
+function drawPerson(x, p, cam, t) {
+  const fr = p.frames[p.dir || 0][p.moving ? [1, 2, 3, 2][Math.floor(t * 9) % 4] : 0];
+  x.drawImage(fr.cv, Math.round(p.x) - fr.ox - cam.x, Math.round(p.y) - fr.oy - cam.y);
+}

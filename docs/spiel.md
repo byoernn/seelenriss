@@ -1,10 +1,26 @@
 # Seelenriss – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: abgenommen (M0) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, Design freigegeben (M0), M1 gebaut · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
-Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, isometrisch in 2.5D. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
+Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, in Pixelgrafik schräg von oben, mit einem Bild wie auf einem Röhrenmonitor. Man läuft frei durch eine Stadt und ihr Umland. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
 
 Diese Datei beschreibt das Spiel. Die Architektur steht in [architektur.md](architektur.md). Begriffe stehen im Glossar, [architektur.md](architektur.md), Kapitel 12. Alles mit „Vorschlag:“ ist noch nicht entschieden und steht in den offenen Punkten ([README.md](README.md)).
+
+### Neustart vom 22.12.2026
+
+Der erste Anlauf (Meilensteine M1 bis M4) hatte eine Stadt aus Menüs und isometrische Vektorgrafik. Das passt nicht zum Spiel, das der Inhaber will: ein klassisches Rollenspiel mit begehbarer Welt. Der Inhaber hat am 22.12.2026 entschieden:
+
+| Thema | Entscheidung |
+| --- | --- |
+| Perspektive | Schräg von oben, wie klassische 16-Bit-Rollenspiele. Nicht isometrisch. |
+| Grafik | Pixelgrafik mit Röhrenmonitor-Effekt für ein Retro-Bild |
+| Welt | Begehbare Stadt und begehbares Umland. Die Risse liegen als Eingänge in der Welt. |
+| Bewegung | Frei, nicht in Kacheln. Die Karten sind Kachelkarten. |
+| Risse | Prozedural erzeugte Dungeons |
+| Code | Neu von Grund auf. Ideen, Regeln und Texte aus dem ersten Anlauf bleiben. |
+| Live-Seite | Der Inhaber nimmt den Worker `seelenriss` vom Netz, bis der neue Stand gut ist. |
+
+Der Stand des ersten Anlaufs bleibt im Git-Verlauf (Commit `e8d6c54`).
 
 Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsamer Online-Dienst), Repo `truegames-core` (Architektur, Schreibregeln), Repo `truegames-catalog` (`CONTRIBUTING.md`), Vorbild Repo `kaesekaestchen`.
 
@@ -15,7 +31,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 | Thema | Entscheidung |
 | --- | --- |
 | Name | Seelenriss, als Eigenname in allen Sprachen gleich. Riftmancer heißen in der Spielwelt die Menschen, die die Risse herausfordern. |
-| Genre | Action-Rollenspiel in Echtzeit, Querformat, isometrisch (2.5D) |
+| Genre | Action-Rollenspiel in Echtzeit, Querformat, Pixelgrafik schräg von oben (2.5D durch Ebenen und Tiefensortierung) |
 | Steuerung | Wie in Arena-Spielen: Stick links; rechts Waffenangriff, 3 Kristall-Knöpfe mit Ziehen zum Zielen, Ausweichen |
 | Fähigkeiten | Der normale Angriff kommt von der Waffe. Aktive Fähigkeiten kommen nur aus Kristallen. 5 Kristall-Plätze: 3 aktive Plätze mit Knopf, 2 Fassungen nur mit passiven Boni (Entscheidung vom 22.12.2026). |
 | Kristalle | Bringen auch Boni und passive Effekte und sind zentral für die Story |
@@ -25,7 +41,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 | Begleiter | Keine |
 | Kraft | Ohne die Kraft der Wesen besteht man im Riss nicht. Ein sehr hohes Level besiegt kleine Wesen auch so. |
 | Tod | Normaler Modus: Zuerst verbraucht der Riss einen Seelenanker, sonst erst XP, dann Level. Ohne Seelenkraft stirbt der Charakter für immer. Hardcore: sofort tot. |
-| Welt zum Start | Anfängerstadt mit Tutorial-Riss, verwalteter Riss mit Kanalisation, Waldriss vor der Stadt |
+| Welt zum Start | Begehbare Anfängerstadt mit Tutorial-Riss, verwalteter Riss unter der Gilde, begehbares Umland mit dem Waldriss |
 | Mehrspieler | Einzelspieler zuerst. Koop bleibt offen und kommt später über den CoreService. |
 | Rahmen | Web-Spiel, offline, ohne Werbung, ohne Käufe, ohne Demo, ohne Tracking, ohne Fremd-Hosts. Ab 13, voraussichtlich USK 12. Unabhängig von der TrueGames-App. |
 | Eigenständigkeit | Name, Wesen, Begriffe und Aussehen sind eigen. Nichts darf an bekannte Monster-Sammelspiele erinnern. |
@@ -40,11 +56,15 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 ### Spielablauf
 
 ```
-Stadt ──▶ Riss betreten ──▶ Ebene 1 ──▶ Ebene 2 ──▶ … ──▶ Riss-Anker ──▶ Stadt
-  ▲          (Abstieg)        │ kämpfen, bannen, zerschlagen        │
-  │                           ▼                                     │
-  └── veredeln, schmieden, Kristalle einsetzen, Talente ◀── Beute ──┘
+Stadt ◀──▶ Umland ──▶ Riss-Eingang ──▶ Ebene 1 ──▶ … ──▶ Riss-Anker ──▶ zurück am Eingang
+  ▲   (laufen, reden,     (Abstieg)      │ kämpfen, bannen, zerschlagen        │
+  │    Gebäude betreten)                 ▼                                     │
+  └──── veredeln, schmieden, Kristalle einsetzen, Talente ◀────── Beute ───────┘
 ```
+
+- Stadt und Umland sind feste, von Hand gebaute Kachelkarten. Man läuft frei, redet mit Personen und betritt Gebäude.
+- Die Dienste der Stadt liegen in Gebäuden. Man geht zur Person hin und spricht sie an. Erst dann öffnet sich das Fenster für den Dienst.
+- Risse sind prozedurale Dungeons. Ein Eingang in der Welt führt hinein, der Riss-Anker führt zurück zum Eingang.
 
 ## 2. Welt und Lore
 
@@ -79,10 +99,28 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 
 | Ort | Inhalt |
 | --- | --- |
-| Hollerfurt (Anfängerstadt) | Klassische Fantasy-Stadt. Marktplatz mit dem Tutorial-Riss, Gildenhaus, Kristallschleiferei, Schmiede, Herberge, Archiv, Stadttor |
+| Hollerfurt (Anfängerstadt) | Kompakte, begehbare Stadt mit Mauer, etwa 2 × 2 Bildschirme (60 × 34 Kacheln). Von Tor zu Tor läuft man etwa 15 Sekunden. Orte: siehe „Stadtplan“. |
+| Hollerfelder (Umland) | Begehbares Umland vor dem Stadttor, etwa 3 × 3 Bildschirme: Felder, ein Bach mit Brücke, ein Gehöft, Wege und der Hollerwald. Zu Beginn ist die Person noch ein normaler Mensch: Sie jagt Wildtiere und sammelt Kräuter. Wildtiere geben Leder und Fleisch, Kräuter werden zu Heiltränken. |
+| Hollerwald | Zu Beginn ein echter Wald mit Wildtieren und Kräutern. In Kapitel 2 sammelt sich dort Seelenkraft wie ein Nebel (Miasma). Der Wald wird Schritt für Schritt zum Waldriss. Die Wildtiere fliehen, danach kämpft man nur noch im Riss. |
 | Tutorial-Riss | Bricht im Prolog auf dem Marktplatz auf. Eine kurze Ebene mit festen Wesen. Lehrt Laufen, Waffe, Ausweichen, Kristall und das erste Bannen. |
-| Gildenriss | Verwalteter Riss unter der Stadt, der Standard-Dungeon. Keller, Gewölbe und Kanalisation mit Gängen, Türen und Kammern. Klassische Wesen: Schleim-, Ratten- und Knochengeister. |
-| Waldriss | Ein ganzer Wald vor dem Stadttor ist zum Riss geworden. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
+| Gildenriss | Verwalteter Riss unter der Stadt, der Standard-Dungeon. Der Eingang liegt im Keller des Gildenhauses. Keller, Gewölbe und Kanalisation mit Gängen, Türen und Kammern. Klassische Wesen: Schleim-, Ratten- und Knochengeister. |
+| Waldriss | Der Hollerwald, nachdem das Miasma ihn zum Riss gemacht hat. Der Eingang liegt dort, wo vorher der Waldweg begann. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
+
+### Stadtplan Hollerfurt
+
+| Ort | Wozu | Person |
+| --- | --- | --- |
+| Marktplatz | Mitte der Stadt, Tutorial-Riss im Prolog, Brunnen, Händler | Kaja Wendt |
+| Gildenhaus | Story-Aufträge; im Keller der Eingang zum Gildenriss | Ysolde Marr |
+| Kristallschleiferei | Kristalle veredeln, einsetzen, verschmelzen | Ansgar Kiel |
+| Schmiede | Ausrüstung fertigen und verbessern | Berit Esse |
+| Kräuterstube | Heiltränke aus Kräutern, Leder und Fleisch verkaufen | Wilma Tann (neu) |
+| Herberge | Speichern, Charakter wechseln, Truhe | Olm Brakel |
+| Archiv | Bestiarium, Erinnerungsfetzen | Fenno Lautwein |
+| Stadttor | Weg ins Umland | Torwache |
+| 3 bis 4 Wohnhäuser | Personen mit kurzen Gesprächen, kleine Aufträge | Bewohner |
+
+Innenräume haben nur die Häuser mit einer Person. Die übrigen Häuser sind Kulisse.
 
 Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Bausteine für Wesen, Karten und Story. Der Kern des Spiels ändert sich dafür nicht.
 
@@ -95,6 +133,7 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 | Berit Esse, Schmiedin | Fertigt und verbessert Waffen und Ausrüstung aus Material |
 | Fenno Lautwein, Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
 | Olm Brakel, Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
+| Wilma Tann, Kräuterkundige | Braut Heiltränke aus Kräutern, kauft Leder und Fleisch |
 | Kaja Wendt, Riftmancerin | Rettet die Person im Prolog, führt durch das Tutorial |
 | Tamas Rell, Gildenjäger | Verschwindet im Waldriss (Kapitel 2) |
 
@@ -192,6 +231,13 @@ K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II 
 - **Ausweichen:** Rolle in Laufrichtung, 0,4 s unverwundbar, 3 s Abklingzeit.
 - **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6).
 - Knöpfe zeigen die Abklingzeit als Kreis. Größe und Lage sind in den Einstellungen änderbar.
+
+### In Stadt und Umland
+
+- Laufen mit dem Stick, frei in alle Richtungen. Die Figur blickt in 4 Richtungen.
+- Der Waffen-Knopf wird zum Knopf **Sprechen**, sobald eine Person, Tür, Truhe oder ein Riss-Eingang nah ist. Ein Zeichen über dem Ziel zeigt das an.
+- In der Stadt gibt es keine Kristall-Knöpfe und keinen Kampf.
+- Gespräche erscheinen als Textfenster unten mit Bild der Person. Tippen zeigt die nächste Zeile.
 
 ### Tastatur, Maus und Gamepad
 
@@ -498,15 +544,15 @@ Für Koop braucht der Kern eine Echtzeit-Schnittstelle. Sie ist in `truegames-co
 
 ## 10. Bildschirme
 
-Das Spiel ist eine Seite mit Hash-Routen. Das Spielfeld zeichnet ein Canvas, Menüs sind DOM darüber.
+Das Spiel ist eine Seite mit Hash-Routen. Das Spielfeld zeichnet ein Canvas. Fenster und Menüs sind ebenfalls Pixelgrafik im Canvas, damit sie zum Bild passen. Nur Texteingaben (Name des Charakters) nutzen ein DOM-Feld.
 
 | Bildschirm | Route | Inhalt |
 | --- | --- | --- |
 | Titel | `#/` | Weiter, Charaktere, Einstellungen, Info |
 | Charaktere | `#/charaktere` | Bis zu 6 Charaktere, Neu, Gedenktafel |
 | Charakter anlegen | `#/neu` | Klasse, Modus, Aussehen, Name, Pfade |
-| Stadt | `#/stadt` | Begehbare Stadt, Orte als Gebäude |
-| Riss | `#/riss` | Spielfeld mit Steuerung |
+| Welt | `#/welt` | Begehbare Stadt, Innenräume und Umland als Kachelkarten. Dienste öffnen sich als Fenster über der Karte. |
+| Riss | `#/riss` | Prozeduraler Dungeon mit Kampf-Steuerung |
 | Charakter | Menü im Spiel | Werte, Ausrüstung, Talentbaum, Kristall-Satz, Resonanz |
 | Kristallschleiferei | in der Stadt | Veredeln, Einsetzen, Verschmelzen, Schleifen, Auflösen |
 | Schmiede | in der Stadt | Fertigen, Verbessern |
@@ -520,18 +566,54 @@ Das Spiel zeigt beim ersten Start und unter Info einen Hinweis: „Ab 12 Jahren.
 
 ### Stil
 
-- Isometrisch, 2:1-Kacheln mit 64 × 32 Pixel, Höhenstufen für 2.5D.
-- Die Stadt ist warm und hell. Risse sind dunkel, gedeckt und von leuchtenden Nähten durchzogen.
-- Wesen sind halb durchsichtig und haben einen leuchtenden Kern in der Farbe ihres Elements. Die Hülle legt sich als Material darüber.
-- Wesen bestehen aus Teilen: Rumpf, Glieder, Kopf, Muster. Das Spiel setzt sie aus dem Startwert zusammen und bewegt die Teile einzeln. Es braucht darum keine gezeichneten Einzelbilder pro Wesen.
-- Treffer zeigen Funken und Splitter. Besiegte Wesen lösen sich in Licht auf.
+- Pixelgrafik schräg von oben. Kacheln mit 16 × 16 Pixel, Figuren mit 16 × 24 Pixel in 4 Richtungen.
+- Die Grafik entsteht in 480 × 270 Pixel (16:9), also 30 × 17 Kacheln. Das ist genau ein Viertel von 1080p und die Hälfte von 540p.
+- Ausgabe in voller Auflösung des Geräts: ein Handy mit 2400 × 1080 zeigt das Bild 4-fach, ein Bildschirm mit 1280 × 720 rund 2,7-fach. Der Röhren-Effekt glättet dabei die Kanten, darum braucht es keine ganzzahlige Vergrößerung.
+- Andere Seitenverhältnisse zeigen etwas mehr Karte, zum Beispiel 20:9 auf vielen Handys.
+- 2.5D durch Ebenen: Boden, Objekte und Figuren nach Bildschirm-y sortiert, Dächer und Baumkronen über der Figur. Betritt man ein Haus, blendet das Dach aus oder ein Innenraum lädt.
+- Eine eigene Palette mit 32 Farben. Die Stadt ist warm und hell. Risse sind dunkel, gedeckt und von leuchtenden Nähten durchzogen.
+- Wesen bestehen aus Pixel-Teilen: Rumpf, Glieder, Kopf, Muster. Das Spiel setzt sie aus dem Startwert zusammen und färbt sie nach Element und Hülle. Jedes Wesen hat einen leuchtenden Kern.
+- Treffer zeigen Funken und Splitter aus Pixeln. Besiegte Wesen lösen sich in Licht auf.
 - Elemente haben neben der Farbe ein eigenes Zeichen und Muster. Farbe ist nie das einzige Merkmal.
+- Schrift: eine eigene Pixelschrift mit Umlauten und ß.
+
+### Kachelkarten mit Detail
+
+Ziel: Die Welt darf nicht wie ein Raster aus Blöcken aussehen. Die Karte ist ein Raster, das Bild nicht. Dafür gelten diese Regeln:
+
+| Regel | Umsetzung |
+| --- | --- |
+| Übergänge im Doppelraster | Die Grafik liegt um eine halbe Kachel versetzt zum Daten-Raster. Jede Grafik-Kachel zeigt die Ecke zwischen 4 Feldern. Für 2 Boden-Arten reichen 16 Kacheln. Kanten von Wegen, Wasser und Pflaster verlaufen weich und mitten durch die Kacheln. |
+| Variation | Jede Boden-Art hat mehrere Varianten pro Kachel. Dazu kommt ein Rauschen über mehrere Kacheln, damit keine Wiederholung sichtbar ist. |
+| Freie Requisiten | Bäume, Büsche, Steine, Blumen, Fässer, Stände sind Sprites an freien Pixel-Positionen, nicht an Kacheln gebunden. Sie liegen in Tiled als Objekte. |
+| Große Formen | Häuser und Bäume sind größer als eine Kachel und überdecken das Raster. |
+| Licht | Ein fester Lichteinfall von links oben. Jede Form hat Licht-Seite, Schatten-Seite und einen Schlagschatten nach rechts unten. |
+| Farbrampen | Pro Material 4 bis 6 Töne. Dunkle Töne gehen ins Blaue, helle ins Gelbe. Keine schwarzen Umrisse, sondern der dunkelste Ton des Materials. |
+| Kanten | Gras wirft am Wegrand einen dunklen Saum, Wasser hat helle Ufer-Gischt. |
+| Lichtfarbe | Eine Farbtönung pro Ort und Tageszeit, dazu Lichtquellen (Laternen, Fenster, Risse) mit weichem Schein. |
+| Bewegung | Wasser, Gras, Rauch und Laternen sind leicht animiert. |
+
+### Röhrenmonitor-Effekt
+
+Ziel: Das Bild wirkt wie Pixelgrafik auf einem Fernseher mit Composite-Signal. Die Pixel verschmelzen weich miteinander, Raster aus Punkten (Dithering) werden zu Mischfarben. Erst auf modernen Bildschirmen sah alte Pixelgrafik kantig aus. Der Effekt hat keine Streifen und keine Zeilen.
+
+| Teil | Wirkung |
+| --- | --- |
+| Weiche Kanten | Unschärfe vor allem waagerecht, wie beim Composite-Signal. Senkrecht nur leicht. |
+| Leuchten | Helle Pixel strahlen in die Umgebung, abhängig von ihrer Helligkeit (Kerne der Wesen, Risse, Funken, Fenster) |
+| Farbsaum | Rot und Blau minimal versetzt |
+| Wölbung | Leicht gewölbtes Bild mit abgerundeten Ecken und dunklem Rand |
+
+- Einstellung „Röhren-Effekt“: aus, leicht (Standard), stark. „Aus“ zeigt scharfe Pixel.
+- Kein Flimmern, kein Bildrauschen, keine Zeilen, keine Lochmaske. „Bewegungen reduzieren“ schaltet auch das Leuchten bei Treffern ab.
+- Ohne WebGL2 zeigt das Spiel das Bild mit einfacher Glättung.
+- Die Grafik nutzt Dithering bewusst, weil der Effekt es zu Mischfarben verschmilzt.
 
 ### Herkunft der Grafik
 
-Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN.md`. Schriften liegen als WOFF2 im Spiel. Es gibt keine Grafik von bekannten Spielen, auch nicht als Platzhalter.
+Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN.md`. Es gibt keine Grafik von bekannten Spielen, auch nicht als Platzhalter.
 
-Claude erstellt Grafik und Musik für Version 1 im Code: Teile der Wesen als Vektorpfade, Kacheln als Atlas per Skript, Musik als Notendaten für einen eigenen Synthesizer. Der Inhaber kann einzelne Teile später durch eigene ersetzen.
+Claude zeichnet die Pixelgrafik für Version 1 selbst: Kacheln, Figuren und Teile der Wesen als Pixel-Raster in Textdateien, ein Skript baut daraus den Atlas. Die Karten von Stadt und Umland entstehen im freien Editor Tiled (Format JSON). Der Inhaber kann einzelne Grafiken später durch eigene ersetzen.
 
 ### Ton
 
@@ -597,9 +679,10 @@ Die englischen Begriffe stehen in [architektur.md](architektur.md), Kapitel 12.
 src/sim/      Simulation (rein): Ticks, Befehle, Kampf, Zustände, Wesen-Verhalten
 src/gen/      Erzeugung aus Startwerten: Wesen, Karten, Beute, Namen
 src/content/  Daten als JSON: Bausteine, Klassen, Pfade, Ausrüstung, Story
-src/render/   Isometrisches Canvas, Wesen aus Teilen, Effekte
+src/render/   Pixelbild in niedriger Auflösung, Kachelkarten, Wesen aus Pixel-Teilen, Röhren-Shader (WebGL2)
+src/world/    Stadt, Innenräume, Umland: Karten aus Tiled, Personen, Gespräche, Übergänge
 src/input/    Touch, Tastatur, Maus, Gamepad → Befehle
-src/ui/       Menüs, HUD, Stadt-Bildschirme
+src/ui/       Fenster und Menüs als Pixelgrafik, HUD
 src/audio/    Web Audio
 src/save/     IndexedDB, Sicherung, truegames.progress
 src/i18n/     de.json, en.json
@@ -638,12 +721,16 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 
 ## 14. Meilensteine
 
-1. **M0** Design abgenommen, offene Fragen beantwortet. Erledigt am 22.12.2026. Die Markenprüfung macht der Inhaber.
-2. **M1** Technik-Probe (Code fertig am 22.12.2026, Messung auf einem echten Handy offen): Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
-3. **M2** Prototyp (Code fertig am 22.12.2026, Test auf dem Handy offen): Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 aktive Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
-4. **M3** Erster spielbarer Stand (Code fertig am 22.12.2026): Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 2 Fassungen dazu, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
-5. **M4** Version 1 (Code fertig am 22.12.2026, Test und Deploy offen), Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline. Der Katalog-Eintrag liegt vorbereitet in `catalog/` und kommt noch nicht in den Katalog.
-6. **M5** Ausbau: weitere Klassen und Risse, Tagesriss mit festem Startwert, Build-Codes zum Teilen des Kristall-Satzes.
+Erster Anlauf (verworfen am 22.12.2026): M1 Technik-Probe, M2 Prototyp, M3 erster spielbarer Stand und M4 mit Waldriss waren gebaut. Der Stand liegt im Git-Verlauf, Commit `e8d6c54`.
+
+Neustart:
+
+1. **M0** Neues Design: Der Inhaber hat am 22.12.2026 die Arbeit freigegeben („Du kannst deine Arbeit fortsetzen“). Die Vorschläge zu Auflösung, Röhren-Effekt und Größe gelten damit als angenommen.
+2. **M1** Grafik-Probe (Code fertig am 22.12.2026, Test auf dem Handy offen): Ein Teil von Hollerfurt als Kachelkarte, eine Figur läuft frei mit Kollision, Pixelgrafik mit Röhren-Effekt, Touch-Stick, ein Haus mit Innenraum. Klärt: Gefällt der Stil, und läuft es flüssig auf einem Mittelklasse-Handy?
+3. **M2** Prototyp: ganz Hollerfurt mit Personen und Gesprächen, Prolog, Tutorial-Riss als prozeduraler Dungeon, Kampf mit Waffe und Kristallen, Wesen aus Pixel-Teilen, Bannen oder Zerschlagen, Seelenleiste. Klärt: Macht Erkunden und Kämpfen Spaß?
+4. **M3** Erster spielbarer Stand: Dienste in den Gebäuden (Kristallschleiferei, Schmiede, Archiv, Herberge), Gildenriss, 2 Klassen mit Talentbaum, Bestiarium, Seelenreißen in beiden Modi, Speichern, Deutsch und Englisch.
+5. **M4** Version 1: Umland Hollerfelder, Waldriss mit eigenen Wesen, Story bis Kapitel 2, Riss-Bosse, Seelenanker, Musik, PWA offline. Danach Deploy auf Anweisung des Inhabers.
+6. **M5** Story fertig: Kapitel 3 mit drittem Riss und neuem Gebiet, Abschluss der Geschichte, weitere Klassen, Tagesriss, Build-Codes.
    - Entscheidung vom 22.12.2026: Seelenriss kommt erst in den TrueGames-Katalog, wenn die Story fertig ist. Grund: Der Katalog verlangt ein vollständiges Spiel ohne gesperrte Inhalte.
-   - Entscheidung vom 22.12.2026: Die Story gilt als fertig mit **M5**. M5 bringt dafür Kapitel 3 mit einem dritten Riss und einen Abschluss der Geschichte: Was ist die andere Dimension, und warum entstehen Wesen aus Seelen dieser Welt? Erst mit M5 kommt der Eintrag in den Katalog.
+   - Entscheidung vom 22.12.2026: Die Story gilt als fertig mit **M5**. Erst mit M5 kommt der Eintrag in den Katalog.
 7. **M6** Koop, wenn `truegames-core` eine Echtzeit-Schnittstelle hat.
