@@ -28,6 +28,7 @@ import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK } from '
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
+import { initPixelFenster } from './ui/pixelrahmen.js';
 import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
@@ -593,6 +594,7 @@ function syncSettings() {
   $('diag-info').textContent = diagOn() ? t('ui.diag_info').replace('{n}', diagCount()).replace('{run}', diagRun()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '') : '';
 }
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+initPixelFenster();
 initServices();
 
 function syncButtons() {

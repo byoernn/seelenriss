@@ -92,3 +92,35 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #diag-band[hidden] { display: none; }
 #diag-band button { min-height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #e0a090; background: rgba(30,14,20,.8); color: #ffe0d8; font: 600 12px system-ui, sans-serif; }
 #diag-band button[hidden] { display: none; }
+
+/* ---------- Pixel-Fenster (M4 Teil 5) ----------
+   Fenster und Knöpfe als Pixelgrafik (src/ui/pixelrahmen.js), Texte in der eigenen Pixelschrift.
+   --p: ein Schriftpixel in CSS-Pixeln, immer ganze Gerätepixel. --ph: dasselbe für Überschriften. */
+@font-face { font-family: 'Seelenriss Pixel'; src: url(fonts/seelenriss-pixel.otf) format('opentype'); font-display: block; }
+:root { --p: 1.5px; --ph: 2.2px; --pix: 'Seelenriss Pixel', system-ui, sans-serif; }
+:is(#settings, #service, #choice, #diag-band, #rotate) :is(*, button, input) {
+  font-family: var(--pix) !important; font-weight: 400 !important; font-size: calc(10 * var(--p)) !important;
+  line-height: 1.4; font-synthesis: none; -webkit-font-smoothing: none; letter-spacing: 0; }
+:is(#settings, #service) h1 { font-size: calc(10 * var(--ph)) !important; color: #efd9a8; margin-bottom: calc(4 * var(--p)) !important; }
+.panel { border-radius: 0 !important; border-style: solid; border-width: calc(8 * var(--p)); border-color: transparent;
+  border-image: var(--rahmen) var(--slice-f) fill / calc(8 * var(--p)) stretch; background: none !important; }
+:is(#settings, #service, #choice, #diag-band) button { border-radius: 0 !important; border-style: solid !important; border-color: transparent !important;
+  border-width: calc(3 * var(--p)) !important; border-image: var(--knopf) var(--slice-k) fill / calc(3 * var(--p)) stretch !important;
+  background: none !important; color: #efe6d4 !important; box-shadow: none !important; }
+:is(#settings, #service, #choice) button:active:not(:disabled) { transform: translateY(var(--p)); }
+:is(#settings, #service) button[aria-pressed=true], #service .slot.sel { border-image: var(--knopf-an) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #10202a !important; }
+:is(#settings, #service) .primary { border-image: var(--knopf-gold) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #1e1622 !important; }
+:is(#settings, #service) .danger, #diag-band button { border-image: var(--knopf-rot) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #f0c0b0 !important; }
+:is(#settings, #service, #choice) button:focus-visible { outline: calc(2 * var(--p)) solid #7cf0d8; outline-offset: 0; }
+/* Kristallplätze: Farbe des Elements als Pixelrand */
+#service .slot { border-image: none !important; border-color: var(--col, #3a3448) !important; border-width: calc(2 * var(--p)) !important;
+  background: #1a1428 !important; box-shadow: inset 0 calc(-2 * var(--p)) 0 #0b0812, 0 0 0 var(--p) #0b0812 !important; }
+#service .slot.sel { color: #10202a !important; border-color: #7cf0d8 !important; }
+#service .slot small, :is(#settings, #service) .hint { color: #a79fbd; }
+:is(#settings, #service) input[type=text], :is(#settings, #service) input:not([type]) { border-radius: 0; border: calc(2 * var(--p)) solid #5a4a6a; background: #120e1c; color: #efe6d4;
+  box-shadow: inset 0 calc(2 * var(--p)) 0 #0b0812; padding: calc(3 * var(--p)) calc(4 * var(--p)); }
+:is(#settings, #service) input[type=checkbox] { appearance: none; width: calc(10 * var(--p)); height: calc(10 * var(--p)); margin: 0; border: calc(2 * var(--p)) solid #c9b48a; background: #120e1c; flex: none; }
+:is(#settings, #service) input[type=checkbox]:checked { background: #7cf0d8; box-shadow: inset 0 0 0 calc(2 * var(--p)) #120e1c; }
+#choice button { box-shadow: 0 0 0 var(--p) #0b0812 !important; }
+#diag-band { border-radius: 0; }
+#service #service-close { box-shadow: 0 calc(8 * var(--p)) 0 #1e1830, 0 calc(-4 * var(--p)) 0 #1e1830 !important; }

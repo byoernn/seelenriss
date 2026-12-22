@@ -3,6 +3,7 @@ import * as esbuild from 'esbuild';
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
+import { schreibeSchrift } from './schrift.mjs';
 
 const serve = process.argv.includes('--serve');
 // --test: Testfassung mit Testcharakter für den Waldriss, Ausgabe nach dist-test/. Nie veröffentlichen.
@@ -11,6 +12,7 @@ const out = testBuild ? 'dist-test' : 'dist';
 if (!serve) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync('public', out, { recursive: true });
+schreibeSchrift(out);
 
 const options = {
   entryPoints: ['src/main.js'],

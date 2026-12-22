@@ -54,9 +54,16 @@ Teil 4 (Antwort des Inhabers vom 22.12.2026: Diagnose umstellen):
 - Worker `src/worker.js` mit der Route `POST /api/v1/diag`. Alles andere kommt weiter aus den statischen Dateien.
 - 41 Tests.
 
+Teil 5: Pixel-Fenster (Vorschlag aus M3, umgesetzt am 22.12.2026):
+- Die Fenster der Dienste, der Einstellungen und der Auswahl haben Rahmen und Knöpfe als Pixelgrafik und nutzen die eigene Pixelschrift.
+- Von Claude festgelegt: Die Fenster bleiben HTML und werden nicht ins Canvas gezeichnet. Grund: Vorlesen, Tastatur, Fokus, Eingabe des Namens und Übersetzung funktionieren weiter. Nur das Aussehen ist Pixelgrafik.
+- Der Build erzeugt aus der Pixelschrift die Webschrift `fonts/seelenriss-pixel.otf` (Werkzeug `opentype.js`, nur beim Build). Sie liegt beim Spiel, kein fremder Host.
+- Ein Schriftpixel ist immer eine ganze Zahl von Gerätepixeln: etwa 1,5 CSS-Pixel für Text, 2,2 für Überschriften. So bleiben die Kanten scharf.
+- Rahmen: Goldleiste mit Licht oben links, Steine in Türkis in den Ecken. Knöpfe: dunkel, gewählt türkis, Hauptknopf gold, Gefahr rot.
+- Korrektur der Pixelschrift, auch im Spiel: „a“ saß eine Zeile zu tief, „ä“, „ö“ und „ü“ hatten keinen Abstand zu den Punkten. Neu: „←“ und „−“.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
-- Feste Pixel-Fenster statt HTML-Fenster für die Dienste (Vorschlag aus M3).
 - Aussehen später im Spiel ändern (zum Beispiel beim Barbier). Turban als 2. Kopfbedeckung. Vorschlag des Agenten, niedrige Priorität.
 
 Von Claude in M4 festgelegt (Startwerte):

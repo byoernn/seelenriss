@@ -76,12 +76,12 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Inhalte | `src/content/` | Karten im Format von Tiled, Bausteine der Wesen und Startwerte (`wesen.json`) | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
-| Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
+| Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole, Webschrift aus der Pixelschrift (`schrift.mjs`) | – |
 | Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
 | Diagnose | `src/diag/` | Hülle um `createDiag()` aus truegames-core: Ereignisse des Spiels als OTLP-LogRecords, Band, Datei-Export. Aus als Standard. | `truegames-core/client` |
 | Worker | `src/worker.js` | Route `POST /api/v1/diag` mit `handleDiag()` aus dem Kern: leitet per Service Binding `DIAG` an `truegames-diag` weiter. Sonst statische Dateien. | `truegames-core/server` |
-| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube), Charakter, Charakter anlegen | `game`, `content`, `art` |
+| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube), Charakter, Charakter anlegen. Pixel-Fenster: Rahmen und Knöpfe als Pixelgrafik (`pixelrahmen.js`) | `game`, `content`, `art` |
 | Klang | `src/audio/` | Musik als Notendaten und kurze Töne mit der Web Audio API. Startet nach der ersten Berührung. | – |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
@@ -317,7 +317,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Ausweichen | Kurzer Satz in eine Richtung. Während des Satzes trifft kein Angriff. |
 | Zielhilfe | Waffe und Kristalle drehen die Figur zum nächsten Wesen |
 | Ankündigung | Rote oder violette Fläche am Boden vor einem starken Angriff |
-| Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch |
+| Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch. Der Build macht daraus auch eine Webschrift für die Fenster (`tools/schrift.mjs`). |
+| Pixel-Fenster | HTML-Fenster mit Rahmen, Knöpfen und Schrift als Pixelgrafik. Ein Schriftpixel ist immer eine ganze Zahl von Gerätepixeln. |
 | Diagnose | Einstellung für Testspiele. Das Spiel protokolliert dann nach dem gemeinsamen Baustein aus truegames-core und sendet an den eigenen Worker. |
 | Lauf-ID | 10 Zeichen, neu bei jedem Einschalten der Diagnose. Sie findet die Einträge eines Laufs. |
 | Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |

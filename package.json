@@ -10,7 +10,8 @@
     "test": "node --test \"test/**/*.test.js\""
   },
   "devDependencies": {
-    "esbuild": "0.24.2"
+    "esbuild": "0.24.2",
+    "opentype.js": "^1.3.4"
   },
   "dependencies": {
     "truegames-core": "github:byoernn/truegames-core#v0.6.1"
