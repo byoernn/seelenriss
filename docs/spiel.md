@@ -40,7 +40,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 | Wesen | Prozedural aus Bausteinen. Geschwächte Wesen bannt man mit veredelten Kristallen, dann bleibt nur ihre Essenz. Getötete Wesen geben Rohkristalle und Material. |
 | Begleiter | Keine |
 | Kraft | Ohne die Kraft der Wesen besteht man im Riss nicht. Ein sehr hohes Level besiegt kleine Wesen auch so. |
-| Tod | Normaler Modus: Zuerst verbraucht der Riss einen Seelenanker, sonst erst XP, dann Level. Ohne Seelenkraft stirbt der Charakter für immer. Hardcore: sofort tot. |
+| Tod | Normaler Modus: Zuerst verbraucht der Riss einen Seelenanker, sonst Seelenkraft. Bei 0 Seelenkraft stirbt der Charakter für immer. Hardcore: sofort tot. |
 | Welt zum Start | Begehbare Anfängerstadt mit Tutorial-Riss, verwalteter Riss unter der Gilde, begehbares Umland mit dem Waldriss |
 | Mehrspieler | Einzelspieler zuerst. Koop bleibt offen und kommt später über den CoreService. |
 | Rahmen | Web-Spiel, offline, ohne Werbung, ohne Käufe, ohne Demo, ohne Tracking, ohne Fremd-Hosts. Ab 13, voraussichtlich USK 12. Unabhängig von der TrueGames-App. |
@@ -181,12 +181,29 @@ Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade
 
 Werte wachsen mit dem Level, mit Talenten, Ausrüstung und Kristall-Boni.
 
-### Level und XP
+### Seelenkraft und Level
 
-- XP gibt es für jedes besiegte Wesen, ob gebannt oder zerschlagen, und für Aufträge.
-- XP und Level sind die angesammelte Seelenkraft des Charakters (Kapitel 8).
-- Höchstlevel zum Start: 40. Startwert für das Balancing: XP für Level L → L+1 = 100 · L^1,5, gerundet.
+Entscheidung vom 22.12.2026: Es gibt keine XP. Der Charakter sammelt Seelenkraft.
+
+- Seelenkraft gibt es für jedes besiegte Wesen, ob gebannt oder zerschlagen, und für Aufträge.
+- Das Spiel zeigt 2 Werte: die vorhandene Seelenkraft und die gesamte Seelenkraft.
+- Das Level ist ein Erfolg: Ab einer Menge gesamter Seelenkraft stärkt sich die Seele. Das erklärt Talentpunkte und Grundwerte. Das Level sinkt nie.
+- Die vorhandene Seelenkraft kann man binden (Seelensplitter) und im Seelenreißen verlieren. Fällt sie auf 0, stirbt der Charakter für immer (Kapitel 8).
+- Höchstlevel zum Start: 40. Startwert für das Balancing: Seelenkraft für Level L → L+1 = 100 · L^1,5, gerundet.
 - Jedes Level gibt 1 Talentpunkt und Grundwerte.
+
+### Währung
+
+Entscheidung vom 22.12.2026 (Variante B, mit Seelenkraft):
+
+| Währung | Herkunft | Wofür |
+| --- | --- | --- |
+| Heller (100 Heller = 1 Münzschnur) | Startgeld 50 Heller, Hollerkraut verkaufen (3 Heller), Seelensplitter tauschen | Alltagsgüter, zum Beispiel Heiltrank (25 Heller) |
+| Seelensplitter | Gilde: 2 je neue Ebene, 15 je Boss. Kristallschleiferei: Seelenkraft binden (20 · Level je Splitter) oder 5 Rohkristalle | Schleifen ab Schliff 3 (1, 2, 3 Splitter), Tausch in 20 Heller |
+
+- Getauscht wird nur Splitter → Heller. So bringt Farmen im Umland keine Kraft für den Riss.
+- Wer Seelenkraft bindet, hat weniger im Seelenreißen. Das Fenster warnt, wenn danach ein Seelenreißen den Tod bedeutet.
+- Lore: Am Ende von Kapitel 1 prägt die Gilde die ersten Splitter-Münzen. Die Händler trauen ihnen erst nicht.
 
 ### Talentbaum
 
@@ -213,7 +230,7 @@ Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, 
 - Ausrüstung findet man im Riss oder lässt sie in der Schmiede aus Material fertigen.
 - Seltenheit: gewöhnlich, verstärkt, rissgezeichnet. Rissgezeichnete Teile haben einen besonderen Effekt.
 - Die Schmiede verbessert Teile mit Material, höchstens 5 Stufen.
-- Gold gibt es nur im Spiel. Es ist nie käuflich.
+- Heller und Seelensplitter gibt es nur im Spiel. Sie sind nie käuflich.
 
 ## 4. Kampf und Steuerung
 
@@ -522,15 +539,15 @@ Das Seelenreißen tritt ein, wenn die Seelenleiste auf 0 fällt. Der Riss reißt
 **Normaler Modus:**
 
 1. Wenn der Charakter einen Seelenanker trägt, zerbricht der Seelenanker. Sonst verliert der Charakter nichts.
-2. Ohne Seelenanker nimmt der Riss Seelenkraft: so viele XP, wie das aktuelle Level zum Aufstieg braucht. Erst gehen XP des aktuellen Levels verloren, dann Level.
-3. Wenn der Charakter keine Seelenkraft mehr hat, also Level 1 ohne XP, stirbt er für immer.
+2. Ohne Seelenanker nimmt der Riss Seelenkraft: so viel, wie das aktuelle Level zum Aufstieg braucht (100 · L^1,5). Das Level bleibt.
+3. Wenn die Seelenkraft dabei auf 0 fällt, stirbt der Charakter für immer.
 4. Danach wirft der Riss den Charakter in die Stadt. Die Seelenleiste steht auf 50.
 
 **Hardcore-Modus:** Das Seelenreißen bedeutet sofort den endgültigen Tod. Ein Seelenanker hilft nicht.
 
-**Verlorene Level:** Talentpunkte über dem neuen Level ruhen. Es ruhen die zuletzt gelernten Talente. Sie wirken wieder, sobald das Level zurück ist.
+**Level:** Das Seelenreißen nimmt kein Level. Talente bleiben wirksam.
 
-**Warnung:** Wenn ein Charakter im normalen Modus nur noch wenig Seelenkraft hat, zeigt der Riss-Eingang eine deutliche Warnung. Hardcore-Charaktere sehen die Warnung immer.
+**Warnung:** Wenn ein Seelenreißen im normalen Modus den Tod bedeuten würde (kein Seelenanker, Seelenkraft höchstens so groß wie der Verlust), zeigen Riss-Eingang und Charakter-Fenster eine deutliche Warnung. Hardcore-Charaktere sehen die Warnung immer.
 
 **Endgültiger Tod:** Der Charakter kommt auf die Gedenktafel in der Herberge, mit Name, Klasse, Level, tiefster Ebene und Ursache. Seine Kristalle und Ausrüstung sind verloren. Das Bestiarium gilt für das ganze Spiel und bleibt.
 

@@ -9,6 +9,7 @@ import archivJson from './content/karten/archiv.json';
 import hollerfelderJson from './content/karten/hollerfelder.json';
 import { load, save, wipe, all } from './save/store.js';
 import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
+import { seeleGefaehrdet } from './game/geld.js';
 import { werte } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
@@ -206,7 +207,7 @@ function choose(options) {
 }
 
 // ---------- Riss ----------
-const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
+const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
 const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
 
 /** Risse mit Ebenen: Gildenriss und Waldriss. */
@@ -229,15 +230,20 @@ function enterRift(art = null, ebene = 1) {
   game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
 function nextLevel() {
-  const h = game.hero;
+  const h = game.hero, R = TIEF[game.art];
   bankLoot(game.run);
+  // Die Gilde zahlt Seelensplitter für jede Ebene, die der Charakter zum ersten Mal schafft.
+  const bez = R && R.tief + 'Bezahlt';
+  if (R && game.ebene > (h[bez] ?? h[R.tief] ?? 0)) { h[bez] = game.ebene; h.splitter = (h.splitter || 0) + W.waehrung.ebene; log('splitter', { grund: 'ebene', n: W.waehrung.ebene }); }
   game.fade = { t: 0, then: () => enterRift(game.art, game.ebene + 1) };
 }
 function askGilde(art = 'gilde') {
   const h = game.hero, R = TIEF[art], opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, 1) }; } }];
   for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
-  const warn = h.modus === 'hardcore' || (art === 'gilde' ? h.level <= 2 : h.level < 15) && h.seelenanker === 0;
+  const gefahr = seeleGefaehrdet(h);
+  const warn = art === 'gilde' ? gefahr : h.level < 15 && h.seelenanker === 0;
+  if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
   const pre = art === 'gilde' ? 'talk.keller' : 'talk.waldriss';
   say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
 }
@@ -333,7 +339,7 @@ function onEvents(run) {
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
     if (e.type === 'gebannt' && run.mobs[e.id]?.c.story) game.hint = { key: 'hint.kern', t: 6 };
-    if (e.type === 'boss') { game.hero.fassungFrei = 2; game.hero.bossBesiegt = true; if (run.r.chance((TIEF[game.art] || TIEF.gilde).cfg.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
+    if (e.type === 'boss') { game.hero.fassungFrei = 2; game.hero.bossBesiegt = true; game.hint = { key: 'hint.boss_splitter', t: 4, vars: { n: e.splitter } }; if (run.r.chance((TIEF[game.art] || TIEF.gilde).cfg.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
   run.events.length = 0;
 }

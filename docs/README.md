@@ -39,8 +39,14 @@ Gebaut:
 - Diagnose-Protokoll im Format des OpenTelemetry-Log-Datenmodells (Timestamp, SeverityText, SeverityNumber, Body, Attributes).
 - 38 Tests.
 
+Teil 2 (Antwort des Inhabers vom 22.12.2026: Variante B, dazu Seelenkraft als Quelle der Splitter):
+- Seelenkraft ersetzt XP. Das Spiel zeigt vorhandene und gesamte Seelenkraft. Das Level folgt der gesamten Seelenkraft und sinkt nie.
+- Seelenreißen nimmt Seelenkraft (Schritt des Levels), kein Level. Bei 0 Seelenkraft: endgültiger Tod.
+- Heller und Seelensplitter mit den Werten aus spiel.md, Kapitel 3. Alte Spielstände: XP wird zur vorhandenen Seelenkraft.
+- 39 Tests.
+
 Noch offen in M4:
-- Wildtiere jagen (Leder, Fleisch). Sie fliehen in Kapitel 2.
+- Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Miasma im Hollerwald als sichtbarer Nebel ab Kapitel 2.
 - Feste Pixel-Fenster statt HTML-Fenster für die Dienste (Vorschlag aus M3).
 - Aussehen später im Spiel ändern (zum Beispiel beim Barbier). Turban als 2. Kopfbedeckung. Vorschlag des Agenten, niedrige Priorität.
@@ -61,12 +67,14 @@ Ergebnis der Analyse:
 - Später möglich (Variante C): ein Seelengefäß als freiwilliger Vorrat aus XP. Es fängt ein Seelenreißen zuerst ab.
 - Regeln gegen Endlos-Schleifen: Ankauf höchstens 40 % des Verkaufspreises, Kräuter wachsen nach, Ankauf pro Tag begrenzt.
 
-Fragen an den Inhaber:
-1. Variante B (Heller und Seelensplitter) umsetzen? Das Wort „Gold“ in spiel.md, Kapitel 3, fällt dann weg.
-2. Gibt es die Währung pro Charakter oder pro Modus, wie die Truhe?
-3. Verliert man beim Zusammenbruch auch Splitter aus diesem Abstieg, wie bei Rohkristallen?
-4. Soll der Seelenspiegel später Splitter kosten, oder bleibt er ein einmaliger Gegenstand?
-5. Wildtiere jagen noch in M4, oder später?
+Antwort des Inhabers (22.12.2026): Variante B umsetzen. Seelenkraft kann man zusätzlich zu Splittern binden. Seelenkraft summiert sich, das Level ist ein Erfolg ab einer Menge. Bei 0 Seelenkraft ist es vorbei. Umgesetzt in M4 Teil 2.
+
+Von Claude festgelegt (Startwerte, änderbar): Währung pro Charakter. Splitter gehen beim Zusammenbruch nicht verloren, weil die Gilde sie sofort zahlt. Der Seelenspiegel bleibt einmalig.
+
+Offene Fragen an den Inhaber:
+1. Passen die Startwerte (Binden 20 · Level Seelenkraft je Splitter, 2 Splitter je neue Ebene, 15 je Boss)?
+2. Wildtiere: später (Antwort des Inhabers vom 22.12.2026).
+3. Soll es einen Laden für Heller geben (zum Beispiel Ausrüstung beim Händler), oder reichen Heiltränke zum Start?
 
 ## Diagnosemodus (22.12.2026, Wunsch des Inhabers)
 

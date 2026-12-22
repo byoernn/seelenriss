@@ -83,11 +83,13 @@ function smash(run, m) {
 
 function gainXp(run, m) {
   const h = run.hero, before = h.level;
-  h.xp += 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
+  // xp ist die gesamte Seelenkraft (bestimmt das Level), seelenkraft die vorhandene.
+  const sk = 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
+  h.xp += sk; h.seelenkraft = (h.seelenkraft || 0) + sk;
   h.level = levelFor(h.xp);
   if (h.level > before) { run.w = werte(h, run.ort); h.hpMax = run.w.hpMax; h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
   if (run.r.chance(beuteChance(m.c))) run.beute.items.push({ seed: (run.seed ^ (m.id * 7919)) >>> 0, level: m.c.stufe, seltenheit: m.c.boss ? 'rissgezeichnet' : m.c.selten ? 'verstaerkt' : null });
-  if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; ev(run, 'boss', { story: m.c.story || null }); }
+  if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; h.splitter = (h.splitter || 0) + W.waehrung.boss; ev(run, 'boss', { story: m.c.story || null, splitter: W.waehrung.boss }); }
 }
 
 /**

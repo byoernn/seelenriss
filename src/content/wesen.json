@@ -297,5 +297,16 @@
    "dickicht",
    "herz"
   ]
+ },
+ "waehrung": {
+  "startHeller": 50,
+  "ebene": 2,
+  "boss": 15,
+  "rohProSplitter": 5,
+  "hellerProSplitter": 20,
+  "bindenJeLevel": 20,
+  "trankHeller": 25,
+  "krautHeller": 3,
+  "schliffSplitterAb": 2
  }
 }

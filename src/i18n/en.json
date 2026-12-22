@@ -142,7 +142,7 @@
  ],
  "story.reissen_seelenkraft": [
   "The rift tears at your soul. Part of your soul power is lost.",
-  "You wake up in town. Your soul bar stands at 50."
+  "You wake up in town. Your soul bar stands at 50. Your level stays."
  ],
  "story.reissen_tod": [
   "The rift tears your soul away. Your character is lost forever.",
@@ -523,5 +523,22 @@
  "ui.brauen": "Brew healing potion ({k} elderherb)",
  "aussehen.vorschau_0": "Preview from the front",
  "aussehen.vorschau_1": "Preview from the side",
- "aussehen.vorschau_3": "Preview from behind"
+ "aussehen.vorschau_3": "Preview from behind",
+ "ui.seelenkraft": "Soul power",
+ "ui.gesamt": "Total (next level)",
+ "ui.reissverlust": "Loss in a soul tear",
+ "ui.splitter": "Soul shards",
+ "ui.heller": "pennies",
+ "ui.schnur": "coin string",
+ "ui.seele_gefahr": "Your soul power cannot cover a soul tear. Without a soul anchor it would be your end.",
+ "ui.splitter_titel": "Soul shards",
+ "ui.splitter_info": "The guild mints shards from bound soul power. Bound soul power is missing in a soul tear. Shards can be traded for pennies, but not back.",
+ "ui.binden": "Bind soul power ({n} → 1 shard)",
+ "ui.roh_splitter": "{n} raw crystals → 1 shard",
+ "ui.wechseln": "1 shard → {n} pennies",
+ "ui.binden_gefahr": "Careful: afterwards your soul power can no longer cover a soul tear.",
+ "ui.trank_kaufen": "Buy healing potion ({n} pennies)",
+ "ui.kraut_verkaufen": "Sell 1 elderherb (+{n} pennies)",
+ "hint.boss_splitter": "The guild pays {n} soul shards for the boss.",
+ "hint.seele_gering": "Careful! Your soul power is low. A soul tear would be your end."
 }

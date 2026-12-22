@@ -16,10 +16,12 @@ export function ergaenze(a) {
 }
 
 export const schliffKosten = (a) => 3 * ((a.schliff || 0) + 1);
+/** Ab Schliff 3 kostet jeder Schritt zusätzlich Seelensplitter: 1, 2, 3. */
+export const schliffSplitter = (a) => Math.max(0, (a.schliff || 0) + 1 - W.waehrung.schliffSplitterAb);
 export function schleifen(h, a) {
-  const k = schliffKosten(a);
-  if ((a.schliff || 0) >= MAX_SCHLIFF || h.roh < k) return false;
-  h.roh -= k; a.schliff = (a.schliff || 0) + 1;
+  const k = schliffKosten(a), s = schliffSplitter(a);
+  if ((a.schliff || 0) >= MAX_SCHLIFF || h.roh < k || (h.splitter || 0) < s) return false;
+  h.roh -= k; h.splitter = (h.splitter || 0) - s; a.schliff = (a.schliff || 0) + 1;
   return true;
 }
 

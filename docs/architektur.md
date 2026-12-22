@@ -257,9 +257,13 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Pfad | Eine Reihe von Talenten im Talentbaum. Ein Charakter hat 3 zufällige Pfade. |
 | Talent | Passiver Bonus im Talentbaum, kostet 1 Talentpunkt |
 | Ausrüstung | Waffe, Rüstungsteile, Amulett und Ringe |
-| Level | Stufe des Charakters, Teil der Seelenkraft |
-| XP | Erfahrungspunkte, Teil der Seelenkraft |
-| Seelenkraft | Alle angesammelten XP und Level eines Charakters |
+| Level | Stufe des Charakters. Folgt der gesamten Seelenkraft und sinkt nie. Jedes Level gibt 1 Talentpunkt. |
+| Seelenkraft | Vorhandene Kraft der Seele. Wächst mit jedem besiegten Wesen. Man kann sie binden und im Seelenreißen verlieren. Bei 0 stirbt der Charakter für immer. Ersetzt den Begriff XP. |
+| Gesamte Seelenkraft | Alle jemals gewonnene Seelenkraft. Bestimmt das Level. Im Code heißt das Feld noch `xp`. |
+| Binden | Seelenkraft in Seelensplitter umwandeln (Kristallschleiferei) |
+| Seelensplitter | Währung der Gilde aus gebundener Seelenkraft oder aus 5 Rohkristallen. Lässt sich in Heller tauschen, nicht zurück. |
+| Heller | Alte Münze für Alltagsgüter. 100 Heller sind 1 Münzschnur. |
+| Münzschnur | Schnur mit 100 Hellern |
 | Leben | Lebenspunkte. Bei 0 folgt der Zusammenbruch. |
 | Seelenleiste | Zweite Leiste neben dem Leben. Bei 0 folgt das Seelenreißen. |
 | Zusammenbruch | Leben auf 0: Der Riss wirft den Charakter hinaus |
@@ -396,7 +400,11 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Zusammenbruch | collapse |
 | Seelenreißen | soul tear |
 | Seelenanker | soul anchor |
-| Seelenkraft | soul strength |
+| Seelenkraft | soul power |
+| Seelensplitter | soul shard |
+| Heller | penny |
+| Münzschnur | coin string |
+| Binden | bind |
 | Normaler Modus | normal mode |
 | Hardcore-Modus | hardcore mode |
 | Gedenktafel | memorial |

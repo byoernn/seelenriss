@@ -8,9 +8,10 @@ import { log } from '../diag/log.js';
 import { werte, resonanz } from '../game/stats.js';
 import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade, spiegeln, spiegelBereit } from '../game/talents.js';
 import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigenKosten, verbessern, verbessernKosten, zerlegen, zerlegenWert } from '../game/items.js';
-import { schleifen, schliffKosten, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
+import { schleifen, schliffKosten, schliffSplitter, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
 import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
 import { bannVorrat, BANN_KEY, TRANK } from '../sim/combat.js';
+import { G, reissVerlust, seeleGefaehrdet, bindePreis, binden, rohZuSplitter, wechseln } from '../game/geld.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -52,6 +53,23 @@ function render() {
   ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube })[ctx.name](box, ctx.game.hero);
 }
 
+// ---------- Seelensplitter ----------
+/** 1 Münzschnur = 100 Heller. */
+export const fmtHeller = (n) => (n >= 100 ? `${Math.floor(n / 100)} ${t('ui.schnur')} ` : '') + `${n % 100} ${t('ui.heller')}`;
+function splitterBlock(box, h) {
+  const p = bindePreis(h);
+  box.append(el('p', 'label', t('ui.splitter_titel')));
+  box.append(el('p', 'stock', `${t('ui.seelenkraft')}: ${h.seelenkraft} · ${t('ui.splitter')}: ${h.splitter} · ${fmtHeller(h.heller)}`));
+  box.append(el('p', 'hint', t('ui.splitter_info')));
+  const danachGefahr = h.modus !== 'hardcore' && h.seelenanker === 0 && h.seelenkraft - p <= reissVerlust(h);
+  box.append(row(
+    button(t('ui.binden').replace('{n}', p), () => { binden(h); log('splitter', { grund: 'binden', sk: p }); rerender(); }, { disabled: h.seelenkraft < p, cls: danachGefahr ? 'riskant' : null }),
+    button(t('ui.roh_splitter').replace('{n}', G.rohProSplitter), () => { rohZuSplitter(h); log('splitter', { grund: 'roh' }); rerender(); }, { disabled: h.roh < G.rohProSplitter }),
+    button(t('ui.wechseln').replace('{n}', G.hellerProSplitter), () => { wechseln(h); log('heller', { grund: 'wechsel' }); rerender(); }, { disabled: h.splitter < 1 }),
+  ));
+  if (danachGefahr) box.append(el('p', 'warn', t('ui.binden_gefahr')));
+}
+
 // ---------- Kräuterstube: Heiltränke aus Hollerkraut ----------
 const MAX_TRAENKE = 5;
 function kraeuterstube(box, h) {
@@ -59,7 +77,14 @@ function kraeuterstube(box, h) {
   box.append(el('p', 'hint', t('ui.trank_info').replace('{k}', TRANK.kraeuter).replace('{p}', Math.round(TRANK.heilung * 100)).replace('{s}', TRANK.abklingen)));
   box.append(row(button(t('ui.brauen').replace('{k}', TRANK.kraeuter), () => {
     h.kraeuter -= TRANK.kraeuter; h.traenke = (h.traenke || 0) + 1; log('trank', { traenke: h.traenke }); rerender();
-  }, { cls: 'primary', disabled: (h.kraeuter || 0) < TRANK.kraeuter || (h.traenke || 0) >= MAX_TRAENKE })));
+  }, { cls: 'primary', disabled: (h.kraeuter || 0) < TRANK.kraeuter || (h.traenke || 0) >= MAX_TRAENKE }),
+  button(t('ui.trank_kaufen').replace('{n}', G.trankHeller), () => {
+    h.heller -= G.trankHeller; h.traenke = (h.traenke || 0) + 1; log('trank', { traenke: h.traenke, heller: G.trankHeller }); rerender();
+  }, { disabled: h.heller < G.trankHeller || (h.traenke || 0) >= MAX_TRAENKE })));
+  box.append(el('p', 'stock', fmtHeller(h.heller)));
+  box.append(row(button(t('ui.kraut_verkaufen').replace('{n}', G.krautHeller), () => {
+    h.kraeuter--; h.heller += G.krautHeller; log('heller', { grund: 'kraut' }); rerender();
+  }, { disabled: (h.kraeuter || 0) < 1 })));
 }
 
 // ---------- Formatierung ----------
@@ -112,6 +137,7 @@ function schleiferei(box, h) {
     }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
   };
   box.append(row(...[1, 2, 3, 4].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
+  splitterBlock(box, h);
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
   box.append(el('p', 'label', t('ui.satz')));
   const slots = el('div', 'slots');
@@ -149,7 +175,7 @@ function schleiferei(box, h) {
     box.append(el('p', 'info', crystalInfo(a)));
     const k = schliffKosten(a), all = [...h.crystals, ...h.fassungen, ...h.kasten].filter(Boolean);
     box.append(row(
-      button(`${t('ui.schleifen')} (${k} ${t('ui.roh')})`, () => { schleifen(h, a); rerender(); }, { disabled: (a.schliff || 0) >= MAX_SCHLIFF || h.roh < k }),
+      button(`${t('ui.schleifen')} (${k} ${t('ui.roh')}${schliffSplitter(a) ? ` + ${schliffSplitter(a)} ${t('ui.splitter')}` : ''})`, () => { schleifen(h, a); rerender(); }, { disabled: (a.schliff || 0) >= MAX_SCHLIFF || h.roh < k || h.splitter < schliffSplitter(a) }),
       button(t('ui.verschmelzen'), () => { ctx.fuse = { a, from: ctx.sel }; ctx.sel = null; rerender(); }, { disabled: !all.some((b) => passtZusammen(a, b)), title: t('ui.verschmelzen_bedingung') }),
       button(`${t('ui.aufloesen')} (+${aufloesenWert(a)} ${t('ui.roh')})`, () => {
         const { list, i } = ctx.sel; h.roh += aufloesenWert(a);
@@ -251,7 +277,8 @@ function charakter(box, h) {
   if (ctx.tab === 'werte') {
     const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
     const lines = [
-      [t('ui.xp'), `${h.xp} / ${xpNext}`],
+      [t('ui.seelenkraft'), `${h.seelenkraft}`], [t('ui.gesamt'), `${h.xp} / ${xpNext}`],
+      [t('ui.reissverlust'), `${reissVerlust(h)}`], [t('ui.splitter'), `${h.splitter}`], [t('ui.heller'), fmtHeller(h.heller)],
       [t('wert.leben'), `${h.hp} / ${w.hpMax}`], [t('wert.seele'), `${h.soul} / ${w.seeleMax}`],
       [t('wert.waffe'), `${Math.round(w.waffeSchaden)} · ${(30 / w.waffeAbklingen).toFixed(1)} ${t('ui.proSekunde')}`],
       [t('wert.tempo'), `${Math.round((w.tempo - 1) * 100)} %`], [t('wert.ruestung'), `${Math.round(w.ruestung)} %`],
@@ -264,6 +291,7 @@ function charakter(box, h) {
     const tb = el('div', 'werte');
     for (const [k, v] of lines) tb.append(el('span', null, k), el('b', null, v));
     box.append(tb);
+    if (seeleGefaehrdet(h)) box.append(el('p', 'warn', t('ui.seele_gefahr')));
     resonanzBlock(box, h);
   } else if (ctx.tab === 'talente') {
     box.append(el('p', 'hint', t('ui.talente_info').replace('{n}', Math.max(0, frei)) + (ruhend(h) ? ' ' + t('ui.talente_ruhen').replace('{n}', ruhend(h)) : '')));

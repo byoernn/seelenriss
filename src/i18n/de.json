@@ -142,7 +142,7 @@
  ],
  "story.reissen_seelenkraft": [
   "Der Riss reißt an deiner Seele. Ein Teil deiner Seelenkraft ist verloren.",
-  "Du erwachst in der Stadt. Die Seelenleiste steht auf 50."
+  "Du erwachst in der Stadt. Die Seelenleiste steht auf 50. Dein Level bleibt."
  ],
  "story.reissen_tod": [
   "Der Riss reißt deine Seele mit sich. Dein Charakter ist für immer verloren.",
@@ -523,5 +523,22 @@
  "ui.brauen": "Heiltrank brauen ({k} Hollerkraut)",
  "aussehen.vorschau_0": "Vorschau von vorn",
  "aussehen.vorschau_1": "Vorschau von der Seite",
- "aussehen.vorschau_3": "Vorschau von hinten"
+ "aussehen.vorschau_3": "Vorschau von hinten",
+ "ui.seelenkraft": "Seelenkraft",
+ "ui.gesamt": "Gesamt (nächstes Level)",
+ "ui.reissverlust": "Verlust beim Seelenreißen",
+ "ui.splitter": "Seelensplitter",
+ "ui.heller": "Heller",
+ "ui.schnur": "Münzschnur",
+ "ui.seele_gefahr": "Deine Seelenkraft reicht nicht für ein Seelenreißen. Ohne Seelenanker wäre es dein Ende.",
+ "ui.splitter_titel": "Seelensplitter",
+ "ui.splitter_info": "Die Gilde prägt Splitter aus gebundener Seelenkraft. Gebundene Seelenkraft fehlt dir im Seelenreißen. Splitter lassen sich in Heller tauschen, aber nicht zurück.",
+ "ui.binden": "Seelenkraft binden ({n} → 1 Splitter)",
+ "ui.roh_splitter": "{n} Rohkristalle → 1 Splitter",
+ "ui.wechseln": "1 Splitter → {n} Heller",
+ "ui.binden_gefahr": "Vorsicht: Danach reicht deine Seelenkraft nicht mehr für ein Seelenreißen.",
+ "ui.trank_kaufen": "Heiltrank kaufen ({n} Heller)",
+ "ui.kraut_verkaufen": "1 Hollerkraut verkaufen (+{n} Heller)",
+ "hint.boss_splitter": "Die Gilde zahlt {n} Seelensplitter für den Boss.",
+ "hint.seele_gering": "Vorsicht! Deine Seelenkraft ist gering. Ein Seelenreißen wäre dein Ende."
 }

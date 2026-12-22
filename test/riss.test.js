@@ -100,19 +100,34 @@ test('Herz-Kammer ist erst frei, wenn ihre Wesen weg sind', () => {
   assert.equal(roomClear(run, core), true);
 });
 
-import { soulTear, newCharacter } from '../src/game/soul.js';
+import { soulTear, newCharacter, migrate } from '../src/game/soul.js';
 import { lernen as lernenT } from '../src/game/talents.js';
 import { stufeFor, isBossLevel } from '../src/gen/rift.js';
 import { flowField } from '../src/sim/combat.js';
 
-test('Seelenreißen: Anker, dann Seelenkraft, dann Tod; Hardcore sofort Tod', () => {
-  const h = newCharacter(1, 'A'); h.xp = 300; h.level = 3; h.seelenanker = 1;
+test('Seelenreißen: Anker, dann Seelenkraft, Level bleibt; bei 0 Seelenkraft Tod; Hardcore sofort Tod', () => {
+  const h = newCharacter(1, 'A'); h.xp = 1000; h.seelenkraft = 1000; h.level = 3; h.seelenanker = 1;
   assert.equal(soulTear(h), 'anker'); assert.equal(h.seelenanker, 0); assert.equal(h.soul, 50);
-  assert.equal(soulTear(h), 'seelenkraft'); assert.ok(h.xp < 300);
+  assert.equal(soulTear(h), 'seelenkraft');
+  assert.equal(h.seelenkraft, 1000 - Math.round(100 * 3 ** 1.5)); assert.equal(h.level, 3); assert.equal(h.xp, 1000);
+  assert.equal(soulTear(h), 'tod'); assert.equal(h.seelenkraft, 0); assert.ok(h.tot);
   const z = newCharacter(2, 'B');
   assert.equal(soulTear(z), 'tod'); assert.ok(z.tot);
   const hc = newCharacter(3, 'C', 'hardcore'); hc.seelenanker = 1; hc.level = 9;
   assert.equal(soulTear(hc), 'tod');
+});
+
+test('Seelensplitter: binden, aus Rohkristallen, nur Splitter → Heller', async () => {
+  const { binden, bindePreis, rohZuSplitter, wechseln, seeleGefaehrdet, G } = await import('../src/game/geld.js');
+  const h = newCharacter(4, 'D'); h.level = 5; h.xp = 5000; h.seelenkraft = 2000; h.roh = 7;
+  assert.equal(h.heller, G.startHeller);
+  assert.ok(binden(h)); assert.equal(h.seelenkraft, 2000 - bindePreis(h)); assert.equal(h.splitter, 1); assert.equal(h.xp, 5000);
+  assert.ok(rohZuSplitter(h)); assert.equal(h.roh, 2); assert.ok(!rohZuSplitter(h));
+  assert.ok(wechseln(h)); assert.equal(h.heller, G.startHeller + G.hellerProSplitter); assert.equal(h.splitter, 1);
+  h.seelenkraft = 100; assert.ok(seeleGefaehrdet(h)); h.seelenanker = 1; assert.ok(!seeleGefaehrdet(h));
+  // Alter Spielstand: XP wird zur vorhandenen Seelenkraft
+  const alt = { id: 9, name: 'E', modus: 'normal', klasse: 'klingenwacht', level: 4, xp: 900 };
+  migrate(alt); assert.equal(alt.seelenkraft, 900); assert.equal(alt.splitter, 0);
 });
 
 test('Gildenriss: Stufe 1 bis 20, Boss auf Ebene 5, 10, 15', () => {
