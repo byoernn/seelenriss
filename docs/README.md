@@ -20,6 +20,28 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
+## M3 Teil 1: Stand vom 22.12.2026
+
+Gebaut:
+- Gildenhaus und Kristallschleiferei als Innenräume. Ysolde gibt Kapitel 1 und Fassung 1. Ansgar öffnet die Schleiferei.
+- Gildenriss über die Kellertreppe im Gildenhaus: 15 Ebenen, Stufe der Wesen 1 bis 20. Abschnitte Keller, Gewölbe und Kanalisation mit eigener Lichtfarbe.
+- Am Rissherz jeder Ebene: tiefer gehen oder mit dem Riss-Anker zurück. Riss-Boss auf Ebene 5, 10 und 15, danach Rastpunkt (Seele +30, später Start von dort).
+- Wegsuche: Wesen finden durch Gänge zur Figur (Breitensuche über die Kacheln).
+- Seelenreißen im normalen und im Hardcore-Modus, Gedenktafel, neuer Charakter nach dem endgültigen Tod. Warnung an der Kellertreppe bei wenig Seelenkraft.
+- Seelenleiste sinkt tiefer schneller: je 5 Ebenen 1 Punkt pro Minute mehr.
+- Kristallschleiferei: Bannkristall I (5 Rohkristalle) und II (15 Rohkristalle, ab Level 8) veredeln, Kristalle einsetzen in 3 aktive Plätze und 2 Fassungen, Kristallkasten, Auflösen (+2 Rohkristalle).
+- Bannkristall Grad I bannt bis Stufe 10, Grad II bis Stufe 20.
+- Speichern in IndexedDB: Welt (Fortschritt, Gedenktafel, Bestiarium) und Charakter. Das Spiel speichert beim Verlassen eines Risses und nach Diensten. „Spielstand löschen“ in den Einstellungen.
+- Bestiarium wird schon gezählt (gebannt, zerschlagen, höchste Stufe). Die Ansicht kommt mit dem Archiv.
+
+Von Claude in M3 festgelegt (Startwerte):
+- Fassung 1 gibt es beim ersten Gespräch mit Ysolde (Beginn von Kapitel 1), Fassung 2 nach dem ersten Riss-Boss.
+- Riss-Boss: 3,2-faches Leben, 2 Stufen über der Ebene, Chance 10 % auf einen Seelenanker.
+- Die Fenster der Dienste sind in Teil 1 HTML-Fenster über dem Bild, nicht Pixelgrafik im Canvas. Grund: schneller gebaut und gut lesbar. Vorschlag: Mit M4 als Pixel-Fenster umsetzen.
+- Es gibt vorerst einen Charakter, Modus normal. Charakter anlegen mit Klasse und Modus kommt in Teil 2.
+
+M3 Teil 2 (offen): 2 Klassen mit Talentbaum, Charakter anlegen und wechseln in der Herberge, Schmiede mit Ausrüstung, Archiv mit Bestiarium, Verschmelzen und Schleifen, Resonanz, Englisch prüfen.
+
 ## M2 Prototyp (Neustart): Stand vom 22.12.2026
 
 Gebaut:

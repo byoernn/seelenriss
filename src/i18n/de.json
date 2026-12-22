@@ -25,8 +25,8 @@
  "ui.debug": "Kollision zeigen",
  "ui.close": "Schließen",
  "ui.rotate": "Bitte das Gerät quer halten.",
- "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F).",
- "ui.version": "M2 Prototyp",
+ "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F). Das Spiel speichert in der Stadt von selbst.",
+ "ui.version": "M3 Teil 1",
  "talk.kaja_prolog": [
   "Der Riss ist noch offen. Ich gehe mit dir hinein.",
   "Lauf einfach in den Spalt neben dem Brunnen. Ich bleibe an deiner Seite."
@@ -36,13 +36,8 @@
   "Den kleinen Riss halte ich offen, zum Üben. Jedes Mal ist er anders.",
   "Ysolde im Gildenhaus hat bald Aufträge für dich."
  ],
- "talk.ysolde": [
-  "Ysolde Marr, Gildenmeisterin. Du bist also die Person aus dem Marktriss.",
-  "Unter dem Gildenhaus liegt ein Riss, den wir seit Jahren verwalten. Bald brauche ich dich dort."
- ],
  "talk.ansgar": [
-  "Rohkristalle? Bring sie mir.",
-  "Ich schleife daraus Bannkristalle. Bald, wenn meine Werkstatt wieder offen ist."
+  "Ansgar Kiel, Kristallschleifer. Zeig her, was du hast."
  ],
  "talk.berit": [
   "Die Schmiede ist kalt, solange ich auf Erz warte.",
@@ -112,5 +107,90 @@
  "ui.hit": "Schlag",
  "ui.dodge": "Ausweichen",
  "ui.bann": "Bannen",
- "ui.level": "Lv"
+ "ui.level": "Lv",
+ "talk.ysolde_k1": [
+  "Du bist die Person aus dem Marktriss. Ysolde Marr, Gildenmeisterin.",
+  "Unter diesem Haus liegt der Gildenriss. Wir verwalten ihn seit Jahren. Er hat 15 Ebenen: Keller, Gewölbe, Kanalisation.",
+  "Auf jeder 5. Ebene wartet ein Riss-Boss. Dahinter liegt ein Rastpunkt. Von dort kannst du später direkt starten.",
+  "Ich gebe dir eine Kristall-Fassung. Sie trägt einen Essenzkristall nur für seine passiven Boni. Ansgar setzt ihn ein.",
+  "Die Treppe in den Keller ist dort hinten rechts."
+ ],
+ "talk.ysolde_nach": [
+  "Der Riss-Boss auf Ebene 5 ist dein nächstes Ziel.",
+  "Achte auf deine Seele. Fällt sie auf 0, reißt der Riss an ihr."
+ ],
+ "talk.ysolde_boss": [
+  "Du hast einen Riss-Boss besiegt. Die Gilde ist stolz auf dich.",
+  "Tiefer unten wird es härter. Bannkristalle zweiten Grades bekommst du bei Ansgar."
+ ],
+ "talk.keller": [
+  "Eine Treppe führt in den Gildenriss. Wo willst du beginnen?"
+ ],
+ "talk.keller_warnung": [
+  "Vorsicht! Deine Seelenkraft ist gering. Ein Seelenreißen kann deinen Charakter für immer kosten.",
+  "Wo willst du beginnen?"
+ ],
+ "story.anker": [
+  "Der Riss-Anker zieht dich hinaus. Alles, was du gefunden hast, bleibt bei dir."
+ ],
+ "story.gilde_raus": [
+  "Zurück aus dem Gildenriss. Gut, dass du heil bist."
+ ],
+ "story.reissen_anker": [
+  "Der Riss reißt an deiner Seele. Dein Seelenanker zerbricht und fängt den Riss ab."
+ ],
+ "story.reissen_seelenkraft": [
+  "Der Riss reißt an deiner Seele. Ein Teil deiner Seelenkraft ist verloren.",
+  "Du erwachst in der Stadt. Die Seelenleiste steht auf 50."
+ ],
+ "story.reissen_tod": [
+  "Der Riss reißt deine Seele mit sich. Dein Charakter ist für immer verloren.",
+  "Sein Name steht jetzt auf der Gedenktafel. Ein neuer Riftmancer beginnt in Hollerfurt."
+ ],
+ "hint.fassung": "Fassung 1 ist frei. Ansgar in der Kristallschleiferei setzt Kristalle ein.",
+ "hint.ebene": "Gildenriss, Ebene {n}",
+ "hint.ebene_boss": "Gildenriss, Ebene {n}: Ein Riss-Boss wartet im Kern.",
+ "hint.rast": "Rastpunkt erreicht: Seele +30. Von hier kannst du später starten.",
+ "hint.anker": "Ein Seelenanker! Er fängt ein Seelenreißen ab.",
+ "dienst.schleiferei": "Kristallschleiferei",
+ "eig.teilt": "3-fach",
+ "eig.prallt": "prallt ab",
+ "eig.durchdringt": "durchdringt",
+ "eig.platzt": "platzt",
+ "eig.zehrt": "heilt",
+ "eig.sammelt": "stärker",
+ "eig.zieht": "zieht",
+ "eig.hinterlaesst": "Spur",
+ "pas.regeneration": "Leben pro 5 s",
+ "pas.tempo": "Tempo",
+ "pas.ruestung": "Rüstung",
+ "pas.fokus": "Abklingzeit",
+ "pas.leben": "Leben",
+ "pas.kraft": "Kraft",
+ "pas.seele": "Seele",
+ "pas.elementwehr": "Elementwehr",
+ "ui.schaden": "Schaden",
+ "ui.kern": "Kernkristall",
+ "ui.roh": "Rohkristalle",
+ "ui.bann1": "Bannkristalle I",
+ "ui.bann2": "Bannkristalle II",
+ "ui.veredeln1": "Bannkristall I veredeln",
+ "ui.veredeln2": "Bannkristall II veredeln",
+ "ui.abLevel": "ab Level {n}",
+ "ui.satz": "Kristall-Satz",
+ "ui.aktiv": "Aktiv",
+ "ui.fassung": "Fassung",
+ "ui.gesperrt": "gesperrt",
+ "ui.leer": "leer",
+ "ui.kasten": "Kristallkasten",
+ "ui.ablegen": "hier ablegen",
+ "ui.aufloesen": "Auflösen",
+ "ui.satz_hilfe": "Tippe einen Kristall, dann einen Platz. Die beiden tauschen.",
+ "ui.ebene": "Ebene {n}",
+ "ui.rast": "Rastpunkt: Ebene {n}",
+ "ui.abbrechen": "Abbrechen",
+ "ui.tiefer": "Tiefer: Ebene {n}",
+ "ui.anker": "Riss-Anker: zurück",
+ "ui.wipe": "Spielstand löschen",
+ "ui.wipe_frage": "Wirklich alle Charaktere und den Fortschritt löschen?"
 }

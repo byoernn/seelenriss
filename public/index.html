@@ -23,6 +23,14 @@
 </div>
 <button id="btn-gear" aria-label="Einstellungen">⚙</button>
 <div id="fps"></div>
+<div id="choice" hidden></div>
+<div id="service" hidden>
+  <div class="panel wide">
+    <h1 id="service-title"></h1>
+    <div id="service-body"></div>
+    <button id="service-close" class="primary" data-i18n="ui.close"></button>
+  </div>
+</div>
 <div id="settings" hidden>
   <div class="panel">
     <h1 data-i18n="ui.settings"></h1>
@@ -31,6 +39,7 @@
     <label><input type="checkbox" id="opt-fps"> <span data-i18n="ui.fps"></span></label>
     <label><input type="checkbox" id="opt-debug"> <span data-i18n="ui.debug"></span></label>
     <p class="hint" data-i18n="ui.help"></p>
+    <button id="btn-wipe" class="danger" data-i18n="ui.wipe"></button>
     <p class="hint" data-i18n="ui.version"></p>
     <button id="btn-close" class="primary" data-i18n="ui.close"></button>
   </div>

@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: Neustart, M2 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M3 Teil 1 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -77,8 +77,9 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
-
-Ab M3 kommen Spielstand (`src/game/`) und Speicher (`src/save/`) dazu.
+| Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel. Reine Funktionen. | `sim`, `content` |
+| Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
+| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei) | `game`, `content`, `art` |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 

@@ -2,6 +2,11 @@
 // Kampf mit Waffe und Kristallen, Bannen oder Zerschlagen, Seelenleiste.
 import hollerfurtJson from './content/karten/hollerfurt.json';
 import herbergeJson from './content/karten/herberge.json';
+import gildenhausJson from './content/karten/gildenhaus.json';
+import schleifereiJson from './content/karten/schleiferei.json';
+import { load, save, wipe } from './save/store.js';
+import { newCharacter, soulTear, memorial } from './game/soul.js';
+import { openService, initServices } from './ui/services.js';
 import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED } from './world/world.js';
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
@@ -10,14 +15,15 @@ import { createInput } from './input/input.js';
 import { canvas } from './art/noise.js';
 import { text, wrap, measure } from './art/font.js';
 import { ELEMENT_FARBE } from './art/creatures.js';
-import { createRift } from './gen/rift.js';
-import { createRun, createHero, step, roomClear, TICK } from './sim/combat.js';
+import { createRift, isBossLevel } from './gen/rift.js';
+import W from './content/wesen.json' with { type: 'json' };
+import { createRun, step, roomClear, TICK, bannGrade } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
-const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson };
+const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson };
 const maps = {}, scenes = {};
 const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
@@ -46,8 +52,24 @@ const heroFrames = charFrames('held');
 const player = { x: 0, y: 0, dir: 0, moving: false, frames: heroFrames };
 const game = {
   mode: 'welt', map: 'hollerfurt', dialog: null, fade: null, time: 0, near: null, cam: { x: 0, y: 0 },
-  flags: { prolog: true, tutorial: false }, hero: createHero(), run: null, riftScene: null, hint: null, acc: 0, seen: new Set(),
+  flags: { prolog: true, tutorial: false }, hero: newCharacter(1, 'Riftmancer'), run: null, riftScene: null, hint: null, acc: 0, seen: new Set(),
+  world: { flags: { prolog: true, tutorial: false }, gedenktafel: [], bestiarium: {}, naechsteId: 2, aktiv: 1 }, choice: null, ebene: 0, art: null,
 };
+game.flags = game.world.flags;
+
+// ---------- Speichern ----------
+async function persist() {
+  await save('world', 'stand', game.world);
+  await save('characters', game.hero.id, game.hero);
+}
+async function restore() {
+  const w = await load('world', 'stand');
+  if (!w) return false;
+  game.world = w; game.flags = w.flags;
+  const h = await load('characters', w.aktiv);
+  if (h && !h.tot) game.hero = h;
+  return true;
+}
 Object.assign(player, getMap('hollerfurt').start);
 const input = createInput($('stick-zone'), $('stick-base'), $('stick-knob'));
 const kaja = getMap('hollerfurt').objects.find((o) => o.name === 'kaja');
@@ -61,6 +83,7 @@ function say(key, who = null, then = null) {
 function talkKey(target) {
   const n = target.text;
   if (n === 'kaja') return game.flags.tutorial ? 'talk.kaja_nach' : 'talk.kaja_prolog';
+  if (n === 'ysolde') return game.flags.kapitel1 ? (game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach') : 'talk.ysolde_k1';
   return 'talk.' + n;
 }
 function openDialog(target) {
@@ -69,35 +92,88 @@ function openDialog(target) {
     target.obj.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
   }
   const key = talkKey(target);
-  say(key, target.obj);
+  let then = null;
+  if (key === 'talk.ysolde_k1') then = () => { game.flags.kapitel1 = true; game.hero.fassungFrei = Math.max(game.hero.fassungFrei, 1); game.hint = { key: 'hint.fassung', t: 5 }; persist(); };
+  if (target.obj.dienst) then = () => openService(target.obj.dienst, game, { t, persist });
+  say(key, target.obj, then);
 }
 
 // Prolog: Ein Riss bricht auf dem Marktplatz auf. Kaja rettet die Person und gibt ihr den ersten Bannkristall.
 rissObj.hidden = true;
 game.fade = { t: 0.25, done: true, to: 'hollerfurt', dir: 0 };
-setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; }); }), 400);
+restore().then((had) => {
+  if (had && !game.flags.prolog) { rissObj.hidden = false; return; }
+  setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
+});
+
+// ---------- Auswahl ----------
+const choiceEl = $('choice');
+function choose(options) {
+  game.choice = options;
+  choiceEl.replaceChildren(...options.map((o) => {
+    const b = document.createElement('button'); b.textContent = o.label;
+    b.addEventListener('click', () => { game.choice = null; choiceEl.hidden = true; o.fn(); });
+    return b;
+  }));
+  choiceEl.hidden = false;
+}
 
 // ---------- Riss ----------
-function enterRift() {
+function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
-  const seed = tut ? 1337 : (Date.now() & 0x7fffffff);
-  const { map, spawns } = createRift(seed, tut ? 'tutorial' : 'uebung', game.hero.level >= 3 ? 2 : 1);
-  game.run = createRun(seed, map, game.hero, spawns);
+  art ||= tut ? 'tutorial' : 'uebung';
+  const seed = art === 'tutorial' ? 1337 : (Date.now() & 0x7fffffff);
+  const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene);
+  game.run = createRun(seed, map, game.hero, spawns, art === 'gilde' ? ebene : 1);
   game.riftScene = prepareScene(map);
-  game.mode = 'riss'; game.seen.clear();
-  game.hint = tut ? { key: 'tut.start', t: 6 } : null;
+  game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene;
+  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'gilde' ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene } } : null;
+}
+function nextLevel() {
+  const h = game.hero;
+  h.roh += game.run.beute.roh; game.run.beute.roh = 0;
+  game.fade = { t: 0, then: () => enterRift('gilde', game.ebene + 1) };
+}
+function askGilde() {
+  const h = game.hero, opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift('gilde', 1) }; } }];
+  for (let r = 5; r <= Math.min(h.rast, 10); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift('gilde', r + 1) }; } });
+  opts.push({ label: t('ui.abbrechen'), fn: () => {} });
+  const warn = h.modus === 'hardcore' || (h.level <= 2 && h.seelenanker === 0);
+  say(warn ? 'talk.keller_warnung' : 'talk.keller', null, () => choose(opts));
 }
 function leaveRift(how) {
-  const run = game.run;
-  game.hero.roh += run.beute.roh;
-  game.hero.hp = game.hero.hpMax;
-  if (how === 'geschafft') game.hero.soul = 100;
+  const run = game.run, h = game.hero;
+  h.roh += run.beute.roh;
+  h.hp = h.hpMax;
+  if (game.art === 'gilde') h.tiefste = Math.max(h.tiefste, game.ebene);
   const wasTut = !game.flags.tutorial;
   if (how === 'geschafft' && wasTut) game.flags.tutorial = true;
-  game.mode = 'welt'; game.map = 'hollerfurt'; game.run = null;
-  player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
-  const key = how === 'zusammenbruch' ? 'story.zusammenbruch' : how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : 'story.raus';
-  say(key, how === 'zusammenbruch' ? null : kaja);
+  let key = how === 'zusammenbruch' ? 'story.zusammenbruch' : how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : how === 'anker' ? 'story.anker' : 'story.raus';
+  let who = how === 'zusammenbruch' ? null : kaja;
+  if (how === 'zusammenbruch' && h.soul <= 0) how = 'seelenreissen';
+  if (how === 'seelenreissen') {
+    const res = soulTear(h);
+    key = 'story.reissen_' + res; who = null;
+    if (res === 'tod') {
+      game.world.gedenktafel.push(memorial(h, game.art === 'gilde' ? `gildenriss:${game.ebene}` : 'riss'));
+      const id = game.world.naechsteId++;
+      game.hero = newCharacter(id, 'Riftmancer ' + id, h.modus);
+      game.world.aktiv = id;
+    }
+  } else if (how !== 'zusammenbruch') h.soul = Math.max(h.soul, how === 'geschafft' ? 100 : h.soul);
+  game.mode = 'welt'; game.run = null;
+  if (game.art === 'gilde') {
+    game.map = 'gildenhaus';
+    const st = getMap('gildenhaus').objects.find((o) => o.type === 'kellertreppe');
+    player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
+    who = getMap('gildenhaus').objects.find((o) => o.name === 'ysolde');
+    if (key === 'story.uebung_ende' || key === 'story.raus') key = 'story.gilde_raus';
+  } else {
+    game.map = 'hollerfurt';
+    player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
+  }
+  say(key, who);
+  persist();
 }
 
 // Tutorial-Hinweise nach Ereignissen
@@ -110,6 +186,11 @@ function onEvents(run) {
     }
     if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element) } };
     if (e.type === 'level') game.hint = { key: 'hint.level', t: 3, vars: { level: e.level } };
+    if (e.type === 'gebannt' || e.type === 'zerschlagen') {
+      const m = run.mobs[e.id], k = m.c.form + '/' + m.c.element, b = game.world.bestiarium[k] ||= { gebannt: 0, zerschlagen: 0, stufe: 0 };
+      b[e.type]++; b.stufe = Math.max(b.stufe, m.c.stufe);
+    }
+    if (e.type === 'boss') { game.hero.fassungFrei = 2; if (run.r.chance(W.gildenriss.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
   run.events.length = 0;
 }
@@ -136,6 +217,7 @@ function updateWorld(dt) {
       game.fade.done = true;
       const from = game.map;
       if (game.fade.rift) enterRift();
+      else if (game.fade.then) game.fade.then();
       else {
         game.map = game.fade.to;
         const m = getMap(game.map);
@@ -147,6 +229,7 @@ function updateWorld(dt) {
     input.take(); player.moving = false;
     return;
   }
+  if (game.choice || game.service) { input.take(); player.moving = false; return; }
   const act = input.take();
   if (game.dialog) {
     player.moving = false;
@@ -168,7 +251,8 @@ function updateWorld(dt) {
       game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' ? 3 : 0, pos: door.dir === 'up' ? { ...target.start } : null };
     }
     const rift = riftAt(map, player);
-    if (rift && !rift.obj.hidden && !game.flags.prolog) game.fade = { t: 0, rift: true };
+    if (rift && rift.obj.type === 'kellertreppe' && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 8; player.dir = 0; askGilde(); }
+    else if (rift && !rift.obj.hidden && !game.flags.prolog) game.fade = { t: 0, rift: true };
   }
   game.near = talkAt(map, player);
   if (act && game.near) openDialog(game.near);
@@ -178,8 +262,13 @@ function updateRift(dt) {
   const run = game.run;
   if (game.fade) {
     game.fade.t += dt;
-    if (!game.fade.done && game.fade.t >= 0.25) { game.fade.done = true; leaveRift(game.fade.how); }
+    if (!game.fade.done && game.fade.t >= 0.25) { game.fade.done = true; if (game.fade.then) game.fade.then(); else leaveRift(game.fade.how); }
     if (game.fade.t >= 0.5) game.fade = null;
+    return;
+  }
+  if (game.choice || game.dialog) {
+    const act = input.take();
+    if (game.dialog && act) { game.dialog.i++; if (game.dialog.i >= game.dialog.lines.length) { const then = game.dialog.then; game.dialog = null; then?.(); } }
     return;
   }
   input.take();
@@ -200,8 +289,18 @@ function updateRift(dt) {
   const herz = run.map.objects.find((o) => o.type === 'herz');
   if (Math.hypot(herz.x - p.x, herz.y + 4 - p.y) < 22) {
     const core = run.map.dungeon.core.index;
-    if (roomClear(run, core)) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; } else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
+    if (roomClear(run, core) && game.art === 'gilde') { heartChoice(); } else if (roomClear(run, core)) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; } else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
   }
+}
+
+function heartChoice() {
+  const run = game.run, h = game.hero, p = run.p;
+  p.y += 14;
+  if (isBossLevel(game.ebene) && h.rast < game.ebene) { h.rast = game.ebene; h.soul = Math.min(100, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
+  const opts = [];
+  if (game.ebene < W.gildenriss.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
+  opts.push({ label: t('ui.anker'), fn: () => { run.ende = 'anker'; game.fade = { t: 0, how: 'anker' }; } });
+  choose(opts);
 }
 
 function update(dt) {
@@ -222,7 +321,7 @@ function fill(s, vars) { return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]
 
 function drawUi() {
   const d = game.dialog;
-  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level') });
+  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), ebene: game.art === 'gilde' ? t('ui.ebene').replace(' {n}', '') : '' });
   if (!d && game.near && game.mode === 'welt') {
     const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
@@ -280,23 +379,25 @@ $('btn-close').addEventListener('click', () => { $('settings').hidden = true; })
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
 $('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
+$('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug;
 }
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+initServices();
 
 function syncButtons() {
-  const inRift = game.mode === 'riss' && game.run && !game.dialog;
+  const inRift = game.mode === 'riss' && game.run && !game.dialog && !game.choice;
   if (combat.hidden === !!inRift) combat.hidden = !inRift;
-  const showAct = !inRift && !!(game.dialog || game.near);
+  const showAct = !inRift && !game.choice && !game.service && !!(game.dialog || game.near);
   if (actBtn.hidden === showAct) actBtn.hidden = !showAct;
   actBtn.textContent = game.dialog ? t('ui.next') : t('ui.talk');
   if (!inRift) return;
   const run = game.run, p = run.p;
   // Gedrückt halten schlägt weiter
   if (btn.hitHeld && p.cdHit === 0) btn.hit = true;
-  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48) && game.hero.bannkristalle > 0;
+  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && bannGrade(game.hero, m.c.stufe));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
   kBtns.forEach((b, i) => {
     const a = game.hero.crystals[i];
@@ -327,7 +428,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { game, player, settings, getMap, btn, enterRift, get fps() { return fps; }, get drawMs() { return drawMs; } };
+window.__sr = { game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

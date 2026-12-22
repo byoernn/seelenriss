@@ -5,7 +5,7 @@ import { loadMap, free, move, doorAt, talkAt, doorExit } from '../src/world/worl
 import { T, SOLID } from '../src/world/tiles.js';
 
 const read = (n) => loadMap(JSON.parse(readFileSync(new URL(`../src/content/karten/${n}.json`, import.meta.url))));
-const town = read('hollerfurt'), inn = read('herberge');
+const town = read('hollerfurt'), inn = read('herberge'), guild = read('gildenhaus'), shop = read('schleiferei');
 
 /** Erreichbare Fuß-Positionen im 4-Pixel-Raster ab Start. */
 function reach(map, from) {
@@ -46,7 +46,7 @@ test('Herberge ist vom Start aus erreichbar, und man kommt wieder hinaus', () =>
 });
 
 test('Alle Personen sind ansprechbar', () => {
-  for (const m of [town, inn]) {
+  for (const m of [town, inn, guild, shop]) {
     const ok = reach(m, m.start);
     for (const tk of m.talk) {
       let found = false;
@@ -88,4 +88,16 @@ test('Tür löst nur in Laufrichtung aus', () => {
 
 test('Boden-Arten mit Kollision sind Wasser, Wand, Mauer und Risswand', () => {
   assert.deepEqual([...SOLID].sort(), [4, 6, 7, 9]);
+});
+
+test('Alle Häuser mit Ziel: Tür erreichbar, Ausgang erreichbar, Kellertreppe erreichbar', () => {
+  const ok = reach(town, town.start);
+  for (const [name, m] of [['gildenhaus', guild], ['schleiferei', shop]]) {
+    const door = town.doors.find((d) => d.ziel === name);
+    assert.ok(door && ok(door.x + door.w / 2, door.y + 10), `Tür ${name}`);
+    const okIn = reach(m, m.start), exit = m.doors[0];
+    assert.ok(okIn(exit.x + exit.w / 2, exit.y), `Ausgang ${name}`);
+  }
+  const st = guild.rifts[0], okG = reach(guild, guild.start);
+  assert.ok(okG(st.x + st.w / 2, st.y + st.h + 8), 'Kellertreppe erreichbar');
 });

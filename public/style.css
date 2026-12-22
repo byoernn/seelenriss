@@ -34,3 +34,27 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #btn-k2 { right: 8px; bottom: 130px; }
 #btn-bann { right: 24px; bottom: 118px; width: 88px !important; height: 88px !important; border: 3px solid #7cf0d8 !important; background: rgba(20,60,60,.9); color: #e8fff8 !important; animation: puls 0.6s infinite alternate; }
 @keyframes puls { from { box-shadow: 0 0 0 0 rgba(124,240,216,.6); } to { box-shadow: 0 0 18px 6px rgba(124,240,216,.6); } }
+/* Auswahl (zum Beispiel tiefer oder zurück) */
+#choice { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+#choice[hidden] { display: none; }
+#choice button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 2px solid #c9b48a; background: rgba(18,14,30,.94); color: #efe6d4; font: 600 16px system-ui, sans-serif; }
+/* Dienste */
+#service { position: fixed; inset: 0; background: rgba(8,6,14,.6); display: flex; align-items: center; justify-content: center; padding: 10px; }
+#service[hidden] { display: none; }
+.panel.wide { width: min(720px, 100%); max-height: 96vh; }
+#service-body .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+#service-body .row button { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #5a4a6a; background: #2a2238; color: #efe6d4; font: 600 14px system-ui, sans-serif; }
+#service-body button:disabled { opacity: .45; }
+.stock { margin: 0 0 4px; color: #c8ffe8; }
+.slots { display: flex; gap: 6px; flex-wrap: wrap; }
+.slot { min-width: 118px; min-height: 52px; padding: 4px 8px; border-radius: 8px; border: 2px solid var(--col, #3a3448); background: #1a1428; color: #efe6d4; font: 600 13px system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; }
+.slot small { color: #a79fbd; font-weight: 400; font-size: 11px; }
+.slot.sel { background: #3a2e52; box-shadow: 0 0 0 2px #7cf0d8; }
+.slot.drop { border-style: dashed; color: #a79fbd; align-items: center; }
+.info { color: #efe6d4; font-size: 14px; margin: 8px 0 2px; }
+.danger { width: 100%; min-height: 40px; margin: 6px 0; border-radius: 8px; border: 1px solid #8e3329; background: #3a1a20; color: #f0c0b0; font: 600 14px system-ui, sans-serif; }
+#service .panel { padding: 10px 14px; }
+#service h1 { font-size: 18px; margin: 0 0 4px; }
+#service .label { margin: 4px 0 4px; }
+#service .slot { min-height: 44px; min-width: 104px; }
+#service .primary { min-height: 40px; }

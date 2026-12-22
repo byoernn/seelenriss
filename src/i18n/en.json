@@ -25,8 +25,8 @@
  "ui.debug": "Show collision",
  "ui.close": "Close",
  "ui.rotate": "Please hold the device in landscape.",
- "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F).",
- "ui.version": "M2 prototype",
+ "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F). The game saves in town by itself.",
+ "ui.version": "M3 part 1",
  "talk.kaja_prolog": [
   "The rift is still open. I'll go in with you.",
   "Just walk into the tear next to the well. I'll stay by your side."
@@ -36,13 +36,8 @@
   "I'll keep the small rift open for practice. It changes every time.",
   "Ysolde at the guild hall will have tasks for you soon."
  ],
- "talk.ysolde": [
-  "Ysolde Marr, guild master. So you are the one from the market rift.",
-  "Below the guild hall lies a rift we have managed for years. Soon I will need you there."
- ],
  "talk.ansgar": [
-  "Raw crystals? Bring them to me.",
-  "I cut them into binding crystals. Soon, once my workshop opens again."
+  "Ansgar Kiel, crystal cutter. Show me what you have."
  ],
  "talk.berit": [
   "The forge is cold while I wait for ore.",
@@ -112,5 +107,90 @@
  "ui.hit": "Strike",
  "ui.dodge": "Dodge",
  "ui.bann": "Bind",
- "ui.level": "Lv"
+ "ui.level": "Lv",
+ "talk.ysolde_k1": [
+  "You are the one from the market rift. Ysolde Marr, guild master.",
+  "Below this house lies the guild rift. We have managed it for years. It has 15 levels: cellar, vaults, sewers.",
+  "Every 5th level a rift boss waits. Behind it lies a resting point. Later you can start from there.",
+  "I give you a crystal setting. It holds an essence crystal for its passive bonuses only. Ansgar sets it for you.",
+  "The stairs to the cellar are at the back on the right."
+ ],
+ "talk.ysolde_nach": [
+  "The rift boss on level 5 is your next goal.",
+  "Watch your soul. If it falls to 0, the rift tears at it."
+ ],
+ "talk.ysolde_boss": [
+  "You defeated a rift boss. The guild is proud of you.",
+  "Further down it gets harder. Ansgar makes second-grade binding crystals."
+ ],
+ "talk.keller": [
+  "Stairs lead down into the guild rift. Where do you want to start?"
+ ],
+ "talk.keller_warnung": [
+  "Careful! Your soul power is low. A soul tear can cost you your character for good.",
+  "Where do you want to start?"
+ ],
+ "story.anker": [
+  "The rift anchor pulls you out. Everything you found stays with you."
+ ],
+ "story.gilde_raus": [
+  "Back from the guild rift. Good to see you in one piece."
+ ],
+ "story.reissen_anker": [
+  "The rift tears at your soul. Your soul anchor shatters and catches the tear."
+ ],
+ "story.reissen_seelenkraft": [
+  "The rift tears at your soul. Part of your soul power is lost.",
+  "You wake up in town. Your soul bar stands at 50."
+ ],
+ "story.reissen_tod": [
+  "The rift tears your soul away. Your character is lost forever.",
+  "Their name is now on the memorial. A new riftmancer begins in Hollerfurt."
+ ],
+ "hint.fassung": "Setting 1 is free. Ansgar at the crystal workshop sets crystals.",
+ "hint.ebene": "Guild rift, level {n}",
+ "hint.ebene_boss": "Guild rift, level {n}: a rift boss waits in the core.",
+ "hint.rast": "Resting point reached: soul +30. You can start here later.",
+ "hint.anker": "A soul anchor! It catches one soul tear.",
+ "dienst.schleiferei": "Crystal workshop",
+ "eig.teilt": "triple",
+ "eig.prallt": "bounces",
+ "eig.durchdringt": "pierces",
+ "eig.platzt": "bursts",
+ "eig.zehrt": "heals",
+ "eig.sammelt": "stronger",
+ "eig.zieht": "pulls",
+ "eig.hinterlaesst": "trail",
+ "pas.regeneration": "life per 5 s",
+ "pas.tempo": "speed",
+ "pas.ruestung": "armour",
+ "pas.fokus": "cooldown",
+ "pas.leben": "life",
+ "pas.kraft": "power",
+ "pas.seele": "soul",
+ "pas.elementwehr": "element ward",
+ "ui.schaden": "Damage",
+ "ui.kern": "core crystal",
+ "ui.roh": "raw crystals",
+ "ui.bann1": "binding crystals I",
+ "ui.bann2": "binding crystals II",
+ "ui.veredeln1": "Refine binding crystal I",
+ "ui.veredeln2": "Refine binding crystal II",
+ "ui.abLevel": "from level {n}",
+ "ui.satz": "Crystal set",
+ "ui.aktiv": "Active",
+ "ui.fassung": "Setting",
+ "ui.gesperrt": "locked",
+ "ui.leer": "empty",
+ "ui.kasten": "Crystal box",
+ "ui.ablegen": "put here",
+ "ui.aufloesen": "Dissolve",
+ "ui.satz_hilfe": "Tap a crystal, then a slot. The two swap.",
+ "ui.ebene": "Level {n}",
+ "ui.rast": "Resting point: level {n}",
+ "ui.abbrechen": "Cancel",
+ "ui.tiefer": "Deeper: level {n}",
+ "ui.anker": "Rift anchor: return",
+ "ui.wipe": "Delete save",
+ "ui.wipe_frage": "Really delete all characters and progress?"
 }

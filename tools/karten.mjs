@@ -45,11 +45,11 @@ function tiled(name, w, h, data, objects, props = {}) {
   const o = [];
   const houses = [
     { type: 'haus', name: 'herberge', x: 270, y: 160, breite: 96, dach: 'rot', schild: 1, ziel: 'herberge' },
-    { type: 'haus', name: 'gildenhaus', x: 528, y: 160, breite: 112, dach: 'blau', schild: 1 },
+    { type: 'haus', name: 'gildenhaus', x: 528, y: 160, breite: 112, dach: 'blau', schild: 1, ziel: 'gildenhaus' },
     { type: 'haus', name: 'archiv', x: 424, y: 96, breite: 80, dach: 'blau', schild: 1 },
     { type: 'haus', name: 'kraeuterstube', x: 150, y: 200, breite: 76, dach: 'gruen', schild: 1 },
     { type: 'haus', name: 'schmiede', x: 200, y: 440, breite: 84, dach: 'braun', schild: 1 },
-    { type: 'haus', name: 'schleiferei', x: 540, y: 448, breite: 76, dach: 'gruen', schild: 1 },
+    { type: 'haus', name: 'schleiferei', x: 540, y: 448, breite: 76, dach: 'gruen', schild: 1, ziel: 'schleiferei' },
     { type: 'haus', name: 'wohnhaus1', x: 44, y: 200, breite: 68, dach: 'rot' },
     { type: 'haus', name: 'wohnhaus2', x: 60, y: 452, breite: 62, dach: 'braun' },
   ];
@@ -74,7 +74,7 @@ function tiled(name, w, h, data, objects, props = {}) {
   for (const [x, y] of [[360, 190], [600, 190], [360, 346], [600, 346], [200, 236], [80, 236], [690, 236], [452, 500], [470, 128]]) o.push({ type: 'laterne', x, y });
   o.push({ type: 'riss', name: 'uebungsriss', x: 512, y: 296 });
   const people = [
-    ['kaja', 440, 316], ['haendler', 568, 300], ['ysolde', 600, 196], ['ansgar', 600, 474], ['berit', 300, 470],
+    ['kaja', 440, 316], ['haendler', 568, 300], ['berit', 300, 470],
     ['wilma', 240, 224], ['fenno', 520, 120], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270],
   ];
   for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n });
@@ -128,4 +128,36 @@ function tiled(name, w, h, data, objects, props = {}) {
   const map = tiled('herberge', W, H, g, o, { name: 'herberge', start: '176,200', licht: 'innen' });
   writeFileSync('src/content/karten/herberge.json', JSON.stringify(map));
 }
+// ---------- Weitere Innenräume ----------
+function interior(name, W, H, objects, extra = {}) {
+  const g = [];
+  const gap = Math.floor(W / 2) - 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let t = DIELEN;
+    if (y <= 2 || x === 0 || x === W - 1 || y === H - 1) t = WAND;
+    if (y === H - 1 && (x === gap || x === gap + 1)) t = DIELEN;
+    g.push(t);
+  }
+  const ex = gap * 16;
+  const o = [{ type: 'ausgang', x: ex, y: (H - 1) * 16 + 14, breite: 32, ziel: 'hollerfurt' }, ...objects];
+  const map = tiled(name, W, H, g, o, { name, start: `${ex + 16},${(H - 1) * 16 - 8}`, licht: 'innen', ...extra });
+  writeFileSync(`src/content/karten/${name}.json`, JSON.stringify(map));
+}
+interior('gildenhaus', 20, 13, [
+  { type: 'tresen', x: 104, y: 96, breite: 112 },
+  { type: 'person', name: 'ysolde', x: 152, y: 74, aussehen: 'ysolde', text: 'ysolde', reichweite: 34 },
+  { type: 'regal', x: 36, y: 48 }, { type: 'regal', x: 236, y: 48 },
+  { type: 'fenster', x: 120, y: 40 }, { type: 'fenster', x: 184, y: 40 },
+  { type: 'kellertreppe', name: 'gildenriss', x: 268, y: 150 },
+  { type: 'teppich', x: 112, y: 120, breite: 96 },
+  { type: 'kiste', x: 24, y: 170 }, { type: 'kiste', x: 36, y: 182 }, { type: 'fass', x: 290, y: 60 },
+]);
+interior('schleiferei', 16, 11, [
+  { type: 'tresen', x: 56, y: 88, breite: 96 },
+  { type: 'person', name: 'ansgar', x: 96, y: 66, aussehen: 'ansgar', text: 'ansgar', reichweite: 34, dienst: 'schleiferei' },
+  { type: 'regal', x: 20, y: 48 }, { type: 'regal', x: 196, y: 48 },
+  { type: 'fenster', x: 104, y: 40 },
+  { type: 'kristalle', x: 30, y: 140 }, { type: 'kristalle', x: 222, y: 130 },
+  { type: 'fass', x: 210, y: 150 },
+]);
 console.log('Karten geschrieben');

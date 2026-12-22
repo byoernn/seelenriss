@@ -16,10 +16,17 @@ const TUTORIAL = [
   [{ form: 'panzerer', element: 'moder', eigenschaft: 'sammelt', huelle: 'knochen', hp: 0.5 }, { form: 'wirbler', element: 'glut', eigenschaft: 'zieht', huelle: 'ratte', hp: 0.5 }],
 ];
 
-/** Baut eine Riss-Ebene. art: 'tutorial' oder 'uebung'. */
-export function createRift(seed, art = 'tutorial', stufe = 1) {
-  const tut = art === 'tutorial';
-  const d = createDungeon(seed, tut ? { rooms: 5, w: 52, h: 36 } : { rooms: 7, w: 60, h: 42 });
+/** Stufe der Wesen auf einer Ebene des Gildenrisses: 1 bis 20 über 15 Ebenen. */
+export const stufeFor = (ebene) => Math.min(20, 1 + Math.floor((ebene - 1) * 19 / 14));
+/** Riss-Boss auf jeder 5. Ebene, vor dem Rastpunkt. */
+export const isBossLevel = (ebene) => ebene % 5 === 0;
+
+/** Baut eine Riss-Ebene. art: 'tutorial', 'uebung' oder 'gilde'. */
+export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1) {
+  const tut = art === 'tutorial', gilde = art === 'gilde';
+  if (gilde) stufe = stufeFor(ebene);
+  const boss = gilde && isBossLevel(ebene);
+  const d = createDungeon(seed, tut ? { rooms: 5, w: 52, h: 36 } : gilde ? { rooms: 6 + Math.min(4, Math.floor(ebene / 4)), w: 64, h: 44 } : { rooms: 7, w: 60, h: 42 });
   const r = rng(mix(seed, 7));
   const map = {
     name: 'riss', light: 'riss', w: d.w, h: d.h, pw: d.pw, ph: d.ph, tiles: d.tiles,
@@ -47,14 +54,16 @@ export function createRift(seed, art = 'tutorial', stufe = 1) {
   const huellen = GILDE;
   d.order.forEach((room, i) => {
     if (i === 0) return;
-    const list = tut ? (TUTORIAL[Math.min(i, TUTORIAL.length - 1)] || []) : Array.from({ length: 1 + r.int(room === core ? 3 : 2) + (room === core ? 1 : 0) }, () => ({}));
+    let list = tut ? (TUTORIAL[Math.min(i, TUTORIAL.length - 1)] || []) : Array.from({ length: 1 + r.int(room === core ? 3 : 2) + (room === core ? 1 : 0) + (gilde && ebene > 6 && r.chance(0.4) ? 1 : 0) }, () => ({}));
+    if (boss && room === core) list = [{ boss: true, selten: true, stufe: stufe + 2 }, {}];
     list.forEach((spec, k) => {
       const c = createCreature(mix(seed, 100 + i * 10 + k), { stufe: tut ? 1 : stufe + (r.chance(0.3) ? 1 : 0), huellen, selten: tut ? false : undefined, ...spec });
-      if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || 0.7)); }
+      if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (gilde ? 0.8 : 0.7))); }
       let x, y, tries = 0;
       do { x = (room.x + 1 + r.int(room.w - 2)) * T + 8; y = (room.y + 2 + r.int(Math.max(1, room.h - 3))) * T + 8; } while (tries++ < 20 && !floorAt(x, y));
       spawns.push({ x, y, c, raum: room.index });
     });
   });
-  return { map, spawns, core };
+  map.light = gilde ? (ebene <= 5 ? 'riss' : ebene <= 10 ? 'gewoelbe' : 'kanal') : 'riss';
+  return { map, spawns, core, stufe, boss };
 }

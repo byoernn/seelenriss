@@ -62,6 +62,7 @@ export function addGeometry(map, o) {
     case 'riss': o.sortY = -1; map.rifts.push({ ...box(o.x - 10, o.y - 18, 20, 22), obj: o }); break;
     case 'kristalle': s.push(box(o.x - 6, o.y - 4, 12, 4)); o.sortY = o.y; break;
     case 'herz': s.push(box(o.x - 9, o.y - 6, 18, 6)); o.sortY = o.y; break;
+    case 'kellertreppe': o.sortY = -1; o.floor = true; map.rifts.push({ ...box(o.x - 10, o.y - 6, 20, 14), obj: o }); break;
     case 'beet': s.push(box(o.x, o.y - 6, o.breite, 6)); o.sortY = o.y; break;
     case 'fenster': o.sortY = -1; o.wall = true; break;
     case 'teppich': o.sortY = -1; o.floor = true; break;

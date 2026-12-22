@@ -99,3 +99,34 @@ test('Herz-Kammer ist erst frei, wenn ihre Wesen weg sind', () => {
   for (const m of run.mobs) if (m.raum === core) m.state = 'weg';
   assert.equal(roomClear(run, core), true);
 });
+
+import { soulTear, newCharacter } from '../src/game/soul.js';
+import { stufeFor, isBossLevel } from '../src/gen/rift.js';
+import { flowField } from '../src/sim/combat.js';
+
+test('Seelenreißen: Anker, dann Seelenkraft, dann Tod; Hardcore sofort Tod', () => {
+  const h = newCharacter(1, 'A'); h.xp = 300; h.level = 3; h.seelenanker = 1;
+  assert.equal(soulTear(h), 'anker'); assert.equal(h.seelenanker, 0); assert.equal(h.soul, 50);
+  assert.equal(soulTear(h), 'seelenkraft'); assert.ok(h.xp < 300);
+  const z = newCharacter(2, 'B');
+  assert.equal(soulTear(z), 'tod'); assert.ok(z.tot);
+  const hc = newCharacter(3, 'C', 'hardcore'); hc.seelenanker = 1; hc.level = 9;
+  assert.equal(soulTear(hc), 'tod');
+});
+
+test('Gildenriss: Stufe 1 bis 20, Boss auf Ebene 5, 10, 15', () => {
+  assert.equal(stufeFor(1), 1); assert.equal(stufeFor(15), 20);
+  assert.deepEqual([1, 5, 6, 10, 15].map(isBossLevel), [false, true, false, true, true]);
+  for (const e of [1, 5, 9, 15]) {
+    const { map, spawns, boss } = createRift(1000 + e, 'gilde', 1, e);
+    assert.equal(boss, isBossLevel(e));
+    if (boss) assert.ok(spawns.some((s) => s.c.boss));
+    for (const s of spawns) assert.ok(free(map, s.x, s.y));
+  }
+});
+
+test('Wegsuche: Jede Kammer hat einen Weg zum Start', () => {
+  const { map } = createRift(4242, 'gilde', 1, 3);
+  const f = flowField(map, map.start.x, map.start.y);
+  for (const r of map.dungeon.rooms) assert.ok(f.dist[r.cy * map.w + r.cx] >= 0, 'Kammer erreichbar');
+});

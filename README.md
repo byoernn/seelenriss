@@ -2,7 +2,7 @@
 
 Ein Action-Rollenspiel in Echtzeit, isometrisch und im Querformat. In Rissen leben Seelenwesen aus Bausteinen. Wer sie bannt, gewinnt ihre Essenz als Kristall-Fähigkeit. Wer im Riss scheitert, riskiert seine Seele. Läuft offline als Web-App, ohne Werbung, ohne Käufe, ohne Tracking.
 
-Status: Neustart am 22.12.2026 mit begehbarer Welt, Pixelgrafik und Röhren-Effekt. M1 abgenommen, M2 Prototyp gebaut (Branch `neustart`). Der erste Anlauf liegt im Git-Verlauf (Commit `e8d6c54`).
+Status: Neustart am 22.12.2026 mit begehbarer Welt, Pixelgrafik und Röhren-Effekt. M2 abgenommen, M3 Teil 1 gebaut (Branch `neustart`). Der erste Anlauf liegt im Git-Verlauf (Commit `e8d6c54`).
 
 ## Schnellstart
 

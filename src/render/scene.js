@@ -7,6 +7,8 @@ import { canvas, hash } from '../art/noise.js';
 const LIGHT = {
   nachmittag: { tint: 'rgba(255,196,140,0.16)', edge: 'rgb(150,140,178)', lamps: 0.35 },
   innen: { tint: 'rgba(255,170,90,0.18)', edge: 'rgb(110,90,100)', lamps: 0.6 },
+  gewoelbe: { tint: 'rgba(160,90,60,0.26)', edge: 'rgb(50,30,40)', lamps: 0.75, dark: true },
+  kanal: { tint: 'rgba(60,140,110,0.26)', edge: 'rgb(25,45,45)', lamps: 0.75, dark: true },
   riss: { tint: 'rgba(90,70,160,0.28)', edge: 'rgb(40,32,70)', lamps: 0.75, dark: true },
 };
 const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };

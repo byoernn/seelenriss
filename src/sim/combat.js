@@ -22,7 +22,7 @@ export function elementFactor(att, def) {
   return 1;
 }
 
-export function levelFor(xp) { let l = 1; while (l < W.xp.length && xp >= W.xp[l]) l++; return l; }
+export function levelFor(xp) { let l = 1; while (l < W.xp.length && xp >= W.xp[l]) l++; return Math.min(l, W.xp.length - 1); }
 
 /** Neuer Charakter für den Riss (M2: ohne Speichern). */
 export function createHero() {
@@ -30,9 +30,9 @@ export function createHero() {
 }
 
 /** Startet einen Abstieg in eine Riss-Ebene. map: Karte aus gen/rift.js, spawns: [{x,y,c,raum}] */
-export function createRun(seed, map, hero, spawns) {
+export function createRun(seed, map, hero, spawns, ebene = 1) {
   return {
-    seed, r: rng(seed), map, tick: 0, hero,
+    seed, r: rng(seed), map, tick: 0, hero, ebene, flow: null,
     p: { x: map.start.x, y: map.start.y, face: { x: 0, y: 1 }, dir: 0, moving: false, cdHit: 0, swing: 0, dodge: null, cdDodge: 0, iframes: 0, cds: [0, 0, 0], bann: null, shield: 0, shieldT: 0, leap: null, hurt: 0 },
     mobs: spawns.map((s, i) => ({
       id: i, c: s.c, x: s.x, y: s.y, raum: s.raum, hp: s.c.hp, hpMax: s.c.hp, state: 'ruhe', t: 0, aim: { x: 0, y: 1 },
@@ -74,7 +74,7 @@ function applyStatus(run, m, element, d) {
 
 function smash(run, m) {
   m.state = 'weg';
-  run.beute.roh += 1 + (m.c.selten ? 1 : 0);
+  run.beute.roh += 1 + (m.c.selten ? 1 : 0) + (m.c.boss ? 4 : 0) + Math.floor(m.c.stufe / 5);
   gainXp(run, m);
   run.fx.push({ k: 'splitter', x: m.x, y: m.y - 8, t: 20 });
   ev(run, 'zerschlagen', { id: m.id });
@@ -86,6 +86,7 @@ function gainXp(run, m) {
   h.xp += 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
   h.level = levelFor(h.xp);
   if (h.level > before) { h.hpMax = HELD.hp + HELD.hpProLevel * (h.level - 1); h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
+  if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; ev(run, 'boss'); }
 }
 
 function wakeRoom(run, m) {
@@ -146,7 +147,9 @@ export function step(run, inp) {
   if (run.ende) return;
   run.tick++;
   const p = run.p, h = run.hero, map = run.map;
-  if (run.tick % SOUL_DRAIN === 0) { h.soul = Math.max(0, h.soul - 1); }
+  if (run.tick % SOUL_DRAIN === 0) h.soul = Math.max(0, h.soul - 1 - Math.floor((run.ebene - 1) / 5));
+  if (h.soul <= 0 && !run.ende) { run.ende = 'seelenreissen'; ev(run, 'seelenreissen'); return; }
+  if (run.tick % 10 === 1) run.flow = flowField(map, p.x, p.y);
   for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i]--;
   if (p.cdHit > 0) p.cdHit--;
   if (p.cdDodge > 0) p.cdDodge--;
@@ -214,7 +217,7 @@ export function step(run, inp) {
   // Bannen: halten, 1,2 s, nah am erschöpften Wesen
   if (inp.bann) {
     const tgt = p.bann ? run.mobs[p.bann.id] : nearest(run, p.x, p.y, 48, (m) => m.state === 'erschoepft');
-    if (tgt && tgt.state === 'erschoepft' && h.bannkristalle > 0 && len(tgt.x - p.x, tgt.y - p.y) < 56) {
+    if (tgt && tgt.state === 'erschoepft' && bannGrade(h, tgt.c.stufe) && len(tgt.x - p.x, tgt.y - p.y) < 56) {
       if (!p.bann) { p.bann = { id: tgt.id, t: 0 }; ev(run, 'bann_start'); }
       if (++p.bann.t >= 36) banish(run, tgt);
     } else p.bann = null;
@@ -230,18 +233,62 @@ export function step(run, inp) {
   run.fx = run.fx.filter((f) => f.t > 0);
 }
 
-function passive(h, art) {
+export function passive(h, art) {
   let v = 0;
-  for (const c of h.crystals) if (c && c.passiv.art === art) v += c.passiv.wert;
+  for (const c of [...h.crystals, ...(h.fassungen || [])]) if (c && c.passiv.art === art) v += c.passiv.wert;
   return v;
+}
+
+/** Wegsuche: Breitensuche über die Kacheln vom Helden aus. Jede Kachel kennt ihren Abstand. */
+export function flowField(map, x, y) {
+  const T = 16, w = map.w, h = map.h, dist = new Int16Array(w * h).fill(-1);
+  const sx = Math.floor(x / T), sy = Math.floor((y - 3) / T);
+  if (sx < 0 || sy < 0 || sx >= w || sy >= h) return null;
+  const q = new Int32Array(w * h); let qh = 0, qt = 0;
+  dist[sy * w + sx] = 0; q[qt++] = sy * w + sx;
+  while (qh < qt) {
+    const i = q[qh++], cx = i % w, cy = (i / w) | 0, d = dist[i];
+    if (d > 250) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy, j = ny * w + nx;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || dist[j] >= 0) continue;
+      if (!free(map, nx * T + 8, ny * T + 11)) continue;
+      dist[j] = d + 1; q[qt++] = j;
+    }
+  }
+  return { w, dist };
+}
+
+/** Richtung zur Nachbarkachel, die dem Helden näher ist. */
+function flowDir(run, m) {
+  const f = run.flow; if (!f) return null;
+  const T = 16, cx = Math.floor(m.x / T), cy = Math.floor((m.y - 3) / T), here = f.dist[cy * f.w + cx];
+  let best = null, bd = here < 0 ? 1e9 : here;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const d = f.dist[(cy + dy) * f.w + cx + dx];
+    if (d >= 0 && d < bd && (dx === 0 || dy === 0 || (f.dist[cy * f.w + cx + dx] >= 0 && f.dist[(cy + dy) * f.w + cx] >= 0))) { bd = d; best = [dx, dy]; }
+  }
+  if (!best) return null;
+  return norm((cx + best[0]) * T + 8 - m.x, (cy + best[1]) * T + 11 - m.y);
+}
+
+/** Welcher Bannkristall passt? Grad I bannt bis Stufe 10, Grad II bis 20. Der kleinste passende Grad zuerst. */
+export function bannGrade(h, stufe) {
+  if (stufe <= 10 && h.bannkristalle > 0) return 1;
+  if (stufe <= 20 && (h.bannkristalle2 || 0) > 0) return 2;
+  return 0;
 }
 
 function banish(run, m) {
   const h = run.hero, p = run.p;
-  m.state = 'weg'; p.bann = null; h.bannkristalle--;
+  const g = bannGrade(h, m.c.stufe);
+  m.state = 'weg'; p.bann = null;
+  if (g === 1) h.bannkristalle--; else h.bannkristalle2--;
   const a = abilityOf(m.c);
+  a.id = `${run.seed}-${m.id}`;
+  if (m.c.boss) a.kern = true;
   const slot = h.crystals.indexOf(null);
-  if (slot >= 0) h.crystals[slot] = a; else h.essenzen.push(a);
+  if (slot >= 0) h.crystals[slot] = a; else (h.kasten ||= []).push(a);
   gainXp(run, m);
   run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 });
   ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element });
@@ -297,6 +344,7 @@ function stepMob(run, m) {
         break;
       }
       let vx = dx / (d || 1), vy = dy / (d || 1);
+      if (d > 28) { const fd = flowDir(run, m); if (fd) { vx = fd.x; vy = fd.y; } }
       if (F.abstand && d < F.abstand) { vx = -vx * 0.5; vy = -vy * 0.5; if (!free(run.map, m.x + vx * 6, m.y + vy * 6)) { vx = 0; vy = 0; } }
       else if (d < m.c.r + 9) { vx = 0; vy = 0; } // nicht in den Helden laufen
       // seitlich ausweichen, wenn andere Wesen im Weg sind

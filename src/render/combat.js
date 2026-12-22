@@ -191,7 +191,8 @@ export function hud(x, run, labels) {
   text(x, `${labels.level} ${h.level}`, 7, 26, '#efe6d4', '#120c1c');
   const bx = 48;
   x.fillStyle = '#7cf0d8'; x.fillRect(bx, 28, 3, 5); x.fillStyle = '#e8fff8'; x.fillRect(bx, 28, 1, 2);
-  text(x, `${h.bannkristalle}`, bx + 5, 26, '#efe6d4', '#120c1c');
+  text(x, `${h.bannkristalle}${h.bannkristalle2 ? '+' + h.bannkristalle2 : ''}`, bx + 5, 26, '#efe6d4', '#120c1c');
   x.fillStyle = '#958c97'; x.fillRect(bx + 16, 29, 4, 4); x.fillStyle = '#cfc6c4'; x.fillRect(bx + 16, 29, 2, 2);
   text(x, `${h.roh + run.beute.roh}`, bx + 22, 26, '#efe6d4', '#120c1c');
+  if (run.ebene > 1 || labels.ebene) text(x, `${labels.ebene} ${run.ebene}`, 7, 36, '#c8ffe8', '#120c1c');
 }

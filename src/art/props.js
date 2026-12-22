@@ -202,6 +202,13 @@ export const heart = () => make(40, 48, 20, 42, (x, { f, p, shadow }, a, b) => {
   f('#3a2a4e', a - 10, b - 6, 20, 4); f('#4e3a66', a - 8, b - 7, 16, 2);
 });
 
+/** Treppe in den Keller: Öffnung im Boden mit Stufen ins Dunkle. */
+export const cellarStairs = () => make(36, 30, 18, 14, (x, { f }, a, b) => {
+  f('#3a2414', a - 16, b - 14, 32, 28);
+  for (let k = 0; k < 6; k++) { const c = ['#9a6c46', '#7a5236', '#5a3b26', '#3a2414', '#24160c', '#140c08'][k]; f(c, a - 14, b - 12 + k * 4, 28, 3); f('#140c08', a - 14, b - 9 + k * 4, 28, 1); }
+  f('#b8885a', a - 16, b - 14, 32, 2); f('#5a3b26', a - 16, b - 14, 2, 28); f('#5a3b26', a + 14, b - 14, 2, 28);
+});
+
 // ----- Innenraum -----
 export const counter = (o) => make(o.breite + 8, 40, 2, 36, (x, { f, p }, a, b) => {
   const w = o.breite;
@@ -270,6 +277,7 @@ export function spriteFor(o) {
     case 'zaun': return fence(o);
     case 'bruecke': return bridge(o);
     case 'beet': return bed(o);
+    case 'kellertreppe': { const s = cellarStairs(o); s.lights = [[o.x, o.y + 4, 20, 'riss']]; return s; }
     case 'kristalle': { const s = crystals(o); s.lights = [[o.x, o.y - 8, 26, 'riss']]; return s; }
     case 'herz': { const s = heart(o); s.lights = [[o.x, o.y - 20, 60, 'riss']]; return s; }
     case 'turm': { const s = tower(o); s.lights = [[o.x, o.y - 42, 18, 'warm']]; return s; }
