@@ -13,7 +13,8 @@ import { MAX_CHARS, CLASSES, MODES, LOOKS, checkName, rollPaths, createCharacter
 import { PATHS, learn, points, progress, dormantCount, canLearn } from '../game/talents.js';
 import { ITEM_SLOTS, itemStats, forge, forgeCost, upgrade, upgradeCost, wear, salvage, MAX_UP } from '../game/equipment.js';
 import { refine, refineCost, setSlot, canFuse, fuse, polish, polishCost, dissolve, dissolveValue, MAX_POLISH } from '../game/crystals.js';
-import { charStats, soulMax, rest, guildStarts, bestiaryPercent, toChest, fromChest, COLLAPSE_SOUL } from '../game/run.js';
+import { charStats, soulMax, rest, bestiaryPercent, toChest, fromChest, COLLAPSE_SOUL } from '../game/run.js';
+import { pendingScenes, seeScene, riftOpen, riftStarts, chapterOf, beat, RIFT_IDS, SCENES } from '../game/story.js';
 import { LOOK } from '../render/looks.js';
 import { EL_CSS } from '../render/iso.js';
 import { t, setLang, getLang } from '../i18n/index.js';
@@ -143,10 +144,17 @@ export function createMenus(ctx) {
           last ? btn(t('title.continue', { name: last.name }), () => ctx.select(last), 'primary') : null,
           btn(t('title.characters'), characters, last ? 'btn' : 'primary'),
           btn(t('title.settings'), settings),
-          btn(t('title.info'), info)),
+          btn(t('title.info'), info),
+          // Nur in der Testfassung: Charakter direkt vor dem Waldriss.
+          __TEST__ && ctx.chars.length < MAX_CHARS ? btn(t('test.forestChar'), async () => {
+            const { createTestChar } = await import('../game/testchar.js');
+            const ch = createTestChar(ctx.world);
+            await ctx.addChar(ch);
+            ctx.select(ch);
+          }) : null),
         ctx.storageOk ? null : h('p', { class: 'warn', text: t('save.unavailable') }),
         h('p', { class: 'hint', text: t('info.ageShort') }),
-        h('footer', {}, h('a', { href: '#stress', text: t('probe.stress') }), h('span', { class: 'hint', text: 'M3' }))));
+        h('footer', {}, h('a', { href: '#stress', text: t('probe.stress') }), h('span', { class: 'hint', text: __TEST__ ? 'M4 · Test' : 'v1' }))));
   }
 
   // Charaktere
@@ -156,7 +164,7 @@ export function createMenus(ctx) {
       list.append(h('div', { class: 'card char' + (c.mode === 'hardcore' ? ' hc' : '') },
         h('b', { text: c.name + (c.mode === 'hardcore' ? ' ✦' : '') }),
         h('div', { text: `${t('class.' + c.cls)} · ${t('town.level', { n: c.level })}` }),
-        h('div', { class: 'meta', text: `${t('mode.' + c.mode)} · ${t('chars.deepest', { n: c.deepest.gilde })}${ctx.hasRun(c.id) ? ' · ' + t('chars.inRun') : ''}` }),
+        h('div', { class: 'meta', text: `${t('mode.' + c.mode)} · ${t('chapter.' + chapterOf(c))}${ctx.hasRun(c.id) ? ' · ' + t('chars.inRun') : ''}` }),
         h('div', { class: 'row' },
           btn(t('chars.play'), () => ctx.select(c), 'btn small primary'),
           btn(t('chars.delete'), () => confirmDelete(c), 'btn small'))));
@@ -240,6 +248,8 @@ export function createMenus(ctx) {
   function town() {
     const ch = ctx.current();
     if (!ch) return title();
+    const pend = pendingScenes(ch);
+    if (pend.length) return scene(ch, pend[0]);
     const sm = soulMax(ch);
     const head = h('header', {},
       h('div', {}, h('h1', { text: t('town.title') }),
@@ -260,20 +270,58 @@ export function createMenus(ctx) {
 
   const changed = (ch) => { ctx.save(ch); town(); };
 
+  /** Story-Szene: Sprecher und Text, Zeile für Zeile. Weiter markiert sie als gesehen. */
+  function scene(ch, sc, line = 0) {
+    const shown = sc.lines.slice(0, line + 1).map((who, i) => h('div', { class: 'card say' + (i === line ? ' now' : '') },
+      h('b', { text: t('npc.name.' + who) }),
+      h('p', { text: t(`scene.${sc.id}.${i + 1}`, { name: ch.name }) })));
+    const last = line >= sc.lines.length - 1;
+    const next = btn(last ? t('scene.done') : t('scene.next'), async () => {
+      if (!last) return scene(ch, sc, line + 1);
+      const got = seeScene(ch, ctx.world, sc.id);
+      await ctx.save(ch);
+      if (got.anchor || got.memory) {
+        const msg = [got.anchor ? t('scene.anchor.' + got.anchor) : null, got.memory ? t('scene.memory') : null].filter(Boolean).join(' ');
+        return show(header(t(`scene.${sc.id}.title`), t('chapter.' + chapterOf(ch))), h('p', { class: 'reward', text: msg }),
+          h('div', { class: 'actions' }, btn(t('scene.done'), town, 'primary')));
+      }
+      town();
+    }, 'primary');
+    show(header(t(`scene.${sc.id}.title`), t('chapter.' + chapterOf(ch))), h('div', { class: 'scene' }, shown),
+      h('div', { class: 'actions' }, next));
+  }
+
   function gilde(ch) {
-    const out = [h('p', { class: 'hint', text: t('npc.guild') })];
+    const out = [h('p', { class: 'hint', text: t('npc.guild') }), h('p', { class: 'sub', text: t('chapter.' + chapterOf(ch)) })];
     if (!ch.story.tutorial) {
       out.push(h('p', { text: t('story.prolog') }), h('div', { class: 'actions' }, btn(t('town.enterTutorial'), () => ctx.startRun('tutorial', 1), 'primary')));
       return out;
     }
-    out.push(h('h2', { text: t('rift.gilde') }), h('p', { class: 'hint', text: t('rift.gildeInfo') }));
-    out.push(h('div', { class: 'actions' }, guildStarts(ch).map((l) =>
-      btn(l === 1 ? t('town.enterGuild') : t('town.enterFrom', { n: l }), () => ctx.startRun('gilde', l), 'primary'))));
-    out.push(h('p', { class: 'hint', text: t('town.deepest', { n: ch.deepest.gilde, max: R.gilde.layers }) }));
-    const bosses = R.gilde.bossLayers.map((l) => h('span', { class: 'chip' + (ch.story.bosses.includes(l) ? ' on' : ''), text: `${l}: ${ch.story.bosses.includes(l) ? t('boss.' + R.bosses[l].id) : '???'}` }));
-    out.push(h('div', { class: 'chips' }, h('b', { text: t('town.bosses') + ': ' }), bosses));
-    out.push(h('div', { class: 'actions' }, btn(t('town.replayTutorial'), () => ctx.startRun('tutorial', 1))));
+    for (const rift of RIFT_IDS) {
+      const D = R[rift];
+      out.push(h('h2', { text: t('rift.' + rift) }), h('p', { class: 'hint', text: t('rift.' + rift + 'Info') }));
+      if (!riftOpen(ch, rift)) {
+        out.push(h('p', { class: 'warn', text: t('rift.' + rift + 'Locked') }));
+        continue;
+      }
+      out.push(h('div', { class: 'actions' }, riftStarts(ch, rift).map((l) =>
+        btn(l === 1 ? t('town.enter.' + rift) : t('town.enterFrom', { n: l }), () => ctx.startRun(rift, l), 'primary'))));
+      out.push(h('p', { class: 'hint', text: t('town.deepest', { n: ch.deepest[rift] || 0, max: D.layers }) }));
+      const bosses = D.bossLayers.map((l) => h('span', { class: 'chip' + (beat(ch, rift, l) ? ' on' : ''), text: `${l}: ${beat(ch, rift, l) ? t('boss.' + D.bosses[l].id) : '???'}` }));
+      out.push(h('div', { class: 'chips' }, h('b', { text: t('town.bosses') + ': ' }), bosses));
+    }
+    const seen = SCENES.filter((x) => ch.story.scenes.includes(x.id) && x.id !== 'prolog');
+    out.push(h('div', { class: 'actions' }, btn(t('town.replayTutorial'), () => ctx.startRun('tutorial', 1)),
+      seen.length ? btn(t('town.story'), () => storyLog(ch)) : null));
     return out;
+  }
+
+  /** Bisherige Szenen zum Nachlesen. */
+  function storyLog(ch) {
+    const list = SCENES.filter((x) => ch.story.scenes.includes(x.id));
+    show(header(t('town.story'), t('chapter.' + chapterOf(ch)), town),
+      list.map((sc) => [h('h2', { text: t(`scene.${sc.id}.title`) }),
+        sc.lines.map((who, i) => h('div', { class: 'card say' }, h('b', { text: t('npc.name.' + who) }), h('p', { text: t(`scene.${sc.id}.${i + 1}`, { name: ch.name }) })))]));
   }
 
   function charakter(ch) {
@@ -413,13 +461,16 @@ export function createMenus(ctx) {
     ];
   }
 
-  function archiv() {
+  function archiv(ch) {
     const W = ctx.world.bestiary;
+    const mem = ch.story.memories.map((m) => h('div', { class: 'card say' }, h('b', { text: t('memory.' + m + '.title') }), h('p', { text: t('memory.' + m + '.text') })));
     const groups = [
       ['form', Object.keys(B.forms)], ['el', Object.keys(B.elements)], ['trait', B.traits], ['husk', Object.keys(B.husks)],
     ];
     return [
       h('p', { class: 'hint', text: t('npc.archive') }),
+      h('h2', { text: t('memory.title') }),
+      mem.length ? mem : h('p', { class: 'hint', text: t('memory.none') }),
       h('h2', { text: t('bestiary.title', { p: bestiaryPercent(ctx.world) }) }),
       h('p', { class: 'hint', text: t('bestiary.help') }),
       groups.map(([k, list]) => [

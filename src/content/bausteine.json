@@ -118,6 +118,22 @@
   "wachs": {
    "biome": "gilde",
    "passive": "fokus"
+  },
+  "ranke": {
+   "biome": "wald",
+   "passive": "leben"
+  },
+  "pelz": {
+   "biome": "wald",
+   "passive": "kraft"
+  },
+  "pilz": {
+   "biome": "wald",
+   "passive": "seele"
+  },
+  "rinde": {
+   "biome": "wald",
+   "passive": "elementwehr"
   }
  },
  "abilities": {
@@ -180,6 +196,22 @@
    "base": 6
   },
   "fokus": {
+   "unit": "pct",
+   "base": 6
+  },
+  "leben": {
+   "unit": "pct",
+   "base": 6
+  },
+  "kraft": {
+   "unit": "pct",
+   "base": 6
+  },
+  "seele": {
+   "unit": "pct",
+   "base": 6
+  },
+  "elementwehr": {
    "unit": "pct",
    "base": 6
   }

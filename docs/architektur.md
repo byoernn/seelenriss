@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M3 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -68,16 +68,16 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Baustein | Ordner | Aufgabe | Darf nutzen |
 | --- | --- | --- | --- |
 | Simulation | `src/sim/` | Zustand, `step(state, commands)`, Kampf, Zustände, Wesen-Verhalten, Seele | `gen`, `content` |
-| Erzeugung | `src/gen/` | Wesen, Fähigkeiten, Karten, Beute, Namen aus Startwerten | `content` |
+| Erzeugung | `src/gen/` | Wesen, Fähigkeiten, Karten (Räume im Gildenriss in `dungeon.js`, Lichtungen im Waldriss in `forest.js`), Beute aus Startwerten | `content` |
 | Inhalte | `src/content/` | Bausteine, Klassen, Pfade, Ausrüstung, Story als JSON | – |
 | Darstellung | `src/render/` | Isometrisches Canvas, Kamera, Wesen aus Teilen, Effekte | liest `sim`-Zustand |
 | Eingabe | `src/input/` | Touch, Tastatur, Maus, Gamepad → Befehle | – |
 | Oberfläche | `src/ui/` | Menüs und Stadt-Bildschirme (DOM). HUD und Spielschleife liegen in `src/main.js`. | `sim`, `game`, `i18n` |
 | Ton | `src/audio/` | Web Audio, reagiert auf Ereignisse der Simulation | – |
-| Spielstand | `src/game/` | Charakter, Talente, Ausrüstung, Kristalle, Beute übernehmen, Zusammenbruch, Seelenreißen, Truhe (reine Funktionen) | `sim`, `gen`, `content` |
+| Spielstand | `src/game/` | Charakter, Talente, Ausrüstung, Kristalle, Beute übernehmen, Zusammenbruch, Seelenreißen, Truhe, Story mit Kapiteln und Szenen in `story.js` (reine Funktionen). `testchar.js` nur in der Testfassung. | `sim`, `gen`, `content` |
 | Speicher | `src/save/` | IndexedDB, Sicherungsdatei, `truegames.progress` | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
-| Werkzeuge | `tools/` | Balancing-Simulator, Inhalts-Prüfung | `sim`, `gen` |
+| Werkzeuge | `tools/` | Build mit Service Worker (`build.mjs`, `sw.template.js`), App-Symbole (`icons.cjs`) | `sim`, `gen` |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 
@@ -120,7 +120,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 1. Die Simulation meldet `soulTear`.
 2. Der Speicher schreibt sofort das Ergebnis: Anker verbraucht, Seelenkraft verloren oder Tod.
-3. Erst danach zeigt die Oberfläche die Szene.
+3. Erst danach zeigt die Oberfläche das Ergebnis.
 
 ## 7. Verteilungssicht
 
@@ -129,6 +129,9 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
 - `wrangler.toml` beschreibt einen Worker nur mit Assets aus `dist/`. Build-Befehl in Cloudflare Workers Builds: `npm ci && npm run build`.
+- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
+- Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
+- Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
 
 ## 8. Querschnittliche Konzepte
 
@@ -176,7 +179,7 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 
 - Kein Netzverkehr nach dem Laden, außer Updates des Service Workers.
 - Charakternamen bleiben auf dem Gerät. Regeln für Namen wie in `truegames-core`, Kapitel 8.6.
-- Gewalt ohne Blut. Wesen lösen sich in Licht auf. Der Tod eines Charakters zeigt eine abstrakte Szene.
+- Gewalt ohne Blut. Wesen lösen sich in Licht auf. Der Tod eines Charakters zeigt ein abstraktes Bild.
 - Hinweis zur Altersfreigabe im Spiel, siehe [spiel.md](spiel.md), Kapitel 10.
 
 ### 8.8 Barrierefreiheit
@@ -200,6 +203,8 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S8 | 22.12.2026 | Hosting auf Cloudflare Workers mit Assets | Gleicher Host bleibt für späteren Koop, Assets im Free-Plan unbegrenzt | GitHub Pages |
 | S9 | 22.12.2026 | Bauen mit esbuild, Zufall mit `sfc32` | Schnell, keine Laufzeit-Abhängigkeit; `sfc32` ist klein, schnell und rechnet nur mit 32-Bit-Ganzzahlen | Vite (mehr als nötig), `xoshiro128**` (gleichwertig) |
 | S10 | 22.12.2026 | Grafik und Musik im Code erzeugt | Eigen, klein, keine Lizenzfragen; passt zu Wesen aus Teilen | Gekaufte oder fremde Grafik |
+| S11 | 22.12.2026 | Waldkarten im selben Format wie der Gildenriss: Lichtungen sind Räume | Simulation, Speichern und Darstellung bleiben gleich, nur die Erzeugung ist neu | Eigenes Kartenformat für offene Flächen |
+| S12 | 22.12.2026 | Story als Szenen mit Bedingung, gezeigt in der Stadt | Kein Story-Code in der Simulation, Szenen lassen sich nachlesen | Dialoge während des Abstiegs |
 
 Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
 
@@ -277,7 +282,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis IV |
 | Essenzkristall | Bannkristall mit Essenz |
 | Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
-| Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt, in Wesen aus Seelenfragmenten (später) |
+| Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt. Der erste steckt im Kernkristall des Sporenherz (Kapitel 2). |
 | Veredeln | Rohkristalle in der Stadt zu einem Bannkristall machen |
 | Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle: 3 aktive Plätze und 2 Fassungen |
 | Aktiver Platz | Kristall-Platz mit Knopf: Fähigkeit und passive Boni |
@@ -294,7 +299,13 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |
 | Riss-Anker | Ausgang am Ende einer Ebene zurück in die Stadt |
 | Rastpunkt | Ruhiger Ort alle 5 Ebenen, später direkt erreichbar |
-| Ausgangsraum | Raum einer Ebene mit den Toren. Ist er leer, öffnen sich die Tore. |
+| Ausgangsraum | Raum einer Ebene mit den Toren. Ist er leer, öffnen sich die Tore. Im Waldriss ist es eine Lichtung. |
+| Lichtung | Offene runde Fläche im Waldriss. Pfade verbinden die Lichtungen. |
+| Rudel | Gruppe von Wesen im Waldriss, die gemeinsam angreift, sobald eines die Person bemerkt |
+| Streuner | Wesen im Waldriss, das allein umherwandert |
+| Lauerer | Wesen im Waldriss, das wie eine Pflanze aussieht und erst aus der Nähe angreift |
+| Szene | Story-Abschnitt mit Sprechern. Die Stadt zeigt ihn einmal, sobald seine Bedingung erfüllt ist. |
+| Testfassung | Build mit Testcharakter für den Waldriss. Nur zum Testen, nie veröffentlicht. |
 | Truhe | Ablage für Gegenstände, Kristalle und Seelenanker, je eine pro Modus |
 | Riss-Boss | Fest vorgegebenes starkes Wesen vor einem Rastpunkt |
 | Seelenangriff | Angriff, der die Seelenleiste senkt |
@@ -369,6 +380,12 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Riss-Anker | rift anchor |
 | Rastpunkt | haven |
 | Ausgangsraum | exit room |
+| Lichtung | clearing |
+| Rudel | pack |
+| Streuner | roamer |
+| Lauerer | lurker |
+| Szene | scene |
+| Testfassung | test build |
 | Truhe | chest |
 | Riss-Boss | rift boss |
 | Riss-Resistenz | rift resistance |

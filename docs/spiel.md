@@ -641,7 +641,9 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 1. **M0** Design abgenommen, offene Fragen beantwortet. Erledigt am 22.12.2026. Die Markenprüfung macht der Inhaber.
 2. **M1** Technik-Probe (Code fertig am 22.12.2026, Messung auf einem echten Handy offen): Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
 3. **M2** Prototyp (Code fertig am 22.12.2026, Test auf dem Handy offen): Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 aktive Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
-4. **M3** Erster spielbarer Stand: Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 2 Fassungen dazu, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
-5. **M4** Version 1, Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline, Katalog-Eintrag.
+4. **M3** Erster spielbarer Stand (Code fertig am 22.12.2026): Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 2 Fassungen dazu, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
+5. **M4** Version 1 (Code fertig am 22.12.2026, Test und Deploy offen), Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline. Der Katalog-Eintrag liegt vorbereitet in `catalog/` und kommt noch nicht in den Katalog.
 6. **M5** Ausbau: weitere Klassen und Risse, Tagesriss mit festem Startwert, Build-Codes zum Teilen des Kristall-Satzes.
+   - Entscheidung vom 22.12.2026: Seelenriss kommt erst in den TrueGames-Katalog, wenn die Story fertig ist. Grund: Der Katalog verlangt ein vollständiges Spiel ohne gesperrte Inhalte.
+   - Entscheidung vom 22.12.2026: Die Story gilt als fertig mit **M5**. M5 bringt dafür Kapitel 3 mit einem dritten Riss und einen Abschluss der Geschichte: Was ist die andere Dimension, und warum entstehen Wesen aus Seelen dieser Welt? Erst mit M5 kommt der Eintrag in den Katalog.
 7. **M6** Koop, wenn `truegames-core` eine Echtzeit-Schnittstelle hat.

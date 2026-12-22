@@ -1,0 +1,42 @@
+{
+  "id": "seelenriss",
+  "status": "active",
+  "type": "pwa",
+  "title": { "de": "Seelenriss", "en": "Seelenriss" },
+  "description": {
+    "de": "Isometrisches Action-Rollenspiel im Querformat. Steig in Risse voller Seelenwesen, erschöpfe sie und banne ihre Essenz in Kristalle. Jeder Kristall gibt dir eine Fähigkeit aus Körperform, Element und Eigenschaften. Zwei Klassen, Gildenriss und Waldriss mit Bossen, Story bis Kapitel 2. Normal oder Hardcore: Wem der Riss die Seele herausreißt, der kann für immer sterben.",
+    "en": "Isometric action RPG in landscape. Descend into rifts full of soul creatures, exhaust them and bind their essence into crystals. Each crystal grants an ability built from body shape, element and traits. Two classes, guild rift and forest rift with bosses, story up to chapter 2. Normal or hardcore: if the rift tears out your soul, you can die for good."
+  },
+  "tags": { "de": ["Action-RPG", "Isometrisch", "Dungeon"], "en": ["Action RPG", "Isometric", "Dungeon"] },
+  "categories": ["abenteuer"],
+  "developer": { "name": "byoernn", "url": "https://github.com/byoernn" },
+  "isOwnTitle": true,
+  "icon": "assets/seelenriss/icon-512.webp",
+  "cover": "assets/seelenriss/cover.webp",
+  "screenshots": ["assets/seelenriss/1.webp", "assets/seelenriss/2.webp", "assets/seelenriss/3.webp", "assets/seelenriss/4.webp"],
+  "ageRating": { "usk": 12 },
+  "durationMin": 15,
+  "orientation": "landscape",
+  "offline": true,
+  "inGameAds": false,
+  "iapCheckedAt": "2026-12-22",
+  "iapCheckedVersion": "M4",
+  "license": null,
+  "permissionRef": null,
+  "sourceUrl": "https://github.com/byoernn/seelenriss",
+  "hostedBy": "self",
+  "featured": false,
+  "addedAt": "2026-12-22",
+  "web": {
+    "url": "https://seelenriss.byoernn.workers.dev/",
+    "allowedHosts": ["seelenriss.byoernn.workers.dev"],
+    "storageProfile": "entry-seelenriss"
+  },
+  "android": null,
+  "saveInfo": {
+    "de": "Spielstand nur auf diesem Gerät (im Spiel gespeichert, nicht in TrueGames). Sicherungsdatei unter Info.",
+    "en": "Progress is stored on this device only (saved by the game, not by TrueGames). Backup file under Info."
+  },
+  "hasDemoOrLite": false,
+  "truegamesProgress": true
+}

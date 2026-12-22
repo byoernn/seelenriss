@@ -76,7 +76,7 @@ export function createRun({ seed, rift = 'tutorial', loadout = defaultLoadout(),
     dodge: 0, dodgeCd: 0, ddx: 0, ddy: 0,
     slots: L.slots, settings: L.settings, abs: [], cd: [0, 0, 0], cdMax: [0, 0, 0],
     box: [], nextCrystalId: 1,
-    pas: { regen: 0, tempo: 0, ruestung: 0, fokus: 0 }, res: null,
+    pas: newPassives(), res: null, hpBase: hpMax,
     bindCrystals: L.bindCrystals, bindHeld: false, bind: null,
     leap: null, whirl: 0, pulses: null,
     shield: 0, shieldT: 0, shieldBurst: 0, shieldEl: 'body',
@@ -108,7 +108,7 @@ export function newLoot() {
 export function refreshCrystals(p, biome) {
   p.abs = p.slots.slice(0, ACTIVE).map((e) => (e ? abilityOf(e) : null));
   p.res = resonanceOf(p.slots, biome);
-  const pas = { regen: 0, tempo: 0, ruestung: 0, fokus: 0 };
+  const pas = newPassives();
   // Alle 5 Plätze geben passive Boni. Fassungen verstärken nichts.
   for (const e of p.slots) {
     if (!e) continue;
@@ -117,6 +117,17 @@ export function refreshCrystals(p, biome) {
   }
   if (p.res.passivePct) for (const k of Object.keys(pas)) pas[k] = div(pas[k] * (100 + p.res.passivePct), 100);
   p.pas = pas;
+  // Ranke: mehr Leben. Neues Maximum, der Unterschied kommt zum aktuellen Leben dazu.
+  const hpMax = div(p.hpBase * (100 + pas.leben), 100);
+  if (hpMax !== p.hpMax) {
+    p.hp = Math.max(1, p.hp + hpMax - p.hpMax);
+    p.hpMax = hpMax;
+  }
+}
+
+/** Passive Boni aller Hüllen. Gildenriss: regen, tempo, ruestung, fokus. Waldriss: leben, kraft, seele, elementwehr. */
+export function newPassives() {
+  return { regen: 0, tempo: 0, ruestung: 0, fokus: 0, leben: 0, kraft: 0, seele: 0, elementwehr: 0 };
 }
 
 /** Baut eine Ebene auf und setzt die Person an den Start. */
@@ -136,6 +147,7 @@ export function enterLayer(state, layer) {
   state.boss = null;
   const p = state.ents.find((e) => e.id === state.playerId);
   state.ents = [p];
+  refreshCrystals(p, state.biome);
   const sr = L.map.rooms[L.map.start];
   p.x = sr.cx * FP + FP / 2;
   p.y = sr.cy * FP + FP / 2;
@@ -152,6 +164,9 @@ export function enterLayer(state, layer) {
         const [x, y] = spotInRoom(state, room);
         const e = spawnCreature(state, bs, x, y);
         e.room = g.room;
+        // Heimatpunkt: Mitte der Lichtung. Streuner und Rudel wandern um diesen Punkt.
+        e.hx = room.cx * FP + FP / 2;
+        e.hy = room.cy * FP + FP / 2;
       }
     }
   }

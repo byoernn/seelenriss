@@ -23,9 +23,13 @@ export function elementFactor(attackEl, targetEl) {
  */
 export function hitCreature(state, e, hit, events) {
   if (e.ai === 'gone') return 0;
+  // Ein Treffer weckt schlafende und versteckte Wesen.
+  if (e.ai === 'idle') { e.ai = 'chase'; e.hidden = false; }
   let dmg = div(hit.dmg * elementFactor(hit.el, e.el), 100);
   if (e.st.weak > 0) dmg = div(dmg * 125, 100);
   if (e.ai === 'exhausted' && hit.hunter) dmg = div(dmg * (100 + hit.hunter), 100);
+  // Ein erschöpfter Boss nimmt doppelten Schaden.
+  if (e.ai === 'exhausted' && e.boss) dmg *= 2;
   // Panzerer blocken von vorn 70 %.
   if (e.form === 'panzerer' && hit.from && e.ai !== 'exhausted') {
     const [dx, dy] = norm(hit.from[0] - e.x, hit.from[1] - e.y);
@@ -59,7 +63,8 @@ function exhaust(state, e, events) {
   const p = state.ents.find((x) => x.id === state.playerId);
   e.ai = 'exhausted';
   e.nova = false;
-  e.t = EXHAUST_T + (p.base.bindWindow || 0);
+  // Bosse bleiben doppelt so lange erschöpft. Ihr Restleben ist sonst in 4 s nicht zu schaffen.
+  e.t = (e.boss ? 2 * EXHAUST_T : EXHAUST_T) + (p.base.bindWindow || 0);
   e.tel = null;
   events.push({ t: 'exhausted', id: e.id, x: e.x, y: e.y });
   if (e.traits.includes('platzt')) {
@@ -170,7 +175,9 @@ export function tickStatus(state, e, events) {
 export function hurtPlayer(state, p, dmg, soul, el, events) {
   if (p.dodge > 0 || p.leap || state.phase !== 'fight') return 0;
   let d = div(dmg * (100 - Math.min(60, p.pas.ruestung + (p.base.armor || 0))), 100);
-  if (soul) soul = div(soul * (100 - Math.min(75, p.base.soulResist || 0)), 100);
+  // Rinde: Rüstung gegen Elemente. Pilz: Schutz der Seele.
+  if (B.elements[el]) d = div(d * (100 - Math.min(40, p.pas.elementwehr)), 100);
+  if (soul) soul = div(soul * (100 - Math.min(75, (p.base.soulResist || 0) + p.pas.seele)), 100);
   if (p.st.weak > 0) d = div(d * 125, 100);
   if (p.shield > 0) {
     const a = Math.min(p.shield, d);

@@ -4,7 +4,8 @@
 // und liefert die Ereignisse dieses Ticks.
 
 import { FP, div, len, norm } from './fixed.js';
-import { next, range } from './rng.js';
+import { next, range, chance } from './rng.js';
+import R from '../content/risse.json' with { type: 'json' };
 import { addEntity, separate, wallAt, getPlayer, roomAt } from './world.js';
 import { hitCreature, hurtPlayer } from './combat.js';
 import { updateCreature } from './creatures.js';
@@ -86,7 +87,7 @@ function updateRift(state, p, events) {
 
 /** Wesen in einem Raum greifen gemeinsam an, sobald die Person den Raum betritt. */
 function wakeRoom(state, p, events) {
-  if (state.waves) return;
+  if (state.waves || state.biome !== 'gilde') return;
   const room = roomAt(state.map, p.x, p.y);
   if (room < 0) return;
   let woke = false;
@@ -104,6 +105,11 @@ function updateDungeon(state, p, events) {
     state.phase = 'clear';
     p.hp = Math.min(p.hpMax, p.hp + div(p.hpMax * CLEAR_HEAL, 100));
     for (const e of state.ents) if (e.kind === 'portal') e.open = true;
+    // Tiefe Ebenen: kleine Chance auf einen Seelenanker.
+    if (state.layer >= R.deepAnchor.from && !p.loot.anchor && chance(state.rng, R.deepAnchor.chance)) {
+      p.loot.anchor = true;
+      events.push({ t: 'anchor', x: p.x, y: p.y });
+    }
     if (state.haven) {
       state.canSwap = true;
       p.soul = Math.min(p.soulMax, p.soul + HAVEN_SOUL);

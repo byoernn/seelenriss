@@ -7,6 +7,7 @@ import R from '../content/risse.json' with { type: 'json' };
 import { talentStats } from './talents.js';
 import { equipStats, materialize } from './equipment.js';
 import { settingsUnlocked, memorialEntry } from './character.js';
+import { riftStarts } from './story.js';
 
 export const COLLAPSE_SOUL = 40;
 export const SOUL_BASE = 100;
@@ -38,7 +39,7 @@ export function buildLoadout(ch) {
 
 /** Wo kann der Charakter den Gildenriss betreten? Ebene 1 und nach jedem freien Rastpunkt. */
 export function guildStarts(ch) {
-  return [1, ...ch.story.havens.filter((l) => l < R.gilde.layers).map((l) => l + 1)];
+  return riftStarts(ch, 'gilde');
 }
 
 /** Herberge: Seele ganz auffüllen. */
@@ -98,11 +99,12 @@ export function applyRun(ch, world, state) {
   }
   // Story und Tiefe
   if (state.rift === 'tutorial' && reason === 'anchor') ch.story.tutorial = true;
-  if (state.rift === 'gilde') {
-    ch.deepest.gilde = Math.max(ch.deepest.gilde, state.layer);
+  if (state.rift === 'gilde' || state.rift === 'wald') {
+    ch.deepest[state.rift] = Math.max(ch.deepest[state.rift] || 0, state.layer);
+    const rs = ch.story.rifts[state.rift];
     for (const b of state.bosses) {
-      if (!ch.story.bosses.includes(b)) ch.story.bosses.push(b);
-      if (!ch.story.havens.includes(b)) ch.story.havens.push(b);
+      if (!rs.bosses.includes(b)) rs.bosses.push(b);
+      if (!rs.havens.includes(b)) rs.havens.push(b);
     }
   }
   if (reason === 'soulTear' || ch.soul <= 0) {
@@ -144,6 +146,7 @@ function die(ch, world, before) {
   // Zahlen für den Fortschritt bleiben über den Tod hinaus.
   world.boundDead = (world.boundDead || 0) + ch.count.bound;
   world.deepestDead = Math.max(world.deepestDead || 0, ch.deepest.gilde);
+  world.deepestWaldDead = Math.max(world.deepestWaldDead || 0, ch.deepest.wald || 0);
   world.memorial.push(memorialEntry(ch, 'soulTear'));
   return { died: true, before };
 }

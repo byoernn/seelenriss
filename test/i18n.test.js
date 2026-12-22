@@ -43,7 +43,8 @@ test('Klassen, Pfade, Bosse, Werte und Bestiarium haben Texte', () => {
     need.push('path.' + p, 'pathInfo.' + p);
     for (const st of T.paths[p]) for (const o of st) for (const k of Object.keys(o)) need.push('stat.' + k);
   }
-  for (const b of Object.values(R.bosses)) need.push('boss.' + b.id);
+  for (const r of ['gilde', 'wald']) for (const b of Object.values(R[r].bosses)) need.push('boss.' + b.id);
+  need.push('rift.wald', 'rift.waldInfo', 'rift.waldLocked', 'town.enter.gilde', 'town.enter.wald');
   for (const list of Object.values(I.bases)) for (const b of list) need.push('stat.' + b.stat);
   for (const e of I.rissgezeichnet) need.push('effect.' + e.id, 'stat.' + e.stat);
   for (const w of Object.keys(CL.weapons)) need.push('weapon.' + w);
@@ -52,4 +53,20 @@ test('Klassen, Pfade, Bosse, Werte und Bestiarium haben Texte', () => {
     for (const x of list) need.push('lore.' + k + '.' + x);
   }
   for (const k of need) assert.ok(k in de, k);
+});
+
+test('Szenen, Sprecher und Erinnerungsfetzen haben Texte in beiden Sprachen', async () => {
+  const { SCENES } = await import('../src/game/story.js');
+  const R = JSON.parse(readFileSync('src/content/risse.json', 'utf8'));
+  const need = ['scene.next', 'scene.done', 'scene.memory', 'scene.anchor.carried', 'scene.anchor.chest', 'chapter.0', 'chapter.1', 'chapter.2', 'chapter.3'];
+  for (const sc of SCENES) {
+    need.push(`scene.${sc.id}.title`);
+    sc.lines.forEach((who, i) => need.push('npc.name.' + who, `scene.${sc.id}.${i + 1}`));
+    if (sc.memory) need.push(`memory.${sc.memory}.title`, `memory.${sc.memory}.text`);
+  }
+  for (const r of ['gilde', 'wald']) for (const sec of R[r].sections) need.push('section.' + sec.id);
+  for (const k of need) {
+    assert.ok(k in de, k);
+    assert.ok(k in en, k);
+  }
 });

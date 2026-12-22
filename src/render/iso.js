@@ -3,7 +3,7 @@
 
 import { FP } from '../sim/fixed.js';
 import { creatureLook } from '../gen/creature.js';
-import { guildSection } from '../gen/rift.js';
+import { guildSection, sectionOf } from '../gen/rift.js';
 import { LOOK } from './looks.js';
 
 const TW = 64;          // Kachelbreite in Pixel bei Zoom 1
@@ -29,6 +29,10 @@ const HUSK_COLOR = {
   ratte: [90, 70, 60],
   knochen: [170, 160, 140],
   wachs: [150, 120, 60],
+  ranke: [70, 125, 60],
+  pelz: [115, 88, 62],
+  pilz: [150, 110, 165],
+  rinde: [105, 82, 55],
 };
 
 /** Welt (Festkomma) → Bildschirm relativ zum Ursprung, Zoom 1. */
@@ -96,6 +100,10 @@ export function createRenderer(canvas) {
       const sec = guildSection(state.layer);
       return sec === 'kanalisation' ? [160, 14] : sec === 'gewoelbe' ? [222, 16] : [265, 18];
     }
+    if (state.rift === 'wald') {
+      const sec = sectionOf('wald', state.layer);
+      return sec === 'herz' ? [285, 20, 'wald'] : sec === 'dickicht' ? [150, 24, 'wald'] : [105, 26, 'wald'];
+    }
     return [265, 22];
   }
 
@@ -120,7 +128,8 @@ export function createRenderer(canvas) {
     return c;
   }
 
-  function buildTiles([hue, sat]) {
+  function buildTiles([hue, sat, kind]) {
+    const forest = kind === 'wald';
     const floor = [];
     for (let v = 0; v < 10; v++) {
       floor.push(tileCanvas((g) => {
@@ -130,7 +139,13 @@ export function createRenderer(canvas) {
         g.strokeStyle = 'rgba(0,0,0,0.35)';
         g.lineWidth = 1;
         g.stroke();
-        if (v >= 5) {
+        if (forest && v >= 5) {
+          // Gras und leuchtende Pilze
+          g.strokeStyle = `hsl(${hue} ${sat + 20}% 32%)`;
+          g.lineWidth = 1.2;
+          for (const [x, y] of [[-12, 14], [4, 10], [10, 20], [-4, 22]]) { g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x - 2, y); g.moveTo(x, y + 4); g.lineTo(x + 2, y - 1); g.stroke(); }
+          if (v === 9) { g.fillStyle = 'rgba(95,240,216,0.7)'; g.beginPath(); g.arc(-6, 18, 2, 0, TAU); g.arc(6, 14, 1.5, 0, TAU); g.fill(); }
+        } else if (v >= 5) {
           g.strokeStyle = 'rgba(95,240,216,0.55)';
           g.lineWidth = 1.5;
           g.beginPath();
@@ -172,7 +187,49 @@ export function createRenderer(canvas) {
     g.strokeStyle = 'rgba(168,121,255,0.35)';
     g.lineWidth = 1;
     g.beginPath(); g.moveTo(-TW / 2, TH / 2); g.lineTo(0, 0); g.lineTo(TW / 2, TH / 2); g.stroke();
-    return { floor, door, water, wall: c };
+    if (!forest) return { floor, door, water, wall: c, walls: null };
+    // Waldriss: 3 Bäume und 1 Fels statt Wandblöcken.
+    const walls = [0, 1, 2].map((v) => sprite((g2) => tree(g2, hue, sat, v))).concat([sprite((g2) => rock(g2, hue))]);
+    return { floor, door, water, wall: walls[0], walls };
+  }
+
+  /** Bild in Wandgröße: Fußpunkt in der Mitte der Kachel, Höhe TH + WALL_H. */
+  function sprite(draw) {
+    const c = document.createElement('canvas');
+    const w = TW * scale;
+    const h = (TH + WALL_H) * scale;
+    c.width = Math.ceil(w) + 2;
+    c.height = Math.ceil(h) + 2;
+    const g = c.getContext('2d');
+    g.translate(1 + w / 2, 1 + WALL_H * scale);
+    g.scale(scale, scale);
+    draw(g);
+    return c;
+  }
+
+  function tree(g, hue, sat, v) {
+    // Stamm, dann Krone aus 3 Kreisen. Ursprung: obere Ecke der Bodenkachel.
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.beginPath(); g.ellipse(0, TH / 2, TW * 0.32, TH * 0.32, 0, 0, TAU); g.fill();
+    g.fillStyle = '#3a2a1f';
+    g.fillRect(-4, TH / 2 - 16, 8, 18);
+    const dark = `hsl(${hue} ${sat + 8}% ${12 + v * 2}%)`;
+    const mid = `hsl(${hue} ${sat + 12}% ${18 + v * 2}%)`;
+    const lite = `hsl(${hue} ${sat + 16}% ${26 + v * 2}%)`;
+    const top = -WALL_H + 14 + v * 3;
+    for (const [x, y, r, c] of [[-10, top + 18, 15, dark], [10, top + 16, 14, dark], [0, top + 8, 17, mid], [-4, top + 2, 9, lite]]) {
+      g.fillStyle = c;
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
+
+  function rock(g, hue) {
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.beginPath(); g.ellipse(0, TH / 2, TW * 0.34, TH * 0.34, 0, 0, TAU); g.fill();
+    g.fillStyle = `hsl(${hue} 6% 30%)`;
+    g.beginPath(); g.moveTo(-20, TH / 2 + 2); g.lineTo(-14, TH / 2 - 18); g.lineTo(4, TH / 2 - 24); g.lineTo(20, TH / 2 - 8); g.lineTo(16, TH / 2 + 4); g.closePath(); g.fill();
+    g.fillStyle = `hsl(${hue} 6% 40%)`;
+    g.beginPath(); g.moveTo(-14, TH / 2 - 18); g.lineTo(4, TH / 2 - 24); g.lineTo(2, TH / 2 - 10); g.lineTo(-10, TH / 2 - 6); g.closePath(); g.fill();
   }
 
   const CH_OX = 8 * (TW / 2);
@@ -215,24 +272,35 @@ export function createRenderer(canvas) {
     return out;
   }
 
-  /** Wände mit Boden daneben. Nur sie werden gezeichnet. */
+  /** Wände mit Boden in der Nähe. Nur sie werden gezeichnet. Gildenriss: 1 Kachel, Wald: 2 Kacheln (dichter Wald). */
   function edgeWalls(map) {
     let e = edgeCache.get(map);
     if (e) return e;
+    const depth = map.open ? 2 : 1;
     e = new Uint8Array(map.w * map.h);
-    for (let ty = 0; ty < map.h; ty++) {
-      for (let tx = 0; tx < map.w; tx++) {
-        const i = ty * map.w + tx;
-        if (map.tiles[i] !== 1) continue;
-        for (let dy = -1; dy <= 1 && !e[i]; dy++) {
+    let front = [];
+    for (let i = 0; i < map.w * map.h; i++) if (map.tiles[i] !== 1) front.push(i);
+    const seen = new Uint8Array(map.w * map.h);
+    for (const i of front) seen[i] = 1;
+    for (let d = 0; d < depth; d++) {
+      const next = [];
+      for (const i of front) {
+        const tx = i % map.w;
+        const ty = (i - tx) / map.w;
+        for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             const x = tx + dx;
             const y = ty + dy;
             if (x < 0 || y < 0 || x >= map.w || y >= map.h) continue;
-            if (map.tiles[y * map.w + x] !== 1) { e[i] = 1; break; }
+            const j = y * map.w + x;
+            if (seen[j]) continue;
+            seen[j] = 1;
+            e[j] = 1;
+            next.push(j);
           }
         }
       }
+      front = next;
     }
     edgeCache.set(map, e);
     return e;
@@ -273,7 +341,7 @@ export function createRenderer(canvas) {
     };
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#0b0812';
+    ctx.fillStyle = pal[2] === 'wald' ? `hsl(${pal[0]} ${pal[1]}% 5%)` : '#0b0812';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     // Sichtbarer Bereich in Kacheln, aus den 4 Ecken des Bildschirms.
     const corners = [[0, 0], [canvas.width, 0], [0, canvas.height], [canvas.width, canvas.height]].map(([cx, cy]) => {
@@ -347,7 +415,12 @@ export function createRenderer(canvas) {
       if (it.wall) {
         const [sx, sy] = toScreen(it.tx * FP, it.ty * FP);
         if (sx < -margin || sx > canvas.width + margin || sy < -margin || sy > canvas.height + margin) continue;
-        ctx.drawImage(wallSprite, sx - wallSprite.width / 2, sy - WALL_H * scale - 1);
+        let img = wallSprite;
+        if (tiles.walls) {
+          const i = it.ty * map.w + it.tx;
+          img = map.roomOf[i] >= 0 ? tiles.walls[3] : tiles.walls[(((it.tx * 73856093) ^ (it.ty * 19349663)) >>> 0) % 3];
+        }
+        ctx.drawImage(img, sx - img.width / 2, sy - WALL_H * scale - 1);
         continue;
       }
       const [sx, sy] = toScreen(it.x, it.y);
@@ -521,8 +594,27 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  /** Lauerer im Versteck: sieht aus wie eine Pflanze. Nur ein leichtes Zittern verrät ihn. */
+  function drawLurker(e, sx, sy, time) {
+    const s = scale;
+    const husk = HUSK_COLOR[e.husk] || [70, 120, 60];
+    const k = Math.sin(time / 140 + e.id) * 1.2 * s;
+    ctx.fillStyle = rgba(husk.map((v) => v + 10), 0.9);
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i - 2) * 0.55;
+      ctx.beginPath();
+      ctx.ellipse(sx + Math.cos(a) * 8 * s + (i === 2 ? k : 0), sy - 6 * s + Math.sin(a) * 8 * s, 4 * s, 10 * s, a + Math.PI / 2, 0, TAU);
+      ctx.fill();
+    }
+    if (e.husk === 'pilz') {
+      ctx.fillStyle = 'rgba(230,180,240,0.9)';
+      ctx.beginPath(); ctx.ellipse(sx, sy - 18 * s, 8 * s, 5 * s, 0, Math.PI, TAU); ctx.fill();
+    }
+  }
+
   function drawCreature(e, sx, sy, time, isBindable) {
     const s = scale;
+    if (e.hidden) { drawLurker(e, sx, sy, time); return; }
     const L = look(e.look);
     const rgb = EL_COLOR[e.el] || EL_COLOR.frost;
     const husk = HUSK_COLOR[e.husk] || [80, 80, 110];
@@ -643,6 +735,32 @@ export function createRenderer(canvas) {
         ctx.moveTo(bx - 3 * s, by + 2 * s); ctx.lineTo(bx + Math.cos(a) * 8 * s, by + Math.sin(a) * 8 * s); ctx.lineTo(bx + 3 * s, by + 2 * s);
         ctx.fill();
       }
+    } else if (e.husk === 'pelz' || e.husk === 'rinde') {
+      ctx.fillStyle = e.husk === 'rinde' ? 'rgba(80,60,40,0.95)' : rgba(husk.map((v) => v + 30), 0.9);
+      const n = 3 + L.spikes;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (1.1 + (0.8 * (i + 0.5)) / n);
+        const bx = cx + Math.cos(a) * bw * 0.9 * s;
+        const by = cy + Math.sin(a) * bh * 0.9 * s;
+        ctx.beginPath();
+        if (e.husk === 'rinde') ctx.rect(bx - 3 * s, by - 2 * s, 6 * s, 4 * s);
+        else { ctx.moveTo(bx - 2 * s, by + 2 * s); ctx.lineTo(bx + Math.cos(a) * 6 * s, by + Math.sin(a) * 6 * s); ctx.lineTo(bx + 2 * s, by + 2 * s); }
+        ctx.fill();
+      }
+    } else if (e.husk === 'ranke') {
+      ctx.strokeStyle = 'rgba(120,200,90,0.85)';
+      ctx.lineWidth = 1.6 * s;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * bw * 0.5 * s, cy - bh * 0.6 * s);
+        ctx.quadraticCurveTo(cx + i * bw * 0.9 * s, cy - (bh + 10) * s, cx + i * bw * 0.3 * s + Math.sin(time / 300 + i) * 4 * s, cy - (bh + 16) * s);
+        ctx.stroke();
+      }
+    } else if (e.husk === 'pilz') {
+      ctx.fillStyle = 'rgba(230,180,240,0.9)';
+      ctx.beginPath(); ctx.ellipse(cx, cy - bh * 0.85 * s, bw * 0.8 * s, bh * 0.45 * s, 0, Math.PI, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(95,240,216,0.85)';
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx + (i - 1) * bw * 0.4 * s, cy - bh * 1.05 * s, 1.6 * s, 0, TAU); ctx.fill(); }
     } else if (e.husk === 'wachs') {
       ctx.fillStyle = 'rgba(240,200,120,0.8)';
       for (let i = 0; i < 3; i++) {

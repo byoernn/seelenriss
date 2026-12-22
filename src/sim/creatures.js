@@ -4,10 +4,13 @@ import B from '../content/bausteine.json' with { type: 'json' };
 import { FP, div, len, norm } from './fixed.js';
 import { addEntity, move, distToSegment, pathDir, flowField } from './world.js';
 import { generateCreature } from '../gen/creature.js';
-import { mix } from './rng.js';
+import { mix, range } from './rng.js';
 import { hurtPlayer, tickStatus, EXHAUST_T } from './combat.js';
 
 const AGGRO = 3 * FP;            // so nah bemerkt ein Wesen die Person auch außerhalb seines Raums
+// Sichtweite im Waldriss nach Verhalten, in Festkomma
+const SIGHT = { room: AGGRO, pack: 5 * FP, roam: 4 * FP, lurk: 2 * FP };
+const WANDER = { pack: 3, roam: 6 };   // Radius in Kacheln um den Heimatpunkt
 const SOUL_STRIKE = 8;
 
 /** Legt ein Wesen aus seinen Bausteinen an. */
@@ -22,6 +25,9 @@ export function spawnCreature(state, bs, x, y) {
     x, y, r: bs.rarity === 'alt' ? div(f.r * 120, 100) : f.r,
     hp, hpMax: hp, small: false,
     ai: 'idle', t: 0, tel: null, tx: 0, ty: 0, hitDone: false, trailT: 0, burstT: 0, room: -1, boss: false,
+    // Verhalten im Ruhezustand: room (Gildenriss), pack, roam, lurk (Waldriss)
+    behave: bs.behave || 'room', pack: bs.pack || 0, hidden: bs.behave === 'lurk',
+    hx: x, hy: y, wx: x, wy: y, wt: 0,
     fx: FP, fy: 0,
     st: { burn: 0, burnDmg: 0, slow: 0, weak: 0 },
   });
@@ -64,7 +70,8 @@ export function updateCreature(state, e, p, events) {
 
   switch (e.ai) {
     case 'idle':
-      if (d < AGGRO) e.ai = 'chase';
+      if (d < SIGHT[e.behave]) wake(state, e, events);
+      else if (WANDER[e.behave]) wander(state, e);
       break;
 
     case 'chase': {
@@ -119,7 +126,7 @@ export function updateCreature(state, e, p, events) {
       }
       // Während des Bannens läuft das Bannfenster nicht ab.
       if (!(p.bind && p.bind.target === e.id) && --e.t <= 0) {
-        e.hp = div(e.hpMax * 35, 100);
+        e.hp = div(e.hpMax * (e.boss ? 30 : 35), 100);
         e.ai = 'recover';
         e.t = 30;
         e.tel = null;
@@ -127,6 +134,35 @@ export function updateCreature(state, e, p, events) {
       }
       break;
   }
+}
+
+/** Ein Wesen bemerkt die Person. Ein Rudel jagt gemeinsam, ein Lauerer zeigt sich. */
+function wake(state, e, events) {
+  e.ai = 'chase';
+  if (e.hidden) { e.hidden = false; events.push({ t: 'lurk', id: e.id, x: e.x, y: e.y }); }
+  if (e.pack) {
+    for (const o of state.ents) {
+      if (o.kind === 'creature' && o.pack === e.pack && o.ai === 'idle') { o.ai = 'chase'; o.hidden = false; }
+    }
+    events.push({ t: 'howl', x: e.x, y: e.y });
+  }
+}
+
+/** Umherstreifen um den Heimatpunkt mit halbem Tempo. Neues Ziel nach Ankunft oder nach 4 s. */
+function wander(state, e) {
+  if (--e.wt <= 0 || len(e.wx - e.x, e.wy - e.y) < 64) {
+    const R = WANDER[e.behave] * FP;
+    e.wx = e.hx + range(state.rng, -R, R);
+    e.wy = e.hy + range(state.rng, -R, R);
+    e.wt = 120;
+  }
+  const [nx, ny] = norm(e.wx - e.x, e.wy - e.y);
+  const sp = div(speedOf(e), 2);
+  const x0 = e.x;
+  const y0 = e.y;
+  move(state.map, e, div(nx * sp, FP), div(ny * sp, FP));
+  if (e.x === x0 && e.y === y0) e.wt = 0;
+  else [e.fx, e.fy] = [nx, ny];
 }
 
 function startWindup(state, e, p, events) {

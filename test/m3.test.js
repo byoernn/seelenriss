@@ -169,7 +169,7 @@ test('Charakter: Namensfilter, 3 Pfade, Fassungen nach Story', () => {
   assert.equal(settingsUnlocked(ch), 0);
   ch.story.tutorial = true;
   assert.equal(settingsUnlocked(ch), 1);
-  ch.story.bosses.push(5);
+  ch.story.rifts.gilde.bosses.push(5);
   assert.equal(settingsUnlocked(ch), 2);
 });
 

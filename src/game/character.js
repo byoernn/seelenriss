@@ -2,6 +2,7 @@
 // Reine Funktionen. Zufall kommt über einen Startwert von außen.
 
 import CL from '../content/klassen.json' with { type: 'json' };
+import { newStory } from './story.js';
 import { createRng, range } from '../sim/rng.js';
 
 export const MAX_CHARS = 6;
@@ -48,7 +49,7 @@ export function newWorld() {
  */
 export function createCharacter(world, o) {
   return {
-    v: 1,
+    v: 2,
     id: world.nextCharId++,
     name: o.name.trim(),
     cls: o.cls,
@@ -67,8 +68,8 @@ export function createCharacter(world, o) {
     nextItemId: 1,
     talents: [],                    // in Reihenfolge des Lernens: { path, step, choice }
     anchor: false,
-    story: { tutorial: false, bosses: [], havens: [] },
-    deepest: { gilde: 0 },
+    story: newStory(),
+    deepest: { gilde: 0, wald: 0 },
     count: { bound: 0, shattered: 0, runs: 0 },
     seed: o.seed >>> 0,
     runs: 0,
@@ -77,10 +78,10 @@ export function createCharacter(world, o) {
 
 /** Anzahl freigeschalteter Fassungen: 1 mit Kapitel 1 (nach dem Tutorial), 2 nach dem ersten Riss-Boss. */
 export function settingsUnlocked(ch) {
-  return (ch.story.tutorial ? 1 : 0) + (ch.story.bosses.length > 0 ? 1 : 0);
+  return (ch.story.tutorial ? 1 : 0) + (ch.story.rifts.gilde.bosses.length > 0 ? 1 : 0);
 }
 
 /** Eintrag für die Gedenktafel. */
 export function memorialEntry(ch, cause) {
-  return { name: ch.name, cls: ch.cls, mode: ch.mode, level: ch.level, deepest: ch.deepest.gilde, cause };
+  return { name: ch.name, cls: ch.cls, mode: ch.mode, level: ch.level, deepest: ch.deepest.gilde, deepWald: ch.deepest.wald, cause };
 }

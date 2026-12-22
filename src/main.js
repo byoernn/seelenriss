@@ -1,9 +1,10 @@
-// Einstieg des ersten spielbaren Stands M3: Menüs, Abstieg mit festen Ticks, Speichern.
+// Einstieg von Seelenriss: Menüs, Abstieg mit festen Ticks, Speichern, Offline-Betrieb.
 
 import { createRun, step, hashState, TICK_HZ, bindTarget, bindBlocked, defaultLoadout, ACTIVE } from './sim/index.js';
 import { hashString } from './sim/rng.js';
 import { BOSSES } from './gen/rift.js';
 import { newWorld } from './game/character.js';
+import { migrateChar } from './game/story.js';
 import { applyRun, buildLoadout, COLLAPSE_SOUL } from './game/run.js';
 import * as db from './save/db.js';
 import { writeProgress } from './save/progress.js';
@@ -96,7 +97,7 @@ async function load() {
   if (!storageOk) return;
   await db.persist();
   world = (await db.loadWorld()) || newWorld();
-  chars = (await db.loadCharacters()) || [];
+  chars = ((await db.loadCharacters()) || []).map(migrateChar);
   runs.clear();
   for (const c of chars) if (await db.loadRun(c.id)) runs.add(c.id);
 }
@@ -196,6 +197,8 @@ function onEvents(events, now) {
     }
     if (ev.t === 'wave') toast(t('event.wave'), 1200);
     if (ev.t === 'ambush') toast(t('event.ambush'), 1000);
+    if (ev.t === 'howl') toast(t('event.howl'), 1200);
+    if (ev.t === 'lurk') toast(t('event.lurk'), 1200);
     if (ev.t === 'summon') toast(t('event.summon'), 1200);
     if (ev.t === 'item') toast(t('event.item'), 1400);
     if (ev.t === 'anchor') toast(t('event.anchor'), 3000);
@@ -208,8 +211,8 @@ function onEvents(events, now) {
     if (ev.t === 'layer') {
       $('btn-crystals').hidden = true;
       prev.clear();
-      const b = BOSSES[ev.layer];
-      toast(b && state.rift === 'gilde' ? t('event.bossLayer', { n: ev.layer, boss: t('boss.' + b.id) }) : t('hud.layerN', { n: ev.layer }), 2200);
+      const b = BOSSES[state.rift]?.[ev.layer];
+      toast(b ? t('event.bossLayer', { n: ev.layer, boss: t('boss.' + b.id) }) : t('hud.layerN', { n: ev.layer }), 2200);
       saveRunState();
     }
     if (ev.t === 'done') finishRun();
@@ -436,6 +439,11 @@ load().then(() => {
   try { seen = !!localStorage.getItem('sr.v1.ageSeen'); localStorage.setItem('sr.v1.ageSeen', '1'); } catch { /* egal */ }
   if (!seen) toast(t('info.ageShort'), 6000);
 });
+
+// Start ohne Netz: Service Worker nur über https oder localhost, nicht in Vorschauen aus einer Datei.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Betrieb */ }); } catch { /* ohne Offline-Betrieb */ }
+}
 
 // Für Tests und Messungen (Playwright).
 window.__sr = {

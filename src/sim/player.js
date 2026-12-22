@@ -240,7 +240,7 @@ function nearestCreature(state, p, maxDist) {
   let best = null;
   let bestScore = 1 << 30;
   for (const e of state.ents) {
-    if (e.kind !== 'creature' || e.ai === 'gone') continue;
+    if (e.kind !== 'creature' || e.ai === 'gone' || e.hidden) continue;
     const dx = e.x - p.x;
     const dy = e.y - p.y;
     const d = len(dx, dy);
@@ -254,7 +254,7 @@ function nearestCreature(state, p, maxDist) {
 /** Schaden der Waffe vor Waffenanteil. */
 export function weaponDmg(p) {
   const W = CL.weapons[CL[p.cls].weapon];
-  return div((W.dmg + W.dmgPerLevel * (p.level - 1) + stat(p, 'wpn')) * (100 + stat(p, 'power')), 100);
+  return div((W.dmg + W.dmgPerLevel * (p.level - 1) + stat(p, 'wpn')) * (100 + stat(p, 'power') + p.pas.kraft), 100);
 }
 
 function weapon(state, p, events) {

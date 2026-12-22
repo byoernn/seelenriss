@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M3 gebaut, Test durch den Inhaber offen
+Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut, Test durch den Inhaber und Deploy offen
 
 | Datei | Inhalt |
 | --- | --- |
@@ -141,9 +141,52 @@ Der Boden liegt jetzt in Blöcken zu 8 × 8 Kacheln im Speicher. Das Spiel zeich
 - Rastpunkte gelten pro Charakter, nicht für die ganze Welt.
 - Formklang gibt +20 % Schaden für Fähigkeiten dieser Körperform. Größere Schilde und ähnliche Wirkungen kommen später.
 
+## M4 Version 1: Stand vom 22.12.2026
+
+Gebaut:
+
+- Waldriss: 15 Ebenen in 3 Abschnitten (Waldrand, Dickicht, Herz des Waldes), Wesen von Stufe 15 bis 39.
+- Offene Karten: Lichtungen als Kreise, Pfade dazwischen, Bäume und Felsen füllen den Rest. Ein zellulärer Automat glättet die Ränder. Teiche ab dem Dickicht. Jede Karte prüft beim Erzeugen, dass jede Lichtung erreichbar ist.
+- Eigene Wesen-Bausteine: 4 Hüllen des Waldes mit passiven Boni. Ranke: Leben. Pelz: Kraft (Waffenschaden). Pilz: weniger Verlust an Seele. Rinde: weniger Schaden durch Elemente.
+- Verhalten im Wald: Rudel jagen gemeinsam, sobald einer die Person bemerkt. Streuner wandern allein umher. Lauerer sehen aus wie Pflanzen und zeigen sich erst aus 2 Kacheln Abstand.
+- 3 Riss-Bosse im Wald: Moosweber (Ebene 5), Rudelmutter (10), Sporenherz (15). Danach je ein Rastpunkt.
+- Story bis Kapitel 2 mit 8 Szenen (Prolog, Gilde, 2 Szenen im Gildenriss, Kapitel 2, 3 Szenen im Waldriss). Die Stadt zeigt eine Szene einmal, sobald ihre Bedingung erfüllt ist. Unter Gildenhaus lässt sich die Geschichte nachlesen.
+- Kapitel 1 endet mit dem Boss auf Ebene 15 im Gildenriss. Danach öffnet sich der Waldriss. Kapitel 2 endet mit dem Sporenherz. Dessen Kernkristall trägt den ersten Erinnerungsfetzen. Das Archiv zeigt ihn.
+- Seelenanker aus 3 Quellen: Riss-Bosse (10 %), Story-Auftrag am Ende von Kapitel 1, tiefe Ebenen ab Ebene 11 (3 % je geschaffter Ebene).
+- Erfolge `wald_15`, `boss_wald`, `kapitel_2` und Wert `tiefe_wald` in `truegames.progress`.
+- PWA: Manifest, Symbole, Service Worker. Der Build schreibt `sw.js` mit allen Dateien und einer Version aus ihrem Inhalt. Eine neue Version löscht den alten Cache.
+- Testfassung (`node tools/build.mjs --test`, Ordner `dist-test/`): Knopf „Testcharakter: Waldriss“ im Titel. Der Charakter steht direkt vor Kapitel 2. Der Build für die Veröffentlichung enthält ihn nicht.
+- Katalog-Eintrag vorbereitet in `catalog/` (Eintrag und Bilder). `npm run validate` im Katalog besteht ihn. Er kommt erst mit fertiger Story in den Katalog, also mit M5 (Entscheidung vom 22.12.2026).
+- Spielstände aus M3 übernimmt das Spiel beim Laden (Story je Riss, gesehene Szenen).
+- 66 Tests mit `npm test`. Ein Bot spielt Wald-Ebenen und alle 3 Wald-Bosse mit beiden Klassen. Browser-Test: Szene, Belohnung, Waldriss, Rudel, Boss, Ergebnis. Fehler in der Konsole: keine.
+
+Messung in Chromium ohne Grafikkarte, Pixel 7 quer, CPU 4-fach gedrosselt:
+
+| Fall | Bilder pro Sekunde |
+| --- | --- |
+| Waldriss Ebene 15, alle Wesen der Ebene greifen an | 48 |
+| Waldriss Ebene 3, alle Wesen der Ebene greifen an | 47 |
+
+Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzeit liegt bei rund 3 ms pro Bild.
+
+### Von Claude in M4 festgelegt (Startwerte, änderbar)
+
+- Story: Tamas Rell lebt. Das Herz des Waldes hat ein Stück seiner Seele genommen. Daraus ist das Sporenherz entstanden. Tamas fehlen die letzten Tage. Fenno liest seine Erinnerungen aus dem Kernkristall vor. So beginnt das Phänomen der Wesen aus Seelen dieser Welt, wie in spiel.md, Kapitel 2, geplant. Grund: kein Tod einer Figur in Version 1 (ab 12).
+- Spuren in Kapitel 2: Tamas' Jagdhorn beim Moosweber, sein Mantel bei der Rudelmutter.
+- Story-Auftrag: Der Seelenanker am Ende von Kapitel 1 ist der einzige Auftrag in Version 1. Trägt der Charakter schon einen, kommt der neue in die Truhe.
+- Wald-Bosse: 5800, 7200 und 12500 Leben. Ein erschöpfter Boss bleibt 8 s erschöpft (statt 4 s) und nimmt doppelten Schaden. Ohne Bannen erholt er sich auf 30 % Leben. Grund: Mit 4 s ließ sich das Restleben großer Bosse nicht schaffen. Das gilt auch für die Bosse im Gildenriss.
+- Wald-Ebenen: 54 × 40 bis 66 × 48 Kacheln, 8 bis 10 Lichtungen. Gruppen: 40 % Rudel (3 bis 5 Wesen), 30 % Streuner (1 bis 2), 30 % Lauerer (2 bis 3). Der Ausgang wird immer von einem Rudel bewacht.
+- Sichtweite: Rudel 5 Kacheln, Streuner 4, Lauerer 2. Ein Treffer weckt jedes Wesen.
+- Wald-Hüllen: Grundwert 6 % wie die Hüllen im Gildenriss. Obergrenzen: Schaden durch Elemente höchstens −40 %, Verlust an Seele höchstens −75 % zusammen mit der Ausrüstung.
+- Die Rollen in der Stadt folgen spiel.md: Ansgar Kiel schleift Kristalle, Berit Esse schmiedet. In M3 waren die Texte vertauscht.
+- Katalog-Eintrag: Kategorie `abenteuer`, USK 12, 15 Minuten pro Runde, quer, offline, `truegamesProgress: true`. `iapCheckedVersion` muss nach dem Commit den Commit-Hash bekommen.
+
 ## Offene Punkte
 
-- [ ] M3 auf dem Handy testen. Eine Testfassung liegt als Artifact vor. Der Speicher im Artifact kann fehlen, dann zeigt der Titel einen Hinweis.
+- [ ] M4 auf dem Handy testen. Die Testfassung liegt als Artifact vor, mit Testcharakter für den Waldriss. Der Speicher im Artifact kann fehlen, dann zeigt der Titel einen Hinweis.
+- [ ] Deploy auf `seelenriss.byoernn.workers.dev` (Anweisung des Inhabers). Erst danach lässt sich der Start ohne Netz auf dem Handy prüfen.
+- [ ] Katalog: Entscheidung vom 22.12.2026: Der Eintrag kommt erst in den Katalog, wenn die Story fertig ist. Bis dahin bleibt er in `catalog/` und wird gepflegt. Das Repo muss vorher öffentlich sein, weil der Eintrag `sourceUrl` nennt.
+- [ ] Story (Vorschlag oben): Passt, dass Tamas lebt und nur seine Erinnerungen verliert?
 - [ ] Stadt als Menü (Vorschlag oben): Reicht das für Version 1, oder muss die begehbare Stadt vorher kommen?
 - [ ] Neu laden setzt am Anfang der Ebene fort. Wer kurz vor dem Zusammenbruch oder dem Seelenreißen neu lädt, spielt die Ebene noch einmal. Im Hardcore-Modus umgeht man so den Tod. Vorschlag: Im Hardcore-Modus speichert das Spiel Leben und Seele alle 5 s, und neu laden zählt als Zusammenbruch.
 - [ ] Rastpunkte: pro Charakter (so gebaut) oder für die ganze Welt (Tabelle in spiel.md, Kapitel 12)?

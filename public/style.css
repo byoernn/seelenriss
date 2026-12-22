@@ -151,3 +151,10 @@ input[type=text] { width: min(320px, 100%); min-height: 44px; border-radius: 10p
 .fill.boss { background: linear-gradient(90deg, #6a3fd0, #ff6b8a); }
 #menu-body footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
 #menu-body footer a { color: #9a8db3; font-size: 13px; }
+
+/* Story-Szenen */
+.scene { display: grid; gap: 8px; margin: 8px 0; }
+.card.say { border-left-color: var(--vio); }
+.card.say p { margin: 4px 0 0; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.card.say.now { border-color: var(--vio); background: #221a3a; }
+.reward { margin: 12px 0; padding: 10px 12px; border-radius: 8px; background: rgba(95,240,216,.12); border: 1px solid var(--acc); }

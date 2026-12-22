@@ -3,6 +3,7 @@
 
 import { bestiaryPercent } from '../game/run.js';
 import { resonanceOf } from '../gen/resonance.js';
+import { chapterOf } from '../game/story.js';
 
 const CLASS = { klingenwacht: { de: 'Klingenwacht', en: 'Bladeward' }, splitterschuetze: { de: 'Splitterschütze', en: 'Shardshot' } };
 
@@ -31,6 +32,9 @@ function reached(world, chars) {
   if (bound >= 100) out.add('bann_100');
   if (chars.some((c) => c.slots.every(Boolean))) out.add('kristalle_5');
   if (chars.some((c) => c.deepest.gilde >= 15)) out.add('gilde_15');
+  if (chars.some((c) => (c.deepest.wald || 0) >= 15) || (world.deepestWaldDead || 0) >= 15) out.add('wald_15');
+  if (chars.some((c) => c.story.rifts.wald.bosses.includes(15))) out.add('boss_wald');
+  if (chars.some((c) => chapterOf(c) >= 3)) out.add('kapitel_2');
   if (chars.some((c) => c.anchor) || world.chests.normal.anchors + world.chests.hardcore.anchors > 0) out.add('anker');
   if (bestiaryPercent(world) >= 50) out.add('bestiarium_50');
   if (chars.some((c) => c.mode === 'hardcore' && c.level >= 20)) out.add('hardcore_20');
@@ -52,7 +56,7 @@ export function buildProgress(world, chars, now) {
     achievements: ACHIEVEMENTS.map(([id, de, en]) => ({ id, title: { de, en }, unlockedAt: world.unlocked[id] || null })),
     stats: {
       tiefe_gilde: { label: { de: 'Tiefste Ebene Gildenriss', en: 'Deepest guild rift depth' }, value: deep },
-      tiefe_wald: { label: { de: 'Tiefste Ebene Waldriss', en: 'Deepest forest rift depth' }, value: 0 },
+      tiefe_wald: { label: { de: 'Tiefste Ebene Waldriss', en: 'Deepest forest rift depth' }, value: Math.max(0, ...chars.map((c) => c.deepest.wald || 0), world.deepestWaldDead || 0) },
       bestiarium: { label: { de: 'Bestiarium in %', en: 'Bestiary in %' }, value: bestiaryPercent(world) },
       gebannt: { label: { de: 'Gebannte Wesen', en: 'Creatures bound' }, value: bound },
       hoechstes_level: { label: { de: 'Höchstes Level', en: 'Highest level' }, value: highest },

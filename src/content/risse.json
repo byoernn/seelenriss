@@ -1,5 +1,5 @@
 {
- "_hinweis": "Gildenriss: 15 Ebenen in 3 Abschnitten. Riss-Boss auf Ebene 5, 10 und 15, danach ein Rastpunkt.",
+ "_hinweis": "Risse mit je 15 Ebenen in 3 Abschnitten. Riss-Boss auf Ebene 5, 10 und 15, danach ein Rastpunkt. Startwerte für das Balancing.",
  "gilde": {
   "layers": 15,
   "sections": [
@@ -28,84 +28,89 @@
    "ratte",
    "knochen",
    "wachs"
-  ]
- },
- "bosses": {
-  "5": {
-   "id": "wachsvogt",
-   "form": "panzerer",
-   "el": "glut",
-   "traits": [
-    "sammelt",
-    "hinterlaesst"
-   ],
-   "husk": "wachs",
-   "hp": 900,
-   "r": 150,
-   "summon": [
-    "flatterer",
-    "glut"
-   ],
-   "core": {
+  ],
+  "bosses": {
+   "5": {
+    "id": "wachsvogt",
     "form": "panzerer",
     "el": "glut",
     "traits": [
-     "platzt",
+     "sammelt",
      "hinterlaesst"
     ],
-    "husk": "wachs"
-   }
-  },
-  "10": {
-   "id": "knochenchor",
-   "form": "wirbler",
-   "el": "moder",
-   "traits": [
-    "zieht",
-    "zehrt"
-   ],
-   "husk": "knochen",
-   "hp": 1500,
-   "r": 140,
-   "summon": [
-    "springer",
-    "moder"
-   ],
-   "core": {
+    "husk": "wachs",
+    "hp": 900,
+    "r": 150,
+    "summon": [
+     "flatterer",
+     "glut"
+    ],
+    "core": {
+     "form": "panzerer",
+     "el": "glut",
+     "traits": [
+      "platzt",
+      "hinterlaesst"
+     ],
+     "husk": "wachs"
+    },
+    "rift": "gilde"
+   },
+   "10": {
+    "id": "knochenchor",
     "form": "wirbler",
     "el": "moder",
     "traits": [
      "zieht",
      "zehrt"
     ],
-    "husk": "knochen"
-   }
-  },
-  "15": {
-   "id": "schleimflut",
-   "form": "kriecher",
-   "el": "frost",
-   "traits": [
-    "teilt",
-    "prallt"
-   ],
-   "husk": "schleim",
-   "hp": 2300,
-   "r": 170,
-   "summon": [
-    "kriecher",
-    "frost"
-   ],
-   "core": {
+    "husk": "knochen",
+    "hp": 1500,
+    "r": 140,
+    "summon": [
+     "springer",
+     "moder"
+    ],
+    "core": {
+     "form": "wirbler",
+     "el": "moder",
+     "traits": [
+      "zieht",
+      "zehrt"
+     ],
+     "husk": "knochen"
+    },
+    "rift": "gilde"
+   },
+   "15": {
+    "id": "schleimflut",
     "form": "kriecher",
     "el": "frost",
     "traits": [
      "teilt",
      "prallt"
     ],
-    "husk": "schleim"
+    "husk": "schleim",
+    "hp": 2300,
+    "r": 170,
+    "summon": [
+     "kriecher",
+     "frost"
+    ],
+    "core": {
+     "form": "kriecher",
+     "el": "frost",
+     "traits": [
+      "teilt",
+      "prallt"
+     ],
+     "husk": "schleim"
+    },
+    "rift": "gilde"
    }
-  }
+  },
+  "biome": "gilde",
+  "map": "rooms"
  },
  "anchorChance": 10,
  "bindGrades": [
@@ -131,5 +136,122 @@
    "raw": 16,
    "gold": 300
   }
- ]
+ ],
+ "wald": {
+  "layers": 15,
+  "biome": "wald",
+  "map": "open",
+  "sections": [
+   {
+    "id": "waldrand",
+    "from": 1
+   },
+   {
+    "id": "dickicht",
+    "from": 6
+   },
+   {
+    "id": "herz",
+    "from": 11
+   }
+  ],
+  "rankFrom": 15,
+  "rankTo": 40,
+  "bossLayers": [
+   5,
+   10,
+   15
+  ],
+  "husks": [
+   "ranke",
+   "pelz",
+   "pilz",
+   "rinde"
+  ],
+  "bosses": {
+   "5": {
+    "id": "moosweber",
+    "rift": "wald",
+    "form": "schlaengler",
+    "el": "moder",
+    "traits": [
+     "zieht",
+     "hinterlaesst"
+    ],
+    "husk": "ranke",
+    "hp": 5800,
+    "r": 150,
+    "summon": [
+     "kriecher",
+     "moder"
+    ],
+    "core": {
+     "form": "schlaengler",
+     "el": "moder",
+     "traits": [
+      "zieht",
+      "zehrt"
+     ],
+     "husk": "ranke"
+    }
+   },
+   "10": {
+    "id": "rudelmutter",
+    "rift": "wald",
+    "form": "springer",
+    "el": "frost",
+    "traits": [
+     "sammelt",
+     "prallt"
+    ],
+    "husk": "pelz",
+    "hp": 7200,
+    "r": 150,
+    "summon": [
+     "springer",
+     "frost"
+    ],
+    "core": {
+     "form": "springer",
+     "el": "frost",
+     "traits": [
+      "prallt",
+      "sammelt"
+     ],
+     "husk": "pelz"
+    }
+   },
+   "15": {
+    "id": "sporenherz",
+    "rift": "wald",
+    "form": "wirbler",
+    "el": "funke",
+    "traits": [
+     "platzt",
+     "hinterlaesst"
+    ],
+    "husk": "pilz",
+    "hp": 12500,
+    "r": 170,
+    "summon": [
+     "flatterer",
+     "funke"
+    ],
+    "memory": "tamas",
+    "core": {
+     "form": "wirbler",
+     "el": "funke",
+     "traits": [
+      "platzt",
+      "zieht"
+     ],
+     "husk": "pilz"
+    }
+   }
+  }
+ },
+ "deepAnchor": {
+  "from": 11,
+  "chance": 3
+ }
 }
