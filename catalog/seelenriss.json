@@ -34,8 +34,8 @@
   },
   "android": null,
   "saveInfo": {
-    "de": "Spielstand nur auf diesem Gerät (im Spiel gespeichert, nicht in TrueGames). Sicherungsdatei unter Info.",
-    "en": "Progress is stored on this device only (saved by the game, not by TrueGames). Backup file under Info."
+    "de": "Spielstand nur auf diesem Gerät (im Spiel gespeichert, nicht in TrueGames). Sicherungsdatei in den Einstellungen.",
+    "en": "Progress is stored on this device only (saved by the game, not by TrueGames). Backup file in Settings."
   },
   "hasDemoOrLite": false,
   "truegamesProgress": true

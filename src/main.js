@@ -29,6 +29,8 @@ import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.
 import { t, lang } from './i18n/index.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
 import { initPixelFenster } from './ui/pixelrahmen.js';
+import { fortschritt, schreibeFortschritt } from './save/progress.js';
+import { sicherungErstellen, sicherungPruefen, MAX_BYTES } from './save/sicherung.js';
 import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +63,7 @@ const out = createOutput(view);
 // Gemeinsamer Baustein aus truegames-core. Fehler, Ladezeiten und Netzfehler erfasst er selbst.
 // Testfassung als Artifact: kein Versand (keine eigene API), Protokoll zusätzlich in die Datenbank des Artifacts.
 const testfassung = !!window.claude?.use;
+$('sicherung-row').hidden = testfassung; // im Artifact gibt es keine Downloads
 initDiag({ endpoint: testfassung ? null : '/api/v1/diag', lang });
 const diagState = { sink: false };
 const startInfo = () => log('start', {
@@ -101,8 +104,10 @@ game.flags = game.world.flags;
 
 // ---------- Speichern ----------
 async function persist() {
+  const p = fortschritt(game.world, game.hero, (await all('characters')).filter((h) => !h.tot && h.id !== game.hero.id).length + 1);
   await save('world', 'stand', game.world);
   await save('characters', game.hero.id, game.hero);
+  schreibeFortschritt(p);
 }
 async function restore() {
   const w = await load('world', 'stand');
@@ -585,13 +590,40 @@ if (/[?&]diag=1\b/.test(location.search) && !diagOn()) {
 $('btn-diag-ja').addEventListener('click', () => { $('diag-frage').hidden = true; setDiag(true); startInfo(); syncSettings(); });
 $('btn-diag-nein').addEventListener('click', () => { $('diag-frage').hidden = true; });
 $('btn-char').addEventListener('click', () => { if (game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.fade) { game.talentHint = false; openService('charakter', game, api); } });
-$('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
+// Sicherung als Datei (docs/spiel.md: „Sicherung als Datei unter Info“)
+$('btn-sicherung-speichern').addEventListener('click', async () => {
+  await persist();
+  const s = sicherungErstellen(await load('world', 'stand'), await all('characters'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' }));
+  a.download = `seelenriss-sicherung-${s.datum.slice(0, 10)}.json`; a.click();
+  log('sicherung', { aktion: 'speichern', charaktere: s.characters.length });
+});
+$('btn-sicherung-laden').addEventListener('click', () => $('sicherung-datei').click());
+$('sicherung-datei').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; e.target.value = '';
+  if (!f) return;
+  // Aus dem Fenster „Neuer Charakter“ sind die Einstellungen verdeckt: Fehler dann als Meldung.
+  const info = (k) => { $('sicherung-info').textContent = t('sicherung.' + k); if ($('settings').hidden && k !== 'ok') alert(t('sicherung.' + k)); };
+  if (f.size > MAX_BYTES) return info('gross');
+  let o = null;
+  try { o = JSON.parse(await f.text()); } catch { return info('kaputt'); }
+  const err = sicherungPruefen(o);
+  if (err) return info(err);
+  if (!confirm(t('ui.sicherung_frage'))) return;
+  await wipe();
+  await save('world', 'stand', o.world);
+  for (const h of o.characters) await save('characters', h.id, h);
+  log('sicherung', { aktion: 'laden', charaktere: o.characters.length });
+  info('ok'); location.reload();
+});
+$('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); try { localStorage.removeItem('truegames.progress'); } catch { /* ohne Speicher */ } location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
   $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = diagOn();
   $('diag-row').hidden = !diagOn();
-  $('btn-diag-save').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
+  $('btn-diag-save').hidden = testfassung; $('sicherung-row').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
   $('diag-info').textContent = diagOn() ? t('ui.diag_info').replace('{n}', diagCount()).replace('{run}', diagRun()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '') : '';
 }
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);

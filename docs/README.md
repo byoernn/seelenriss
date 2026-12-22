@@ -69,6 +69,17 @@ Teil 6: Barbier und Turban (Vorschlag des Agenten, umgesetzt am 22.12.2026):
 - Von Claude festgelegt (Startwert, änderbar): Preis 10 Heller. Grund: kleiner Ausgabezweck für Heller, ohne Einfluss auf die Stärke.
 - Korrektur aus Teil 5: Die Farbfelder (Haut, Haar, Kleidung) waren in den Pixel-Fenstern dunkel. Sie zeigen wieder ihre Farbe.
 
+Teil 7: Fortschritt für die App und Sicherung als Datei (aus dem Plan in `spiel.md`, Kapitel 13, am 22.12.2026):
+- `localStorage['truegames.progress']` im Format v1 (truegames-catalog, `docs/progress.md`). Das Spiel schreibt die Datei bei jedem Speichern neu.
+  - Level und Seelenkraft (`xp`) des aktiven Charakters, die Klasse als Titel.
+  - 14 Erfolge für das ganze Spiel. Der Zeitpunkt der Freischaltung steht in `world.erfolge`.
+  - 5 Werte: tiefste Ebene in Gilden- und Waldriss (Rekord über alle Charaktere), Bestiarium in %, Charaktere, Gefallene.
+  - Eine echte Datei aus dem Browser besteht `tools/check-progress.mjs` des Katalogs. Darum ist `truegamesProgress: true` im Eintrag richtig.
+  - „Spielstand löschen“ löscht auch diese Datei.
+- Sicherung in den Einstellungen: „Speichern“ lädt `seelenriss-sicherung-<Datum>.json` herunter, „Laden“ ersetzt nach Rückfrage den ganzen Stand. Das Fenster „Neuer Charakter“ bietet „Sicherung laden“ auch an, für ein neues Gerät.
+- Bekannte Grenze: In der Android-WebView der TrueGames-App funktioniert der Download nicht. Vorschlag: später über die Schnittstelle der App lösen.
+- `saveInfo` im Katalog-Eintrag korrigiert: Die Sicherung steht in den Einstellungen, nicht unter Info.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Laden für Heller: Frage an den Inhaber (siehe unten).

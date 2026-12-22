@@ -11,6 +11,7 @@ import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigen
 import { schleifen, schliffKosten, schliffSplitter, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
 import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
 import { bannVorrat, BANN_KEY, TRANK } from '../sim/combat.js';
+import { KATEGORIEN, bestiarAnteil } from '../game/bestiar.js';
 import { G, reissVerlust, seeleGefaehrdet, bindePreis, binden, rohZuSplitter, wechseln } from '../game/geld.js';
 
 const $ = (id) => document.getElementById(id);
@@ -404,7 +405,7 @@ function barbier(box, h) {
   box.append(el('p', 'stock', fmtHeller(h.heller)));
   box.append(row(
     button(t('ui.barbier_ok').replace('{n}', G.barbierHeller), () => {
-      h.heller -= G.barbierHeller; h.aussehen = { ...E }; ctx.entwurf = null;
+      h.heller -= G.barbierHeller; h.aussehen = { ...E }; ctx.entwurf = null; ctx.game.flags.barbier = true;
       log('barbier', { frisur: E.frisur, bart: E.bart, brille: !!E.brille, heller: G.barbierHeller });
       ctx.api.aussehen?.(); rerender();
     }, { cls: 'primary', disabled: !geaendert || h.heller < G.barbierHeller }),
@@ -417,6 +418,11 @@ function neu(box) {
   const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: zufallsAussehen(), seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
   f.pfade ||= wuerfelPfade(f.klasse, f.seed);
   if (ctx.opts.pflicht) box.append(el('p', 'hint', t(ctx.opts.grund || 'ui.neu_start')));
+  // Neues Gerät oder Stand gelöscht: Eine Sicherung lässt sich auch hier laden (Einstellungen sind verdeckt).
+  const datei = document.getElementById('sicherung-datei');
+  if (ctx.opts.pflicht && datei && !document.getElementById('sicherung-row')?.hidden) {
+    box.append(row(button(t('ui.neu_sicherung'), () => datei.click())));
+  }
   box.append(el('p', 'label', t('ui.name')));
   const inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = f.name; inp.autocomplete = 'off'; inp.id = 'neu-name';
   const err = el('p', 'hint');
@@ -445,12 +451,7 @@ function neu(box) {
 }
 
 // ---------- Archiv: Bestiarium ----------
-export const KATEGORIEN = { form: Object.keys(W.formen), element: Object.keys(W.elemente), eigenschaft: W.eigenschaften, huelle: Object.keys(W.huellen) };
-export function bestiarAnteil(b) {
-  let n = 0, all = 0;
-  for (const [k, keys] of Object.entries(KATEGORIEN)) for (const x of keys) { all++; if (b[k]?.[x]?.besiegt) n++; }
-  return Math.round(100 * n / all);
-}
+export { KATEGORIEN, bestiarAnteil };
 function archiv(box) {
   const b = ctx.game.world.bestiar;
   box.append(el('p', 'stock', `${t('ui.bestiarium')}: ${bestiarAnteil(b)} %`));

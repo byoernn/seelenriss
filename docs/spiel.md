@@ -726,7 +726,8 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 - Titel: `{ de: "Seelenriss", en: "Seelenriss" }`. Seelenriss ist ein Eigenname und bleibt in allen Sprachen gleich.
 - Kategorie: `abenteuer`. Eine andere Session legt diese Kategorie im Katalog an.
 - `web.allowedHosts`: nur der Spiel-Host.
-- `saveInfo`: „Spielstand nur auf diesem Gerät. Sicherung als Datei unter Info. Ein Charakter kann für immer sterben.“
+- `saveInfo`: „Spielstand nur auf diesem Gerät. Sicherung als Datei in den Einstellungen. Ein Charakter kann für immer sterben.“
+- Fortschritt für die App (`truegames.progress`, Format v1): Level und Seelenkraft des aktiven Charakters, Klasse als Titel, 14 Erfolge für das ganze Spiel, 5 Werte (tiefste Ebene in Gilden- und Waldriss, Bestiarium, Charaktere, Gefallene).
 - `truegamesProgress: true`.
 - Der Eintrag kommt erst mit Version 1 (M4). Das Spiel muss dann vollständig sein, eine Demo ist ausgeschlossen.
 
