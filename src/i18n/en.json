@@ -1,0 +1,20 @@
+{
+  "hud.health": "Health",
+  "hud.soul": "Soul",
+  "hud.layer": "Layer {n}",
+  "hud.fps": "{fps} fps",
+  "hud.pause": "Pause",
+  "hud.resume": "Resume",
+  "btn.attack": "Attack",
+  "btn.dodge": "Dodge",
+  "btn.crystal1": "Crystal 1: Frost bolt",
+  "btn.crystal2": "Crystal 2: Frost whirl",
+  "btn.crystal3": "Crystal 3: Frost leap",
+  "probe.title": "Tech probe M1",
+  "probe.normal": "Test room",
+  "probe.stress": "Stress test",
+  "probe.help": "Left: move. Right: hold attack, drag crystals to aim, dodge. Keyboard: WASD, mouse, 1–3, space.",
+  "event.collapse": "Collapse",
+  "event.defeated": "Creature defeated",
+  "hint.rotate": "Please turn your device sideways."
+}

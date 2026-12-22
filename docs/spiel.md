@@ -1,6 +1,6 @@
 # Seelenriss – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: Entwurf (M0) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, isometrisch in 2.5D. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
 
@@ -638,8 +638,8 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 
 ## 14. Meilensteine
 
-1. **M0** Design abgenommen, offene Fragen beantwortet, Name geprüft.
-2. **M1** Technik-Probe: Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
+1. **M0** Design abgenommen, offene Fragen beantwortet. Erledigt am 22.12.2026. Die Markenprüfung macht der Inhaber.
+2. **M1** Technik-Probe (Code fertig am 22.12.2026, Messung auf einem echten Handy offen): Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
 3. **M2** Prototyp: Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 aktive Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
 4. **M3** Erster spielbarer Stand: Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 2 Fassungen dazu, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
 5. **M4** Version 1, Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline, Katalog-Eintrag.

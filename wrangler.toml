@@ -1,0 +1,7 @@
+# Cloudflare Worker nur mit statischen Assets (kein Server-Code bis M6).
+# Deploy nur auf ausdrückliche Anweisung des Inhabers.
+name = "seelenriss"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"

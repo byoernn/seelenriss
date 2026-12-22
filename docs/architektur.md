@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: Entwurf (M0), noch kein Code · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0), M1 in Arbeit · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -94,6 +94,8 @@ const { state: next, events } = step(state, commands);   // 1 Tick = 1/30 s
 hash(state);  // Prüfsumme für Tests und später Koop
 ```
 
+`step` verändert den Zustand an Ort und Stelle und liefert ihn zurück. Das ist schneller als Kopieren. Wer einen Stand festhalten will, kopiert ihn vorher (`structuredClone`).
+
 `actor` ist im Einzelspiel immer 0. Die Darstellung liest den Zustand nur. Ton und Oberfläche reagieren auf `events`.
 
 ## 6. Laufzeitsicht
@@ -125,6 +127,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Verworfen: GitHub Pages wie `polimetris`. Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
+- `wrangler.toml` beschreibt einen Worker nur mit Assets aus `dist/`. Build-Befehl in Cloudflare Workers Builds: `npm ci && npm run build`.
 
 ## 8. Querschnittliche Konzepte
 
@@ -197,7 +200,7 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S9 | 22.12.2026 | Bauen mit esbuild, Zufall mit `sfc32` | Schnell, keine Laufzeit-Abhängigkeit; `sfc32` ist klein, schnell und rechnet nur mit 32-Bit-Ganzzahlen | Vite (mehr als nötig), `xoshiro128**` (gleichwertig) |
 | S10 | 22.12.2026 | Grafik und Musik im Code erzeugt | Eigen, klein, keine Lizenzfragen; passt zu Wesen aus Teilen | Gekaufte oder fremde Grafik |
 
-Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen. Die Abnahme des Designs (M0) bleibt beim Inhaber.
+Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
 
 ## 10. Qualitätsanforderungen
 

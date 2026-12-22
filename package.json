@@ -1,0 +1,15 @@
+{
+  "name": "seelenriss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Seelenriss – isometrisches Action-Rollenspiel",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

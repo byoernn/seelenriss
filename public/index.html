@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
+<meta name="theme-color" content="#0b0812">
+<title>Seelenriss</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div class="bars">
+    <div class="bar"><span data-i18n="hud.health"></span><div class="track"><div id="hp-fill" class="fill hp"></div></div></div>
+    <div class="bar"><span data-i18n="hud.soul"></span><div class="track"><div class="fill soul"></div></div></div>
+  </div>
+  <div class="right"><span id="fps"></span><button id="btn-pause" data-i18n-label="hud.pause">II</button></div>
+</div>
+
+<div id="stick-zone"><div id="stick-base" hidden><div id="stick-knob"></div></div></div>
+
+<div id="buttons">
+  <button id="btn-c0" class="crystal" data-i18n-label="btn.crystal1"><span class="ico shot"></span></button>
+  <button id="btn-c1" class="crystal" data-i18n-label="btn.crystal2"><span class="ico whirl"></span></button>
+  <button id="btn-c2" class="crystal" data-i18n-label="btn.crystal3"><span class="ico leap"></span></button>
+  <button id="btn-attack" data-i18n-label="btn.attack"><span class="ico sword"></span></button>
+  <button id="btn-dodge" data-i18n-label="btn.dodge"><span class="ico dodge"></span></button>
+</div>
+
+<div id="pause-menu" hidden>
+  <div class="panel">
+    <h1>Seelenriss</h1>
+    <p class="sub" data-i18n="probe.title"></p>
+    <nav>
+      <a id="mode-normal" href="#/" data-i18n="probe.normal"></a>
+      <a id="mode-stress" href="#/stress" data-i18n="probe.stress"></a>
+    </nav>
+    <p data-i18n="probe.help"></p>
+    <button id="btn-resume" data-i18n="hud.resume"></button>
+  </div>
+</div>
+
+<div id="rotate" data-i18n="hint.rotate"></div>
+<script src="app.js"></script>
+</body>
+</html>
