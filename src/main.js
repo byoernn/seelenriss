@@ -25,7 +25,7 @@ let acc = 0;
 let last = 0;
 
 function start() {
-  const stress = location.hash === '#/stress';
+  const stress = /^#\/?stress$/.test(location.hash);
   state = createRun({ seed: hashString('m1-probe'), stress });
   prev.clear();
   document.getElementById('mode-normal').classList.toggle('on', !stress);
