@@ -2,7 +2,6 @@
 // Die Eingabe rechnet nur Richtungen und Zielpunkte. Treffer und Zielhilfe rechnet die Simulation.
 
 import { FP } from '../sim/fixed.js';
-import { CRYSTALS } from '../sim/step.js';
 
 const STICK_R = 60;        // Ausschlag des Sticks in CSS-Pixel
 const DEAD = 8;            // tote Zone
@@ -15,6 +14,7 @@ function capture(el, id) {
 }
 
 export function createInput({ renderer, getPlayer, onPause }) {
+  const ability = (slot) => getPlayer()?.abs?.[slot] || null;
   const queue = [];
   let lastMove = '0,0';
   let stickVec = null;     // [dx, dy] in CSS-Pixel
@@ -70,12 +70,23 @@ export function createInput({ renderer, getPlayer, onPause }) {
   // ---- Ausweichen ----
   document.getElementById('btn-dodge').addEventListener('pointerdown', () => queue.push({ t: 'dodge' }));
 
+  // ---- Bannen (halten) ----
+  const bindBtn = document.getElementById('btn-bind');
+  bindBtn.addEventListener('pointerdown', (ev) => { capture(bindBtn, ev.pointerId); queue.push({ t: 'bind', on: true }); });
+  const bindEnd = () => queue.push({ t: 'bind', on: false });
+  bindBtn.addEventListener('pointerup', bindEnd);
+  bindBtn.addEventListener('pointercancel', bindEnd);
+
   // ---- Kristalle ----
-  CRYSTALS.forEach((k, slot) => {
+  [0, 1, 2].forEach((slot) => {
     const btn = document.getElementById('btn-c' + slot);
     let id = null;
     let center = null;
+    let downAt = 0;
     btn.addEventListener('pointerdown', (ev) => {
+      const k = ability(slot);
+      if (!k) return;
+      downAt = ev.timeStamp;
       id = ev.pointerId;
       capture(btn, id);
       const r = btn.getBoundingClientRect();
@@ -98,7 +109,7 @@ export function createInput({ renderer, getPlayer, onPause }) {
       const dragLen = Math.hypot(...a.drag);
       if (a.out && dragLen <= AIM_MIN) return;          // zurück auf den Knopf: Abbruch
       const aim = a.out ? aimPoint(a) : null;           // kurz antippen: automatisch zielen
-      queue.push({ t: 'crystal', slot, aim });
+      queue.push({ t: 'crystal', slot, aim, hold: Math.min(30, Math.round((ev.timeStamp - downAt) / (1000 / 30))) });
     };
     btn.addEventListener('pointerup', (ev) => end(ev, false));
     btn.addEventListener('pointercancel', (ev) => end(ev, true));
@@ -106,7 +117,8 @@ export function createInput({ renderer, getPlayer, onPause }) {
 
   function aimPoint(a) {
     const p = getPlayer();
-    const k = CRYSTALS[a.slot];
+    const k = ability(a.slot);
+    if (!k) return [p.x, p.y];
     if (a.kind === 'self') return [p.x, p.y];
     const [wx, wy] = renderer.screenDirToWorld(a.drag[0], a.drag[1]);
     const share = a.kind === 'point' ? Math.min(1, Math.hypot(...a.drag) / AIM_MAX) : 1;
@@ -121,13 +133,18 @@ export function createInput({ renderer, getPlayer, onPause }) {
     if (ev.repeat) return;
     keys.add(k);
     if (k === ' ') { queue.push({ t: 'dodge' }); ev.preventDefault(); }
+    if (k === 'g') queue.push({ t: 'bind', on: true });
     if (k === '1' || k === '2' || k === '3' || k === 'q' || k === 'e' || k === 'r') {
       const slot = { 1: 0, 2: 1, 3: 2, q: 0, e: 1, r: 2 }[k];
       const aim = mouse ? renderer.screenToWorld(mouse[0], mouse[1], getPlayer()) : null;
-      queue.push({ t: 'crystal', slot, aim });
+      queue.push({ t: 'crystal', slot, aim, hold: 30 });
     }
   });
-  window.addEventListener('keyup', (ev) => keys.delete(ev.key.toLowerCase()));
+  window.addEventListener('keyup', (ev) => {
+    const k = ev.key.toLowerCase();
+    keys.delete(k);
+    if (k === 'g') queue.push({ t: 'bind', on: false });
+  });
   window.addEventListener('blur', () => { keys.clear(); attackMouse = false; });
   canvas.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') mouse = [ev.clientX, ev.clientY]; });
   canvas.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse' && ev.button === 0) attackMouse = true; });
@@ -166,11 +183,15 @@ export function createInput({ renderer, getPlayer, onPause }) {
   /** Zielvorschau für die Darstellung. */
   function preview() {
     if (!aiming) return null;
-    const k = CRYSTALS[aiming.slot];
-    if (aiming.kind === 'self') return { kind: 'self', range: k.range };
+    const k = ability(aiming.slot);
+    if (!k) return null;
+    if (aiming.kind === 'self') return { kind: 'self', range: k.kind === 'shield' ? 384 : k.range, el: k.el };
     if (!aiming.out) return null;
-    return { kind: aiming.kind, aim: aimPoint(aiming), range: k.range, radius: k.radius || 0 };
+    return { kind: aiming.kind, aim: aimPoint(aiming), range: k.range, radius: k.radius || 0, el: k.el };
   }
 
-  return { collect, preview };
+  /** Nach einem Abstieg: offene Eingaben verwerfen. */
+  function reset() { queue.length = 0; lastMove = ''; lastAttack = null; aiming = null; }
+
+  return { collect, preview, reset, push: (c) => queue.push(c) };
 }

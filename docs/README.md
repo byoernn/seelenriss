@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M1 in Arbeit
+Stand: 22.12.2026 · Status: abgenommen (M0), M2 in Arbeit
 
 | Datei | Inhalt |
 | --- | --- |
@@ -65,7 +65,45 @@ Tests: 17 Tests mit `npm test` bestehen, darunter Prüfsumme nach 10.000 Ticks, 
 
 Noch offen für M1: Messung auf einem echten Mittelklasse-Handy und einem alten Handy, Prüfsumme in Firefox und WebKit.
 
+## M2 Prototyp: Stand vom 22.12.2026
+
+Gebaut:
+
+- Stadt Hollerfurt als einfacher Bildschirm: Werte, Herberge (Seele auffüllen), Bannkristall veredeln, Kristall-Satz mit Kristallkasten.
+- Tutorial-Riss: 1 Ebene, fest, 3 Wellen mit 5 Wesen. Kaja Wendt gibt Hinweise und den ersten Bannkristall.
+- Probe-Riss (nur im Prototyp): zufällige Wesen aus allen 192 Grundarten und 4 Hüllen des Gildenrisses. Jede Ebene ist eine Stufe stärker. Am Ende jeder Ebene: Riss-Anker oder tiefer.
+- Klingenwacht mit Schwert, Waffenanteil, Ausweichen, Level und XP.
+- 6 Körperformen mit eigenem Verhalten, Aussehen und angesagten Angriffen. 4 Elemente mit Schwäche, Stärke und Zustand. 8 Eigenschaften im Verhalten der Wesen und als Abwandlung der Fähigkeit.
+- Erschöpfung (höchstens 25 % Leben, 4 s Bannfenster), Bannen (1,2 s halten, bricht bei Schaden ab), Zerschlagen.
+- Essenzkristall mit Fähigkeit, passivem Bonus und Schwerpunkt. 3 aktive Plätze.
+- Seelenleiste: sinkt mit der Zeit und durch Seelenangriffe (violett). Zusammenbruch und Seelenreißen im normalen Modus.
+- 34 Tests mit `npm test`.
+
+Messung in Chromium ohne Grafikkarte, Pixel 7 quer, CPU 4-fach gedrosselt:
+
+| Fall | Bilder pro Sekunde |
+| --- | --- |
+| Ebene mit 8 Wesen | 53 |
+| Belastungsprobe mit 40 Wesen, Flächen und rund 200 Geschossen | 31 |
+
+Die Belastungsprobe ist langsamer als in M1 (51). Ursache: Die Wesen haben jetzt mehr Leuchten, Ansagen am Boden und Flächen. Eine normale Welle hat höchstens 6 Wesen.
+
+### Von Claude im Prototyp festgelegt (Startwerte, änderbar)
+
+- Ein neu gebannter Essenzkristall kommt sofort in einen freien aktiven Platz. Wechseln geht nur in der Stadt und nach einer geschafften Ebene.
+- Nach einer geschafften Ebene bekommt die Person 50 % Leben zurück.
+- Veredeln: 3 Rohkristalle ergeben 1 Bannkristall Grad I.
+- Die Herberge füllt die Seele kostenlos ganz auf.
+- Klingenwacht: 150 Leben, +10 je Level. Schwert 40 Schaden, +4 je Level, 2 Schläge pro Sekunde.
+- Eigenschaft „sammelt“ bei der Fähigkeit: Halten des Knopfs bis 1 s gibt bis zu doppelten Schaden.
+- Eine Abwandlung, die zur Art nicht passt (zum Beispiel „prallt ab“ beim Wirbel), gibt +15 % Schaden.
+- Spielstand liegt nur im Speicher. Neu laden beginnt einen neuen Charakter. Speichern kommt mit M3.
+
 ## Offene Punkte
 
+- [ ] M2 auf dem Handy testen: Macht der Kampf mit Kristall-Fähigkeiten Spaß? Eine Testfassung liegt als Artifact vor.
+- [ ] Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
+- [ ] Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.
+- [ ] Seelenreißen ist bei kleinen Leveln fast immer tödlich. Beispiel: Level 3 mit 50 XP hat 433 XP Seelenkraft, der Riss nimmt 520. Ist das gewollt?
 - [ ] M1 auf einem echten Handy testen. Dafür braucht es einen Deploy auf `seelenriss.byoernn.workers.dev` (Anweisung des Inhabers) oder `npm run dev` im lokalen Netz.
 - [ ] Marke: „Seelenriss“ im DPMAregister und bei EUIPO prüfen (Klassen 9, 28, 41). Google Play nach gleichnamigen Apps durchsuchen. Das macht der Inhaber.

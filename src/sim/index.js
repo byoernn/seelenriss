@@ -1,5 +1,6 @@
 // Öffentliche Schnittstelle der Simulation.
 export { FP, TICK_HZ } from './fixed.js';
-export { createRun } from './state.js';
-export { step, CRYSTALS, weaponShare } from './step.js';
+export { createRun, newProfile, hpMaxFor } from './state.js';
+export { step } from './step.js';
+export { weaponShare, bindTarget, BIND_T, BIND_RANGE } from './player.js';
 export { hashState } from './hash.js';

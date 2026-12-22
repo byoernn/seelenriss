@@ -1,0 +1,187 @@
+{
+ "_hinweis": "Bausteine der Wesen. Längen in Festkomma (256 = 1 Kachel), Zeiten in Ticks (30 = 1 s). Startwerte für das Balancing.",
+ "forms": {
+  "kriecher": {
+   "hp": 130,
+   "r": 95,
+   "speed": 13,
+   "keep": 0,
+   "reach": 1024,
+   "windup": 20,
+   "attack": "wave",
+   "recover": 40,
+   "dmg": 12,
+   "ability": "wave"
+  },
+  "flatterer": {
+   "hp": 90,
+   "r": 80,
+   "speed": 24,
+   "keep": 1152,
+   "reach": 1792,
+   "windup": 15,
+   "attack": "shot",
+   "recover": 45,
+   "dmg": 9,
+   "ability": "shot"
+  },
+  "springer": {
+   "hp": 110,
+   "r": 85,
+   "speed": 21,
+   "keep": 0,
+   "reach": 460,
+   "windup": 18,
+   "attack": "lunge",
+   "recover": 24,
+   "dmg": 12,
+   "ability": "leap"
+  },
+  "panzerer": {
+   "hp": 200,
+   "r": 110,
+   "speed": 12,
+   "keep": 0,
+   "reach": 410,
+   "windup": 24,
+   "attack": "slam",
+   "recover": 36,
+   "dmg": 18,
+   "ability": "shield"
+  },
+  "schlaengler": {
+   "hp": 120,
+   "r": 80,
+   "speed": 18,
+   "keep": 0,
+   "reach": 768,
+   "windup": 18,
+   "attack": "beam",
+   "recover": 30,
+   "dmg": 14,
+   "ability": "beam"
+  },
+  "wirbler": {
+   "hp": 120,
+   "r": 85,
+   "speed": 22,
+   "keep": 0,
+   "reach": 333,
+   "windup": 20,
+   "attack": "spin",
+   "recover": 45,
+   "dmg": 5,
+   "ability": "whirl"
+  }
+ },
+ "elements": {
+  "glut": {
+   "strong": "moder",
+   "status": "burn"
+  },
+  "frost": {
+   "strong": "glut",
+   "status": "slow"
+  },
+  "funke": {
+   "strong": "frost",
+   "status": "chain"
+  },
+  "moder": {
+   "strong": "funke",
+   "status": "weak"
+  }
+ },
+ "traits": [
+  "teilt",
+  "prallt",
+  "durchdringt",
+  "platzt",
+  "zehrt",
+  "sammelt",
+  "zieht",
+  "hinterlaesst"
+ ],
+ "husks": {
+  "schleim": {
+   "biome": "gilde",
+   "passive": "regen"
+  },
+  "ratte": {
+   "biome": "gilde",
+   "passive": "tempo"
+  },
+  "knochen": {
+   "biome": "gilde",
+   "passive": "ruestung"
+  },
+  "wachs": {
+   "biome": "gilde",
+   "passive": "fokus"
+  }
+ },
+ "abilities": {
+  "wave": {
+   "aim": "dir",
+   "range": 1280,
+   "dmg": 32,
+   "cd": 150,
+   "speed": 60,
+   "r": 80
+  },
+  "shot": {
+   "aim": "dir",
+   "range": 1792,
+   "dmg": 34,
+   "cd": 60,
+   "speed": 102,
+   "r": 40
+  },
+  "leap": {
+   "aim": "point",
+   "range": 1024,
+   "dmg": 42,
+   "cd": 180,
+   "radius": 384,
+   "t": 9
+  },
+  "shield": {
+   "aim": "self",
+   "range": 0,
+   "dmg": 30,
+   "cd": 300,
+   "t": 120
+  },
+  "beam": {
+   "aim": "dir",
+   "range": 1280,
+   "dmg": 36,
+   "cd": 120,
+   "width": 77
+  },
+  "whirl": {
+   "aim": "self",
+   "range": 512,
+   "dmg": 30,
+   "cd": 150
+  }
+ },
+ "passives": {
+  "regen": {
+   "unit": "hp_per_5s",
+   "base": 2
+  },
+  "tempo": {
+   "unit": "pct",
+   "base": 6
+  },
+  "ruestung": {
+   "unit": "pct",
+   "base": 6
+  },
+  "fokus": {
+   "unit": "pct",
+   "base": 6
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M1 in Arbeit · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0), M2 in Arbeit · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -72,8 +72,9 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Inhalte | `src/content/` | Bausteine, Klassen, Pfade, Ausrüstung, Story als JSON | – |
 | Darstellung | `src/render/` | Isometrisches Canvas, Kamera, Wesen aus Teilen, Effekte | liest `sim`-Zustand |
 | Eingabe | `src/input/` | Touch, Tastatur, Maus, Gamepad → Befehle | – |
-| Oberfläche | `src/ui/` | HUD, Menüs, Stadt-Bildschirme (DOM) | `sim`, `save`, `i18n` |
+| Oberfläche | `src/ui/` | HUD, Menüs, Stadt-Bildschirme (DOM). Im Prototyp M2 noch in `src/main.js`. | `sim`, `save`, `i18n` |
 | Ton | `src/audio/` | Web Audio, reagiert auf Ereignisse der Simulation | – |
+| Spielstand | `src/game/` | Stadt, Beute übernehmen, Zusammenbruch, Seelenreißen, Veredeln, Kristall-Satz (reine Funktionen) | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB, Sicherungsdatei, `truegames.progress` | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Werkzeuge | `tools/` | Balancing-Simulator, Inhalts-Prüfung | `sim`, `gen` |
