@@ -35,7 +35,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 1. **Was dich bedroht, wird deine Kraft.** Jedes Wesen zeigt im Kampf, welche Fähigkeit es als Essenz gibt. Wer ein Wesen kennt, weiß, was er bannt.
 2. **Bannen oder Zerschlagen.** Bei jedem geschwächten Wesen entscheidet man: Essenz für die Kristalle oder Rohkristalle und Material.
 3. **Die Seele steht auf dem Spiel.** Level sind Kraft und Polster zugleich. Wer tief geht, riskiert seinen Fortschritt.
-4. **Kurz spielbar, lange motivierend.** Ein Abstieg dauert 10 bis 20 Minuten. Bestiarium, Tiefe und Kristall-Satz tragen über Wochen.
+4. **Kurz spielbar, lange motivierend.** Ein Abstieg dauert 10 bis 20 Minuten. Bestiarium, tiefste Ebene und Kristall-Satz tragen über Wochen.
 
 ### Spielablauf
 
@@ -62,13 +62,13 @@ Riftmancer heißen die Menschen, die sich trauen, die Risse herauszufordern. Sie
 
 Entscheidung vom 22.12.2026: Die Risse öffnen sich in eine andere Dimension. Die Seelenwesen stammen von dort. Sie bestehen aus Seelenkraft dieser fremden Welt. Darum gibt ihre Essenz Kraft.
 
-Ausbau für später: Mit der Zeit entstehen neue Wesen aus Seelenfragmenten dieser Welt, also aus Seelen, die ein Riss herausgerissen hat. Solche Wesen tragen Erinnerungsfetzen ihrer früheren Person. Die Gilde bemerkt das als neues, beunruhigendes Phänomen. Vorschlag: Dieses Phänomen beginnt am Ende von Kapitel 2 und trägt spätere Kapitel.
+Ausbau für später: Mit der Zeit entstehen neue Wesen aus Seelenfragmenten dieser Welt, also aus Seelen, die ein Riss herausgerissen hat. Solche Wesen tragen Erinnerungsfetzen ihrer früheren Person. Die Gilde bemerkt das als neues, beunruhigendes Phänomen. Es beginnt am Ende von Kapitel 2 und trägt spätere Kapitel.
 
 | Kapitel | Inhalt | Ort |
 | --- | --- | --- |
-| Prolog | Ein Riss bricht auf dem Marktplatz auf. Eine Riftmancerin der Gilde rettet die Person am Gerät und gibt ihr den ersten Bannkristall. | Tutorial-Riss |
+| Prolog | Ein Riss bricht auf dem Marktplatz auf. Die Riftmancerin Kaja Wendt rettet die Person am Gerät und gibt ihr den ersten Bannkristall. | Tutorial-Riss |
 | 1. Die Gilde | Die Gilde nimmt die Person auf. Im Gildenriss lernt sie die fremde Dimension und ihre Wesen kennen. | Gildenriss |
-| 2. Der stille Wald | Der Wald vor der Stadt ist ganz zum Riss geworden. Ein Gildenmitglied ist dort verschwunden. Seine Spur führt zum ersten Riss-Boss. Dort trifft die Person das erste Wesen mit einem Erinnerungsfetzen. | Waldriss |
+| 2. Der stille Wald | Der Wald vor der Stadt ist ganz zum Riss geworden. Der Gildenjäger Tamas Rell ist dort verschwunden. Seine Spur führt zum ersten Riss-Boss. Dort trifft die Person das erste Wesen mit einem Erinnerungsfetzen. | Waldriss |
 | Später | Was ist die andere Dimension? Warum öffnet sie sich? Warum entstehen Wesen aus Seelen dieser Welt? | weitere Risse |
 
 Story-Kristalle: Bestimmte Wesen sind fest vorgegeben und nicht prozedural. Wer sie bannt, bekommt einen Kernkristall mit eigener Fähigkeit. Kernkristalle tragen Wissen über die andere Dimension, später auch Erinnerungsfetzen. Ein Kernkristall passt in einen aktiven Platz oder eine Fassung. So tragen Kristalle die Story.
@@ -79,7 +79,7 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 
 | Ort | Inhalt |
 | --- | --- |
-| Anfängerstadt (Name offen) | Klassische Fantasy-Stadt. Marktplatz mit dem Tutorial-Riss, Gildenhaus, Kristallschleiferei, Schmiede, Herberge, Archiv, Stadttor |
+| Hollerfurt (Anfängerstadt) | Klassische Fantasy-Stadt. Marktplatz mit dem Tutorial-Riss, Gildenhaus, Kristallschleiferei, Schmiede, Herberge, Archiv, Stadttor |
 | Tutorial-Riss | Bricht im Prolog auf dem Marktplatz auf. Eine kurze Ebene mit festen Wesen. Lehrt Laufen, Waffe, Ausweichen, Kristall und das erste Bannen. |
 | Gildenriss | Verwalteter Riss unter der Stadt, der Standard-Dungeon. Keller, Gewölbe und Kanalisation mit Gängen, Türen und Kammern. Klassische Wesen: Schleim-, Ratten- und Knochengeister. |
 | Waldriss | Ein ganzer Wald vor dem Stadttor ist zum Riss geworden. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
@@ -88,13 +88,15 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 
 ### Personen in der Stadt
 
-| Figur (Name offen) | Aufgabe |
+| Figur | Aufgabe |
 | --- | --- |
-| Gildenmeisterin | Führt die Gilde, gibt Story-Aufträge, öffnet den Gildenriss |
-| Kristallschleifer | Veredelt Rohkristalle zu Bannkristallen, setzt Kristalle ein und aus |
-| Schmiedin | Fertigt und verbessert Waffen und Ausrüstung aus Material |
-| Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
-| Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
+| Ysolde Marr, Gildenmeisterin | Führt die Gilde, gibt Story-Aufträge, öffnet den Gildenriss |
+| Ansgar Kiel, Kristallschleifer | Veredelt Rohkristalle zu Bannkristallen, setzt Kristalle ein und aus |
+| Berit Esse, Schmiedin | Fertigt und verbessert Waffen und Ausrüstung aus Material |
+| Fenno Lautwein, Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
+| Olm Brakel, Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
+| Kaja Wendt, Riftmancerin | Rettet die Person im Prolog, führt durch das Tutorial |
+| Tamas Rell, Gildenjäger | Verschwindet im Waldriss (Kapitel 2) |
 
 ## 3. Charakter
 
@@ -106,13 +108,13 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 4. Namen eingeben: 1 bis 16 Zeichen, Regeln wie in `truegames-core`, Kapitel 8.6.
 5. Das Spiel würfelt 3 Talentpfade der Klasse und zeigt sie an.
 
-Vorschlag: Bis zu 6 Charaktere pro Gerät. Hardcore-Charaktere tragen ein eigenes Zeichen.
+Bis zu 6 Charaktere pro Gerät. Hardcore-Charaktere tragen ein eigenes Zeichen. Normale und Hardcore-Charaktere haben je eine eigene Truhe. So bekommt kein Hardcore-Charakter Gegenstände von einem normalen Charakter.
 
 ### Klassen
 
 Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade fest. Der Prototyp hat 1 Klasse, der erste spielbare Stand 2.
 
-| Klasse (Vorschlag) | Waffe | Rolle |
+| Klasse | Waffe | Rolle |
 | --- | --- | --- |
 | Klingenwacht | Schwert und Schild, Nahkampf | Robust, Waffentreffer laden Kristalle schneller |
 | Splitterschütze | Armbrust, Fernkampf | Beweglich, trifft aus Abstand, weniger Leben |
@@ -135,19 +137,19 @@ Werte wachsen mit dem Level, mit Talenten, Ausrüstung und Kristall-Boni.
 
 - XP gibt es für jedes besiegte Wesen, ob gebannt oder zerschlagen, und für Aufträge.
 - XP und Level sind die angesammelte Seelenkraft des Charakters (Kapitel 8).
-- Höchstlevel zum Start: 40. Vorschlag: XP für Level L → L+1 = 100 · L^1,5, gerundet.
+- Höchstlevel zum Start: 40. Startwert für das Balancing: XP für Level L → L+1 = 100 · L^1,5, gerundet.
 - Jedes Level gibt 1 Talentpunkt und Grundwerte.
 
 ### Talentbaum
 
 Der Talentbaum ist passiv. Er gibt nur Werte und passive Effekte, keine aktiven Fähigkeiten.
 
-- Jede Klasse hat 6 Pfade (Vorschlag). Ein Pfad hat 10 Talente in einer Reihe mit 2 Gabelungen.
+- Jede Klasse hat 6 Pfade. Ein Pfad hat 10 Talente in einer Reihe mit 2 Gabelungen.
 - Jeder Charakter bekommt beim Anlegen zufällig 3 Pfade. Die Auswahl gilt für immer. So spielt sich jeder Charakter anders.
 - Beispiel Klingenwacht: Bollwerk (Rüstung, Blocken), Klingentanz (Angriffstempo), Kristallschliff (Abklingzeit), Seelenhüter (Seelenleiste), Glutblut (Feuer-Essenzen), Jäger (Schaden gegen erschöpfte Wesen).
 - Talente bringen auch Bann-Effekte, zum Beispiel ein längeres Bannfenster.
 
-Vorschlag: Beim Anlegen darf man die 3 Pfade einmal neu würfeln.
+Beim Anlegen darf man die 3 Pfade einmal neu würfeln. Danach gilt die Auswahl.
 
 ### Ausrüstung
 
@@ -171,7 +173,7 @@ Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, 
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [Leben ███████░░] [Seele ██████░░░]           Tiefe 3   [II] │
+│ [Leben ███████░░] [Seele ██████░░░]           Ebene 3   [II] │
 │                                                              │
 │                                                              │
 │                         Spielfeld                            │
@@ -202,7 +204,7 @@ K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II 
 | Bannen | G | L2 |
 | Pause, Menü | Esc | Start |
 
-Vorschlag: Tastatur und Gamepad kommen mit dem ersten spielbaren Stand.
+Tastatur und Gamepad kommen mit dem ersten spielbaren Stand.
 
 ### Schaden und Riss-Resistenz
 
@@ -217,9 +219,9 @@ Wesen haben eine Riss-Resistenz gegen normale Waffen. Kristall-Fähigkeiten wirk
 | 5 | 70 % |
 | 8 oder mehr | 100 % |
 
-**Waffe lädt Kristalle (Vorschlag):** Jeder Waffentreffer senkt die Abklingzeit aller Kristalle um 0,15 s. So bleibt die Waffe auch gegen starke Wesen wichtig.
+**Waffe lädt Kristalle:** Jeder Waffentreffer senkt die Abklingzeit aller Kristalle um 0,15 s. So bleibt die Waffe auch gegen starke Wesen wichtig.
 
-**Schadensarten:** Körper (Waffe) und die 4 Elemente. Jedes Wesen hat eine Schwäche und eine Stärke aus seinem Element. Vorschlag: Es gibt keinen großen Typen-Kreis, nur je 1 Schwäche und 1 Stärke pro Element.
+**Schadensarten:** Körper (Waffe) und die 4 Elemente. Jedes Wesen hat eine Schwäche und eine Stärke aus seinem Element. Es gibt keinen großen Typen-Kreis, nur je 1 Schwäche und 1 Stärke pro Element.
 
 | Element | Wirkung | Stark gegen | Schwach gegen |
 | --- | --- | --- | --- |
@@ -284,7 +286,7 @@ Die Hülle ist der Biom-Baustein. Sie bestimmt Aussehen, Namen und den passiven 
 | Gildenriss | Schleim | Leben regeneriert |
 | Gildenriss | Ratte | Tempo |
 | Gildenriss | Knochen | Rüstung |
-| Gildenriss | Wachs (Vorschlag) | Fokus |
+| Gildenriss | Wachs | Fokus |
 | Waldriss | Ranke | Leben |
 | Waldriss | Pelz | Kraft |
 | Waldriss | Pilz | Seele |
@@ -292,7 +294,7 @@ Die Hülle ist der Biom-Baustein. Sie bestimmt Aussehen, Namen und den passiven 
 
 ### Stufe und Seltenheit
 
-- Jedes Wesen hat eine Stufe. Die Stufe hängt vom Riss und von der Tiefe ab.
+- Jedes Wesen hat eine Stufe. Die Stufe hängt vom Riss und von der Ebene ab.
 - Seltenheit: gewöhnlich, selten (2 Eigenschaften), alt (stärker, größer, eigener Name). Ein altes Wesen gibt eine stärkere Essenz.
 - Bosse sind fest vorgegeben und haben eigene Muster.
 
@@ -325,7 +327,7 @@ Seelenriss darf nicht an bekannte Monster-Sammelspiele erinnern. Darum gilt:
 | Entwicklung in Stufen | Keine Entwicklung. Essenzen lassen sich nur verschmelzen (Kapitel 6). |
 | Niedliche Taschenwesen | Geisterhafte Wesen aus Licht, Nebel und Hülle |
 | Nummerierter Katalog | Handgeschriebenes Gildenarchiv ohne Nummern |
-| Trainer, Arena, Orden | Riftmancer, Gilde, Riss-Tiefe |
+| Trainer, Arena, Orden | Riftmancer, Gilde, Ebenen im Riss |
 | Typ, Monster, Team | Element, Wesen, Kristall-Satz |
 
 Auch zu Action-Rollenspielen mit Rissen hält das Spiel Abstand: keine Begriffe wie „Großer Riss“ oder „Seelenstein“.
@@ -395,7 +397,7 @@ Jede Fähigkeit hat eine sichtbare Zielform: Linie, Kegel, Kreis am Zielpunkt od
 
 Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni. Aktive Plätze und Fassungen zählen gleich.
 
-| Resonanz | Bedingung | Bonus (Vorschlag) |
+| Resonanz | Bedingung | Bonus (Startwert für das Balancing) |
 | --- | --- | --- |
 | Gleichklang | 3 Kristalle eines Elements | +15 % Schaden dieses Elements |
 | Vollklang | 5 Kristalle eines Elements | +30 %, Zustände dauern länger |
@@ -405,7 +407,7 @@ Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni. Aktive Plätz
 
 ### Kristalle verbessern
 
-- Vorschlag: **Verschmelzen.** 2 Essenzkristalle derselben Körperform und desselben Elements verschmelzen zu 1 Kristall. Er hat die höhere Stufe plus 1 und behält 1 Eigenschaft nach Wahl. Ein Kristall verschmilzt höchstens 5-mal.
+- **Verschmelzen.** 2 Essenzkristalle derselben Körperform und desselben Elements verschmelzen zu 1 Kristall. Er hat die höhere Stufe plus 1 und behält 1 Eigenschaft nach Wahl. Ein Kristall verschmilzt höchstens 5-mal.
 - **Schleifen:** Rohkristalle erhöhen die Stärke eines Essenzkristalls um eine Schliffstufe, höchstens 5.
 - **Auflösen:** Ein Essenzkristall wird zu Rohkristallen. Das gibt die Hälfte der Kosten zurück.
 
@@ -471,7 +473,7 @@ Das Seelenreißen tritt ein, wenn die Seelenleiste auf 0 fällt. Der Riss reißt
 
 **Hardcore-Modus:** Das Seelenreißen bedeutet sofort den endgültigen Tod. Ein Seelenanker hilft nicht.
 
-**Verlorene Level:** Talentpunkte über dem neuen Level ruhen. Vorschlag: Es ruhen die zuletzt gelernten Talente. Sie wirken wieder, sobald das Level zurück ist.
+**Verlorene Level:** Talentpunkte über dem neuen Level ruhen. Es ruhen die zuletzt gelernten Talente. Sie wirken wieder, sobald das Level zurück ist.
 
 **Warnung:** Wenn ein Charakter im normalen Modus nur noch wenig Seelenkraft hat, zeigt der Riss-Eingang eine deutliche Warnung. Hardcore-Charaktere sehen die Warnung immer.
 
@@ -482,7 +484,7 @@ Das Seelenreißen tritt ein, wenn die Seelenleiste auf 0 fällt. Der Riss reißt
 - Der Seelenanker fängt ein Seelenreißen im normalen Modus ab.
 - Er ist selten, wird nur erspielt und ist nie käuflich.
 - Quellen: Riss-Bosse mit kleiner Chance, Story-Aufträge, tiefe Ebenen.
-- Vorschlag: Ein Charakter trägt höchstens 1 Seelenanker. Weitere liegen in der Truhe.
+- Ein Charakter trägt höchstens 1 Seelenanker. Weitere liegen in der Truhe seines Modus.
 
 ## 9. Mehrspieler offen halten
 
@@ -516,7 +518,7 @@ Das Spiel zeigt beim ersten Start und unter Info einen Hinweis: „Ab 12 Jahren.
 
 ## 11. Grafik und Ton
 
-### Stil (Vorschlag)
+### Stil
 
 - Isometrisch, 2:1-Kacheln mit 64 × 32 Pixel, Höhenstufen für 2.5D.
 - Die Stadt ist warm und hell. Risse sind dunkel, gedeckt und von leuchtenden Nähten durchzogen.
@@ -529,10 +531,12 @@ Das Spiel zeigt beim ersten Start und unter Info einen Hinweis: „Ab 12 Jahren.
 
 Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN.md`. Schriften liegen als WOFF2 im Spiel. Es gibt keine Grafik von bekannten Spielen, auch nicht als Platzhalter.
 
+Claude erstellt Grafik und Musik für Version 1 im Code: Teile der Wesen als Vektorpfade, Kacheln als Atlas per Skript, Musik als Notendaten für einen eigenen Synthesizer. Der Inhaber kann einzelne Teile später durch eigene ersetzen.
+
 ### Ton
 
 - Effekte mit der Web Audio API, zum Teil erzeugt, zum Teil eigene Aufnahmen oder CC0.
-- Musik: eine ruhige Stadtmusik und je Riss eine Spur. Quelle offen.
+- Musik: eine ruhige Stadtmusik und je Riss eine Spur, als Notendaten im Spiel und mit der Web Audio API gespielt.
 - Ton und Musik sind getrennt regelbar. Standard: an, aber erst nach der ersten Berührung.
 
 ## 12. Daten und Fortschritt
@@ -551,14 +555,14 @@ Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN
 - Das Spiel speichert beim Betreten und Verlassen einer Ebene, in der Stadt nach jeder Aktion und sofort beim Seelenreißen.
 - Ein Abstieg setzt nach dem Neuladen am Anfang der aktuellen Ebene fort. Wesen und Beute der Ebene erzeugt der Startwert neu.
 - Hardcore: Der Tod wird geschrieben, bevor das Spiel ihn zeigt. Wer die Seite während des Seelenreißens schließt, ist trotzdem tot.
-- Daten sichern: Unter Info lädt man eine Sicherungsdatei herunter und liest sie wieder ein. Vorschlag: Hardcore-Charaktere lassen sich nur als Ganzes sichern, mit Prüfsumme.
+- Daten sichern: Unter Info lädt man eine Sicherungsdatei herunter und liest sie wieder ein. Hardcore-Charaktere lassen sich nur als Ganzes sichern, mit Prüfsumme.
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)
 
 Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 aus dem Repo `truegames-catalog`. Es schreibt die Datei bei jedem Speichern neu.
 
 - `xp` und `level`: vom Charakter mit dem höchsten Level. `levelTitle`: Klasse und Name, zum Beispiel `{ de: "Klingenwacht Mira", en: "Bladeward Mira" }`.
-- Erfolge (Auszug, Vorschlag):
+- Erfolge (Auszug):
 
 | Erfolg (`id`) | Deutsch | Englisch |
 | --- | --- | --- |
@@ -583,11 +587,11 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 aus dem Rep
 | `gebannt` | Gebannte Wesen / Creatures bound |
 | `hoechstes_level` | Höchstes Level / Highest level |
 
-Englische Begriffe sind Vorschläge. Die englische Fassung braucht ein eigenes Glossar (offener Punkt).
+Die englischen Begriffe stehen in [architektur.md](architektur.md), Kapitel 12.
 
 ## 13. Repo, Katalog und Tests
 
-### Repo `seelenriss` (Vorschlag)
+### Repo `seelenriss`
 
 ```
 src/sim/      Simulation (rein): Ticks, Befehle, Kampf, Zustände, Wesen-Verhalten

@@ -28,22 +28,28 @@ Websuche nach „Seelenriss“ als Spiel, App und Marke:
 - 5 Kristall-Plätze: 3 aktive Plätze mit Knopf und 2 Fassungen nur mit passiven Boni. Fassungen verstärken nichts. Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
 - Schwerpunkt: Körperform, Eigenschaft und Stufe bestimmen die Stärke der Fähigkeit, Hülle und Seltenheit die Stärke der passiven Boni.
 
+## Von Claude festgelegt (22.12.2026, im Auftrag des Inhabers)
+
+Der Inhaber hat die übrigen Punkte an Claude übertragen. Er kann jeden Punkt bis zur Abnahme (M0) ändern.
+
+- Story: Wesen aus Seelenfragmenten dieser Welt erscheinen ab dem Ende von Kapitel 2.
+- Talentbaum: 6 Pfade pro Klasse. Beim Anlegen darf man die 3 Pfade einmal neu würfeln.
+- Klassen für Version 1: Klingenwacht (Bladeward) und Splitterschütze (Shardshot).
+- Verlorene Level: Die zuletzt gelernten Talente ruhen, bis das Level zurück ist.
+- Seelenanker: höchstens 1 pro Charakter, weitere in der Truhe.
+- Kristalle: Verschmelzen, Schleifen und Auflösen gibt es.
+- Waffentreffer senken die Abklingzeit aller Kristalle um 0,15 s.
+- Version 1 und Katalog-Eintrag erst mit dem Waldriss (M4).
+- Hosting: Cloudflare Workers mit Assets. Deploy nur auf Anweisung des Inhabers.
+- Sicherungsdatei: auch für Hardcore-Charaktere, nur als Ganzes mit Prüfsumme.
+- Grafikstil: leuchtende, halb durchsichtige Wesen aus Teilen. Claude erzeugt Grafik und Musik im Code.
+- Bis zu 6 Charaktere pro Gerät, je eine Truhe für normale und für Hardcore-Charaktere.
+- Namen: Stadt Hollerfurt; Ysolde Marr, Ansgar Kiel, Berit Esse, Fenno Lautwein, Olm Brakel, Kaja Wendt, Tamas Rell.
+- Englische Begriffe: architektur.md, Kapitel 12.
+- Technik: esbuild zum Bauen, Zufallsgenerator `sfc32`.
+- Zahlen in spiel.md mit „Startwert für das Balancing“ prüft der Prototyp (M2).
+
 ## Offene Punkte
 
-Entscheidungen des Inhabers:
-
-- [ ] Marke: „Seelenriss“ im DPMAregister und bei EUIPO prüfen (Klassen 9, 28, 41). Google Play nach gleichnamigen Apps durchsuchen.
-- [ ] Story: Ab wann entstehen Wesen aus Seelenfragmenten dieser Welt? Vorschlag: am Ende von Kapitel 2 (spiel.md, 2).
-- [ ] Talentpfade: 6 Pfade pro Klasse? Einmal neu würfeln beim Anlegen?
-- [ ] Klassen für Version 1: Klingenwacht und Splitterschütze?
-- [ ] Verlorene Level: Die zuletzt gelernten Talente ruhen?
-- [ ] Seelenanker: höchstens 1 pro Charakter, Quellen wie in spiel.md, 8?
-- [ ] Kristalle verschmelzen und schleifen (spiel.md, 6)?
-- [ ] Waffentreffer senken die Abklingzeit der Kristalle?
-- [ ] Version 1 und Katalog erst mit Waldriss (M4)?
-- [ ] Hosting: Cloudflare Workers mit Assets oder GitHub Pages?
-- [ ] Sicherungsdatei für Hardcore-Charaktere erlauben?
-- [ ] Grafikstil: leuchtende, halb durchsichtige Wesen aus Teilen? Wer erstellt Kacheln und Musik?
-- [ ] Bis zu 6 Charaktere pro Gerät, gemeinsame Truhe nur zwischen Charakteren desselben Modus?
-- [ ] Namen von Stadt und Figuren.
-- [ ] Englisches Glossar der Spielbegriffe.
+- [ ] Marke: „Seelenriss“ im DPMAregister und bei EUIPO prüfen (Klassen 9, 28, 41). Google Play nach gleichnamigen Apps durchsuchen. Das macht der Inhaber.
+- [ ] Abnahme des Designs (M0) durch den Inhaber.

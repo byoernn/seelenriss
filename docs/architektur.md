@@ -24,8 +24,8 @@ Beteiligte: Inhaber (entscheidet), Spielende ab 13 (Touch, Tastatur, Gamepad), T
 - Keine Fremd-Hosts zur Laufzeit. Schriften, Grafik und Ton liegen im Spiel. Content-Security-Policy `default-src 'self'`.
 - Keine Werbung, keine Käufe, keine Demo, kein Tracking. Kuratierungsregeln in `truegames-catalog`, `CONTRIBUTING.md`.
 - Deutsch und Englisch ab Version 1. Kein sichtbarer Text im Code.
-- Keine Laufzeit-Bibliotheken von Dritten (Vorschlag). Werkzeuge zum Bauen und Testen sind erlaubt.
-- Hosting kostenlos. Vorschlag: Cloudflare Workers mit statischen Assets, wie `wichtel-app`. Anfragen an statische Assets sind im Free-Plan frei und unbegrenzt.
+- Keine Laufzeit-Bibliotheken von Dritten. Werkzeuge zum Bauen und Testen sind erlaubt.
+- Hosting kostenlos auf Cloudflare Workers mit statischen Assets, wie `wichtel-app`. Anfragen an statische Assets sind im Free-Plan frei und unbegrenzt.
 - Repos anlegen, committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 3. Kontextabgrenzung
@@ -121,16 +121,16 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 ## 7. Verteilungssicht
 
-- Vorschlag: Worker `seelenriss` mit statischen Assets unter `seelenriss.byoernn.workers.dev`. Ohne Server-Code bis M6.
-- Alternative: GitHub Pages wie `polimetris`. Nachteil: Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
-- Bauen mit einem Bündler (Vorschlag: Vite oder esbuild) zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
+- Worker `seelenriss` mit statischen Assets unter `seelenriss.byoernn.workers.dev`. Ohne Server-Code bis M6.
+- Verworfen: GitHub Pages wie `polimetris`. Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
+- Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
 
 ## 8. Querschnittliche Konzepte
 
 ### 8.1 Determinismus
 
-- **Zufall:** Eigener Generator (Vorschlag: `sfc32` oder `xoshiro128**`) mit 32-Bit-Ganzzahlen. Getrennte Ströme pro Zweck: Karte, Wesen, Beute, Kampf. So ändert ein neuer Beutewurf nicht die Karte.
+- **Zufall:** Eigener Generator `sfc32` mit 32-Bit-Ganzzahlen. Getrennte Ströme pro Zweck: Karte, Wesen, Beute, Kampf. So ändert ein neuer Beutewurf nicht die Karte.
 - **Startwerte:** Abstieg-Startwert → Ebene-Startwert = Hash(Abstieg, Ebene) → Wesen-Startwert = Hash(Ebene, Index).
 - **Rechnen:** Positionen und Werte als Ganzzahlen in Festkomma (1/256 Pixel). Winkel und Wurzeln über eigene Tabellen. `Math.sin` und ähnliche Funktionen dürfen in `sim` nicht vorkommen, weil Browser sie verschieden runden dürfen.
 - **Reihenfolge:** Wesen haben fortlaufende IDs. Schleifen laufen in ID-Reihenfolge. Kein `Map` mit Objekt-Schlüsseln für Spiellogik.
@@ -143,7 +143,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Wesen aus Teilen: Jedes Teil ist ein Vektorpfad. Das Spiel rendert jede Teilform pro Element und Hülle einmal in einen Atlas. Animation bewegt, dreht und skaliert die Teile.
 - Leuchten mit `globalCompositeOperation = 'lighter'` und vorgerenderten Lichtflecken.
 - Auflösung: Canvas in Gerätepixeln, höchstens Faktor 2. Bei weniger als 50 Bildern pro Sekunde senkt das Spiel die Auflösung stufenweise.
-- Vorschlag: Wenn Canvas 2D nicht reicht, ersetzt WebGL2 die Darstellung. `render` hat dafür eine eigene Schnittstelle.
+- Reserve: Wenn Canvas 2D nicht reicht, ersetzt WebGL2 die Darstellung. `render` hat dafür eine eigene Schnittstelle.
 
 ### 8.3 Eingabe
 
@@ -193,8 +193,11 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S5 | 22.12.2026 | Wesen aus animierten Teilen statt Einzelbildern | Passt zur Erzeugung aus Bausteinen, wenig Grafik-Aufwand | Handgezeichnete Einzelbilder je Wesen |
 | S6 | 22.12.2026 | Inhalte als JSON mit Schema | Neue Risse ohne neuen Code | Inhalte im Code |
 | S7 | 22.12.2026 | Spielstand in IndexedDB | Größere Datenmengen als `localStorage`, Transaktionen | Nur `localStorage` |
+| S8 | 22.12.2026 | Hosting auf Cloudflare Workers mit Assets | Gleicher Host bleibt für späteren Koop, Assets im Free-Plan unbegrenzt | GitHub Pages |
+| S9 | 22.12.2026 | Bauen mit esbuild, Zufall mit `sfc32` | Schnell, keine Laufzeit-Abhängigkeit; `sfc32` ist klein, schnell und rechnet nur mit 32-Bit-Ganzzahlen | Vite (mehr als nötig), `xoshiro128**` (gleichwertig) |
+| S10 | 22.12.2026 | Grafik und Musik im Code erzeugt | Eigen, klein, keine Lizenzfragen; passt zu Wesen aus Teilen | Gekaufte oder fremde Grafik |
 
-Alle Entscheidungen haben den Status Vorschlag, bis der Inhaber das Design abnimmt.
+Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen. Die Abnahme des Designs (M0) bleibt beim Inhaber.
 
 ## 10. Qualitätsanforderungen
 
@@ -301,3 +304,69 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Festkomma | Zahlen als Ganzzahl mit festem Teiler, hier 256 |
 | Tagesriss | Abstieg mit festem Startwert für alle (ab M5) |
 | Koop | Gemeinsamer Abstieg mehrerer Personen (ab M6) |
+
+### Englische Begriffe
+
+Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
+
+| Deutsch | Englisch |
+| --- | --- |
+| Seelenriss | Seelenriss (Eigenname) |
+| Riss | rift |
+| Andere Dimension | the other dimension |
+| Riftmancer | Riftmancer |
+| Hollerfurt | Hollerfurt |
+| Gilde | guild |
+| Gildenriss | Guild Rift |
+| Waldriss | Forest Rift |
+| Tutorial-Riss | Market Rift |
+| Seelenwesen, Wesen | soul creature, creature |
+| Körperform | form |
+| Element | element |
+| Glut, Frost, Funke, Moder | Ember, Frost, Spark, Blight |
+| Eigenschaft | trait |
+| Hülle | husk |
+| Stufe (Wesen) | rank |
+| Erschöpft | exhausted |
+| Bannfenster | binding window |
+| Bannen | bind |
+| Zerschlagen | shatter |
+| Essenz | essence |
+| Rohkristall | raw crystal |
+| Bannkristall | binding crystal |
+| Essenzkristall | essence crystal |
+| Kernkristall | core crystal |
+| Erinnerungsfetzen | memory shard |
+| Kristall-Platz | crystal slot |
+| Aktiver Platz | active slot |
+| Fassung | setting |
+| Schwerpunkt | weighting |
+| Resonanz | resonance |
+| Veredeln | refine |
+| Verschmelzen | fuse |
+| Schleifen | polish |
+| Auflösen | dissolve |
+| Kristallschleiferei | crystal cutter |
+| Kristallkasten | crystal case |
+| Material | material |
+| Leben | health |
+| Seelenleiste | soul gauge |
+| Zusammenbruch | collapse |
+| Seelenreißen | soul tear |
+| Seelenanker | soul anchor |
+| Seelenkraft | soul strength |
+| Normaler Modus | normal mode |
+| Hardcore-Modus | hardcore mode |
+| Gedenktafel | memorial |
+| Abstieg | descent |
+| Ebene | layer |
+| Riss-Anker | rift anchor |
+| Rastpunkt | haven |
+| Riss-Boss | rift boss |
+| Riss-Resistenz | rift resistance |
+| Waffenanteil | weapon share |
+| Talentbaum, Pfad, Talent | talent tree, path, talent |
+| Klingenwacht | Bladeward |
+| Splitterschütze | Shardshot |
+| Bestiarium | bestiary |
+| Seelenangriff | soul strike |
