@@ -366,12 +366,13 @@ Entscheidung vom 22.12.2026: Der Charakter hat 5 Kristall-Plätze, davon 3 aktiv
 | Platz | Wirkung des Essenzkristalls | Knopf |
 | --- | --- | --- |
 | Aktiver Platz (3) | Aktive Fähigkeit und 1 bis 2 passive Boni | ja |
-| Fassung (2) | Nur die 1 bis 2 passiven Boni, um 50 % verstärkt (Vorschlag) | nein |
+| Fassung (2) | Nur die 1 bis 2 passiven Boni, ohne Verstärkung | nein |
 
 - Alle 5 Kristalle zählen für die Resonanz.
 - Begründung: Auf dem Handy erreicht der rechte Daumen Waffe, Ausweichen, Bannen und 3 Kristall-Knöpfe sicher. 5 Kristalle erhalten trotzdem Bauvielfalt und Resonanz.
-- Ein Wesen mit schwacher Fähigkeit, aber starkem passivem Bonus ist für eine Fassung wertvoll.
-- Die 3 aktiven Plätze gibt es ab dem Tutorial. Vorschlag: Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
+- Fassungen verstärken nichts. Man muss abwägen, welcher Kristall wohin passt. Ein Kristall mit starken passiven Boni gehört eher in eine Fassung. Ein Kristall mit starker Fähigkeit gehört in einen aktiven Platz, in einer Fassung verschenkt er seine Stärke.
+- Jeder Essenzkristall hat einen Schwerpunkt. Körperform, Eigenschaft und Stufe bestimmen die Stärke der Fähigkeit. Hülle und Seltenheit bestimmen die Stärke der passiven Boni. Die Kristallschleiferei zeigt beide Werte nebeneinander.
+- Die 3 aktiven Plätze gibt es ab dem Tutorial. Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
 - Kristalle wechselt man in der Stadt und an Rastpunkten im Riss.
 - Nicht eingesetzte Essenzkristalle liegen im Kristallkasten.
 

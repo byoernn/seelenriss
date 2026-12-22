@@ -274,7 +274,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Veredeln | Rohkristalle in der Stadt zu einem Bannkristall machen |
 | Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle: 3 aktive Plätze und 2 Fassungen |
 | Aktiver Platz | Kristall-Platz mit Knopf: Fähigkeit und passive Boni |
-| Fassung | Kristall-Platz ohne Knopf: nur passive Boni |
+| Fassung | Kristall-Platz ohne Knopf: nur passive Boni, ohne Verstärkung |
+| Schwerpunkt | Verhältnis von Fähigkeit und passiven Boni eines Essenzkristalls |
 | Kristall-Satz | Die eingesetzten Essenzkristalle eines Charakters |
 | Kristall-Fähigkeit | Aktive Fähigkeit aus einem Essenzkristall |
 | Resonanz | Zusatzbonus für bestimmte Kombinationen im Kristall-Satz |

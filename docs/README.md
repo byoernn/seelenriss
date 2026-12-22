@@ -25,7 +25,8 @@ Websuche nach „Seelenriss“ als Spiel, App und Marke:
 - Seelenriss ist ein Eigenname und bleibt in allen Sprachen gleich.
 - Keine Boni nur für einen Abstieg. Den Zufall bringt die prozedurale Erzeugung von Karten, Wesen und Beute. Das Spiel ist ein Action-Adventure-RPG.
 - Zusammenbruch bei 0 Leben: Der Riss wirft hinaus, die Seelenleiste sinkt um 40, die Hälfte der Rohstoffe aus dem Abstieg bleibt im Riss.
-- 5 Kristall-Plätze: 3 aktive Plätze mit Knopf und 2 Fassungen nur mit passiven Boni.
+- 5 Kristall-Plätze: 3 aktive Plätze mit Knopf und 2 Fassungen nur mit passiven Boni. Fassungen verstärken nichts. Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
+- Schwerpunkt: Körperform, Eigenschaft und Stufe bestimmen die Stärke der Fähigkeit, Hülle und Seltenheit die Stärke der passiven Boni.
 
 ## Offene Punkte
 
@@ -39,7 +40,6 @@ Entscheidungen des Inhabers:
 - [ ] Seelenanker: höchstens 1 pro Charakter, Quellen wie in spiel.md, 8?
 - [ ] Kristalle verschmelzen und schleifen (spiel.md, 6)?
 - [ ] Waffentreffer senken die Abklingzeit der Kristalle?
-- [ ] Fassungen: Freischaltung mit Kapitel 1 und erstem Riss-Boss? Passive Boni in Fassungen um 50 % verstärkt?
 - [ ] Version 1 und Katalog erst mit Waldriss (M4)?
 - [ ] Hosting: Cloudflare Workers mit Assets oder GitHub Pages?
 - [ ] Sicherungsdatei für Hardcore-Charaktere erlauben?
