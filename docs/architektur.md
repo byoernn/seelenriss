@@ -1,0 +1,301 @@
+# Seelenriss – Architektur
+
+Stand: 22.12.2026 · Status: Entwurf (M0), noch kein Code · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
+
+## 1. Einführung und Ziele
+
+Seelenriss ist ein offline spielbares Action-Rollenspiel im Browser, isometrisch und im Querformat. Wesen und Karten entstehen aus Bausteinen und Startwerten.
+
+| Priorität | Ziel | Bedeutung |
+| --- | --- | --- |
+| 1 | Flüssig auf dem Handy | 60 Bilder pro Sekunde auf einem Mittelklasse-Handy, mindestens 30 auf einem alten |
+| 2 | Sicher ab 13, datensparsam | Kein Tracking, keine Fremd-Hosts, keine Käufe, USK 12 |
+| 3 | Offline | Läuft als PWA ohne Netz, Spielstand nur auf dem Gerät |
+| 4 | Deterministisch | Gleiche Startwerte und Befehle ergeben die gleiche Welt. Grundlage für Koop, Tagesriss und Tests. |
+| 5 | Erweiterbar | Neue Risse, Bausteine und Klassen sind Daten, kein neuer Kern-Code |
+
+Beteiligte: Inhaber (entscheidet), Spielende ab 13 (Touch, Tastatur, Gamepad), TrueGames-App (WebView, liest `truegames.progress`), `truegames-core` (später Koop).
+
+## 2. Randbedingungen
+
+- Web-Spiel, läuft in aktuellen Browsern und in der Android-WebView. Unabhängig von der TrueGames-App.
+- Keine Fremd-Hosts zur Laufzeit. Schriften, Grafik und Ton liegen im Spiel. Content-Security-Policy `default-src 'self'`.
+- Keine Werbung, keine Käufe, keine Demo, kein Tracking. Kuratierungsregeln in `truegames-catalog`, `CONTRIBUTING.md`.
+- Deutsch und Englisch ab Version 1. Kein sichtbarer Text im Code.
+- Keine Laufzeit-Bibliotheken von Dritten (Vorschlag). Werkzeuge zum Bauen und Testen sind erlaubt.
+- Hosting kostenlos. Vorschlag: Cloudflare Workers mit statischen Assets, wie `wichtel-app`. Anfragen an statische Assets sind im Free-Plan frei und unbegrenzt.
+- Repos anlegen, committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers.
+
+## 3. Kontextabgrenzung
+
+```
+ Person ── Browser / TrueGames-WebView
+              │  Seite und Assets (HTTPS), danach offline
+              ▼
+   ┌────────────────────────────┐
+   │ Seelenriss (PWA)            │── IndexedDB, localStorage (nur auf dem Gerät)
+   │ Simulation, Erzeugung,      │
+   │ Darstellung, Menüs          │
+   └────────────────────────────┘
+              ┆ später (M6): WebSocket
+              ▼
+   Spiel-Worker mit truegames-core (Echtzeit-API) · truegames-id
+```
+
+| Nachbar | Schnittstelle | Ab |
+| --- | --- | --- |
+| Browser, WebView | HTTPS für Assets, Service Worker | M1 |
+| TrueGames-App | liest `localStorage['truegames.progress']` | M4 |
+| `truegames-catalog` | Katalog-Eintrag | M4 |
+| `truegames-core`, `truegames-id` | Echtzeit-API, Anmeldung | M6 |
+
+Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher, Chat.
+
+## 4. Lösungsstrategie
+
+| Ziel | Lösung |
+| --- | --- |
+| Flüssig | Simulation mit festen 30 Ticks pro Sekunde, Darstellung mit `requestAnimationFrame` und Interpolation. Canvas 2D mit vorgerenderten Teilen, Sichtfeld-Ausschnitt, Objekt-Pools. |
+| Deterministisch | Reine Simulation ohne `Math.random`, ohne Uhrzeit, ohne Gleitkomma-Funktionen der Engine. Eigener Zufallsgenerator mit getrennten Strömen. |
+| Erweiterbar | Inhalte als JSON-Daten mit Schema. Wesen, Fähigkeiten und Karten entstehen aus Bausteinen. |
+| Offline | PWA mit Service Worker, alle Assets im Cache, Spielstand in IndexedDB |
+| Koop später | Eingaben als Befehle mit Tick-Nummer, serialisierbarer Zustand mit Prüfsumme |
+
+## 5. Bausteinsicht
+
+| Baustein | Ordner | Aufgabe | Darf nutzen |
+| --- | --- | --- | --- |
+| Simulation | `src/sim/` | Zustand, `step(state, commands)`, Kampf, Zustände, Wesen-Verhalten, Seele | `gen`, `content` |
+| Erzeugung | `src/gen/` | Wesen, Fähigkeiten, Karten, Beute, Namen aus Startwerten | `content` |
+| Inhalte | `src/content/` | Bausteine, Klassen, Pfade, Ausrüstung, Story als JSON | – |
+| Darstellung | `src/render/` | Isometrisches Canvas, Kamera, Wesen aus Teilen, Effekte | liest `sim`-Zustand |
+| Eingabe | `src/input/` | Touch, Tastatur, Maus, Gamepad → Befehle | – |
+| Oberfläche | `src/ui/` | HUD, Menüs, Stadt-Bildschirme (DOM) | `sim`, `save`, `i18n` |
+| Ton | `src/audio/` | Web Audio, reagiert auf Ereignisse der Simulation | – |
+| Speicher | `src/save/` | IndexedDB, Sicherungsdatei, `truegames.progress` | – |
+| Texte | `src/i18n/` | `de.json`, `en.json` | – |
+| Werkzeuge | `tools/` | Balancing-Simulator, Inhalts-Prüfung | `sim`, `gen` |
+
+Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
+
+### Schnittstelle der Simulation
+
+```js
+// rein und deterministisch
+const state = createRun({ seed, character, rift, depth });
+const { state: next, events } = step(state, commands);   // 1 Tick = 1/30 s
+// commands: [{ tick, actor, t: 'move', dir: [dx, dy] },
+//            { tick, actor, t: 'attack', aim: [x, y] },
+//            { tick, actor, t: 'crystal', slot: 2, aim: [x, y] },
+//            { tick, actor, t: 'dodge' }, { tick, actor, t: 'bind', target: id }]
+// events: [{ t: 'hit', ... }, { t: 'exhausted', id }, { t: 'bound', id, crystal }, { t: 'soulTear', ... }]
+hash(state);  // Prüfsumme für Tests und später Koop
+```
+
+`actor` ist im Einzelspiel immer 0. Die Darstellung liest den Zustand nur. Ton und Oberfläche reagieren auf `events`.
+
+## 6. Laufzeitsicht
+
+### Spielschleife
+
+1. `requestAnimationFrame` ruft die Schleife auf.
+2. Die Eingabe sammelt Befehle für den nächsten Tick.
+3. Solange genug Zeit angesammelt ist, läuft `step` mit 1/30 s, höchstens 4-mal pro Bild.
+4. Die Darstellung zeichnet zwischen dem letzten und dem aktuellen Zustand, interpoliert.
+5. Ereignisse gehen an Ton, HUD und Vibration.
+
+### Abstieg
+
+1. Die Person betritt einen Riss. Das Spiel erzeugt den Startwert des Abstiegs und speichert ihn.
+2. Ein Web Worker erzeugt die Karte der Ebene und die Wesen. Die Oberfläche zeigt einen kurzen Übergang.
+3. Die Simulation läuft. Beim Verlassen der Ebene speichert das Spiel Charakter und Beute.
+4. Am Riss-Anker kehrt die Person in die Stadt zurück. Der Abstieg endet.
+
+### Seelenreißen
+
+1. Die Simulation meldet `soulTear`.
+2. Der Speicher schreibt sofort das Ergebnis: Anker verbraucht, Seelenkraft verloren oder Tod.
+3. Erst danach zeigt die Oberfläche die Szene.
+
+## 7. Verteilungssicht
+
+- Vorschlag: Worker `seelenriss` mit statischen Assets unter `seelenriss.byoernn.workers.dev`. Ohne Server-Code bis M6.
+- Alternative: GitHub Pages wie `polimetris`. Nachteil: Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
+- Bauen mit einem Bündler (Vorschlag: Vite oder esbuild) zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
+- Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
+
+## 8. Querschnittliche Konzepte
+
+### 8.1 Determinismus
+
+- **Zufall:** Eigener Generator (Vorschlag: `sfc32` oder `xoshiro128**`) mit 32-Bit-Ganzzahlen. Getrennte Ströme pro Zweck: Karte, Wesen, Beute, Kampf. So ändert ein neuer Beutewurf nicht die Karte.
+- **Startwerte:** Abstieg-Startwert → Ebene-Startwert = Hash(Abstieg, Ebene) → Wesen-Startwert = Hash(Ebene, Index).
+- **Rechnen:** Positionen und Werte als Ganzzahlen in Festkomma (1/256 Pixel). Winkel und Wurzeln über eigene Tabellen. `Math.sin` und ähnliche Funktionen dürfen in `sim` nicht vorkommen, weil Browser sie verschieden runden dürfen.
+- **Reihenfolge:** Wesen haben fortlaufende IDs. Schleifen laufen in ID-Reihenfolge. Kein `Map` mit Objekt-Schlüsseln für Spiellogik.
+- **Prüfung:** Ein Lint-Test verbietet `Math.random`, `Date`, `performance` und `Math.sin` usw. in `src/sim` und `src/gen`.
+
+### 8.2 Darstellung
+
+- Isometrie: 2:1-Kacheln mit 64 × 32 Pixel. Tiefensortierung nach Bildschirm-y, dann Höhe.
+- Kacheln und Wände: Atlas als Bild, pro Biom. Statische Ebenen werden einmal in Chunks aus 16 × 16 Kacheln vorgerendert (`OffscreenCanvas`).
+- Wesen aus Teilen: Jedes Teil ist ein Vektorpfad. Das Spiel rendert jede Teilform pro Element und Hülle einmal in einen Atlas. Animation bewegt, dreht und skaliert die Teile.
+- Leuchten mit `globalCompositeOperation = 'lighter'` und vorgerenderten Lichtflecken.
+- Auflösung: Canvas in Gerätepixeln, höchstens Faktor 2. Bei weniger als 50 Bildern pro Sekunde senkt das Spiel die Auflösung stufenweise.
+- Vorschlag: Wenn Canvas 2D nicht reicht, ersetzt WebGL2 die Darstellung. `render` hat dafür eine eigene Schnittstelle.
+
+### 8.3 Eingabe
+
+- Pointer Events mit `touch-action: none`. Mehrere Finger gleichzeitig: Stick, Waffe und Kristall-Knopf.
+- Die Eingabe erzeugt nur Befehle. Zielhilfe rechnet die Simulation, damit sie später im Koop gleich wirkt.
+- Gamepad-API für Gamepads, Tastatur und Maus für Desktop.
+
+### 8.4 Inhalte als Daten
+
+- Alle Bausteine, Klassen, Pfade, Talente, Ausrüstung, Bosse und Texte der Story liegen als JSON in `src/content/`.
+- Ein JSON-Schema prüft jede Datei beim Bauen.
+- Ein neues Biom ist ein neuer Ordner mit Hüllen, Kacheln, Kartenregeln, Verhalten und Story.
+
+### 8.5 Speichern
+
+- IndexedDB mit Versionsnummer. Jede neue Version bringt eine Migration mit.
+- Schreiben in einer Transaktion. Wenn das Schreiben fehlschlägt, zeigt das Spiel einen Hinweis und versucht es erneut.
+- Sicherungsdatei: JSON mit Version und Prüfsumme (SHA-256 über den Inhalt). Die Prüfsumme erkennt beschädigte Dateien, nicht absichtliche Änderungen.
+- `navigator.storage.persist()` bittet den Browser, die Daten nicht zu löschen.
+
+### 8.6 Sprachen
+
+Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.PluralRules`, Sprache aus Einstellung, sonst `navigator.languages`, sonst Deutsch. Wesen-Namen entstehen pro Sprache aus eigenen Silbenlisten.
+
+### 8.7 Ab 13 und Datenschutz
+
+- Kein Netzverkehr nach dem Laden, außer Updates des Service Workers.
+- Charakternamen bleiben auf dem Gerät. Regeln für Namen wie in `truegames-core`, Kapitel 8.6.
+- Gewalt ohne Blut. Wesen lösen sich in Licht auf. Der Tod eines Charakters zeigt eine abstrakte Szene.
+- Hinweis zur Altersfreigabe im Spiel, siehe [spiel.md](spiel.md), Kapitel 10.
+
+### 8.8 Barrierefreiheit
+
+- Elemente haben Farbe, Zeichen und Muster.
+- Bildschirmwackeln, Blitze und Schadenszahlen sind abschaltbar. `prefers-reduced-motion` setzt die Standards.
+- Zielhilfe in 3 Stufen. Knopfgröße und Lage sind änderbar.
+- Pause jederzeit.
+
+## 9. Architekturentscheidungen
+
+| Nr. | Datum | Entscheidung | Begründung | Verworfen |
+| --- | --- | --- | --- | --- |
+| S1 | 22.12.2026 | Version 1 ohne Server, alles auf dem Gerät | Einzelspieler, offline, kein Betrieb nötig | Cloud-Speicher ab Version 1 |
+| S2 | 22.12.2026 | Feste Ticks mit 30 Hz, Darstellung interpoliert | Determinismus, gleiche Logik auf jedem Gerät, spätere Koop-Fähigkeit | Variable Zeitschritte |
+| S3 | 22.12.2026 | Festkomma und eigene Tabellen in der Simulation | Gleitkomma-Funktionen der Browser sind nicht überall gleich | Gleitkomma mit Toleranz |
+| S4 | 22.12.2026 | Canvas 2D, WebGL2 als Reserve | Einfach, überall verfügbar, im Ideen-Dokument festgelegt | Spiel-Engine von Dritten |
+| S5 | 22.12.2026 | Wesen aus animierten Teilen statt Einzelbildern | Passt zur Erzeugung aus Bausteinen, wenig Grafik-Aufwand | Handgezeichnete Einzelbilder je Wesen |
+| S6 | 22.12.2026 | Inhalte als JSON mit Schema | Neue Risse ohne neuen Code | Inhalte im Code |
+| S7 | 22.12.2026 | Spielstand in IndexedDB | Größere Datenmengen als `localStorage`, Transaktionen | Nur `localStorage` |
+
+Alle Entscheidungen haben den Status Vorschlag, bis der Inhaber das Design abnimmt.
+
+## 10. Qualitätsanforderungen
+
+| Szenario | Erwartung | Test |
+| --- | --- | --- |
+| Gleicher Abstieg auf zwei Browsern | Gleiche Prüfsumme nach 10.000 Ticks | Playwright mit Chromium, Firefox, WebKit |
+| Volle Ebene auf dem Referenzgerät | Mindestens 55 Bilder pro Sekunde im Mittel mit 40 Wesen und 200 Geschossen | Messung auf Gerät |
+| Seite schließt beim Seelenreißen | Ergebnis ist gespeichert | Playwright |
+| Neues Biom | Nur Daten und Grafik, kein Code in `sim` | Durchsicht |
+| Ohne Netz | Start und Spiel nach dem ersten Besuch | Playwright |
+| Fremd-Host | Keiner | Playwright-Netzwerkprüfung |
+
+Weitere Tests: [spiel.md](spiel.md), Kapitel 13.
+
+## 11. Risiken und technische Schulden
+
+| Risiko | Folge | Gegenmaßnahme |
+| --- | --- | --- |
+| Canvas 2D zu langsam auf alten Handys | Ruckeln | M1 misst früh. Vorrendern, Chunks, Auflösung senken. WebGL2 als Reserve. |
+| Umfang zu groß | Version 1 kommt nie | Feste Meilensteine, Prototyp prüft den Spaß zuerst, Inhalte als Daten |
+| Prozedurale Wesen wirken gleich | Wenig Motivation | Teile mit starken Unterschieden, Verhalten aus Eigenschaften, alte Wesen mit Namen |
+| Balancing mit vielen Kombinationen | Zu starke Kristall-Sätze | Balancing-Simulator in `tools/`, Obergrenzen pro Abwandlung |
+| Browser löscht Speicher | Charaktere verloren | `persist()`, Sicherungsdatei, Hinweis unter Info |
+| Grafik und Musik brauchen viel Zeit | Verzug | Teile-System, kleine Atlanten, CC0 mit Quellenliste |
+| Name ist belegt | Umbenennen spät | Markenprüfung vor M1 (offener Punkt) |
+| Koop über den Kern wird teuer | Free-Limits: eingehende WebSocket-Nachrichten zählen im Verhältnis 20:1 | Eingaben bündeln (10 pro Sekunde), Rechnung vor M6. Grobe Rechnung: 2 Personen × 10 Nachrichten pro Sekunde ergibt 3.600 DO-Anfragen pro Stunde, also rund 27 Spielstunden pro Tag im Free-Plan. |
+| Hardcore lässt sich durch Sicherungsdateien umgehen | Geringer, nur für die Person selbst | Hinnehmen, offline nicht zu verhindern |
+
+## 12. Glossar
+
+Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Riss | Öffnung in eine andere Dimension, mit Ebenen und Seelenwesen |
+| Andere Dimension | Welt hinter den Rissen, Herkunft der Seelenwesen |
+| Riftmancer | Mensch, der die Risse herausfordert. Die Person am Gerät spielt einen Riftmancer. |
+| Charakter | Die Spielfigur mit Klasse, Level, Modus, Kristallen und Ausrüstung |
+| Klasse | Bestimmt Waffengattung, Grundwerte und mögliche Talentpfade |
+| Talentbaum | Passive Talente einer Klasse, in Pfade gegliedert |
+| Pfad | Eine Reihe von Talenten im Talentbaum. Ein Charakter hat 3 zufällige Pfade. |
+| Talent | Passiver Bonus im Talentbaum, kostet 1 Talentpunkt |
+| Ausrüstung | Waffe, Rüstungsteile, Amulett und Ringe |
+| Level | Stufe des Charakters, Teil der Seelenkraft |
+| XP | Erfahrungspunkte, Teil der Seelenkraft |
+| Seelenkraft | Alle angesammelten XP und Level eines Charakters |
+| Leben | Lebenspunkte. Bei 0 folgt der Zusammenbruch. |
+| Seelenleiste | Zweite Leiste neben dem Leben. Bei 0 folgt das Seelenreißen. |
+| Zusammenbruch | Leben auf 0: Der Riss wirft den Charakter hinaus |
+| Seelenreißen | Seelenleiste auf 0: Der Riss reißt an der Seele |
+| Seelenanker | Seltener Gegenstand, fängt ein Seelenreißen im normalen Modus ab |
+| Normaler Modus | Modus, in dem das Seelenreißen erst Seelenanker, dann Seelenkraft kostet |
+| Hardcore-Modus | Modus, in dem das Seelenreißen sofort den endgültigen Tod bedeutet |
+| Endgültiger Tod | Der Charakter ist für immer verloren |
+| Gedenktafel | Liste der endgültig gestorbenen Charaktere |
+| Seelenwesen, Wesen | Gegner im Riss, aus Bausteinen erzeugt |
+| Baustein | Körperform, Element, Eigenschaft oder Hülle eines Wesens |
+| Körperform | Baustein für Gestalt und Art der Fähigkeit |
+| Element | Glut, Frost, Funke oder Moder. Baustein für Schadensart. |
+| Eigenschaft | Baustein für besonderes Verhalten und Abwandlung der Fähigkeit |
+| Hülle | Biom-Baustein für Aussehen und passiven Bonus |
+| Biom | Art eines Risses mit eigenen Hüllen, Karten und Verhalten |
+| Stufe | Stärke eines Wesens, vergleichbar mit dem Level |
+| Seltenheit | Gewöhnlich, selten oder alt (Wesen); gewöhnlich, verstärkt oder rissgezeichnet (Ausrüstung) |
+| Riss-Resistenz | Wesen nehmen von Waffen nur den Waffenanteil an Schaden |
+| Waffenanteil | 20 % bis 100 % Waffenschaden, abhängig vom Level-Vorsprung |
+| Erschöpft | Wesen mit höchstens 25 % Leben, kann gebannt werden |
+| Bannfenster | Zeit, in der ein erschöpftes Wesen bannbar ist, 4 s |
+| Bannen | Essenz eines erschöpften Wesens in einen Bannkristall ziehen |
+| Zerschlagen | Wesen besiegen, ohne es zu bannen. Gibt Rohkristalle und Material. |
+| Essenz | Was von einem gebannten Wesen bleibt. Gibt Fähigkeit und Boni. |
+| Rohkristall | Rohstoff aus zerschlagenen Wesen |
+| Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis IV |
+| Essenzkristall | Bannkristall mit Essenz |
+| Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
+| Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt, in Wesen aus Seelenfragmenten (später) |
+| Veredeln | Rohkristalle in der Stadt zu einem Bannkristall machen |
+| Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle |
+| Kristall-Satz | Die eingesetzten Essenzkristalle eines Charakters |
+| Kristall-Fähigkeit | Aktive Fähigkeit aus einem Essenzkristall |
+| Resonanz | Zusatzbonus für bestimmte Kombinationen im Kristall-Satz |
+| Verschmelzen | 2 passende Essenzkristalle zu 1 stärkeren machen |
+| Schleifen | Einen Essenzkristall mit Rohkristallen verstärken |
+| Kristallkasten | Ablage für nicht eingesetzte Essenzkristalle |
+| Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |
+| Abstieg | Ein Gang in einen Riss, vom Betreten bis zur Rückkehr |
+| Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |
+| Riss-Anker | Ausgang am Ende einer Ebene zurück in die Stadt |
+| Rastpunkt | Ruhiger Ort alle 5 Ebenen, später direkt erreichbar |
+| Riss-Boss | Fest vorgegebenes starkes Wesen vor einem Rastpunkt |
+| Riss-Echo | Bonus nur für einen Abstieg (Vorschlag) |
+| Seelenangriff | Angriff, der die Seelenleiste senkt |
+| Tutorial-Riss | Riss auf dem Marktplatz im Prolog |
+| Gildenriss | Verwalteter Riss unter der Stadt, Standard-Dungeon |
+| Waldriss | Wald vor der Stadt, der zum Riss geworden ist |
+| Bestiarium | Verzeichnis der bekannten Bausteine und Wesen im Archiv |
+| Startwert | Zahl, aus der der Zufallsgenerator alles Weitere erzeugt |
+| Tick | Ein Schritt der Simulation, 1/30 s |
+| Befehl | Eingabe als Datensatz an die Simulation, mit Tick-Nummer |
+| Simulation | Reiner, deterministischer Spielkern ohne Darstellung |
+| Prüfsumme | Hash über den Zustand der Simulation |
+| Festkomma | Zahlen als Ganzzahl mit festem Teiler, hier 256 |
+| Tagesriss | Abstieg mit festem Startwert für alle (ab M5) |
+| Koop | Gemeinsamer Abstieg mehrerer Personen (ab M6) |

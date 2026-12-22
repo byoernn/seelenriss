@@ -1,0 +1,9 @@
+# Hinweise für Claude
+
+- Antworte auf Deutsch.
+- Doku nach arc42 auf Deutsch, Schreibregeln in `truegames-core/docs/schreibregeln.md`. Spiel: `docs/spiel.md`. Architektur: `docs/architektur.md`. Neue Fachbegriffe zuerst ins Glossar (`docs/architektur.md`, Kapitel 12).
+- Offene Punkte: `docs/README.md`.
+- `src/sim` und `src/gen` sind rein und deterministisch: kein `Math.random`, keine Uhrzeit, kein DOM.
+- Name, Wesen, Begriffe und Aussehen sind eigen. Nichts darf an bekannte Monster-Sammelspiele erinnern (`docs/spiel.md`, Kapitel 5).
+- Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
+- Status: Entwurf (M0), noch kein Code.

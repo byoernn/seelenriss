@@ -1,0 +1,634 @@
+# Seelenriss – Spielbeschreibung
+
+Stand: 22.12.2026 · Status: Entwurf (M0) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, isometrisch in 2.5D. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
+
+Diese Datei beschreibt das Spiel. Die Architektur steht in [architektur.md](architektur.md). Begriffe stehen im Glossar, [architektur.md](architektur.md), Kapitel 12. Alles mit „Vorschlag:“ ist noch nicht entschieden und steht in den offenen Punkten ([README.md](README.md)).
+
+Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsamer Online-Dienst), Repo `truegames-core` (Architektur, Schreibregeln), Repo `truegames-catalog` (`CONTRIBUTING.md`), Vorbild Repo `kaesekaestchen`.
+
+## 1. Überblick
+
+### Feste Entscheidungen des Inhabers
+
+| Thema | Entscheidung |
+| --- | --- |
+| Name | Seelenriss, als Eigenname in allen Sprachen gleich. Riftmancer heißen in der Spielwelt die Menschen, die die Risse herausfordern. |
+| Genre | Action-Rollenspiel in Echtzeit, Querformat, isometrisch (2.5D) |
+| Steuerung | Wie in Arena-Spielen: Stick links; rechts Waffenangriff, 5 Kristall-Knöpfe mit Ziehen zum Zielen, Ausweichen |
+| Fähigkeiten | Der normale Angriff kommt von der Waffe. Aktive Fähigkeiten kommen nur aus 5 Kristallen. |
+| Kristalle | Bringen auch Boni und passive Effekte und sind zentral für die Story |
+| Talentbaum | Passiv. Jede Klasse hat mehrere Pfade, jeder Charakter bekommt zufällig 3. |
+| Ausrüstung | Zweitrangig, aber wichtig |
+| Wesen | Prozedural aus Bausteinen. Geschwächte Wesen bannt man mit veredelten Kristallen, dann bleibt nur ihre Essenz. Getötete Wesen geben Rohkristalle und Material. |
+| Begleiter | Keine |
+| Kraft | Ohne die Kraft der Wesen besteht man im Riss nicht. Ein sehr hohes Level besiegt kleine Wesen auch so. |
+| Tod | Normaler Modus: Zuerst verbraucht der Riss einen Seelenanker, sonst erst XP, dann Level. Ohne Seelenkraft stirbt der Charakter für immer. Hardcore: sofort tot. |
+| Welt zum Start | Anfängerstadt mit Tutorial-Riss, verwalteter Riss mit Kanalisation, Waldriss vor der Stadt |
+| Mehrspieler | Einzelspieler zuerst. Koop bleibt offen und kommt später über den CoreService. |
+| Rahmen | Web-Spiel, offline, ohne Werbung, ohne Käufe, ohne Demo, ohne Tracking, ohne Fremd-Hosts. Ab 13, voraussichtlich USK 12. Unabhängig von der TrueGames-App. |
+| Eigenständigkeit | Name, Wesen, Begriffe und Aussehen sind eigen. Nichts darf an bekannte Monster-Sammelspiele erinnern. |
+
+### Säulen des Spiels
+
+1. **Was dich bedroht, wird deine Kraft.** Jedes Wesen zeigt im Kampf, welche Fähigkeit es als Essenz gibt. Wer ein Wesen kennt, weiß, was er bannt.
+2. **Bannen oder Zerschlagen.** Bei jedem geschwächten Wesen entscheidet man: Essenz für die Kristalle oder Rohkristalle und Material.
+3. **Die Seele steht auf dem Spiel.** Level sind Kraft und Polster zugleich. Wer tief geht, riskiert seinen Fortschritt.
+4. **Kurz spielbar, lange motivierend.** Ein Abstieg dauert 10 bis 20 Minuten. Bestiarium, Tiefe und Kristall-Satz tragen über Wochen.
+
+### Spielablauf
+
+```
+Stadt ──▶ Riss betreten ──▶ Ebene 1 ──▶ Ebene 2 ──▶ … ──▶ Riss-Anker ──▶ Stadt
+  ▲          (Abstieg)        │ kämpfen, bannen, zerschlagen        │
+  │                           ▼                                     │
+  └── veredeln, schmieden, Kristalle einsetzen, Talente ◀── Beute ──┘
+```
+
+## 2. Welt und Lore
+
+### Die Risse
+
+Risse sind Wunden in der Welt. Durch sie sickert eine andere Dimension ein. Ein Riss verändert den Ort, an dem er aufbricht, und bringt Seelenwesen hervor. Je tiefer man in einen Riss steigt, desto fremder und gefährlicher wird er.
+
+Im Riss kann einem die eigene Seele herausgerissen werden. Das ist die Gefahr, die dem Spiel den Namen gibt.
+
+### Riftmancer
+
+Riftmancer heißen die Menschen, die sich trauen, die Risse herauszufordern. Sie tragen Kristalle, in denen die Essenz gebannter Wesen ruht. Nur mit dieser Kraft bestehen sie im Riss. Die Person am Gerät wird im Tutorial zum Riftmancer.
+
+### Story-Kern
+
+Entscheidung vom 22.12.2026: Die Risse öffnen sich in eine andere Dimension. Die Seelenwesen stammen von dort. Sie bestehen aus Seelenkraft dieser fremden Welt. Darum gibt ihre Essenz Kraft.
+
+Ausbau für später: Mit der Zeit entstehen neue Wesen aus Seelenfragmenten dieser Welt, also aus Seelen, die ein Riss herausgerissen hat. Solche Wesen tragen Erinnerungsfetzen ihrer früheren Person. Die Gilde bemerkt das als neues, beunruhigendes Phänomen. Vorschlag: Dieses Phänomen beginnt am Ende von Kapitel 2 und trägt spätere Kapitel.
+
+| Kapitel | Inhalt | Ort |
+| --- | --- | --- |
+| Prolog | Ein Riss bricht auf dem Marktplatz auf. Eine Riftmancerin der Gilde rettet die Person am Gerät und gibt ihr den ersten Bannkristall. | Tutorial-Riss |
+| 1. Die Gilde | Die Gilde nimmt die Person auf. Im Gildenriss lernt sie die fremde Dimension und ihre Wesen kennen. | Gildenriss |
+| 2. Der stille Wald | Der Wald vor der Stadt ist ganz zum Riss geworden. Ein Gildenmitglied ist dort verschwunden. Seine Spur führt zum ersten Riss-Boss. Dort trifft die Person das erste Wesen mit einem Erinnerungsfetzen. | Waldriss |
+| Später | Was ist die andere Dimension? Warum öffnet sie sich? Warum entstehen Wesen aus Seelen dieser Welt? | weitere Risse |
+
+Story-Kristalle: Bestimmte Wesen sind fest vorgegeben und nicht prozedural. Wer sie bannt, bekommt einen Kernkristall mit eigener Fähigkeit. Kernkristalle tragen Wissen über die andere Dimension, später auch Erinnerungsfetzen. Ein Kernkristall füllt einen normalen Kristall-Platz. So tragen Kristalle die Story.
+
+Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. Es gibt kein Blut und keine Leichen.
+
+### Orte zum Start
+
+| Ort | Inhalt |
+| --- | --- |
+| Anfängerstadt (Name offen) | Klassische Fantasy-Stadt. Marktplatz mit dem Tutorial-Riss, Gildenhaus, Kristallschleiferei, Schmiede, Herberge, Archiv, Stadttor |
+| Tutorial-Riss | Bricht im Prolog auf dem Marktplatz auf. Eine kurze Ebene mit festen Wesen. Lehrt Laufen, Waffe, Ausweichen, Kristall und das erste Bannen. |
+| Gildenriss | Verwalteter Riss unter der Stadt, der Standard-Dungeon. Keller, Gewölbe und Kanalisation mit Gängen, Türen und Kammern. Klassische Wesen: Schleim-, Ratten- und Knochengeister. |
+| Waldriss | Ein ganzer Wald vor dem Stadttor ist zum Riss geworden. Offene Lichtungen statt Gängen. Andere Wesen: Pflanzen-, Tier- und Pilzgeister mit anderen Verhaltensmustern. |
+
+Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Bausteine für Wesen, Karten und Story. Der Kern des Spiels ändert sich dafür nicht.
+
+### Personen in der Stadt
+
+| Figur (Name offen) | Aufgabe |
+| --- | --- |
+| Gildenmeisterin | Führt die Gilde, gibt Story-Aufträge, öffnet den Gildenriss |
+| Kristallschleifer | Veredelt Rohkristalle zu Bannkristallen, setzt Kristalle ein und aus |
+| Schmiedin | Fertigt und verbessert Waffen und Ausrüstung aus Material |
+| Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
+| Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
+
+## 3. Charakter
+
+### Anlegen
+
+1. Klasse wählen.
+2. Modus wählen: Normal oder Hardcore. Der Modus lässt sich später nicht ändern.
+3. Aussehen wählen: Körper, Haut, Haare, Farben. Es gibt keine Geschlechtswahl, nur Körperformen.
+4. Namen eingeben: 1 bis 16 Zeichen, Regeln wie in `truegames-core`, Kapitel 8.6.
+5. Das Spiel würfelt 3 Talentpfade der Klasse und zeigt sie an.
+
+Vorschlag: Bis zu 6 Charaktere pro Gerät. Hardcore-Charaktere tragen ein eigenes Zeichen.
+
+### Klassen
+
+Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade fest. Der Prototyp hat 1 Klasse, der erste spielbare Stand 2.
+
+| Klasse (Vorschlag) | Waffe | Rolle |
+| --- | --- | --- |
+| Klingenwacht | Schwert und Schild, Nahkampf | Robust, Waffentreffer laden Kristalle schneller |
+| Splitterschütze | Armbrust, Fernkampf | Beweglich, trifft aus Abstand, weniger Leben |
+| Später | Stab, Doppelklingen, Wurfscheiben | |
+
+### Werte
+
+| Wert | Wirkung |
+| --- | --- |
+| Leben | Lebenspunkte. Bei 0 bricht der Charakter zusammen (Kapitel 8). |
+| Seele | Höhe der Seelenleiste, Standard 100 |
+| Kraft | Schaden der Waffe |
+| Fokus | Schaden und Abklingzeit der Kristall-Fähigkeiten |
+| Rüstung | Senkt erlittenen Schaden |
+| Tempo | Laufgeschwindigkeit, Ausweichen |
+
+Werte wachsen mit dem Level, mit Talenten, Ausrüstung und Kristall-Boni.
+
+### Level und XP
+
+- XP gibt es für jedes besiegte Wesen, ob gebannt oder zerschlagen, und für Aufträge.
+- XP und Level sind die angesammelte Seelenkraft des Charakters (Kapitel 8).
+- Höchstlevel zum Start: 40. Vorschlag: XP für Level L → L+1 = 100 · L^1,5, gerundet.
+- Jedes Level gibt 1 Talentpunkt und Grundwerte.
+
+### Talentbaum
+
+Der Talentbaum ist passiv. Er gibt nur Werte und passive Effekte, keine aktiven Fähigkeiten.
+
+- Jede Klasse hat 6 Pfade (Vorschlag). Ein Pfad hat 10 Talente in einer Reihe mit 2 Gabelungen.
+- Jeder Charakter bekommt beim Anlegen zufällig 3 Pfade. Die Auswahl gilt für immer. So spielt sich jeder Charakter anders.
+- Beispiel Klingenwacht: Bollwerk (Rüstung, Blocken), Klingentanz (Angriffstempo), Kristallschliff (Abklingzeit), Seelenhüter (Seelenleiste), Glutblut (Feuer-Essenzen), Jäger (Schaden gegen erschöpfte Wesen).
+- Talente bringen auch Bann-Effekte, zum Beispiel ein längeres Bannfenster.
+
+Vorschlag: Beim Anlegen darf man die 3 Pfade einmal neu würfeln.
+
+### Ausrüstung
+
+Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, aber keine aktiven Fähigkeiten.
+
+| Platz | Beispiele |
+| --- | --- |
+| Waffe | Bestimmt den normalen Angriff: Reichweite, Tempo, Schaden |
+| Kopf, Körper, Hände, Füße | Leben, Rüstung, Tempo |
+| Amulett | Seele, Fokus |
+| 2 Ringe | Kleine Effekte, zum Beispiel „+10 % Frostschaden“ |
+
+- Ausrüstung findet man im Riss oder lässt sie in der Schmiede aus Material fertigen.
+- Seltenheit: gewöhnlich, verstärkt, rissgezeichnet. Rissgezeichnete Teile haben einen besonderen Effekt.
+- Die Schmiede verbessert Teile mit Material, höchstens 5 Stufen.
+- Gold gibt es nur im Spiel. Es ist nie käuflich.
+
+## 4. Kampf und Steuerung
+
+### Touch (Querformat)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ [Leben ███████░░] [Seele ██████░░░]           Tiefe 3   [II] │
+│                                                              │
+│                                                              │
+│                         Spielfeld                    (K3)    │
+│                                                 (K2)    (K4) │
+│    ╭───╮                                    (K1)          (K5)│
+│    │ ● │  Stick                                  ╭─────╮     │
+│    ╰───╯                               [Bannen]  │ Waffe│ (A) │
+│                                                  ╰─────╯     │
+└──────────────────────────────────────────────────────────────┘
+K1–K5 = Kristall-Knöpfe im Bogen · A = Ausweichen · II = Pause
+```
+
+- **Links:** Virtueller Stick erscheint dort, wo der Daumen aufsetzt (linke Bildhälfte).
+- **Waffe:** Halten greift dauernd an. Die Zielhilfe wählt das nächste Wesen in Blickrichtung.
+- **Kristall-Knopf:** Ziehen zeigt Richtung, Fläche oder Ziel. Loslassen löst aus. Zurück auf den Knopf ziehen bricht ab. Kurz antippen zielt automatisch.
+- **Ausweichen:** Rolle in Laufrichtung, 0,4 s unverwundbar, 3 s Abklingzeit.
+- **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6).
+- Knöpfe zeigen die Abklingzeit als Kreis. Größe und Lage sind in den Einstellungen änderbar.
+
+### Tastatur, Maus und Gamepad
+
+| Aktion | Tastatur und Maus | Gamepad |
+| --- | --- | --- |
+| Laufen | WASD | linker Stick |
+| Waffe | linke Maustaste (zielt zur Maus) | R2 |
+| Kristall 1–5 | 1–5 oder Q, E, R, F, rechte Maustaste | L1, R1, X, Y, B |
+| Ausweichen | Leertaste | A |
+| Bannen | G | L2 |
+| Pause, Menü | Esc | Start |
+
+Vorschlag: Tastatur und Gamepad kommen mit dem ersten spielbaren Stand.
+
+### Schaden und Riss-Resistenz
+
+Wesen haben eine Riss-Resistenz gegen normale Waffen. Kristall-Fähigkeiten wirken voll. So besteht man ohne Kristallkraft nicht im Riss.
+
+**Waffenanteil:** Eine Waffe macht `w = 20 % + 10 % × (Level des Charakters − Stufe des Wesens)`, mindestens 20 %, höchstens 100 %. Ein Wesen 8 Level darunter nimmt also vollen Waffenschaden. So trägt ein sehr hohes Level die Kraft schon in sich und besiegt kleine Wesen auch ohne Kristalle.
+
+| Vorsprung | Waffenanteil |
+| --- | --- |
+| 0 oder weniger | 20 % |
+| 3 | 50 % |
+| 5 | 70 % |
+| 8 oder mehr | 100 % |
+
+**Waffe lädt Kristalle (Vorschlag):** Jeder Waffentreffer senkt die Abklingzeit aller Kristalle um 0,15 s. So bleibt die Waffe auch gegen starke Wesen wichtig.
+
+**Schadensarten:** Körper (Waffe) und die 4 Elemente. Jedes Wesen hat eine Schwäche und eine Stärke aus seinem Element. Vorschlag: Es gibt keinen großen Typen-Kreis, nur je 1 Schwäche und 1 Stärke pro Element.
+
+| Element | Wirkung | Stark gegen | Schwach gegen |
+| --- | --- | --- | --- |
+| Glut | Brennt nach | Moder | Frost |
+| Frost | Verlangsamt | Glut | Funke |
+| Funke | Springt über | Frost | Moder |
+| Moder | Schwächt Rüstung | Funke | Glut |
+
+**Zustände:** brennt, verlangsamt, geschwächt, betäubt, gebunden. Ein Zustand dauert höchstens 4 s. Bosse sind gegen betäubt und gebunden halb so empfindlich.
+
+### Pause
+
+Seelenriss ist ein Einzelspieler-Spiel. Darum darf man jederzeit pausieren. Wenn das Spiel in den Hintergrund geht, pausiert es von selbst.
+
+## 5. Seelenwesen
+
+### Bausteine
+
+Jedes Wesen entsteht aus 4 Bausteinen und einem Startwert. Dieselben Bausteine mit demselben Startwert ergeben immer dasselbe Wesen.
+
+| Baustein | Bestimmt im Kampf | Bestimmt die Essenz |
+| --- | --- | --- |
+| Körperform | Gestalt, Bewegung, Angriffsart | Art der Kristall-Fähigkeit |
+| Element | Farbe, Schadensart, Schwäche | Schadensart der Fähigkeit |
+| Eigenschaft (1 bis 2) | Besonderes Verhalten | Abwandlung der Fähigkeit |
+| Hülle (je Biom) | Aussehen, Material, Name | Passiver Bonus des Kristalls |
+
+Zum Prototyp: 6 Körperformen × 4 Elemente × 8 Eigenschaften = 192 Grundarten, dazu die Hüllen des Bioms.
+
+### Körperformen
+
+| Körperform | Verhalten im Kampf | Fähigkeit als Essenz |
+| --- | --- | --- |
+| Kriecher | Langsam, flach, greift mit Wellen am Boden an | Bodenwelle in einer Richtung |
+| Flatterer | Schwebt, hält Abstand, schießt | Geschoss |
+| Springer | Duckt sich und springt auf das Ziel | Sprung an einen Zielpunkt mit Aufprall |
+| Panzerer | Gedrungen, blockt von vorn | Schild oder Barriere |
+| Schlängler | Lang, peitscht in einer Linie | Strahl oder Peitsche in einer Linie |
+| Wirbler | Kreist um sich, greift ringsum an | Wirbel um den Charakter |
+
+### Eigenschaften
+
+| Eigenschaft | Verhalten des Wesens | Abwandlung der Fähigkeit |
+| --- | --- | --- |
+| teilt sich | Spaltet sich bei halbem Leben in 2 kleine Wesen | Mehrfach: 3 kleinere Treffer |
+| prallt ab | Geschosse prallen von Wänden ab | Prallt bis zu 2-mal ab |
+| durchdringt | Angriffe gehen durch Hindernisse | Durchdringt Ziele |
+| platzt | Explodiert beim Erschöpfen | Platzt am Ende in einer Fläche |
+| zehrt | Heilt sich durch Treffer | Heilt um 10 % des Schadens |
+| sammelt | Lädt einen starken Angriff auf | Halten lädt bis zu 2-fachen Schaden |
+| zieht | Zieht das Ziel zu sich | Zieht Wesen zusammen |
+| hinterlässt | Lässt eine Spur aus seinem Element | Lässt eine Fläche für 3 s zurück |
+
+Seltene Wesen haben 2 Eigenschaften. Ihre Essenz hat dann beide Abwandlungen.
+
+### Hüllen
+
+Die Hülle ist der Biom-Baustein. Sie bestimmt Aussehen, Namen und den passiven Bonus des Kristalls.
+
+| Biom | Hülle | Passiver Bonus |
+| --- | --- | --- |
+| Gildenriss | Schleim | Leben regeneriert |
+| Gildenriss | Ratte | Tempo |
+| Gildenriss | Knochen | Rüstung |
+| Gildenriss | Wachs (Vorschlag) | Fokus |
+| Waldriss | Ranke | Leben |
+| Waldriss | Pelz | Kraft |
+| Waldriss | Pilz | Seele |
+| Waldriss | Rinde | Rüstung gegen Elemente |
+
+### Stufe und Seltenheit
+
+- Jedes Wesen hat eine Stufe. Die Stufe hängt vom Riss und von der Tiefe ab.
+- Seltenheit: gewöhnlich, selten (2 Eigenschaften), alt (stärker, größer, eigener Name). Ein altes Wesen gibt eine stärkere Essenz.
+- Bosse sind fest vorgegeben und haben eigene Muster.
+
+### Namen
+
+Wesen bekommen Namen aus Silben ihrer Hülle und ihres Elements, zum Beispiel „Glutschleimer“ oder „Frostrankling“. Der Name nennt kein reales Tier mit Wortspiel. Alte Wesen bekommen einen Beinamen.
+
+### Verhalten
+
+Jede Körperform hat ein Grundverhalten. Eigenschaften fügen Bausteine hinzu. Biome verändern das Gruppenverhalten:
+
+- Gildenriss: Wesen warten in Kammern und greifen in Gruppen an, sobald man die Tür öffnet.
+- Waldriss: Wesen streifen umher, jagen in Rudeln oder lauern versteckt als Pflanze.
+
+Jedes Wesen kündigt starke Angriffe an, mit Leuchten und Bodenmarkierung. Man kann allen starken Angriffen ausweichen.
+
+### Bestiarium
+
+Das Archiv führt ein Bestiarium. Es zählt Körperform, Element, Eigenschaft und Hülle getrennt. Ein Eintrag öffnet sich beim ersten Besiegen, Details beim ersten Bannen. Das Bestiarium zeigt den Anteil in Prozent. Es hat keine Nummern.
+
+### Eigenständigkeit
+
+Seelenriss darf nicht an bekannte Monster-Sammelspiele erinnern. Darum gilt:
+
+| Nicht so | Sondern so |
+| --- | --- |
+| Wesen fangen, sammeln, ausbilden | Wesen bannen. Nur ihre Essenz bleibt. |
+| Wesen kämpfen für die Person | Keine Begleiter. Die Person kämpft selbst. |
+| Ball oder Gerät werfen | Kristall in der Hand, Bannen als Kanalisieren mit Leuchtfaden |
+| Entwicklung in Stufen | Keine Entwicklung. Essenzen lassen sich nur verschmelzen (Kapitel 6). |
+| Niedliche Taschenwesen | Geisterhafte Wesen aus Licht, Nebel und Hülle |
+| Nummerierter Katalog | Handgeschriebenes Gildenarchiv ohne Nummern |
+| Trainer, Arena, Orden | Riftmancer, Gilde, Riss-Tiefe |
+| Typ, Monster, Team | Element, Wesen, Kristall-Satz |
+
+Auch zu Action-Rollenspielen mit Rissen hält das Spiel Abstand: keine Begriffe wie „Großer Riss“ oder „Seelenstein“.
+
+## 6. Kristalle und Essenz
+
+### Kreislauf
+
+```
+Wesen zerschlagen ──▶ Rohkristalle + Material ──▶ Kristallschleiferei
+                                                     │ veredeln
+                                                     ▼
+Wesen erschöpfen ──▶ bannen (Bannkristall) ──▶ Essenzkristall ──▶ Kristall-Platz
+```
+
+| Kristall | Herkunft | Nutzen |
+| --- | --- | --- |
+| Rohkristall | Zerschlagene Wesen | Rohstoff für Bannkristalle, Verbessern |
+| Bannkristall | In der Stadt aus Rohkristallen veredelt | Bannt ein erschöpftes Wesen |
+| Essenzkristall | Bannkristall nach dem Bannen | Fähigkeit und passive Boni in einem Kristall-Platz |
+| Kernkristall | Story-Wesen | Wie Essenzkristall, dazu ein Erinnerungsfetzen |
+
+### Bannen
+
+1. Ein Wesen mit höchstens 25 % Leben ist erschöpft. Es taumelt und leuchtet. Das Bannfenster dauert 4 s.
+2. Der Knopf „Bannen“ erscheint. Die Person hält ihn 1,2 s. Ein Leuchtfaden verbindet Kristall und Wesen.
+3. Wenn die Person während des Bannens Schaden nimmt, bricht das Bannen ab.
+4. Nach dem Bannen löst sich das Wesen auf. Der Bannkristall wird zum Essenzkristall.
+
+Das Bannen hat keinen Zufall. Es gelingt immer, wenn der Kanal vollständig läuft. Der Grad des Bannkristalls begrenzt die Stufe: Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40.
+
+Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
+
+### Kristall-Plätze
+
+- Der Charakter hat 5 Kristall-Plätze. Der Prototyp hat 3.
+- Vorschlag: Platz 1 bis 3 gibt es ab dem Tutorial, Platz 4 mit Kapitel 1, Platz 5 mit dem ersten Riss-Boss.
+- Jeder Essenzkristall bringt 1 aktive Fähigkeit und 1 bis 2 passive Boni.
+- Kristalle wechselt man in der Stadt und an Rastpunkten im Riss.
+- Nicht eingesetzte Essenzkristalle liegen im Kristallkasten.
+
+### Vom Wesen zur Fähigkeit
+
+Die Fähigkeit ergibt sich aus den Bausteinen. Beispiel: Ein Flatterer aus Frost mit „teilt sich“ in Ratten-Hülle gibt „Frost-Geschoss, 3-fach, verlangsamt; passiv +6 % Tempo“.
+
+| Teil der Fähigkeit | Quelle |
+| --- | --- |
+| Art (Geschoss, Welle, Sprung, Schild, Strahl, Wirbel) | Körperform |
+| Schadensart und Zustand | Element |
+| Abwandlung | Eigenschaft |
+| Passiver Bonus | Hülle |
+| Stärke | Stufe und Seltenheit des Wesens |
+| Abklingzeit | Art, 4 bis 14 s |
+
+Jede Fähigkeit hat eine sichtbare Zielform: Linie, Kegel, Kreis am Zielpunkt oder um sich.
+
+### Resonanz
+
+Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni.
+
+| Resonanz | Bedingung | Bonus (Vorschlag) |
+| --- | --- | --- |
+| Gleichklang | 3 Kristalle eines Elements | +15 % Schaden dieses Elements |
+| Vollklang | 5 Kristalle eines Elements | +30 %, Zustände dauern länger |
+| Vielklang | 4 verschiedene Elemente | Abklingzeit −10 % |
+| Formklang | 3 gleiche Körperformen | Die Art wird stärker, zum Beispiel größere Schilde |
+| Biomklang | 3 Hüllen eines Bioms | Passive Boni +50 % in diesem Biom |
+
+### Kristalle verbessern
+
+- Vorschlag: **Verschmelzen.** 2 Essenzkristalle derselben Körperform und desselben Elements verschmelzen zu 1 Kristall. Er hat die höhere Stufe plus 1 und behält 1 Eigenschaft nach Wahl. Ein Kristall verschmilzt höchstens 5-mal.
+- **Schleifen:** Rohkristalle erhöhen die Stärke eines Essenzkristalls um eine Schliffstufe, höchstens 5.
+- **Auflösen:** Ein Essenzkristall wird zu Rohkristallen. Das gibt die Hälfte der Kosten zurück.
+
+## 7. Risse und Abstieg
+
+### Aufbau
+
+- Ein Abstieg ist ein Gang in einen Riss, vom Betreten bis zur Rückkehr in die Stadt.
+- Ein Riss hat Ebenen. Jede Ebene ist eine Karte aus dem Startwert des Abstiegs.
+- Am Ende jeder Ebene gibt es 2 Wege: tiefer gehen oder mit dem Riss-Anker in die Stadt zurückkehren.
+- Alle 5 Ebenen gibt es einen Rastpunkt mit Riss-Boss davor. Ein besiegter Rastpunkt ist danach direkt erreichbar.
+- Eine Ebene dauert 3 bis 5 Minuten.
+
+| Riss | Ebenen zum Start | Stufe der Wesen | Karten |
+| --- | --- | --- | --- |
+| Tutorial-Riss | 1 | 1 bis 2 | Fest |
+| Gildenriss | 15 (Keller, Gewölbe, Kanalisation) | 1 bis 20 | Räume und Gänge mit Türen |
+| Waldriss | 15 (Waldrand, Dickicht, Herz des Waldes) | 15 bis 40 | Lichtungen und Pfade, offene Flächen |
+
+### Kartenerzeugung
+
+- Gildenriss: Räume auf einem Raster, verbunden durch Gänge. Ein Baum aus Räumen garantiert, dass jeder Raum erreichbar ist. Schleifen kommen dazu.
+- Waldriss: Lichtungen als Kreise, Pfade dazwischen, Bäume und Felsen füllen den Rest. Zellulärer Automat glättet die Ränder.
+- Jede Karte prüft beim Erzeugen: Ausgang erreichbar, Mindestgröße, keine eingeschlossenen Wesen.
+
+### Riss-Echos (Vorschlag)
+
+Vorschlag: Nach jeder Ebene wählt man 1 von 3 Riss-Echos. Ein Riss-Echo ist ein Bonus nur für diesen Abstieg, zum Beispiel „Bannfenster +1 s“ oder „Frost springt über“. Das ist der Roguelite-Teil der Risse. Beim Verlassen des Risses verfallen alle Riss-Echos.
+
+### Belohnung
+
+- Wesen geben XP, Rohkristalle, Material und manchmal Ausrüstung.
+- Tiefere Ebenen geben mehr und seltenere Beute.
+- Riss-Bosse geben Kernkristalle, rissgezeichnete Ausrüstung und mit kleiner Chance einen Seelenanker.
+
+## 8. Seele, Zusammenbruch und Tod
+
+### Zwei Leisten
+
+| Leiste | Sinkt durch | Bei 0 |
+| --- | --- | --- |
+| Leben | Jeden Treffer | Zusammenbruch |
+| Seele | Zeit im Riss, Seelenangriffe, Zusammenbruch | Seelenreißen |
+
+- Zeit im Riss: Die Seelenleiste sinkt um 1 Punkt pro Minute auf Ebene 1. Je 5 Ebenen tiefer kommt 1 Punkt pro Minute dazu.
+- Seelenangriffe: Manche Wesen und alle Bosse haben Angriffe, die an der Seele zehren. Sie leuchten violett. Ein Treffer kostet 5 bis 20 Punkte.
+- Rastpunkte füllen die Seelenleiste um 30 Punkte. Die Stadt füllt sie ganz.
+
+### Zusammenbruch (Vorschlag)
+
+Vorschlag: Wenn das Leben auf 0 fällt, bricht der Charakter zusammen. Der Riss wirft ihn hinaus in die Stadt. Die Seelenleiste verliert 40 Punkte. Die Hälfte der Rohkristalle und des Materials aus diesem Abstieg bleibt im Riss. Essenzkristalle, Ausrüstung und XP bleiben erhalten. Wenn die Seelenleiste dabei auf 0 fällt, folgt das Seelenreißen.
+
+### Seelenreißen
+
+Das Seelenreißen tritt ein, wenn die Seelenleiste auf 0 fällt. Der Riss reißt dann an der Seele.
+
+**Normaler Modus:**
+
+1. Wenn der Charakter einen Seelenanker trägt, zerbricht der Seelenanker. Sonst verliert der Charakter nichts.
+2. Ohne Seelenanker nimmt der Riss Seelenkraft: so viele XP, wie das aktuelle Level zum Aufstieg braucht. Erst gehen XP des aktuellen Levels verloren, dann Level.
+3. Wenn der Charakter keine Seelenkraft mehr hat, also Level 1 ohne XP, stirbt er für immer.
+4. Danach wirft der Riss den Charakter in die Stadt. Die Seelenleiste steht auf 50.
+
+**Hardcore-Modus:** Das Seelenreißen bedeutet sofort den endgültigen Tod. Ein Seelenanker hilft nicht.
+
+**Verlorene Level:** Talentpunkte über dem neuen Level ruhen. Vorschlag: Es ruhen die zuletzt gelernten Talente. Sie wirken wieder, sobald das Level zurück ist.
+
+**Warnung:** Wenn ein Charakter im normalen Modus nur noch wenig Seelenkraft hat, zeigt der Riss-Eingang eine deutliche Warnung. Hardcore-Charaktere sehen die Warnung immer.
+
+**Endgültiger Tod:** Der Charakter kommt auf die Gedenktafel in der Herberge, mit Name, Klasse, Level, tiefster Ebene und Ursache. Seine Kristalle und Ausrüstung sind verloren. Das Bestiarium gilt für das ganze Spiel und bleibt.
+
+### Seelenanker
+
+- Der Seelenanker fängt ein Seelenreißen im normalen Modus ab.
+- Er ist selten, wird nur erspielt und ist nie käuflich.
+- Quellen: Riss-Bosse mit kleiner Chance, Story-Aufträge, tiefe Ebenen.
+- Vorschlag: Ein Charakter trägt höchstens 1 Seelenanker. Weitere liegen in der Truhe.
+
+## 9. Mehrspieler offen halten
+
+Der Start ist ein Einzelspieler-Spiel. Koop kommt später über den TrueGames CoreService. Die Technik ist von Anfang an darauf vorbereitet (Details in [architektur.md](architektur.md), Kapitel 8.1):
+
+- Die Spiellogik ist von der Darstellung getrennt und läuft in festen Ticks.
+- Eingaben sind Befehle an die Simulation, nicht direkt an die Figur.
+- Aller Zufall kommt aus Startwerten. Zwei Geräte erzeugen dieselbe Welt.
+
+Für Koop braucht der Kern eine Echtzeit-Schnittstelle. Sie ist in `truegames-core` nur vorgesehen (Entscheidung E3). Ob Koop über den Server oder direkt zwischen Geräten läuft, entscheidet der Inhaber später. Das Plugin von Seelenriss braucht dann: Eingaben, Startwerte der Risse, Abgleich der Welt, Beute verteilen.
+
+## 10. Bildschirme
+
+Das Spiel ist eine Seite mit Hash-Routen. Das Spielfeld zeichnet ein Canvas, Menüs sind DOM darüber.
+
+| Bildschirm | Route | Inhalt |
+| --- | --- | --- |
+| Titel | `#/` | Weiter, Charaktere, Einstellungen, Info |
+| Charaktere | `#/charaktere` | Bis zu 6 Charaktere, Neu, Gedenktafel |
+| Charakter anlegen | `#/neu` | Klasse, Modus, Aussehen, Name, Pfade |
+| Stadt | `#/stadt` | Begehbare Stadt, Orte als Gebäude |
+| Riss | `#/riss` | Spielfeld mit Steuerung |
+| Charakter | Menü im Spiel | Werte, Ausrüstung, Talentbaum, Kristall-Satz, Resonanz |
+| Kristallschleiferei | in der Stadt | Veredeln, Einsetzen, Verschmelzen, Schleifen, Auflösen |
+| Schmiede | in der Stadt | Fertigen, Verbessern |
+| Archiv | in der Stadt | Bestiarium, Erinnerungsfetzen |
+| Einstellungen | `#/einstellungen` | Sprache, Ton, Vibration, Knöpfe, Zielhilfe, Schadenszahlen, Bildschirmwackeln, Bewegungen reduzieren |
+| Info | `#/info` | Altersangabe, Inhaltshinweis, Datenschutzhinweis, Lizenzen, Daten sichern, Daten löschen |
+
+Das Spiel zeigt beim ersten Start und unter Info einen Hinweis: „Ab 12 Jahren. Fantasy-Kämpfe ohne Blut. Ein Charakter kann für immer sterben.“ Das verlangt `truegames-catalog`, `CONTRIBUTING.md`, ab `usk: 6`.
+
+## 11. Grafik und Ton
+
+### Stil (Vorschlag)
+
+- Isometrisch, 2:1-Kacheln mit 64 × 32 Pixel, Höhenstufen für 2.5D.
+- Die Stadt ist warm und hell. Risse sind dunkel, gedeckt und von leuchtenden Nähten durchzogen.
+- Wesen sind halb durchsichtig und haben einen leuchtenden Kern in der Farbe ihres Elements. Die Hülle legt sich als Material darüber.
+- Wesen bestehen aus Teilen: Rumpf, Glieder, Kopf, Muster. Das Spiel setzt sie aus dem Startwert zusammen und bewegt die Teile einzeln. Es braucht darum keine gezeichneten Einzelbilder pro Wesen.
+- Treffer zeigen Funken und Splitter. Besiegte Wesen lösen sich in Licht auf.
+- Elemente haben neben der Farbe ein eigenes Zeichen und Muster. Farbe ist nie das einzige Merkmal.
+
+### Herkunft der Grafik
+
+Alle Grafik ist eigen oder gemeinfrei (CC0) mit Quellenliste in `public/LIZENZEN.md`. Schriften liegen als WOFF2 im Spiel. Es gibt keine Grafik von bekannten Spielen, auch nicht als Platzhalter.
+
+### Ton
+
+- Effekte mit der Web Audio API, zum Teil erzeugt, zum Teil eigene Aufnahmen oder CC0.
+- Musik: eine ruhige Stadtmusik und je Riss eine Spur. Quelle offen.
+- Ton und Musik sind getrennt regelbar. Standard: an, aber erst nach der ersten Berührung.
+
+## 12. Daten und Fortschritt
+
+### Speicher auf dem Gerät
+
+| Ort | Inhalt |
+| --- | --- |
+| IndexedDB `seelenriss`, Speicher `characters` | Je Charakter: Werte, Ausrüstung, Kristalle, Talente, Modus, Seelenanker |
+| IndexedDB, Speicher `world` | Bestiarium, Gedenktafel, Truhe, freie Rastpunkte, Story-Fortschritt |
+| IndexedDB, Speicher `run` | Laufender Abstieg: Startwert, Ebene, Riss-Echos, Beute |
+| `localStorage` `sr.v1.settings` | Einstellungen |
+| `localStorage` `sr.v1.lang` | Sprache |
+| `localStorage` `truegames.progress` | Fortschritt für die TrueGames-App |
+
+- Das Spiel speichert beim Betreten und Verlassen einer Ebene, in der Stadt nach jeder Aktion und sofort beim Seelenreißen.
+- Ein Abstieg setzt nach dem Neuladen am Anfang der aktuellen Ebene fort. Wesen und Beute der Ebene erzeugt der Startwert neu.
+- Hardcore: Der Tod wird geschrieben, bevor das Spiel ihn zeigt. Wer die Seite während des Seelenreißens schließt, ist trotzdem tot.
+- Daten sichern: Unter Info lädt man eine Sicherungsdatei herunter und liest sie wieder ein. Vorschlag: Hardcore-Charaktere lassen sich nur als Ganzes sichern, mit Prüfsumme.
+
+### Fortschritt für die TrueGames-App (`truegames.progress` v1)
+
+Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 aus dem Repo `truegames-catalog`. Es schreibt die Datei bei jedem Speichern neu.
+
+- `xp` und `level`: vom Charakter mit dem höchsten Level. `levelTitle`: Klasse und Name, zum Beispiel `{ de: "Klingenwacht Mira", en: "Bladeward Mira" }`.
+- Erfolge (Auszug, Vorschlag):
+
+| Erfolg (`id`) | Deutsch | Englisch |
+| --- | --- | --- |
+| `riftmancer` | Werde Riftmancer | Become a Riftmancer |
+| `bann_1` | Banne dein erstes Wesen | Bind your first creature |
+| `bann_100` | Banne 100 Wesen | Bind 100 creatures |
+| `kristalle_5` | Fülle alle 5 Kristall-Plätze | Fill all 5 crystal slots |
+| `resonanz` | Löse eine Vollklang-Resonanz aus | Trigger a full resonance |
+| `gilde_15` | Erreiche Ebene 15 im Gildenriss | Reach depth 15 in the guild rift |
+| `wald_15` | Erreiche Ebene 15 im Waldriss | Reach depth 15 in the forest rift |
+| `boss_wald` | Besiege den Boss im Herz des Waldes | Defeat the boss at the heart of the forest |
+| `anker` | Finde einen Seelenanker | Find a soul anchor |
+| `bestiarium_50` | Fülle das Bestiarium zu 50 % | Fill the bestiary to 50% |
+| `hardcore_20` | Erreiche Level 20 im Hardcore-Modus | Reach level 20 in hardcore mode |
+| `kapitel_2` | Schließe Kapitel 2 ab | Complete chapter 2 |
+
+| Zahl (`stats`) | Bezeichnung de / en |
+| --- | --- |
+| `tiefe_gilde` | Tiefste Ebene Gildenriss / Deepest guild rift depth |
+| `tiefe_wald` | Tiefste Ebene Waldriss / Deepest forest rift depth |
+| `bestiarium` | Bestiarium in % / Bestiary in % |
+| `gebannt` | Gebannte Wesen / Creatures bound |
+| `hoechstes_level` | Höchstes Level / Highest level |
+
+Englische Begriffe sind Vorschläge. Die englische Fassung braucht ein eigenes Glossar (offener Punkt).
+
+## 13. Repo, Katalog und Tests
+
+### Repo `seelenriss` (Vorschlag)
+
+```
+src/sim/      Simulation (rein): Ticks, Befehle, Kampf, Zustände, Wesen-Verhalten
+src/gen/      Erzeugung aus Startwerten: Wesen, Karten, Beute, Namen
+src/content/  Daten als JSON: Bausteine, Klassen, Pfade, Ausrüstung, Story
+src/render/   Isometrisches Canvas, Wesen aus Teilen, Effekte
+src/input/    Touch, Tastatur, Maus, Gamepad → Befehle
+src/ui/       Menüs, HUD, Stadt-Bildschirme
+src/audio/    Web Audio
+src/save/     IndexedDB, Sicherung, truegames.progress
+src/i18n/     de.json, en.json
+docs/         spiel.md, architektur.md
+public/       Schriften, Icons, Service Worker, LIZENZEN.md
+test/         Simulation, Erzeugung, Balancing, E2E
+tools/        Balancing-Simulator, Inhalts-Prüfung
+```
+
+### Katalog-Eintrag (Entwurf)
+
+- `id: seelenriss`, `type: pwa`, `orientation: landscape`, `durationMin: 20`, `offline: true`, `ageRating.usk: 12`, `isOwnTitle: true`, `hasDemoOrLite: false`, `inGameAds: false`.
+- Titel: `{ de: "Seelenriss", en: "Seelenriss" }`. Seelenriss ist ein Eigenname und bleibt in allen Sprachen gleich.
+- Kategorie: `abenteuer`. Eine andere Session legt diese Kategorie im Katalog an.
+- `web.allowedHosts`: nur der Spiel-Host.
+- `saveInfo`: „Spielstand nur auf diesem Gerät. Sicherung als Datei unter Info. Ein Charakter kann für immer sterben.“
+- `truegamesProgress: true`.
+- Der Eintrag kommt erst mit Version 1 (M4). Das Spiel muss dann vollständig sein, eine Demo ist ausgeschlossen.
+
+### Tests
+
+| Ebene | Was | Werkzeug |
+| --- | --- | --- |
+| Simulation | Gleiche Befehle und Startwerte ergeben gleiche Prüfsumme nach 10.000 Ticks | `node --test` |
+| Determinismus | Prüfsumme gleich in Chromium, Firefox und WebKit | Playwright |
+| Erzeugung | 10.000 Karten: Ausgang erreichbar, keine eingeschlossenen Wesen; alle Bausteine ergeben gültige Wesen und Fähigkeiten | `node --test` |
+| Balancing | Simulierte Abstiege mit Bot: Zeit pro Ebene, Seelenleiste, XP-Kurve in Zielbereichen | `tools/`, Node |
+| Seele | Seelenreißen in allen Fällen: mit Anker, XP, Level, Level 1 ohne XP, Hardcore | `node --test` |
+| Speichern | Neuladen in jeder Phase; Hardcore-Tod überlebt Schließen der Seite | Playwright |
+| Leistung | 60 Bilder pro Sekunde mit 40 Wesen und 200 Geschossen auf dem Referenzgerät | Playwright, Messung auf Gerät |
+| Sprachen | Gleiche Schlüssel in `de.json` und `en.json`, kein fest eingebauter Text | `node --test` |
+| Fortschritt | `truegames.progress` besteht `tools/check-progress.mjs` | Node |
+| Datenschutz | Nur eigener Host, keine Cookies | Playwright-Netzwerkprüfung |
+| Offline | Start ohne Netz nach dem ersten Besuch | Playwright, Service Worker |
+| Touch | Steuerung in Chrome-Geräteemulation und in der Android-WebView | Playwright, Gerät |
+
+## 14. Meilensteine
+
+1. **M0** Design abgenommen, offene Fragen beantwortet, Name geprüft.
+2. **M1** Technik-Probe: Simulation mit festen Ticks, isometrisches Canvas, Touch-Steuerung, ein Testraum mit einem Wesen. Klärt: Läuft es flüssig auf einem Mittelklasse-Handy?
+3. **M2** Prototyp: Tutorial-Riss in der Stadt, 1 Klasse mit Waffe, Wesen aus 6 Körperformen × 4 Elementen × 8 Eigenschaften, Bannen oder Zerschlagen, 3 Kristall-Plätze, Seelenleiste. Klärt: Macht der Kampf mit Kristall-Fähigkeiten Spaß?
+4. **M3** Erster spielbarer Stand: Stadt mit Veredeln und Schmiede, Gildenriss mit Kanalisation, 5 Kristall-Plätze, Resonanz, 2 Klassen mit je 3 zufälligen Pfaden, Bestiarium, Seelenreißen mit beiden Modi, Speichern, Deutsch und Englisch.
+5. **M4** Version 1, Waldriss: eigene Wesen-Bausteine, offene Karten, Story bis Kapitel 2, Riss-Bosse, Seelenanker, PWA offline, Katalog-Eintrag.
+6. **M5** Ausbau: weitere Klassen und Risse, Tagesriss mit festem Startwert, Build-Codes zum Teilen des Kristall-Satzes.
+7. **M6** Koop, wenn `truegames-core` eine Echtzeit-Schnittstelle hat.
