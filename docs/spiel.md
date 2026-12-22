@@ -115,6 +115,7 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 | Kristallschleiferei | Kristalle veredeln, einsetzen, verschmelzen | Ansgar Kiel |
 | Schmiede | Ausrüstung fertigen und verbessern | Berit Esse |
 | Kräuterstube | Heiltränke aus Kräutern, Leder und Fleisch verkaufen | Wilma Tann (neu) |
+| Barbierstube | Frisur, Haarfarbe, Bart und Brille ändern, für 10 Heller | Jorek Kammer (neu) |
 | Herberge | Speichern, Charakter wechseln, Truhe | Olm Brakel |
 | Archiv | Bestiarium, Erinnerungsfetzen | Fenno Lautwein |
 | Stadttor | Weg ins Umland | Torwache |
@@ -145,7 +146,8 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 2. Modus wählen: Normal oder Hardcore. Der Modus lässt sich später nicht ändern.
 3. Aussehen wählen (Entscheidung vom 22.12.2026, nach einer Recherche zu Inklusion):
    - Hautton: 8 Stufen, unabhängig von Haaren und Kleidung.
-   - Frisur: 8 Arten (kurz, lang, Glatze, Fade, Afro, Locken, Zöpfe, Kopftuch), für jede Körperform.
+   - Frisur: 9 Arten (kurz, lang, Glatze, Fade, Afro, Locken, Zöpfe, Kopftuch, Turban), für jede Körperform.
+   - Später ändern: beim Barbier Jorek Kammer in Hollerfurt (Frisur, Haarfarbe, Bart, Brille). Hautton, Körperform und Kleidung bleiben.
    - Haarfarbe: 8, darunter Grau und 2 Fantasiefarben.
    - Körperform: schmal oder kräftig. Es gibt keine Geschlechtswahl.
    - Bart: keiner, Stoppeln oder Vollbart, für jede Körperform.

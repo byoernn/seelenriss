@@ -62,9 +62,16 @@ Teil 5: Pixel-Fenster (Vorschlag aus M3, umgesetzt am 22.12.2026):
 - Rahmen: Goldleiste mit Licht oben links, Steine in Türkis in den Ecken. Knöpfe: dunkel, gewählt türkis, Hauptknopf gold, Gefahr rot.
 - Korrektur der Pixelschrift, auch im Spiel: „a“ saß eine Zeile zu tief, „ä“, „ö“ und „ü“ hatten keinen Abstand zu den Punkten. Neu: „←“ und „−“.
 
+Teil 6: Barbier und Turban (Vorschlag des Agenten, umgesetzt am 22.12.2026):
+- Neue Person Jorek Kammer, Barbier, in der Barbierstube in Hollerfurt. Sie ersetzt das Wohnhaus neben der Kräuterstube, mit Schild (Schere).
+- Beim Barbier ändert man Frisur, Haarfarbe, Bart und Brille. Die Vorschau zeigt den Entwurf. „Übernehmen“ kostet 10 Heller (`waehrung.barbierHeller`), „Wie vorher“ verwirft den Entwurf. Hautton, Körperform und Kleidung bleiben.
+- Turban als 2. Kopfbedeckung neben dem Kopftuch: runde Wicklung in der Farbe des Umhangs, schräge Bahn, Nadel mit Stein vorn. Er gilt auch für das zufällige Aussehen.
+- Von Claude festgelegt (Startwert, änderbar): Preis 10 Heller. Grund: kleiner Ausgabezweck für Heller, ohne Einfluss auf die Stärke.
+- Korrektur aus Teil 5: Die Farbfelder (Haut, Haar, Kleidung) waren in den Pixel-Fenstern dunkel. Sie zeigen wieder ihre Farbe.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
-- Aussehen später im Spiel ändern (zum Beispiel beim Barbier). Turban als 2. Kopfbedeckung. Vorschlag des Agenten, niedrige Priorität.
+- Laden für Heller: Frage an den Inhaber (siehe unten).
 
 Von Claude in M4 festgelegt (Startwerte):
 - Kapitel 2 beginnt mit dem Rastpunkt nach Ebene 10 des Gildenrisses. Grund: Danach reicht das Level für Ebene 1 im Waldriss.

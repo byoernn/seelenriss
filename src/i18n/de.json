@@ -545,5 +545,14 @@
  "ui.diag_band": "Diagnose aktiv · {run}",
  "ui.diag_frage": "Diagnose einschalten? Das Spiel protokolliert dann Fehler und Leistung, ohne Namen und ohne Spielstände. Nach 24 Stunden endet sie von selbst.",
  "ui.diag_ja": "Einschalten",
- "ui.diag_datenschutz": "Diagnose (freiwillig, standardmäßig aus): Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen und Ladezeiten. Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die technischen Einträge. Keine IP-Adresse, keine Namen, keine Partie-Codes, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. „Beenden“ schaltet die Diagnose aus und löscht die Einträge in diesem Browser."
+ "ui.diag_datenschutz": "Diagnose (freiwillig, standardmäßig aus): Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen und Ladezeiten. Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die technischen Einträge. Keine IP-Adresse, keine Namen, keine Partie-Codes, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. „Beenden“ schaltet die Diagnose aus und löscht die Einträge in diesem Browser.",
+ "dienst.barbier": "Barbierstube",
+ "aussehen.turban": "Turban",
+ "ui.barbier_info": "Jorek schneidet, färbt und wickelt. Frisur, Haarfarbe, Bart und Brille kosten zusammen {n} Heller.",
+ "ui.barbier_ok": "Übernehmen ({n} Heller)",
+ "ui.barbier_zurueck": "Wie vorher",
+ "talk.jorek": [
+  "Jorek Kammer, Barbier. Wer in die Risse steigt, darf trotzdem gut aussehen.",
+  "Setz dich. Schneiden, färben oder ein frisch gewickelter Turban?"
+ ]
 }

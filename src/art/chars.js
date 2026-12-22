@@ -14,6 +14,7 @@ export const LOOKS = {
   mira: { hair: '#e0a030', hairL: '#f2c050', body: '#c06a8a', bodyL: '#e08aa8', bodyD: '#8a4060', leg: '#4a3a4a', skin: '#f0c09a' },
   bauer: { hair: '#8a8478', hairL: '#b8b2a6', body: '#6a5a3a', bodyL: '#8a7a50', bodyD: '#4a3a22', leg: '#3a3028', skin: '#c98d5e', skinD: '#a86e46', apron: '#7a9a50', beard: 1, kraeftig: true },
   tamas: { hair: '#4e4858', hairL: '#7e7490', body: '#3a5a3a', bodyL: '#5a7a4a', bodyD: '#22381f', leg: '#3a2e22', skin: '#8a5636', skinD: '#6c3e26', cape: '#5a4a2a', capeL: '#7a6a3a', frisur: 'zoepfe', bow: true },
+  jorek: { hair: '#2a2430', hairL: '#4a4050', body: '#3a4a6a', bodyL: '#5a6a8a', bodyD: '#222c44', leg: '#2a2a32', skin: '#c98d5e', skinD: '#a86e46', apron: '#e8e0d0', beard: 1 },
   olm: { hair: '#8a6a4a', hairL: '#a88a6a', body: '#7a3a2a', bodyL: '#9a5a3a', bodyD: '#4a2018', leg: '#3a2a20', skin: '#f0b890', apron: '#efe4cc', beard: true },
 };
 
@@ -34,7 +35,7 @@ export const KLEIDUNG = [
   { body: '#5a5560', bodyL: '#7a7280', bodyD: '#3a3640', cape: '#8e3329', capeL: '#b5473a' },
   { body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', cape: '#2a2a44', capeL: '#3a3a5a' },
 ];
-export const FRISUREN = ['kurz', 'lang', 'glatze', 'fade', 'afro', 'locken', 'zoepfe', 'kopftuch'];
+export const FRISUREN = ['kurz', 'lang', 'glatze', 'fade', 'afro', 'locken', 'zoepfe', 'kopftuch', 'turban'];
 export const FORMEN = ['schmal', 'kraeftig'];
 export const BAERTE = ['keiner', 'stoppeln', 'voll'];
 
@@ -88,11 +89,33 @@ function hairFront(f, p, L, a, top) {
     case 'kopftuch':
       f(O, a - 6, top - 2, 12, 12); f(L.cape || L.body, a - 5, top - 1, 10, 11); f(L.capeL || L.bodyL, a - 4, top - 1, 3, 1);
       f(O, a - 4, top + 1, 8, 7); f(L.skin, a - 3, top + 2, 6, 5); f(L.skinD, a + 1, top + 4, 2, 3); break;
+    case 'turban': turban(f, p, L, a, top, 0); break;
     case 'lang':
       f(H, a - 5, top - 1, 10, 4); f(HL, a - 4, top - 1, 4, 1); f(H, a - 6, top + 1, 2, 9); f(H, a + 4, top + 1, 2, 9); f(HL, a - 6, top + 3, 1, 5); break;
     default: // kurz
       f(H, a - 5, top - 1, 10, 4); f(HL, a - 4, top - 1, 4, 1); f(H, a - 5, top + 2, 2, 4); p(H, a + 3, top + 2);
   }
+}
+/** Turban: runde Wicklung über der Stirn, schräge Bahnen, Schatten rechts. view 0 vorn, 1 Seite, 3 hinten. */
+function turban(f, p, L, a, top, view) {
+  const C = L.cape || L.body, CL = L.capeL || L.bodyL, S = '#00000055';
+  const w = view === 1 ? 10 : 12, x0 = view === 1 ? a - 4 : a - 6, y0 = top - 5;
+  // Umriss mit runden Ecken: Zeilen von oben, [Einzug links, Einzug rechts]
+  const form = [[3, 3], [1, 1], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 1]];
+  form.forEach(([l, r], j) => f(O, x0 + l, y0 + j, w - l - r, 1));
+  form.forEach(([l, r], j) => { if (j > 0 && j < form.length - 1) f(C, x0 + l + 1, y0 + j, w - l - r - 2, 1); });
+  f(C, x0 + 2, y0 + 7, w - 4, 1);
+  f(S, x0 + w - 3, y0 + 2, 2, 5); f(S, x0 + 2, y0 + 6, w - 4, 1);          // Schatten rechts und unten
+  // zwei schräge Bahnen, Licht jeweils darüber
+  for (const d of [0, 3]) for (let i = 0; i < w - 3; i += 2) {
+    const y = y0 + 6 - d - (i >> 1) + (view === 3 ? 1 : 0);
+    if (y <= y0 + 1 || y >= y0 + 7) continue;
+    if (d === 0) { f(O, x0 + 1 + i, y, 2, 1); f(CL, x0 + 1 + i, y - 1, 2, 1); } else f(CL, x0 + 1 + i, y, 2, 1);
+  }
+  f(CL, x0 + 3, y0 + 1, 3, 1);
+  if (view === 0) { p('#e0c070', a, y0 + 3); p('#7cf0d8', a, y0 + 2); p('#e0c070', a - 1, y0 + 3); p('#e0c070', a + 1, y0 + 3); }
+  if (view === 1) { p('#e0c070', x0 + 1, y0 + 4); }
+  if (view === 3) { f(L.skinD || L.skin, a - 4, top + 3, 8, 5); f(O, a - 4, top + 8, 8, 1); f(C, a - 1, y0 + 7, 3, 2); }
 }
 function hairBack(f, p, L, a, top) {
   const H = L.hair, HL = L.hairL;
@@ -102,6 +125,7 @@ function hairBack(f, p, L, a, top) {
     case 'afro': f(O, a - 7, top - 4, 14, 12); f(H, a - 6, top - 3, 12, 10); for (const [x, y] of [[-4, -2], [-1, -3], [2, -2], [-5, 1], [3, 1], [0, 3], [-3, 5]]) p(HL, a + x, top + y); break;
     case 'locken': f(O, a - 6, top - 2, 12, 11); f(H, a - 5, top - 1, 10, 9); for (const [x, y] of [[-3, 0], [1, 1], [-4, 4], [2, 4], [-1, 6]]) p(HL, a + x, top + y); break;
     case 'kopftuch': f(L.cape || L.body, a - 5, top - 1, 10, 10); f(L.capeL || L.bodyL, a - 4, top - 1, 3, 2); f(O, a - 2, top + 9, 4, 3); f(L.cape || L.body, a - 1, top + 9, 2, 2); break;
+    case 'turban': turban(f, p, L, a, top, 3); break;
     case 'zoepfe': f(H, a - 4, top, 8, 8); for (let x = a - 3; x <= a + 3; x += 2) f(HL, x, top, 1, 7); for (const x of [a - 3, a + 2]) { f(O, x, top + 8, 1, 6); for (let y = top + 8; y < top + 14; y++) p((y & 1) ? H : HL, x, y); } break;
     case 'lang': f(H, a - 4, top, 8, 8); f(HL, a - 3, top, 4, 2); f(H, a - 5, top + 2, 10, 5); f(O, a - 5, top + 8, 10, 5); f(H, a - 4, top + 8, 8, 4); break;
     default: f(H, a - 4, top, 8, 8); f(HL, a - 3, top, 4, 2); f(H, a - 5, top + 2, 10, 5);
@@ -115,6 +139,7 @@ function hairSide(f, p, L, a, top) {
     case 'afro': f(O, a - 5, top - 3, 11, 9); f(H, a - 4, top - 2, 9, 7); f(H, a + 1, top + 2, 4, 5); p(HL, a - 2, top - 1); p(HL, a + 2, top - 1); p(HL, a + 3, top + 2); break;
     case 'locken': f(O, a - 4, top - 2, 10, 5); f(H, a - 3, top - 1, 8, 4); f(H, a + 1, top + 2, 4, 6); p(HL, a - 1, top - 1); p(HL, a + 3, top + 1); p(HL, a + 2, top + 5); break;
     case 'kopftuch': f(L.cape || L.body, a - 3, top - 1, 8, 4); f(L.cape || L.body, a + 1, top + 2, 4, 8); f(L.capeL || L.bodyL, a - 2, top - 1, 3, 1); break;
+    case 'turban': turban(f, p, L, a, top, 1); break;
     case 'zoepfe': f(H, a - 3, top, 8, 3); f(H, a + 1, top + 2, 4, 4); for (let x = a - 2; x <= a + 3; x += 2) p(HL, x, top); f(O, a + 3, top + 6, 1, 8); for (let y = top + 6; y < top + 14; y++) p((y & 1) ? H : HL, a + 3, y); break;
     case 'lang': f(H, a - 3, top, 8, 4); f(H, a + 1, top + 2, 4, 9); f(HL, a - 2, top, 4, 1); break;
     default: f(H, a - 3, top, 8, 4); f(H, a + 1, top + 2, 4, 5); f(HL, a - 2, top, 4, 1);

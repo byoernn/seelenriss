@@ -50,7 +50,7 @@ function tiled(name, w, h, data, objects, props = {}) {
     { type: 'haus', name: 'kraeuterstube', x: 150, y: 200, breite: 76, dach: 'gruen', schild: 1 },
     { type: 'haus', name: 'schmiede', x: 200, y: 440, breite: 84, dach: 'braun', schild: 1, ziel: 'schmiede' },
     { type: 'haus', name: 'schleiferei', x: 540, y: 448, breite: 76, dach: 'gruen', schild: 1, ziel: 'schleiferei' },
-    { type: 'haus', name: 'wohnhaus1', x: 44, y: 200, breite: 68, dach: 'rot' },
+    { type: 'haus', name: 'barbier', x: 44, y: 200, breite: 68, dach: 'rot', schild: 1 },
     { type: 'haus', name: 'wohnhaus2', x: 60, y: 452, breite: 62, dach: 'braun' },
   ];
   o.push(...houses);
@@ -75,9 +75,9 @@ function tiled(name, w, h, data, objects, props = {}) {
   o.push({ type: 'riss', name: 'uebungsriss', x: 512, y: 296 });
   const people = [
     ['kaja', 440, 316], ['haendler', 568, 300],
-    ['wilma', 240, 224], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270],
+    ['wilma', 240, 224], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270], ['jorek', 128, 226],
   ];
-  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n, ...(n === 'wilma' ? { dienst: 'kraeuterstube' } : {}) });
+  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n, ...({ wilma: { dienst: 'kraeuterstube' }, jorek: { dienst: 'barbier' } })[n] });
   o.push({ type: 'zaun', x: 32, y: 300, laenge: 7 }, { type: 'zaun', x: 132, y: 300, laenge: 5 });
   o.push({ type: 'schild', x: 900, y: 290, text: 'schild_umland' });
   const busy = (x, y, r) => {

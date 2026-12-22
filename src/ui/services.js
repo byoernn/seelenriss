@@ -50,7 +50,7 @@ function render() {
   const box = $('service-body');
   $('service-title').textContent = t('dienst.' + ctx.name);
   box.replaceChildren();
-  ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube })[ctx.name](box, ctx.game.hero);
+  ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube, barbier })[ctx.name](box, ctx.game.hero);
 }
 
 // ---------- Seelensplitter ----------
@@ -356,6 +356,62 @@ function herberge(box, h) {
   for (const m of g.slice(-8).reverse()) box.append(el('p', 'info', `${m.name} · ${t('klasse.' + (m.klasse || 'klingenwacht'))} · ${t('ui.level')} ${m.level} · ${t('ui.tiefste')} ${m.tiefste || 0} · ${m.datum}${m.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}`));
 }
 
+// ---------- Aussehen: Vorschau und Wahl (Charakter anlegen, Barbier) ----------
+/** felder: welche Teile wählbar sind. Ändert A direkt und baut das Fenster neu. */
+function aussehenWahl(box, A, klasse, felder) {
+  const vorschau = el('div', 'vorschau');
+  const look = heldLook(A, klasse);
+  for (const dir of [0, 1, 3]) {
+    const fr = charFrames(look)[dir][0].cv, cv = el('canvas');
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', t('aussehen.vorschau_' + dir));
+    cv.width = fr.width * 4; cv.height = fr.height * 4;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fr, 0, 0, cv.width, cv.height);
+    vorschau.append(cv);
+  }
+  box.append(vorschau);
+  // Nach dem Neuaufbau bekommt derselbe Knopf wieder den Fokus (Tastatur und Screenreader).
+  const set = (k, v) => { A[k] = v; rerender(); document.querySelector(`#service-body [data-wahl="${k}:${k === 'brille' ? 'x' : v}"]`)?.focus(); };
+  const mark = (b, k, v, on) => { b.dataset.wahl = `${k}:${v}`; b.setAttribute('aria-pressed', String(on)); return b; };
+  const farben = (k, liste, farbe) => {
+    const r = el('div', 'row');
+    liste.forEach((c, i) => {
+      const b = mark(button('', () => set(k, i), { cls: 'farbe' + (A[k] === i ? ' on' : '') }), k, i, A[k] === i);
+      b.style.setProperty('--farbe', farbe(c)); // Pixel-Fenster: Farbe über eine Variable, siehe style.css
+      b.setAttribute('aria-label', `${t('aussehen.' + k)} ${i + 1}`);
+      r.append(b);
+    });
+    return r;
+  };
+  const texte = (k, liste) => row(...liste.map((n, i) => mark(button(t('aussehen.' + n), () => set(k, i), { cls: A[k] === i ? 'on' : null }), k, i, A[k] === i)));
+  const teile = {
+    haut: () => farben('haut', HAUT, (c) => `linear-gradient(135deg, ${c[0]} 0 60%, ${c[1]} 60%)`),
+    frisur: () => texte('frisur', FRISUREN),
+    haar: () => farben('haar', HAAR, (c) => `linear-gradient(135deg, ${c[1]} 0 30%, ${c[0]} 30%)`),
+    form: () => texte('form', FORMEN),
+    bart: () => texte('bart', BAERTE),
+    kleidung: () => farben('kleidung', KLEIDUNG, (c) => `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`),
+  };
+  for (const k of felder) if (teile[k]) box.append(el('p', 'hint', t('aussehen.' + k)), teile[k]());
+  if (felder.includes('brille')) box.append(row(mark(button(t('aussehen.brille'), () => set('brille', !A.brille), { cls: A.brille ? 'on' : null }), 'brille', 'x', !!A.brille)));
+}
+
+// ---------- Barbier: Frisur, Haarfarbe, Bart und Brille gegen Heller ändern ----------
+function barbier(box, h) {
+  const E = ctx.entwurf ||= { ...h.aussehen };
+  const geaendert = JSON.stringify(E) !== JSON.stringify(h.aussehen);
+  box.append(el('p', 'hint', t('ui.barbier_info').replace('{n}', G.barbierHeller)));
+  aussehenWahl(box, E, h.klasse, ['frisur', 'haar', 'bart', 'brille']);
+  box.append(el('p', 'stock', fmtHeller(h.heller)));
+  box.append(row(
+    button(t('ui.barbier_ok').replace('{n}', G.barbierHeller), () => {
+      h.heller -= G.barbierHeller; h.aussehen = { ...E }; ctx.entwurf = null;
+      log('barbier', { frisur: E.frisur, bart: E.bart, brille: !!E.brille, heller: G.barbierHeller });
+      ctx.api.aussehen?.(); rerender();
+    }, { cls: 'primary', disabled: !geaendert || h.heller < G.barbierHeller }),
+    button(t('ui.barbier_zurueck'), () => { ctx.entwurf = null; rerender(); }, { disabled: !geaendert }),
+  ));
+}
+
 // ---------- Charakter anlegen ----------
 function neu(box) {
   const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: zufallsAussehen(), seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
@@ -372,41 +428,8 @@ function neu(box) {
   box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { cls: f.modus === m ? 'on' : null }))));
   box.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
   box.append(el('p', 'label', t('ui.aussehen')));
-  const A = f.aussehen;
-  const vorschau = el('div', 'vorschau');
-  const look = heldLook(A, f.klasse);
-  for (const dir of [0, 1, 3]) {
-    const fr = charFrames(look)[dir][0].cv, cv = el('canvas');
-    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', t('aussehen.vorschau_' + dir));
-    cv.width = fr.width * 4; cv.height = fr.height * 4;
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fr, 0, 0, cv.width, cv.height);
-    vorschau.append(cv);
-  }
-  box.append(vorschau);
-  // Nach dem Neuaufbau bekommt derselbe Knopf wieder den Fokus (Tastatur und Screenreader).
-  const set = (k, v) => { A[k] = v; rerender(); document.querySelector(`#service-body [data-wahl="${k}:${k === 'brille' ? 'x' : v}"]`)?.focus(); };
-  const mark = (b, k, v, on) => { b.dataset.wahl = `${k}:${v}`; b.setAttribute('aria-pressed', String(on)); return b; };
-  const farben = (k, liste, farbe) => {
-    const r = el('div', 'row');
-    liste.forEach((c, i) => {
-      const b = mark(button('', () => set(k, i), { cls: 'farbe' + (A[k] === i ? ' on' : '') }), k, i, A[k] === i);
-      b.style.background = farbe(c);
-      b.setAttribute('aria-label', `${t('aussehen.' + k)} ${i + 1}`);
-      r.append(b);
-    });
-    return r;
-  };
-  const texte = (k, liste) => row(...liste.map((n, i) => mark(button(t('aussehen.' + n), () => set(k, i), { cls: A[k] === i ? 'on' : null }), k, i, A[k] === i)));
-  box.append(el('p', 'hint', t('aussehen.haut')), farben('haut', HAUT, (c) => `linear-gradient(135deg, ${c[0]} 0 60%, ${c[1]} 60%)`));
-  box.append(el('p', 'hint', t('aussehen.frisur')), texte('frisur', FRISUREN));
-  box.append(el('p', 'hint', t('aussehen.haar')), farben('haar', HAAR, (c) => `linear-gradient(135deg, ${c[1]} 0 30%, ${c[0]} 30%)`));
-  box.append(el('p', 'hint', t('aussehen.form')), texte('form', FORMEN));
-  box.append(el('p', 'hint', t('aussehen.bart')), texte('bart', BAERTE));
-  box.append(el('p', 'hint', t('aussehen.kleidung')), farben('kleidung', KLEIDUNG, (c) => `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`));
-  box.append(row(
-    mark(button(t('aussehen.brille'), () => set('brille', !A.brille), { cls: A.brille ? 'on' : null }), 'brille', 'x', !!A.brille),
-    button(t('aussehen.zufall'), () => { f.aussehen = zufallsAussehen(); rerender(); }),
-  ));
+  aussehenWahl(box, f.aussehen, f.klasse, ['haut', 'frisur', 'haar', 'form', 'bart', 'kleidung', 'brille']);
+  box.append(row(button(t('aussehen.zufall'), () => { f.aussehen = zufallsAussehen(); rerender(); })));
   box.append(el('p', 'label', t('ui.pfade')));
   box.append(el('p', 'info', f.pfade.map((p) => t('pfad.' + p)).join(' · ')));
   box.append(row(button(t('ui.neu_wuerfeln'), () => { f.gewuerfelt = true; f.seed = (f.seed * 48271 + 11) >>> 0; f.pfade = wuerfelPfade(f.klasse, f.seed); rerender(); }, { disabled: f.gewuerfelt })));

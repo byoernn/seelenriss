@@ -307,6 +307,7 @@
   "bindenJeLevel": 20,
   "trankHeller": 25,
   "krautHeller": 3,
-  "schliffSplitterAb": 2
+  "schliffSplitterAb": 2,
+  "barbierHeller": 10
  }
 }

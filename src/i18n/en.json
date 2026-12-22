@@ -545,5 +545,14 @@
  "ui.diag_band": "Diagnostics on · {run}",
  "ui.diag_frage": "Turn on diagnostics? The game then logs errors and performance, without names and without saves. It ends by itself after 24 hours.",
  "ui.diag_ja": "Turn on",
- "ui.diag_datenschutz": "Diagnostics (optional, off by default): When you turn them on, the game stores technical entries in this browser, for example error messages and load times. While they run, it sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the technical entries are stored. No IP address, no names, no game codes, no input. Cloudflare deletes the entries after 7 days at most. “Stop” turns diagnostics off and deletes the entries in this browser."
+ "ui.diag_datenschutz": "Diagnostics (optional, off by default): When you turn them on, the game stores technical entries in this browser, for example error messages and load times. While they run, it sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the technical entries are stored. No IP address, no names, no game codes, no input. Cloudflare deletes the entries after 7 days at most. “Stop” turns diagnostics off and deletes the entries in this browser.",
+ "dienst.barbier": "Barber's Parlour",
+ "aussehen.turban": "Turban",
+ "ui.barbier_info": "Jorek cuts, dyes and wraps. Hairstyle, hair colour, beard and glasses cost {n} Heller together.",
+ "ui.barbier_ok": "Apply ({n} Heller)",
+ "ui.barbier_zurueck": "As before",
+ "talk.jorek": [
+  "Jorek Kammer, barber. Delving into the rifts is no reason to look shabby.",
+  "Take a seat. A cut, a new colour or a freshly wrapped turban?"
+ ]
 }

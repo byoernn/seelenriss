@@ -116,6 +116,7 @@ async function restore() {
 // Schnittstelle für die Fenster der Dienste
 const api = {
   t, persist,
+  aussehen() { refreshHero(); persist(); },
   characters: () => all('characters'),
   async switchHero(id) {
     await persist();

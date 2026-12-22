@@ -81,7 +81,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
 | Diagnose | `src/diag/` | Hülle um `createDiag()` aus truegames-core: Ereignisse des Spiels als OTLP-LogRecords, Band, Datei-Export. Aus als Standard. | `truegames-core/client` |
 | Worker | `src/worker.js` | Route `POST /api/v1/diag` mit `handleDiag()` aus dem Kern: leitet per Service Binding `DIAG` an `truegames-diag` weiter. Sonst statische Dateien. | `truegames-core/server` |
-| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube), Charakter, Charakter anlegen. Pixel-Fenster: Rahmen und Knöpfe als Pixelgrafik (`pixelrahmen.js`) | `game`, `content`, `art` |
+| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube, Barbierstube), Charakter, Charakter anlegen. Pixel-Fenster: Rahmen und Knöpfe als Pixelgrafik (`pixelrahmen.js`) | `game`, `content`, `art` |
 | Klang | `src/audio/` | Musik als Notendaten und kurze Töne mit der Web Audio API. Startet nach der ersten Berührung. | – |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
