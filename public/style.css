@@ -128,3 +128,6 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service button.farbe { background: var(--farbe) !important; border-image: none !important; border: calc(2 * var(--p)) solid #0b0812 !important;
   box-shadow: inset 0 calc(-2 * var(--p)) 0 rgba(0,0,0,.35) !important; }
 #service button.farbe[aria-pressed=true] { border-color: #7cf0d8 !important; box-shadow: 0 0 0 var(--p) #0b0812, inset 0 0 0 var(--p) #0b0812 !important; }
+/* Händlerware: noch nicht gekauft, goldener Rand */
+#service button.farbe.ware { border-color: #c9b48a !important; }
+#service button.farbe.ware[aria-pressed=true] { border-color: #7cf0d8 !important; }

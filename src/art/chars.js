@@ -34,7 +34,16 @@ export const KLEIDUNG = [
   { body: '#4a3a6a', bodyL: '#6a5a8a', bodyD: '#2a1e40', cape: '#3a7a52', capeL: '#5a9c6a' },
   { body: '#5a5560', bodyL: '#7a7280', bodyD: '#3a3640', cape: '#8e3329', capeL: '#b5473a' },
   { body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', cape: '#2a2a44', capeL: '#3a3a5a' },
+  // Ab hier Händlerware (Laden auf dem Markt, nur für das Aussehen)
+  { body: '#2a3456', bodyL: '#3e4c78', bodyD: '#181e34', cape: '#a8b0c0', capeL: '#d0d6e2' },
+  { body: '#6a1e2a', bodyL: '#8e2e3a', bodyD: '#40121a', cape: '#c89a3a', capeL: '#e8c060' },
+  { body: '#5a6232', bodyL: '#7a8446', bodyD: '#383e1e', cape: '#6a4a2a', capeL: '#8a6a3e' },
+  { body: '#5a2e7a', bodyL: '#7a46a0', bodyD: '#361a4a', cape: '#2a8a80', capeL: '#4ab0a4' },
+  { body: '#c8b08a', bodyL: '#e2d0ae', bodyD: '#9a845e', cape: '#a8502e', capeL: '#c86a42' },
+  { body: '#c8ccd6', bodyL: '#eceef4', bodyD: '#9096a4', cape: '#3a5a9a', capeL: '#5a7ac0' },
 ];
+/** Die ersten 6 Kleidungen gibt es beim Anlegen, die übrigen beim Händler. */
+export const KLEIDUNG_START = 6;
 export const FRISUREN = ['kurz', 'lang', 'glatze', 'fade', 'afro', 'locken', 'zoepfe', 'kopftuch', 'turban'];
 export const FORMEN = ['schmal', 'kraeftig'];
 export const BAERTE = ['keiner', 'stoppeln', 'voll'];
@@ -42,7 +51,7 @@ export const BAERTE = ['keiner', 'stoppeln', 'voll'];
 /** Zufälliges Aussehen. Der Start ist absichtlich nicht der hellste Hautton. */
 export function zufallsAussehen(r = Math.random) {
   const i = (n) => Math.floor(r() * n);
-  return { haut: i(HAUT.length), frisur: i(FRISUREN.length), haar: i(HAAR.length - 2), form: i(2), bart: r() < 0.2 ? 1 + i(2) : 0, brille: r() < 0.15, kleidung: i(KLEIDUNG.length) };
+  return { haut: i(HAUT.length), frisur: i(FRISUREN.length), haar: i(HAAR.length - 2), form: i(2), bart: r() < 0.2 ? 1 + i(2) : 0, brille: r() < 0.15, kleidung: i(KLEIDUNG_START) };
 }
 
 /** Altes Aussehen (Zahl 0–5) in das neue Format bringen. */

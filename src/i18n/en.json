@@ -3,8 +3,9 @@
   "…"
  ],
  "talk.haendler": [
-  "Fresh apples, fresh bread!",
-  "A rift right in the market. Bad for business."
+  "Fresh apples, fresh bread! And fabrics from the south.",
+  "I buy material from the rifts too, but not without limit.",
+  "Have a look at my wares."
  ],
  "talk.olm": [
   "Welcome to the Crooked Jug Inn!",
@@ -183,7 +184,7 @@
  "ui.fassung": "Setting",
  "ui.gesperrt": "locked",
  "ui.leer": "empty",
- "ui.kasten": "Crystal box",
+ "ui.kasten": "Storage crystal",
  "ui.ablegen": "put here",
  "ui.aufloesen": "Dissolve",
  "ui.satz_hilfe": "Tap a crystal, then a slot. The two swap.",
@@ -242,7 +243,7 @@
  "ui.neuer_char": "New character",
  "ui.truhe": "Chest",
  "ui.truhe_leer": "The chest is empty.",
- "ui.truhe_hilfe": "Tap a crystal from the case or an item from the pack. It goes into the chest.",
+ "ui.truhe_hilfe": "Tap a crystal from the storage crystal or an item from the pack. It goes into the chest.",
  "ui.gedenktafel": "Memorial",
  "ui.gedenktafel_leer": "No name is on the memorial yet.",
  "ui.neu_start": "Who goes into the rifts? Create your character.",
@@ -584,5 +585,16 @@
  "sicherung.kaputt": "The backup is damaged.",
  "sicherung.gross": "The file is too large.",
  "sicherung.ok": "Backup loaded.",
- "ui.neu_sicherung": "Load backup"
+ "ui.neu_sicherung": "Load backup",
+ "dienst.laden": "Market Stall",
+ "ui.laden_kleidung": "Clothing",
+ "ui.laden_besitz": "owned",
+ "ui.laden_kleid_info": "You already own the first six colours. New clothing costs {n} Heller, after that you switch here for free. Clothing only changes your looks.",
+ "ui.laden_traegt": "Wearing it",
+ "ui.laden_anziehen": "Wear",
+ "ui.laden_kaufen": "Buy and wear ({n} Heller)",
+ "ui.laden_ankauf": "Buying",
+ "ui.laden_ankauf_info": "The merchant buys material from the rifts for {p} Heller each. Today he takes {r} more.",
+ "ui.laden_verkaufen": "Sell {n} material (+{h} Heller)",
+ "erfolg.haendler": "New clothes from the market"
 }

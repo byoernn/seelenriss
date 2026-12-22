@@ -308,6 +308,9 @@
   "trankHeller": 25,
   "krautHeller": 3,
   "schliffSplitterAb": 2,
-  "barbierHeller": 10
+  "barbierHeller": 10,
+  "kleidHeller": 40,
+  "materialHeller": 2,
+  "ankaufProTag": 20
  }
 }

@@ -310,7 +310,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Resonanz | Zusatzbonus für bestimmte Kombinationen im Kristall-Satz |
 | Verschmelzen | 2 passende Essenzkristalle zu 1 stärkeren machen |
 | Schleifen | Einen Essenzkristall mit Rohkristallen verstärken |
-| Kristallkasten | Ablage für nicht eingesetzte Essenzkristalle |
+| Lagerkristall | Ablage für nicht eingesetzte Essenzkristalle. Früher „Kristallkasten“ (umbenannt am 22.12.2026). Im Code weiter `kasten`. |
 | Rissherz | Leuchtender Kern einer Riss-Ebene. Wer es berührt, wenn seine Kammer frei ist, schließt den Riss. |
 | Übungsriss | Kleiner Riss auf dem Marktplatz nach dem Tutorial, jedes Mal neu erzeugt (nur bis M3) |
 | Kammer | Raum einer Riss-Ebene. Gänge verbinden die Kammern. |
@@ -319,6 +319,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Ankündigung | Rote oder violette Fläche am Boden vor einem starken Angriff |
 | Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch. Der Build macht daraus auch eine Webschrift für die Fenster (`tools/schrift.mjs`). |
 | Erfolg | Meilenstein im Spiel, zum Beispiel „Kapitel 1 abgeschlossen“. Gilt für das ganze Spiel, nicht pro Charakter. Die TrueGames-App zeigt ihn. |
+| Händlerware | Kleidung, die es nur am Marktstand gibt. Sie ändert nur das Aussehen. |
 | Sicherung | Datei mit allen Charakteren und dem Fortschritt. Laden ersetzt den ganzen Stand auf dem Gerät. |
 | Pixel-Fenster | HTML-Fenster mit Rahmen, Knöpfen und Schrift als Pixelgrafik. Ein Schriftpixel ist immer eine ganze Zahl von Gerätepixeln. |
 | Diagnose | Einstellung für Testspiele. Das Spiel protokolliert dann nach dem gemeinsamen Baustein aus truegames-core und sendet an den eigenen Worker. |
@@ -396,7 +397,7 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Schleifen | polish |
 | Auflösen | dissolve |
 | Kristallschleiferei | crystal cutter |
-| Kristallkasten | crystal case |
+| Lagerkristall | storage crystal |
 | Material | material |
 | Gepäck | pack |
 | Schliff | cut |

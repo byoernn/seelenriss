@@ -3,6 +3,8 @@
 import W from '../content/wesen.json' with { type: 'json' };
 import CL from '../content/klassen.json' with { type: 'json' };
 import { ELEMENT_FARBE } from '../art/creatures.js';
+import { KLEIDUNG_START } from '../art/chars.js';
+import { ankaufRest, materialVerkaufen, besitztKleid, kleidNehmen } from '../game/laden.js';
 import { HAUT, HAAR, KLEIDUNG, FRISUREN, FORMEN, BAERTE, zufallsAussehen, heldLook, charFrames } from '../art/chars.js';
 import { log } from '../diag/log.js';
 import { werte, resonanz } from '../game/stats.js';
@@ -51,7 +53,7 @@ function render() {
   const box = $('service-body');
   $('service-title').textContent = t('dienst.' + ctx.name);
   box.replaceChildren();
-  ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube, barbier })[ctx.name](box, ctx.game.hero);
+  ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube, barbier, laden })[ctx.name](box, ctx.game.hero);
 }
 
 // ---------- Seelensplitter ----------
@@ -359,7 +361,7 @@ function herberge(box, h) {
 
 // ---------- Aussehen: Vorschau und Wahl (Charakter anlegen, Barbier) ----------
 /** felder: welche Teile wählbar sind. Ändert A direkt und baut das Fenster neu. */
-function aussehenWahl(box, A, klasse, felder) {
+function vorschauFigur(box, A, klasse) {
   const vorschau = el('div', 'vorschau');
   const look = heldLook(A, klasse);
   for (const dir of [0, 1, 3]) {
@@ -370,6 +372,9 @@ function aussehenWahl(box, A, klasse, felder) {
     vorschau.append(cv);
   }
   box.append(vorschau);
+}
+function aussehenWahl(box, A, klasse, felder) {
+  vorschauFigur(box, A, klasse);
   // Nach dem Neuaufbau bekommt derselbe Knopf wieder den Fokus (Tastatur und Screenreader).
   const set = (k, v) => { A[k] = v; rerender(); document.querySelector(`#service-body [data-wahl="${k}:${k === 'brille' ? 'x' : v}"]`)?.focus(); };
   const mark = (b, k, v, on) => { b.dataset.wahl = `${k}:${v}`; b.setAttribute('aria-pressed', String(on)); return b; };
@@ -390,10 +395,42 @@ function aussehenWahl(box, A, klasse, felder) {
     haar: () => farben('haar', HAAR, (c) => `linear-gradient(135deg, ${c[1]} 0 30%, ${c[0]} 30%)`),
     form: () => texte('form', FORMEN),
     bart: () => texte('bart', BAERTE),
-    kleidung: () => farben('kleidung', KLEIDUNG, (c) => `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`),
+    kleidung: () => farben('kleidung', KLEIDUNG.slice(0, KLEIDUNG_START), (c) => `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`),
   };
   for (const k of felder) if (teile[k]) box.append(el('p', 'hint', t('aussehen.' + k)), teile[k]());
   if (felder.includes('brille')) box.append(row(mark(button(t('aussehen.brille'), () => set('brille', !A.brille), { cls: A.brille ? 'on' : null }), 'brille', 'x', !!A.brille)));
+}
+
+// ---------- Laden des Händlers: Kleidung und Ankauf von Material ----------
+function laden(box, h) {
+  box.append(el('p', 'stock', `${fmtHeller(h.heller)} · ${t('ui.material')}: ${h.material || 0}`));
+  box.append(el('p', 'label', t('ui.laden_kleidung')));
+  const wahl = ctx.kleid ?? h.aussehen.kleidung ?? 0;
+  vorschauFigur(box, { ...h.aussehen, kleidung: wahl }, h.klasse);
+  const r = el('div', 'row');
+  KLEIDUNG.forEach((c, i) => {
+    const b = button('', () => { ctx.kleid = i; rerender(); document.querySelector(`#service-body [data-wahl="kleid:${i}"]`)?.focus(); }, { cls: 'farbe' });
+    b.dataset.wahl = `kleid:${i}`; b.setAttribute('aria-pressed', String(wahl === i));
+    b.style.setProperty('--farbe', `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`);
+    b.setAttribute('aria-label', `${t('aussehen.kleidung')} ${i + 1}${besitztKleid(h, i) ? ' · ' + t('ui.laden_besitz') : ''}`);
+    if (!besitztKleid(h, i)) b.classList.add('ware');
+    r.append(b);
+  });
+  box.append(r);
+  box.append(el('p', 'hint', t('ui.laden_kleid_info').replace('{n}', G.kleidHeller)));
+  const traegt = h.aussehen.kleidung === wahl, hat = besitztKleid(h, wahl);
+  box.append(row(button(traegt ? t('ui.laden_traegt') : hat ? t('ui.laden_anziehen') : t('ui.laden_kaufen').replace('{n}', G.kleidHeller), () => {
+    const gekauft = !hat;
+    if (kleidNehmen(h, wahl)) { log('laden', { kleid: wahl, gekauft, heller: h.heller }); ctx.kleid = null; ctx.api.aussehen?.(); }
+    rerender();
+  }, { cls: 'primary', disabled: traegt || (!hat && h.heller < G.kleidHeller) })));
+  box.append(el('p', 'label', t('ui.laden_ankauf')));
+  const rest = ankaufRest(h);
+  box.append(el('p', 'hint', t('ui.laden_ankauf_info').replace('{p}', G.materialHeller).replace('{r}', rest)));
+  const verkauf = (n) => button(t('ui.laden_verkaufen').replace('{n}', n).replace('{h}', n * G.materialHeller), () => {
+    const m = materialVerkaufen(h, n); if (m) log('heller', { grund: 'material', menge: m }); rerender();
+  }, { disabled: (h.material || 0) < n || rest < n });
+  box.append(row(verkauf(1), verkauf(5)));
 }
 
 // ---------- Barbier: Frisur, Haarfarbe, Bart und Brille gegen Heller ändern ----------

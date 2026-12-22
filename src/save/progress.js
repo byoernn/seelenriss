@@ -23,6 +23,7 @@ export const ERFOLGE = [
   ['level10', (w, h) => (h.level || 0) >= 10],
   ['gildenriss20', (w, h) => (h.tiefste || 0) >= 20],
   ['bestiarium50', (w) => bestiarAnteil(w.bestiar) >= 50],
+  ['haendler', (w, h) => (h.kleider || []).length > 0],
 ];
 
 /**

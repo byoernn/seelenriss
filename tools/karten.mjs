@@ -77,7 +77,7 @@ function tiled(name, w, h, data, objects, props = {}) {
     ['kaja', 440, 316], ['haendler', 568, 300],
     ['wilma', 240, 224], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270], ['jorek', 128, 226],
   ];
-  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n, ...({ wilma: { dienst: 'kraeuterstube' }, jorek: { dienst: 'barbier' } })[n] });
+  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n, ...({ wilma: { dienst: 'kraeuterstube' }, jorek: { dienst: 'barbier' }, haendler: { dienst: 'laden' } })[n] });
   o.push({ type: 'zaun', x: 32, y: 300, laenge: 7 }, { type: 'zaun', x: 132, y: 300, laenge: 5 });
   o.push({ type: 'schild', x: 900, y: 290, text: 'schild_umland' });
   const busy = (x, y, r) => {

@@ -3,8 +3,9 @@
   "…"
  ],
  "talk.haendler": [
-  "Frische Äpfel, frisches Brot!",
-  "Ein Riss mitten auf dem Markt. Das ist schlecht fürs Geschäft."
+  "Frische Äpfel, frisches Brot! Und Stoffe aus dem Süden.",
+  "Material aus den Rissen kaufe ich auch, aber nicht unbegrenzt.",
+  "Schau dir meine Ware an."
  ],
  "talk.olm": [
   "Willkommen in der Herberge zum Krummen Krug!",
@@ -183,7 +184,7 @@
  "ui.fassung": "Fassung",
  "ui.gesperrt": "gesperrt",
  "ui.leer": "leer",
- "ui.kasten": "Kristallkasten",
+ "ui.kasten": "Lagerkristall",
  "ui.ablegen": "hier ablegen",
  "ui.aufloesen": "Auflösen",
  "ui.satz_hilfe": "Tippe einen Kristall, dann einen Platz. Die beiden tauschen.",
@@ -242,7 +243,7 @@
  "ui.neuer_char": "Neuer Charakter",
  "ui.truhe": "Truhe",
  "ui.truhe_leer": "Die Truhe ist leer.",
- "ui.truhe_hilfe": "Tippe einen Kristall aus dem Kasten oder einen Gegenstand aus dem Gepäck. Er kommt in die Truhe.",
+ "ui.truhe_hilfe": "Tippe einen Kristall aus dem Lagerkristall oder einen Gegenstand aus dem Gepäck. Er kommt in die Truhe.",
  "ui.gedenktafel": "Gedenktafel",
  "ui.gedenktafel_leer": "Noch kein Name steht auf der Tafel.",
  "ui.neu_start": "Wer steigt in die Risse? Lege deinen Charakter an.",
@@ -584,5 +585,16 @@
  "sicherung.kaputt": "Die Sicherung ist beschädigt.",
  "sicherung.gross": "Die Datei ist zu groß.",
  "sicherung.ok": "Sicherung geladen.",
- "ui.neu_sicherung": "Sicherung laden"
+ "ui.neu_sicherung": "Sicherung laden",
+ "dienst.laden": "Marktstand",
+ "ui.laden_kleidung": "Kleidung",
+ "ui.laden_besitz": "im Besitz",
+ "ui.laden_kleid_info": "Die ersten sechs Farben hast du schon. Neue Kleidung kostet {n} Heller, danach wechselst du hier kostenlos. Kleidung ändert nur das Aussehen.",
+ "ui.laden_traegt": "Trägst du gerade",
+ "ui.laden_anziehen": "Anziehen",
+ "ui.laden_kaufen": "Kaufen und anziehen ({n} Heller)",
+ "ui.laden_ankauf": "Ankauf",
+ "ui.laden_ankauf_info": "Der Händler kauft Material aus den Rissen für {p} Heller pro Stück. Heute nimmt er noch {r} Stück.",
+ "ui.laden_verkaufen": "{n} Material verkaufen (+{h} Heller)",
+ "erfolg.haendler": "Neue Kleidung vom Markt"
 }

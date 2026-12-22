@@ -72,7 +72,7 @@ Teil 6: Barbier und Turban (Vorschlag des Agenten, umgesetzt am 22.12.2026):
 Teil 7: Fortschritt für die App und Sicherung als Datei (aus dem Plan in `spiel.md`, Kapitel 13, am 22.12.2026):
 - `localStorage['truegames.progress']` im Format v1 (truegames-catalog, `docs/progress.md`). Das Spiel schreibt die Datei bei jedem Speichern neu.
   - Level und Seelenkraft (`xp`) des aktiven Charakters, die Klasse als Titel.
-  - 14 Erfolge für das ganze Spiel. Der Zeitpunkt der Freischaltung steht in `world.erfolge`.
+  - 14 Erfolge für das ganze Spiel (ab Teil 8: 15). Der Zeitpunkt der Freischaltung steht in `world.erfolge`.
   - 5 Werte: tiefste Ebene in Gilden- und Waldriss (Rekord über alle Charaktere), Bestiarium in %, Charaktere, Gefallene.
   - Eine echte Datei aus dem Browser besteht `tools/check-progress.mjs` des Katalogs. Darum ist `truegamesProgress: true` im Eintrag richtig.
   - „Spielstand löschen“ löscht auch diese Datei.
@@ -80,9 +80,18 @@ Teil 7: Fortschritt für die App und Sicherung als Datei (aus dem Plan in `spiel
 - Bekannte Grenze: In der Android-WebView der TrueGames-App funktioniert der Download nicht. Vorschlag: später über die Schnittstelle der App lösen.
 - `saveInfo` im Katalog-Eintrag korrigiert: Die Sicherung steht in den Einstellungen, nicht unter Info.
 
+Teil 8: Marktstand des Händlers (Antwort des Inhabers vom 22.12.2026: „Laden wie vorgeschlagen“):
+- Der Händler auf dem Markt hat jetzt einen Dienst (`laden`). Regel aus der Analyse zur Währung: Heller kaufen nur Aussehen, nie Stärke für den Riss.
+- Kleidung: 6 neue Farben als Händlerware zu je 40 Heller. Gekaufte und die 6 Start-Farben wechselt man hier kostenlos. Beim Anlegen gibt es nur die Start-Farben.
+- Ankauf: Material aus den Rissen für 2 Heller pro Stück, höchstens 20 Stück pro Tag. Kein Zeitdruck: Material bleibt einfach im Gepäck.
+- Von Claude festgelegt, Abweichung vom Vorschlag: „Mehr Platz im Kristallkasten“ entfällt. Grund: Der Kristallkasten (jetzt Lagerkristall) hat keine Grenze. Eine neue Grenze nur für den Laden wäre Kaufdruck, und den verbieten die Katalog-Regeln.
+- Kristallkasten heißt jetzt Lagerkristall (Wunsch des Inhabers vom 22.12.2026). Nur Texte und Glossar, im Code bleibt `kasten`.
+- Neuer Erfolg `haendler` („Neue Kleidung vom Markt“), jetzt 15 Erfolge.
+- Startwerte in `wesen.json` unter `waehrung`: `kleidHeller` 40, `materialHeller` 2, `ankaufProTag` 20.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
-- Laden für Heller: Frage an den Inhaber (siehe unten).
+- Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.
 
 Von Claude in M4 festgelegt (Startwerte):
 - Kapitel 2 beginnt mit dem Rastpunkt nach Ebene 10 des Gildenrisses. Grund: Danach reicht das Level für Ebene 1 im Waldriss.
@@ -107,7 +116,7 @@ Von Claude festgelegt (Startwerte, änderbar): Währung pro Charakter. Splitter 
 Offene Fragen an den Inhaber:
 1. Startwerte der Währung: passen (Antwort des Inhabers vom 22.12.2026).
 2. Wildtiere: später (Antwort des Inhabers vom 22.12.2026).
-3. Soll es einen Laden für Heller geben (zum Beispiel Ausrüstung beim Händler), oder reichen Heiltränke zum Start?
+3. Laden für Heller: ja, wie vorgeschlagen (Antwort des Inhabers vom 22.12.2026). Umgesetzt in M4 Teil 8.
 
 ## Diagnose (22.12.2026, gemeinsamer Baustein aus truegames-core)
 

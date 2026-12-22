@@ -116,6 +116,7 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 | Schmiede | Ausrüstung fertigen und verbessern | Berit Esse |
 | Kräuterstube | Heiltränke aus Kräutern, Leder und Fleisch verkaufen | Wilma Tann (neu) |
 | Barbierstube | Frisur, Haarfarbe, Bart und Brille ändern, für 10 Heller | Jorek Kammer (neu) |
+| Marktstand | Kleidung (6 neue Farben zu je 40 Heller, nur Aussehen), Ankauf von Material (2 Heller pro Stück, 20 pro Tag) | Händler |
 | Herberge | Speichern, Charakter wechseln, Truhe | Olm Brakel |
 | Archiv | Bestiarium, Erinnerungsfetzen | Fenno Lautwein |
 | Stadttor | Weg ins Umland | Torwache |
@@ -450,7 +451,7 @@ Entscheidung vom 22.12.2026: Der Charakter hat 5 Kristall-Plätze, davon 3 aktiv
 - Jeder Essenzkristall hat einen Schwerpunkt. Körperform, Eigenschaft und Stufe bestimmen die Stärke der Fähigkeit. Hülle und Seltenheit bestimmen die Stärke der passiven Boni. Die Kristallschleiferei zeigt beide Werte nebeneinander.
 - Die 3 aktiven Plätze gibt es ab dem Tutorial. Fassung 1 kommt mit Kapitel 1, Fassung 2 mit dem ersten Riss-Boss.
 - Kristalle wechselt man in der Stadt und an Rastpunkten im Riss.
-- Nicht eingesetzte Essenzkristalle liegen im Kristallkasten.
+- Nicht eingesetzte Essenzkristalle ruhen im Lagerkristall, einem großen Kristall in der Schleiferei. Er hat keine Grenze.
 
 ### Vom Wesen zur Fähigkeit
 
@@ -727,7 +728,7 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 - Kategorie: `abenteuer`. Eine andere Session legt diese Kategorie im Katalog an.
 - `web.allowedHosts`: nur der Spiel-Host.
 - `saveInfo`: „Spielstand nur auf diesem Gerät. Sicherung als Datei in den Einstellungen. Ein Charakter kann für immer sterben.“
-- Fortschritt für die App (`truegames.progress`, Format v1): Level und Seelenkraft des aktiven Charakters, Klasse als Titel, 14 Erfolge für das ganze Spiel, 5 Werte (tiefste Ebene in Gilden- und Waldriss, Bestiarium, Charaktere, Gefallene).
+- Fortschritt für die App (`truegames.progress`, Format v1): Level und Seelenkraft des aktiven Charakters, Klasse als Titel, 15 Erfolge für das ganze Spiel, 5 Werte (tiefste Ebene in Gilden- und Waldriss, Bestiarium, Charaktere, Gefallene).
 - `truegamesProgress: true`.
 - Der Eintrag kommt erst mit Version 1 (M4). Das Spiel muss dann vollständig sein, eine Demo ist ausgeschlossen.
 
