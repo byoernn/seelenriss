@@ -10,6 +10,9 @@ const LIGHT = {
   gewoelbe: { tint: 'rgba(160,90,60,0.26)', edge: 'rgb(50,30,40)', lamps: 0.75, dark: true },
   kanal: { tint: 'rgba(60,140,110,0.26)', edge: 'rgb(25,45,45)', lamps: 0.75, dark: true },
   riss: { tint: 'rgba(90,70,160,0.28)', edge: 'rgb(40,32,70)', lamps: 0.75, dark: true },
+  waldrand: { tint: 'rgba(120,170,140,0.22)', edge: 'rgb(40,60,60)', lamps: 0.7, dark: true },
+  dickicht: { tint: 'rgba(90,120,150,0.28)', edge: 'rgb(26,40,50)', lamps: 0.75, dark: true },
+  waldherz: { tint: 'rgba(130,80,170,0.3)', edge: 'rgb(30,20,50)', lamps: 0.8, dark: true },
 };
 const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };
 
@@ -68,7 +71,7 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
   for (const it of sc.items) if (it.floor || it.wall) if (vis(it.o, it.s)) x.drawImage(it.s.cv, it.o.x - it.s.ox - cam.x, it.o.y - it.s.oy - cam.y);
   // Sortiert nach Fuß-Y
   opt.floor?.(x, cam);
-  const list = sc.items.filter((it) => !it.floor && !it.wall && !(it.tear && it.o.hidden));
+  const list = sc.items.filter((it) => !it.floor && !it.wall && !it.o.hidden);
   if (player) list.push({ player: true, sortY: player.y });
   for (const a of opt.actors || []) list.push(a);
   list.sort((a, b) => a.sortY - b.sortY);

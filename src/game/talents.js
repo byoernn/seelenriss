@@ -36,3 +36,14 @@ export function talentWerte(h) {
   for (const x of wirksam(h)) for (const [k, v] of Object.entries(PFADE[x.pfad][x.stufe][x.wahl])) out[k] = (out[k] || 0) + v;
   return out;
 }
+
+/**
+ * Seelenspiegel: setzt einmal alle Talente zurück. Ysolde gibt ihn früh.
+ * Er wirkt erst, wenn der Charakter einen Riss-Boss besiegt hat. Danach ist er verbraucht.
+ */
+export const spiegelBereit = (h) => h.spiegel === 'bereit' && !!h.bossBesiegt && h.talente.length > 0;
+export function spiegeln(h) {
+  if (!spiegelBereit(h)) return false;
+  h.talente = []; h.spiegel = 'leer';
+  return true;
+}

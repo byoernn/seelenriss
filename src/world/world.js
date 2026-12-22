@@ -66,6 +66,11 @@ export function addGeometry(map, o) {
     case 'beet': s.push(box(o.x, o.y - 6, o.breite, 6)); o.sortY = o.y; break;
     case 'fenster': o.sortY = -1; o.wall = true; break;
     case 'teppich': o.sortY = -1; o.floor = true; break;
+    case 'rand': map.doors.push({ ...box(o.x, o.y, o.breite, o.hoehe), ziel: o.ziel, dir: o.seite, zx: o.zx, zy: o.zy }); o.sortY = -1; o.hidden = true; break;
+    case 'pilze': o.sortY = o.y; break;
+    case 'feld': s.push(box(o.x, o.y - 3, o.breite, 3)); o.sortY = o.y; break;
+    case 'kraut': o.sortY = o.y; map.herbs ||= []; map.herbs.push(o); break;
+    case 'revier': o.sortY = -1; o.hidden = true; map.reviere ||= []; map.reviere.push(o); break;
     case 'ausgang': map.doors.push({ ...box(o.x, o.y, o.breite, 8), ziel: o.ziel, dir: 'down', zx: o.zx, zy: o.zy }); o.sortY = -1; break;
     default: o.sortY = o.y;
   }
@@ -112,11 +117,11 @@ export function move(map, who, dx, dy) {
 }
 
 /** Tür unter den Füßen, wenn die Figur in ihre Richtung läuft. */
-export function doorAt(map, who, dy) {
+export function doorAt(map, who, dy, dx = 0) {
   const b = feetBox(who.x, who.y);
   for (const d of map.doors) {
     const area = { x: d.x, y: d.y - 4, w: d.w, h: d.h + 8 };
-    if (hit(b, area) && ((d.dir === 'up' && dy < 0) || (d.dir === 'down' && dy > 0))) return d;
+    if (hit(b, area) && ((d.dir === 'up' && dy < 0) || (d.dir === 'down' && dy > 0) || (d.dir === 'ost' && dx > 0) || (d.dir === 'west' && dx < 0))) return d;
   }
   return null;
 }
@@ -130,7 +135,7 @@ export function riftAt(map, who) {
 /** Gesprächspartner in Reichweite. */
 export function talkAt(map, who) {
   const b = feetBox(who.x, who.y);
-  return map.talk.find((t) => hit(b, t)) || null;
+  return map.talk.find((t) => !t.obj?.hidden && hit(b, t)) || null;
 }
 
 /** Ausgangs-Position vor der Tür eines Hauses mit Ziel `fromName`. */

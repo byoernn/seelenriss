@@ -11,8 +11,7 @@
   "Your companions rest here. The chest and the memorial stand by the fire."
  ],
  "talk.schild_umland": [
-  "Hollerfelder – Hollerwald",
-  "The way to the countryside comes with M4."
+  "Town gate → Hollerfelder"
  ],
  "ui.talk": "Talk",
  "ui.next": "Next",
@@ -26,7 +25,7 @@
  "ui.close": "Close",
  "ui.rotate": "Please hold the device in landscape.",
  "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F). The game saves in town by itself.",
- "ui.version": "M3 part 2",
+ "ui.version": "M4 (in progress)",
  "talk.kaja_prolog": [
   "The rift is still open. I'll go in with you.",
   "Just walk into the tear next to the well. I'll stay by your side."
@@ -45,7 +44,8 @@
  ],
  "talk.wilma": [
   "Herbs from the Hollerfelder, freshly dried.",
-  "Bring me herbs and leather and I will brew healing potions."
+  "Bring me elderherb. It grows along the road outside the town gate.",
+  "From three bundles I'll brew you a healing potion."
  ],
  "talk.fenno": [
   "Fenno Lautwein, archivist. I record every creature you defeat.",
@@ -113,7 +113,8 @@
   "Below this house lies the guild rift. We have managed it for years. It has 15 levels: cellar, vaults, sewers.",
   "Every 5th level a rift boss waits. Behind it lies a resting point. Later you can start from there.",
   "I give you a crystal setting. It holds an essence crystal for its passive bonuses only. Ansgar sets it for you.",
-  "The stairs to the cellar are at the back on the right."
+  "The stairs to the cellar are at the back on the right.",
+  "And take this soul mirror. Once, it shows you who you could have been. But it wakes only after you defeat a rift boss."
  ],
  "talk.ysolde_nach": [
   "The rift boss on level 5 is your next goal.",
@@ -145,11 +146,11 @@
  ],
  "story.reissen_tod": [
   "The rift tears your soul away. Your character is lost forever.",
-  "Their name is now on the memorial. A new riftmancer begins in Hollerfurt."
+  "The name is now on the memorial. A new story begins in Hollerfurt."
  ],
  "hint.fassung": "Setting 1 is free. Ansgar at the crystal workshop sets crystals.",
- "hint.ebene": "Guild rift, level {n}",
- "hint.ebene_boss": "Guild rift, level {n}: a rift boss waits in the core.",
+ "hint.ebene": "{riss}, level {n}",
+ "hint.ebene_boss": "{riss}, level {n}: a rift boss waits in the core.",
  "hint.rast": "Resting point reached: soul +30. You can start here later.",
  "hint.anker": "A soul anchor! It catches one soul tear.",
  "dienst.schleiferei": "Crystal workshop",
@@ -400,5 +401,127 @@
  "hint.talent": "New talent point. Open the character at the top right.",
  "hint.beute": "Item found: {name}",
  "pas.kristallkraft": "Crystal power",
- "pas.lebenProzent": "Life"
+ "pas.lebenProzent": "Life",
+ "aussehen.haut": "Skin tone",
+ "aussehen.frisur": "Hairstyle",
+ "aussehen.haar": "Hair colour",
+ "aussehen.form": "Body shape",
+ "aussehen.bart": "Beard",
+ "aussehen.kleidung": "Clothing",
+ "aussehen.brille": "Glasses",
+ "aussehen.zufall": "Random",
+ "aussehen.kurz": "Short",
+ "aussehen.lang": "Long",
+ "aussehen.glatze": "Bald",
+ "aussehen.fade": "Fade",
+ "aussehen.afro": "Afro",
+ "aussehen.locken": "Curls",
+ "aussehen.zoepfe": "Braids",
+ "aussehen.kopftuch": "Headscarf",
+ "aussehen.schmal": "Slim",
+ "aussehen.kraeftig": "Broad",
+ "aussehen.keiner": "None",
+ "aussehen.stoppeln": "Stubble",
+ "aussehen.voll": "Full beard",
+ "ui.spiegel": "Soul mirror",
+ "ui.spiegel_wartet": "The mirror stays dim. It wakes only after you defeat a rift boss.",
+ "ui.spiegel_bereit": "The mirror is clear. It resets all talents once. Then it is spent.",
+ "ui.spiegel_nutzen": "Use mirror",
+ "ui.spiegel_sicher": "Really reset all talents?",
+ "ui.spiegel_leer": "Your soul mirror is spent.",
+ "hint.spiegel": "You received a soul mirror. Find it in the character window under Talents.",
+ "hint.kraut": "Elderherb gathered ({n})",
+ "talk.bauer": [
+  "Well, out of town for once?",
+  "Since the rifts came, the forest is so quiet. The deer come right up to my turnips.",
+  "Elderherb grows all along the road. Wilma in town brews healing potions from it."
+ ],
+ "talk.schild_stadt": [
+  "← Hollerfurt"
+ ],
+ "talk.schild_wald": [
+  "Hollerwald →",
+  "Someone scrawled underneath: “Not after nightfall.”"
+ ],
+ "ui.bann3": "binding crystals III",
+ "ui.bann4": "binding crystals IV",
+ "ui.veredeln3": "Refine binding crystal III",
+ "ui.veredeln4": "Refine binding crystal IV",
+ "talk.waldriss": [
+  "The rift in the Hollerwald. Cold mist drifts out between the trees.",
+  "How deep do you want to go?"
+ ],
+ "talk.waldriss_warnung": [
+  "The rift in the Hollerwald. Cold mist drifts out between the trees.",
+  "The creatures here are strong. Ysolde advises level 15 or more.",
+  "How deep do you want to go?"
+ ],
+ "story.wald_raus": [
+  "You step out of the mist and back onto the Hollerfelder. The air is warm."
+ ],
+ "biom.wald": "Forest rift",
+ "huelle.ranke": "Vine",
+ "huelle.pelz": "Fur",
+ "huelle.pilz": "Fungus",
+ "huelle.rinde": "Bark",
+ "talk.ysolde_k2": [
+  "Good, you're here. I need you.",
+  "Tamas Rell, our hunter, has been gone for three days. He went to check on the deer in the Hollerwald.",
+  "This morning the farmer from the Hollerfelder came. The forest is silent. No birds, no wind. Only mist.",
+  "The whole forest has become a rift. The entrance lies where the forest path begins.",
+  "The creatures there are stronger than in our cellar. You need grade III binding crystals.",
+  "Find Tamas. His trail surely leads deeper in."
+ ],
+ "talk.ysolde_k2_nach": [
+  "Still no trace of Tamas?",
+  "The entrance to the forest rift lies east of the town gate, at the end of the road across the Hollerfelder."
+ ],
+ "talk.ysolde_k2_ende": [
+  "You found Tamas. He's alive.",
+  "But part of him is missing. He doesn't remember his sister, or his house.",
+  "And that creature spoke with his words?",
+  "Then the rifts don't just tear souls out. They make something new from them.",
+  "The archive must hear of this. Fenno should write everything down.",
+  "Take this soul anchor. You've earned it."
+ ],
+ "talk.ysolde_k2_danach": [
+  "Tamas is slowly recovering. He often sits at the forest's edge, staring into the mist.",
+  "Be careful in there. We don't know what else the creatures carry."
+ ],
+ "talk.tamas": [
+  "…You? I don't know you. Or do I?",
+  "There was a stag, grey as ash. It looked at me, and then something was gone.",
+  "I still know how to draw a bow. But not who gave it to me."
+ ],
+ "talk.tamas_danach": [
+  "Fenno says my name is in his book now. Next to the stag.",
+  "If you go deep into the forest: the packs always follow the first animal. Hit the first one."
+ ],
+ "story.fetzen": [
+  "A grey stag steps between the trees. Its eyes are almost human.",
+  "A voice whispers, quiet and broken: “…breathe calmly… only let go when the target stands still…”",
+  "Those are a hunter's words."
+ ],
+ "story.tamas_fund": [
+  "Behind the rift heart, someone lies in the moss. A man in green hunting clothes.",
+  "He's breathing. He looks at you, but he doesn't recognise you.",
+  "“Tamas?” – He nods slowly. “I suppose that's my name.”",
+  "He can walk. You show him the way to the exit. Ysolde must hear of this."
+ ],
+ "hint.kapitel2": "Chapter 2: The silent forest. The forest rift lies east of the town gate.",
+ "hint.kapitel2_ende": "Chapter 2 complete. Soul anchor received.",
+ "hint.kern": "Core crystal bound: it carries a memory fragment.",
+ "ui.musik": "Music",
+ "ui.ton": "Sounds",
+ "ui.stufe.aus": "Off",
+ "ui.stufe.leise": "Quiet",
+ "ui.stufe.laut": "Loud",
+ "dienst.kraeuterstube": "Herbalist",
+ "ui.kraeuter": "Elderherb",
+ "ui.traenke": "Healing potions",
+ "ui.trank_info": "Wilma brews one healing potion from {k} elderherb. In a rift it heals {p} % of your life. The next potion then waits {s} s. Key H or the green button.",
+ "ui.brauen": "Brew healing potion ({k} elderherb)",
+ "aussehen.vorschau_0": "Preview from the front",
+ "aussehen.vorschau_1": "Preview from the side",
+ "aussehen.vorschau_3": "Preview from behind"
 }

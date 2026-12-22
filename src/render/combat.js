@@ -3,6 +3,11 @@ import { creatureFrames, ELEMENT_FARBE } from '../art/creatures.js';
 import { drawPerson } from './scene.js';
 import { text } from '../art/font.js';
 import W from '../content/wesen.json' with { type: 'json' };
+import { bush } from '../art/props.js';
+
+const tarnCache = new Map();
+/** Ein lauerndes Wesen sieht aus wie ein Busch. Nur ein kurzes Glimmen der Augen verrät es. */
+const tarnung = (m) => { const k = (m.id * 37) % 11; if (!tarnCache.has(k)) tarnCache.set(k, bush({ x: k * 13, y: k * 7 })); return tarnCache.get(k); };
 
 const EL = (el) => (el ? ELEMENT_FARBE[el] : ['#20182c', '#6a6080', '#b0a8c8', '#e0d8f0', '#ffffff']);
 const frameCache = new WeakMap();
@@ -19,6 +24,12 @@ export function actors(run, t) {
 }
 
 function drawMob(x, m, cam, t) {
+  if (m.versteckt && m.state === 'ruhe') {
+    const b = tarnung(m), bx = Math.round(m.x) - b.ox - cam.x, by = Math.round(m.y) - b.oy - cam.y;
+    x.drawImage(b.cv, bx, by);
+    if ((t + m.id * 0.7) % 4 < 0.25) { x.fillStyle = EL(m.c.element)[4]; x.fillRect(bx + 11, by + 9, 1, 1); x.fillRect(bx + 15, by + 9, 1, 1); }
+    return;
+  }
   const F = framesOf(m.c);
   let fr = F.ruhe[Math.floor(t * 3 + m.id) % 2];
   if (m.state === 'anlauf') fr = F.anlauf;

@@ -1,6 +1,6 @@
 # Seelenriss – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: Neustart, M2 abgenommen, M3 gebaut (Teil 1 und 2) · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M2 abgenommen, M3 gebaut, M4 in Arbeit · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Seelenriss ist ein Action-Rollenspiel in Echtzeit für das Querformat, in Pixelgrafik schräg von oben, mit einem Bild wie auf einem Röhrenmonitor. Man läuft frei durch eine Stadt und ihr Umland. In Rissen leben Seelenwesen, die das Spiel aus Bausteinen erzeugt. Wer im Riss bestehen will, braucht ihre Kraft: Geschwächte Wesen bannt man in Kristalle, und ihre Essenz gibt Fähigkeiten. Im Riss kann einem aber auch die eigene Seele herausgerissen werden.
 
@@ -143,7 +143,16 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 
 1. Klasse wählen.
 2. Modus wählen: Normal oder Hardcore. Der Modus lässt sich später nicht ändern.
-3. Aussehen wählen: Körper, Haut, Haare, Farben. Es gibt keine Geschlechtswahl, nur Körperformen.
+3. Aussehen wählen (Entscheidung vom 22.12.2026, nach einer Recherche zu Inklusion):
+   - Hautton: 8 Stufen, unabhängig von Haaren und Kleidung.
+   - Frisur: 8 Arten (kurz, lang, Glatze, Fade, Afro, Locken, Zöpfe, Kopftuch), für jede Körperform.
+   - Haarfarbe: 8, darunter Grau und 2 Fantasiefarben.
+   - Körperform: schmal oder kräftig. Es gibt keine Geschlechtswahl.
+   - Bart: keiner, Stoppeln oder Vollbart, für jede Körperform.
+   - Brille: ja oder nein.
+   - Kleidung: 6 Farbsätze.
+   - Das Aussehen startet zufällig. Augenfarbe und Gesichtsform sind bei 16 × 24 Pixeln nicht sichtbar und fehlen darum.
+   - Texte sprechen die Figur mit „du“ an. Personen sprechen nicht in der 3. Person über die Figur. Darum sind keine Pronomen nötig.
 4. Namen eingeben: 1 bis 16 Zeichen, Regeln wie in `truegames-core`, Kapitel 8.6.
 5. Das Spiel würfelt 3 Talentpfade der Klasse und zeigt sie an.
 

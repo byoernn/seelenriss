@@ -27,15 +27,16 @@ export function elementFactor(att, def) {
 export function levelFor(xp) { let l = 1; while (l < W.xp.length && xp >= W.xp[l]) l++; return Math.min(l, W.xp.length - 1); }
 
 /** Startet einen Abstieg in eine Riss-Ebene. map: Karte aus gen/rift.js, spawns: [{x,y,c,raum}] */
-export function createRun(seed, map, hero, spawns, ebene = 1) {
+export function createRun(seed, map, hero, spawns, ebene = 1, ort = 'gilde') {
   return {
     seed, r: rng(seed), map, tick: 0, hero, ebene, flow: null,
     p: { x: map.start.x, y: map.start.y, face: { x: 0, y: 1 }, dir: 0, moving: false, cdHit: 0, swing: 0, dodge: null, cdDodge: 0, iframes: 0, cds: [0, 0, 0], bann: null, shield: 0, shieldT: 0, leap: null, hurt: 0 },
     mobs: spawns.map((s, i) => ({
       id: i, c: s.c, x: s.x, y: s.y, raum: s.raum, hp: s.c.hp, hpMax: s.c.hp, state: 'ruhe', t: 0, aim: { x: 0, y: 1 },
-      st: {}, flash: 0, wach: false, dash: null,
+      st: {}, flash: 0, wach: false, dash: null, verh: s.verh || 'kammer', rudel: s.rudel || 0, home: { x: s.x, y: s.y }, ziel: null,
+      versteckt: s.verh === 'lauern',
     })),
-    shots: [], fx: [], events: [], beute: { roh: 0, material: 0, items: [] }, ende: null, w: werte(hero, 'gilde'),
+    shots: [], fx: [], events: [], beute: { roh: 0, material: 0, items: [] }, ende: null, ort, w: werte(hero, ort),
   };
 }
 
@@ -84,13 +85,22 @@ function gainXp(run, m) {
   const h = run.hero, before = h.level;
   h.xp += 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
   h.level = levelFor(h.xp);
-  if (h.level > before) { run.w = werte(h, 'gilde'); h.hpMax = run.w.hpMax; h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
+  if (h.level > before) { run.w = werte(h, run.ort); h.hpMax = run.w.hpMax; h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
   if (run.r.chance(beuteChance(m.c))) run.beute.items.push({ seed: (run.seed ^ (m.id * 7919)) >>> 0, level: m.c.stufe, seltenheit: m.c.boss ? 'rissgezeichnet' : m.c.selten ? 'verstaerkt' : null });
-  if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; ev(run, 'boss'); }
+  if (m.c.boss) { run.beute.boss = (run.beute.boss || 0) + 1; ev(run, 'boss', { story: m.c.story || null }); }
 }
 
+/**
+ * Weckt die Gruppe eines Wesens. Gildenriss: alle in der Kammer. Waldriss: das Rudel,
+ * sonst nur Wesen in der Nähe. Lauernde Wesen bleiben versteckt, bis man nah herankommt.
+ */
 function wakeRoom(run, m) {
-  for (const o of run.mobs) if (o.raum === m.raum && o.state === 'ruhe') { o.state = 'jagt'; o.wach = true; }
+  m.versteckt = false;
+  for (const o of run.mobs) {
+    if (o === m || o.state !== 'ruhe') continue;
+    const same = m.verh === 'kammer' ? o.raum === m.raum : m.rudel ? o.rudel === m.rudel : (!o.versteckt && len(o.x - m.x, o.y - m.y) < 90);
+    if (same) { o.state = 'jagt'; o.wach = true; o.versteckt = false; }
+  }
 }
 
 function nearest(run, x, y, r, filter = () => true) {
@@ -147,6 +157,9 @@ function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
 }
 
 /** Ein Tick. inp: { mx, my, hit, dodge, cast (0..2 oder -1), bann (gehalten) } */
+/** Heiltrank aus der Kräuterstube. */
+export const TRANK = { heilung: 0.4, abklingen: 10, kraeuter: 3 };
+
 export function step(run, inp) {
   if (run.ende) return;
   run.tick++;
@@ -157,6 +170,12 @@ export function step(run, inp) {
   for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i]--;
   if (p.cdHit > 0) p.cdHit--;
   if (p.cdDodge > 0) p.cdDodge--;
+  if (p.cdTrank > 0) p.cdTrank--;
+  // Heiltrank: 40 % Leben, 10 s Abklingzeit
+  if (inp.trank && (h.traenke || 0) > 0 && !p.cdTrank && h.hp < h.hpMax) {
+    h.traenke--; h.hp = Math.min(h.hpMax, h.hp + Math.round(h.hpMax * TRANK.heilung)); p.cdTrank = TRANK.abklingen * TICK;
+    run.fx.push({ k: 'zahl', x: p.x, y: p.y - 26, v: '+', t: 24, el: 'moder' }); ev(run, 'trank');
+  }
   if (p.iframes > 0) p.iframes--;
   if (p.hurt > 0) p.hurt--;
   if (p.swing > 0) p.swing--;
@@ -279,10 +298,13 @@ function flowDir(run, m) {
   return norm((cx + best[0]) * T + 8 - m.x, (cy + best[1]) * T + 11 - m.y);
 }
 
-/** Welcher Bannkristall passt? Grad I bannt bis Stufe 10, Grad II bis 20. Der kleinste passende Grad zuerst. */
+/** Vorrat an Bannkristallen eines Grades (1 bis 4). */
+export const BANN_KEY = (g) => (g === 1 ? 'bannkristalle' : 'bannkristalle' + g);
+export const bannVorrat = (h, g) => h[BANN_KEY(g)] || 0;
+
+/** Welcher Bannkristall passt? Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40. Der kleinste passende Grad zuerst. */
 export function bannGrade(h, stufe) {
-  if (stufe <= 10 && h.bannkristalle > 0) return 1;
-  if (stufe <= 20 && (h.bannkristalle2 || 0) > 0) return 2;
+  for (let g = 1; g <= 4; g++) if (stufe <= g * 10 && bannVorrat(h, g) > 0) return g;
   return 0;
 }
 
@@ -290,13 +312,14 @@ function banish(run, m) {
   const h = run.hero, p = run.p;
   const g = bannGrade(h, m.c.stufe);
   m.state = 'weg'; p.bann = null;
-  if (g === 1) h.bannkristalle--; else h.bannkristalle2--;
+  h[BANN_KEY(g)] = bannVorrat(h, g) - 1;
   const a = abilityOf(m.c);
   a.id = `${run.seed}-${m.id}`;
   if (m.c.boss) a.kern = true;
+  if (m.c.story) { a.story = m.c.story; a.passiv = { art: 'jaeger', wert: 15 }; a.schaden = Math.round(a.schaden * 1.2); }
   const slot = h.crystals.indexOf(null);
   if (slot >= 0) h.crystals[slot] = a; else (h.kasten ||= []).push(a);
-  run.w = werte(h, 'gilde');
+  run.w = werte(h, run.ort);
   gainXp(run, m);
   run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 });
   ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element });
@@ -342,9 +365,27 @@ function stepMob(run, m) {
   const sp = F.tempo * (m.st.verlangsamt ? 0.5 : 1) * (m.c.boss ? 1.1 : 1);
   m.t--;
   switch (m.state) {
-    case 'ruhe':
-      if (d < 96) { m.state = 'jagt'; m.wach = true; wakeRoom(run, m); ev(run, 'gesehen', { id: m.id }); }
+    case 'ruhe': {
+      const sicht = m.versteckt ? 34 : 96;
+      if (d < sicht) {
+        const auf = m.versteckt;
+        m.state = 'jagt'; m.wach = true; wakeRoom(run, m); ev(run, auf ? 'auftauchen' : 'gesehen', { id: m.id });
+        if (auf) m.t = 12; // kurzer Moment zum Reagieren
+        break;
+      }
+      // Umherstreifen: kleine Wege um den Startpunkt. Ein Rudel folgt dem ersten Tier.
+      if (m.verh === 'streifen' || m.verh === 'rudel') {
+        const lead = m.rudel ? run.mobs.find((o) => o.rudel === m.rudel && o.state !== 'weg') : m;
+        if (lead === m) {
+          if (!m.ziel || m.t <= 0) { const v = norm(run.r.next() * 2 - 1, run.r.next() * 2 - 1), rr = 12 + run.r.next() * 40; m.ziel = { x: m.home.x + v.x * rr, y: m.home.y + v.y * rr }; m.t = 60 + run.r.int(90); }
+        } else if (lead) m.ziel = { x: lead.x + ((m.id % 3) - 1) * 14, y: lead.y + ((m.id >> 1) % 2 ? 12 : -10) };
+        if (m.ziel) {
+          const zx = m.ziel.x - m.x, zy = m.ziel.y - m.y, zd = len(zx, zy);
+          if (zd > 3) { const v = norm(zx, zy); move(run.map, m, v.x * sp * 0.35, v.y * sp * 0.35); m.aim = v; }
+        }
+      }
       break;
+    }
     case 'jagt': {
       const reach = F.reichweite + (m.c.boss ? 8 : 0);
       if (d <= reach && m.t <= 0) {

@@ -3,13 +3,14 @@
 import W from '../content/wesen.json' with { type: 'json' };
 import CL from '../content/klassen.json' with { type: 'json' };
 import { ELEMENT_FARBE } from '../art/creatures.js';
-import { HELD_FARBEN } from '../art/chars.js';
+import { HAUT, HAAR, KLEIDUNG, FRISUREN, FORMEN, BAERTE, zufallsAussehen, heldLook, charFrames } from '../art/chars.js';
 import { log } from '../diag/log.js';
 import { werte, resonanz } from '../game/stats.js';
-import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade } from '../game/talents.js';
+import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade, spiegeln, spiegelBereit } from '../game/talents.js';
 import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigenKosten, verbessern, verbessernKosten, zerlegen, zerlegenWert } from '../game/items.js';
 import { schleifen, schliffKosten, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
 import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
+import { bannVorrat, BANN_KEY, TRANK } from '../sim/combat.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -48,7 +49,17 @@ function render() {
   const box = $('service-body');
   $('service-title').textContent = t('dienst.' + ctx.name);
   box.replaceChildren();
-  ({ schleiferei, schmiede, herberge, archiv, charakter, neu })[ctx.name](box, ctx.game.hero);
+  ({ schleiferei, schmiede, herberge, archiv, charakter, neu, kraeuterstube })[ctx.name](box, ctx.game.hero);
+}
+
+// ---------- Kräuterstube: Heiltränke aus Hollerkraut ----------
+const MAX_TRAENKE = 5;
+function kraeuterstube(box, h) {
+  box.append(el('p', 'stock', `${t('ui.kraeuter')}: ${h.kraeuter || 0} · ${t('ui.traenke')}: ${h.traenke || 0} / ${MAX_TRAENKE}`));
+  box.append(el('p', 'hint', t('ui.trank_info').replace('{k}', TRANK.kraeuter).replace('{p}', Math.round(TRANK.heilung * 100)).replace('{s}', TRANK.abklingen)));
+  box.append(row(button(t('ui.brauen').replace('{k}', TRANK.kraeuter), () => {
+    h.kraeuter -= TRANK.kraeuter; h.traenke = (h.traenke || 0) + 1; log('trank', { traenke: h.traenke }); rerender();
+  }, { cls: 'primary', disabled: (h.kraeuter || 0) < TRANK.kraeuter || (h.traenke || 0) >= MAX_TRAENKE })));
 }
 
 // ---------- Formatierung ----------
@@ -93,11 +104,14 @@ function resonanzBlock(box, h) {
 // ---------- Kristallschleiferei ----------
 function schleiferei(box, h) {
   for (const a of [...h.crystals, ...h.fassungen, ...h.kasten]) if (a) ergaenze(a);
-  box.append(el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${t('ui.bann1')}: ${h.bannkristalle} · ${t('ui.bann2')}: ${h.bannkristalle2 || 0}`));
-  const refine = (grade, cost, minLevel) => button(`${t(grade === 1 ? 'ui.veredeln1' : 'ui.veredeln2')} (${cost} ${t('ui.roh')})`, () => {
-    h.roh -= cost; if (grade === 1) h.bannkristalle++; else h.bannkristalle2 = (h.bannkristalle2 || 0) + 1; rerender();
-  }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
-  box.append(row(refine(1, W.schleiferei.veredeln, 1), refine(2, W.schleiferei.veredeln * 3, 8)));
+  box.append(el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${[1, 2, 3, 4].map((g) => `${t('ui.bann' + g)}: ${bannVorrat(h, g)}`).join(' · ')}`));
+  const refine = (g) => {
+    const [cost, minLevel] = W.schleiferei.grade[g - 1];
+    return button(`${t('ui.veredeln' + g)} (${cost} ${t('ui.roh')})`, () => {
+      h.roh -= cost; h[BANN_KEY(g)] = bannVorrat(h, g) + 1; log('veredeln', { grad: g }); rerender();
+    }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
+  };
+  box.append(row(...[1, 2, 3, 4].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
   box.append(el('p', 'label', t('ui.satz')));
   const slots = el('div', 'slots');
@@ -269,6 +283,17 @@ function charakter(box, h) {
         box.append(row(...opts.map((o, wahl) => button(`${opts.length > 1 ? t('ui.wahl') + ' ' + (wahl + 1) + ': ' : ''}${fmtWerte(o)}`, () => { lernen(h, pfad, wahl); log('talent', { pfad, stufe: n, wahl }); rerender(); }, { disabled: !kannLernen(h, pfad) }))));
       }
     }
+    if (h.spiegel === 'bereit') {
+      box.append(el('p', 'label', t('ui.spiegel')));
+      box.append(el('p', 'hint', t(h.bossBesiegt ? 'ui.spiegel_bereit' : 'ui.spiegel_wartet')));
+      const sicher = ctx.spiegelFrage;
+      box.append(row(button(t(sicher ? 'ui.spiegel_sicher' : 'ui.spiegel_nutzen'), () => {
+        if (!sicher) { ctx.spiegelFrage = true; rerender(); return; }
+        ctx.spiegelFrage = false;
+        if (spiegeln(h)) { log('spiegel', { stand: 'benutzt' }); ctx.api.persist(); }
+        rerender();
+      }, { disabled: !spiegelBereit(h), cls: sicher ? 'primary' : null })));
+    } else if (h.spiegel === 'leer') box.append(el('p', 'hint', t('ui.spiegel_leer')));
   } else ausruestungBlock(box, h, false);
 }
 
@@ -305,7 +330,7 @@ function herberge(box, h) {
 
 // ---------- Charakter anlegen ----------
 function neu(box) {
-  const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: 0, seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
+  const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: zufallsAussehen(), seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
   f.pfade ||= wuerfelPfade(f.klasse, f.seed);
   if (ctx.opts.pflicht) box.append(el('p', 'hint', t(ctx.opts.grund || 'ui.neu_start')));
   box.append(el('p', 'label', t('ui.name')));
@@ -319,14 +344,41 @@ function neu(box) {
   box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { cls: f.modus === m ? 'on' : null }))));
   box.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
   box.append(el('p', 'label', t('ui.aussehen')));
-  const looks = el('div', 'row');
-  HELD_FARBEN.forEach((c, i) => {
-    const b = button('', () => { f.aussehen = i; rerender(); }, { cls: 'farbe' + (f.aussehen === i ? ' on' : '') });
-    b.style.background = `linear-gradient(90deg, ${c.hair} 0 33%, ${c.body} 33% 66%, ${c.cape} 66%)`;
-    b.setAttribute('aria-label', `${t('ui.aussehen')} ${i + 1}`);
-    looks.append(b);
-  });
-  box.append(looks);
+  const A = f.aussehen;
+  const vorschau = el('div', 'vorschau');
+  const look = heldLook(A, f.klasse);
+  for (const dir of [0, 1, 3]) {
+    const fr = charFrames(look)[dir][0].cv, cv = el('canvas');
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', t('aussehen.vorschau_' + dir));
+    cv.width = fr.width * 4; cv.height = fr.height * 4;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fr, 0, 0, cv.width, cv.height);
+    vorschau.append(cv);
+  }
+  box.append(vorschau);
+  // Nach dem Neuaufbau bekommt derselbe Knopf wieder den Fokus (Tastatur und Screenreader).
+  const set = (k, v) => { A[k] = v; rerender(); document.querySelector(`#service-body [data-wahl="${k}:${k === 'brille' ? 'x' : v}"]`)?.focus(); };
+  const mark = (b, k, v, on) => { b.dataset.wahl = `${k}:${v}`; b.setAttribute('aria-pressed', String(on)); return b; };
+  const farben = (k, liste, farbe) => {
+    const r = el('div', 'row');
+    liste.forEach((c, i) => {
+      const b = mark(button('', () => set(k, i), { cls: 'farbe' + (A[k] === i ? ' on' : '') }), k, i, A[k] === i);
+      b.style.background = farbe(c);
+      b.setAttribute('aria-label', `${t('aussehen.' + k)} ${i + 1}`);
+      r.append(b);
+    });
+    return r;
+  };
+  const texte = (k, liste) => row(...liste.map((n, i) => mark(button(t('aussehen.' + n), () => set(k, i), { cls: A[k] === i ? 'on' : null }), k, i, A[k] === i)));
+  box.append(el('p', 'hint', t('aussehen.haut')), farben('haut', HAUT, (c) => `linear-gradient(135deg, ${c[0]} 0 60%, ${c[1]} 60%)`));
+  box.append(el('p', 'hint', t('aussehen.frisur')), texte('frisur', FRISUREN));
+  box.append(el('p', 'hint', t('aussehen.haar')), farben('haar', HAAR, (c) => `linear-gradient(135deg, ${c[1]} 0 30%, ${c[0]} 30%)`));
+  box.append(el('p', 'hint', t('aussehen.form')), texte('form', FORMEN));
+  box.append(el('p', 'hint', t('aussehen.bart')), texte('bart', BAERTE));
+  box.append(el('p', 'hint', t('aussehen.kleidung')), farben('kleidung', KLEIDUNG, (c) => `linear-gradient(90deg, ${c.body} 0 60%, ${c.cape} 60%)`));
+  box.append(row(
+    mark(button(t('aussehen.brille'), () => set('brille', !A.brille), { cls: A.brille ? 'on' : null }), 'brille', 'x', !!A.brille),
+    button(t('aussehen.zufall'), () => { f.aussehen = zufallsAussehen(); rerender(); }),
+  ));
   box.append(el('p', 'label', t('ui.pfade')));
   box.append(el('p', 'info', f.pfade.map((p) => t('pfad.' + p)).join(' · ')));
   box.append(row(button(t('ui.neu_wuerfeln'), () => { f.gewuerfelt = true; f.seed = (f.seed * 48271 + 11) >>> 0; f.pfade = wuerfelPfade(f.klasse, f.seed); rerender(); }, { disabled: f.gewuerfelt })));

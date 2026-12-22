@@ -77,7 +77,7 @@ function tiled(name, w, h, data, objects, props = {}) {
     ['kaja', 440, 316], ['haendler', 568, 300],
     ['wilma', 240, 224], ['olm_aussen', 0, 0], ['wache', 700, 214], ['mira', 120, 270],
   ];
-  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n });
+  for (const [n, x, y] of people) if (x) o.push({ type: 'person', name: n, x, y, aussehen: n, text: n, ...(n === 'wilma' ? { dienst: 'kraeuterstube' } : {}) });
   o.push({ type: 'zaun', x: 32, y: 300, laenge: 7 }, { type: 'zaun', x: 132, y: 300, laenge: 5 });
   o.push({ type: 'schild', x: 900, y: 290, text: 'schild_umland' });
   const busy = (x, y, r) => {
@@ -100,6 +100,7 @@ function tiled(name, w, h, data, objects, props = {}) {
     if (r < p && !busy(px, py, 14)) o.push({ type: 'baum', x: px, y: py, groesse: rnd() < 0.3 ? 2 : 1 });
     else if (r < p + 0.03 && !busy(px, py, 10)) o.push({ type: rnd() < 0.6 ? 'busch' : 'stein', x: px, y: py });
   }
+  o.push({ type: 'rand', x: W * 16 - 14, y: 14 * 16, breite: 14, hoehe: 48, seite: 'ost', ziel: 'hollerfelder', zx: 28, zy: 24 * 16 + 8 });
   const map = tiled('hollerfurt', W, H, g, o, { name: 'hollerfurt', start: '480,340', licht: 'nachmittag' });
   writeFileSync('src/content/karten/hollerfurt.json', JSON.stringify(map));
 }
@@ -172,4 +173,72 @@ interior('archiv', 16, 11, [
   { type: 'regal', x: 20, y: 48 }, { type: 'regal', x: 52, y: 48 }, { type: 'regal', x: 164, y: 48 }, { type: 'regal', x: 196, y: 48 },
   { type: 'fenster', x: 112, y: 40 }, { type: 'teppich', x: 72, y: 120, breite: 64 }, { type: 'tisch', x: 196, y: 140 },
 ]);
+// ---------- Hollerfelder (Umland) ----------
+// 90 × 50 Kacheln: Weg vom Stadttor nach Osten, Bach mit Brücke, Felder im Norden, Gehöft im Süden, Hollerwald im Osten.
+{
+  const W = 90, H = 50, g = [];
+  const bach = (y) => 38 + Math.round(Math.sin(y * 0.21) * 2 + Math.sin(y * 0.07) * 2);
+  const weg = (x) => 24 + Math.round(Math.sin(x * 0.11) * 1.5);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let t = GRAS;
+    if (x < 67 && (y === weg(x) || y === weg(x) + 1)) t = ERDE;
+    if ((x === 20 || x === 21) && y < weg(x) && y > 8) t = ERDE; // Weg zu den Feldern
+    if ((x === 26 || x === 27) && y > weg(x) && y < 38) t = ERDE; // Weg zum Gehöft
+    if (x >= bach(y) && x <= bach(y) + 2) t = WASSER;
+    if (x >= 6 && x <= 34 && y >= 4 && y <= 16 && !(x === 20 || x === 21)) t = ERDE; // Felder
+    g.push(t);
+  }
+  const at = (x, y) => g[y * W + x];
+  const o = [];
+  // Felder: Reihen mit Getreide und Rüben
+  for (let y = 4; y <= 15; y += 1) { o.push({ type: 'feld', x: 6 * 16 + 4, y: y * 16 + 14, breite: 14 * 16 - 8, art: y < 10 ? 'korn' : 'ruebe' }); o.push({ type: 'feld', x: 22 * 16 + 4, y: y * 16 + 14, breite: 13 * 16 - 8, art: y < 10 ? 'ruebe' : 'korn' }); }
+  o.push({ type: 'zaun', x: 5 * 16, y: 17 * 16 + 6, laenge: 14 }, { type: 'zaun', x: 22 * 16, y: 17 * 16 + 6, laenge: 13 });
+  // Brücke über den Bach am Weg
+  {
+    const rows = [weg(38) - 1, weg(38), weg(38) + 1, weg(38) + 2];
+    const xs = rows.map(bach);
+    const x0 = Math.min(...xs) * 16 - 6, x1 = (Math.max(...xs) + 3) * 16 + 6;
+    o.push({ type: 'bruecke', x: x0, y: (weg(38) - 1) * 16 + 64, breite: x1 - x0 });
+  }
+  // Gehöft
+  o.push({ type: 'haus', name: 'gehoeft', x: 18 * 16, y: 38 * 16 + 10, breite: 96, dach: 'rot' });
+  o.push({ type: 'haus', name: 'scheune', x: 30 * 16, y: 38 * 16 + 10, breite: 80, dach: 'braun' });
+  o.push({ type: 'zaun', x: 15 * 16, y: 45 * 16, laenge: 30 });
+  o.push({ type: 'fass', x: 25 * 16, y: 40 * 16 }, { type: 'kiste', x: 29 * 16 + 4, y: 40 * 16 + 2 });
+  o.push({ type: 'person', name: 'tamas', x: 60 * 16, y: (weg(60) + 3) * 16, aussehen: 'tamas', text: 'tamas', flag: 'tamas' });
+  o.push({ type: 'person', name: 'bauer', x: 24 * 16, y: 41 * 16, aussehen: 'bauer', text: 'bauer' });
+  o.push({ type: 'schild', x: 60, y: 22 * 16 + 4, text: 'schild_stadt' });
+  o.push({ type: 'schild', x: 60 * 16, y: 22 * 16 + 4, text: 'schild_wald' });
+  // Waldriss-Eingang: dort, wo der Waldweg beginnt. Er erscheint erst in Kapitel 2.
+  o.push({ type: 'riss', name: 'waldriss', x: 64 * 16, y: (weg(64) + 1) * 16, kapitel: 2 });
+  o.push({ type: 'rand', x: 0, y: 23 * 16, breite: 14, hoehe: 48, seite: 'west', ziel: 'hollerfurt', zx: 59 * 16 - 4, zy: 16 * 16 + 4 });
+  // Kräuter-Stellen und Wildtier-Reviere
+  for (const [x, y] of [[12, 30], [44, 10], [50, 34], [70, 14], [74, 32], [80, 22], [66, 40], [8, 44]]) o.push({ type: 'kraut', x: x * 16, y: y * 16 });
+  for (const [x, y, art] of [[48, 18, 'reh'], [56, 36, 'hase'], [72, 20, 'reh'], [78, 36, 'keiler'], [12, 22, 'hase']]) o.push({ type: 'revier', x: x * 16, y: y * 16, art });
+  const busy = (x, y, r) => {
+    for (const ob of o) {
+      if (ob.type === 'haus') { if (x > ob.x - r - 8 && x < ob.x + ob.breite + r + 8 && y > ob.y - 70 && y < ob.y + r + 14) return true; continue; }
+      if (Math.abs(ob.x - x) < r + 12 && Math.abs(ob.y - y) < r + 10) return true;
+    }
+    const tx = Math.floor(x / 16), ty = Math.floor(y / 16);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const xx = tx + i, yy = ty + j;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) return true;
+      if (at(xx, yy) !== GRAS) return true;
+    }
+    return false;
+  };
+  for (let y = 14; y < H * 16 + 10; y += 20) for (let x = 6; x < W * 16; x += 20) {
+    const px = x + Math.floor(rnd() * 14) - 7, py = y + Math.floor(rnd() * 14) - 7;
+    const tx = px / 16, ty = py / 16;
+    const rand = Math.min(tx, ty, W - tx, H - ty);
+    const wald = tx > 58 ? Math.min(1, (tx - 58) / 6) : 0;
+    const p = rand < 2.5 ? 0.85 : Math.max(wald * 0.55, 0.04);
+    const r = rnd();
+    if (r < p && !busy(px, py, wald > 0.5 ? 10 : 14)) o.push({ type: 'baum', x: px, y: py, groesse: rnd() < (wald > 0.5 ? 0.45 : 0.25) ? 2 : 1 });
+    else if (r < p + 0.04 && !busy(px, py, 10)) o.push({ type: rnd() < 0.65 ? 'busch' : 'stein', x: px, y: py });
+  }
+  const map = tiled('hollerfelder', W, H, g, o, { name: 'hollerfelder', start: '40,392', licht: 'nachmittag' });
+  writeFileSync('src/content/karten/hollerfelder.json', JSON.stringify(map));
+}
 console.log('Karten geschrieben');

@@ -86,8 +86,8 @@ test('Tür löst nur in Laufrichtung aus', () => {
   assert.equal(doorAt(town, who, 1), null);
 });
 
-test('Boden-Arten mit Kollision sind Wasser, Wand, Mauer und Risswand', () => {
-  assert.deepEqual([...SOLID].sort(), [4, 6, 7, 9]);
+test('Boden-Arten mit Kollision sind Wasser, Wand, Mauer, Risswand und Waldwand', () => {
+  assert.deepEqual([...SOLID].sort(), [11, 4, 6, 7, 9]);
 });
 
 test('Alle Häuser mit Ziel: Tür erreichbar, Ausgang erreichbar, Kellertreppe erreichbar', () => {

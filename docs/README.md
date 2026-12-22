@@ -20,6 +20,54 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
+## M4 Version 1 (Neustart): Stand vom 22.12.2026, in Arbeit
+
+Gebaut:
+- Umland Hollerfelder (90 × 50 Kacheln): Weg vom Stadttor nach Osten, Felder mit Korn und Rüben, Bach mit Brücke, Gehöft mit Bauer, Hollerwald. Übergang über den Kartenrand am Stadttor.
+- Hollerkraut am Wegrand: Laufen sammelt es ein. Es wächst nach 5 Minuten nach. Wilma braut aus 3 Hollerkraut einen Heiltrank (höchstens 5). Im Riss heilt der Trank 40 % des Lebens, danach 10 s Abklingzeit (Taste H oder grüner Knopf).
+- Waldriss: 15 Ebenen, Stufe der Wesen 15 bis 40. Lichtungen als Kreise, Pfade dazwischen, zellulärer Automat glättet die Ränder. Dichte Baumkronen als Wand, Moosboden mit Nebelflecken, leuchtende Pilze. Lichtstimmung je Abschnitt (Waldrand, Dickicht, Herz des Waldes).
+- Wald-Hüllen mit sichtbaren Teilen: Ranke (Leben), Pelz (Kraft), Pilz (Seele), Rinde (Elementwehr).
+- Verhalten im Waldriss: Wesen streifen umher. Rudel folgen dem ersten Tier und greifen gemeinsam an. Ranken- und Pilzwesen lauern als Busch.
+- Bannkristall Grad III (30 Rohkristalle, ab Level 18) und Grad IV (50, ab Level 28).
+- Kapitel 2 „Der stille Wald“: Ysolde schickt dich los, sobald ein Charakter den Rastpunkt nach Ebene 10 des Gildenrisses erreicht hat. Der Waldriss öffnet sich am Ende des Weges. Auf Ebene 5 wartet der Grauhirsch, das erste Wesen mit einem Erinnerungsfetzen (Worte des Jägers Tamas Rell). Wer ihn bannt, bekommt einen Kernkristall (Jäger +15 %, Schaden +20 %). Hinter dem Rissherz liegt Tamas. Er lebt, hat aber Erinnerungen verloren. Ysolde schließt das Kapitel und gibt einen Seelenanker.
+- Seelenspiegel: Ysolde gibt ihn mit Kapitel 1. Er setzt einmal alle Talente zurück, erst nach dem ersten besiegten Riss-Boss. Benutzen ist freiwillig.
+- Aussehen: Hautton, Frisur, Haarfarbe, Körperform, Bart, Brille, Kleidung, Vorschau in 3 Richtungen, zufälliger Start (spiel.md, Kapitel 3).
+- Musik als Notendaten mit eigenen Melodien: Stadt, Umland, Gildenriss, Waldriss. Töne für Schlag, Treffer, Schaden, Kristall, Bannen, Level, Kraut. Musik und Töne getrennt: aus, leise, laut.
+- XP-Kurve korrigiert: 100 · L^1,5 gilt jetzt je Level, wie in spiel.md beschrieben. Vorher war es die Summe. Level 40 braucht jetzt 417.495 XP statt 25.298.
+- Test: Simulation und Erzeugung nutzen keine geräteabhängigen Funktionen (Kapitel 8 der Architektur).
+- Prüfung des Aussehens durch einen Agenten, umgesetzt: hellere dunkle Haarfarben und dunkelster Hautton (Kontrast zum Umriss mindestens 2 : 1), Stoppeln in Haarfarbe, Brille mit hellem Rahmen, Auswahl mit `aria-pressed`, Vorschau mit Beschriftung, Farbfelder 44 × 44 px, Fokus bleibt nach der Wahl. Texte ohne Geschlecht für die Spielfigur („Du gehörst jetzt zu uns.“).
+- Diagnose-Protokoll im Format des OpenTelemetry-Log-Datenmodells (Timestamp, SeverityText, SeverityNumber, Body, Attributes).
+- 38 Tests.
+
+Noch offen in M4:
+- Wildtiere jagen (Leder, Fleisch). Sie fliehen in Kapitel 2.
+- Miasma im Hollerwald als sichtbarer Nebel ab Kapitel 2.
+- Feste Pixel-Fenster statt HTML-Fenster für die Dienste (Vorschlag aus M3).
+- Aussehen später im Spiel ändern (zum Beispiel beim Barbier). Turban als 2. Kopfbedeckung. Vorschlag des Agenten, niedrige Priorität.
+
+Von Claude in M4 festgelegt (Startwerte):
+- Kapitel 2 beginnt mit dem Rastpunkt nach Ebene 10 des Gildenrisses. Grund: Danach reicht das Level für Ebene 1 im Waldriss.
+- Wildtiere und Kräuter: Nur Kräuter sind gebaut. Der Heiltrank braucht darum nur Hollerkraut, kein Leder.
+- Der Grauhirsch ist ein Springer mit Geweih in Grau. Er erscheint nur, bis Kapitel 2 abgeschlossen ist.
+
+### Analyse Währung (Agent, 22.12.2026)
+
+Frage des Inhabers: Münzen und Münzschnüre als alte Währung, Kristalle als Tauschmittel, später eine Währung aus Seelenkraft?
+
+Ergebnis der Analyse:
+- Seelenkraft ist heute XP und Level. Als Geld würde jeder Kauf Fortschritt kosten, und ein Seelenreißen träfe doppelt. Das fühlt sich schlecht an.
+- Empfehlung: **Variante B.** Heller (1 Münzschnur = 100 Heller) für Alltagsgüter. Dazu Seelensplitter als 2. Währung, getrennt von XP. Die Gilde zahlt Splitter für Ebenen (2) und Bosse (15). In der Schleiferei werden 5 Rohkristalle zu 1 Splitter. Tausch nur Splitter → Heller (1 → 20). So bringt Farmen im Umland keine Macht für den Riss.
+- Story: Am Ende von Kapitel 1 prägt die Gilde Splitter-Münzen. Händler misstrauen ihnen erst, in Kapitel 2 nimmt der Markt sie an.
+- Später möglich (Variante C): ein Seelengefäß als freiwilliger Vorrat aus XP. Es fängt ein Seelenreißen zuerst ab.
+- Regeln gegen Endlos-Schleifen: Ankauf höchstens 40 % des Verkaufspreises, Kräuter wachsen nach, Ankauf pro Tag begrenzt.
+
+Fragen an den Inhaber:
+1. Variante B (Heller und Seelensplitter) umsetzen? Das Wort „Gold“ in spiel.md, Kapitel 3, fällt dann weg.
+2. Gibt es die Währung pro Charakter oder pro Modus, wie die Truhe?
+3. Verliert man beim Zusammenbruch auch Splitter aus diesem Abstieg, wie bei Rohkristallen?
+4. Soll der Seelenspiegel später Splitter kosten, oder bleibt er ein einmaliger Gegenstand?
+5. Wildtiere jagen noch in M4, oder später?
+
 ## Diagnosemodus (22.12.2026, Wunsch des Inhabers)
 
 - Schalter in den Einstellungen: „Diagnosemodus“. Aus als Standard. Mit `#diagnose` in der Adresse ist er beim Start an.
@@ -52,10 +100,10 @@ Von Claude in Teil 2 festgelegt (Startwerte):
 - Fokus heißt im Spiel „Abklingzeit“. „Kristallkraft“ erhöht den Schaden der Fähigkeiten.
 - Die Talentdaten stammen aus dem ersten Anlauf und sind nicht abgestimmt.
 
-Fragen an den Inhaber:
-1. Gold: Brauchen wir eine 2. Währung neben Rohkristallen und Material, zum Beispiel für Talente zurücksetzen?
-2. Talente zurücksetzen: erlauben (gegen Kosten) oder nie?
-3. Aussehen: Reichen 6 Farbsätze, oder getrennt Haare, Haut und Kleidung wählen?
+Antworten des Inhabers (22.12.2026):
+1. Währung: Münzen als alte Währung, Kristalle oder Seelenkraft als neue. Ein Agent hat die Idee geprüft (Abschnitt M4).
+2. Talente zurücksetzen: nur sehr begrenzt. Umgesetzt als Seelenspiegel (Abschnitt M4).
+3. Aussehen: ein paar Wahlmöglichkeiten nach Recherche. Umgesetzt in M4.
 
 ## M3 Teil 1: Stand vom 22.12.2026
 

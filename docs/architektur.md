@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: Neustart, M3 gebaut (Teil 1 und 2) · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M3 gebaut, M4 in Arbeit · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -80,7 +80,8 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
 | Diagnose | `src/diag/` | Protokoll für Testspiele: Start, Fehler, Leistung, Karten, Risse, Kampf, Dienste. Aus als Standard. | – |
-| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv), Charakter, Charakter anlegen | `game`, `content`, `art` |
+| Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube), Charakter, Charakter anlegen | `game`, `content`, `art` |
+| Klang | `src/audio/` | Musik als Notendaten und kurze Töne mit der Web Audio API. Startet nach der ersten Berührung. | – |
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 
@@ -264,6 +265,10 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Zusammenbruch | Leben auf 0: Der Riss wirft den Charakter hinaus |
 | Seelenreißen | Seelenleiste auf 0: Der Riss reißt an der Seele |
 | Seelenanker | Seltener Gegenstand, fängt ein Seelenreißen im normalen Modus ab |
+| Seelenspiegel | Gegenstand von Ysolde. Setzt einmal alle Talente zurück, erst nach dem ersten besiegten Riss-Boss. |
+| Hollerkraut | Kraut am Wegrand der Hollerfelder. Wächst nach 5 Minuten nach. |
+| Heiltrank | Trank aus 3 Hollerkraut. Heilt im Riss 40 % des Lebens. |
+| Lauern | Verhalten im Waldriss: Das Wesen sieht aus wie ein Busch, bis man nah herankommt. |
 | Normaler Modus | Modus, in dem das Seelenreißen erst Seelenanker, dann Seelenkraft kostet |
 | Hardcore-Modus | Modus, in dem das Seelenreißen sofort den endgültigen Tod bedeutet |
 | Endgültiger Tod | Der Charakter ist für immer verloren |
@@ -288,7 +293,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis IV |
 | Essenzkristall | Bannkristall mit Essenz |
 | Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
-| Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt. Der erste steckt im Kernkristall des Sporenherz (Kapitel 2). |
+| Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt. Der erste steckt im Kernkristall des Grauhirschs (Kapitel 2). |
 | Veredeln | Rohkristalle in der Stadt zu einem Bannkristall machen |
 | Kristall-Platz | Einer von 5 Plätzen für Essenzkristalle: 3 aktive Plätze und 2 Fassungen |
 | Aktiver Platz | Kristall-Platz mit Knopf: Fähigkeit und passive Boni |
@@ -402,6 +407,10 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Ausgangsraum | exit room |
 | Lichtung | clearing |
 | Rudel | pack |
+| Seelenspiegel | soul mirror |
+| Hollerkraut | elderherb |
+| Heiltrank | healing potion |
+| Lauern | lurk |
 | Streuner | roamer |
 | Lauerer | lurker |
 | Szene | scene |

@@ -33,7 +33,7 @@ export function creatureFrames(c) {
     const cv = canvas(W, Hh), x = cv.getContext('2d'), { p, shadow } = pen(x);
     shadow(ax - 9 * scale, ay - 2 * scale, 18 * scale, 5 * scale);
     const parts = FORM[c.form](k);
-    const pal = mode === 'erschoepft' ? ['#2a2238', '#4a4060', '#6a6080', '#8a80a0', '#c0b8d0'] : P;
+    const pal = mode === 'erschoepft' ? ['#2a2238', '#4a4060', '#6a6080', '#8a80a0', '#c0b8d0'] : c.story ? ['#1e1a22', '#4a4650', '#7a7680', '#aaa6b0', '#ece8f2'] : P;
     for (const [cx, cy, rx, ry, tone] of parts) {
       for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) {
         const d = (i * i) / (rx * rx + 0.5) + (j * j) / (ry * ry + 0.5);
@@ -48,6 +48,25 @@ export function creatureFrames(c) {
         for (let s1 = 0; s1 < scale; s1++) for (let s2 = 0; s2 < scale; s2++) p(pal[t], ax + (cx + i) * scale + s1, ay + (cy + j) * scale + s2);
       }
       if (H.glanz > 0.3) p(pal[4], ax + (cx - Math.ceil(rx / 2)) * scale, ay + (cy - Math.ceil(ry / 2)) * scale);
+    }
+    // Wald-Hüllen bekommen sichtbare Teile: Blätter, Hut, Fellspitzen oder Rindenrillen
+    if (mode !== 'erschoepft') {
+      const top = parts.reduce((b, q) => (q[1] - q[3] < b[1] - b[3] ? q : b));
+      const [tx, ty, trx, tr] = top, P2 = (i, j, col) => { for (let s1 = 0; s1 < scale; s1++) for (let s2 = 0; s2 < scale; s2++) p(col, ax + i * scale + s1, ay + j * scale + s2); };
+      if (c.story === 'tamas') { // Geweih
+        const g = '#d8d0c0', gy = ty - tr - 1;
+        for (const sx of [-1, 1]) { for (let k = 0; k < 5; k++) P2(tx + sx * (2 + (k >> 1)), gy - k, g); P2(tx + sx * 5, gy - 3, g); P2(tx + sx * 6, gy - 4, g); P2(tx + sx * 2, gy - 5, g); }
+      } else if (c.huelle === 'pilz') {
+        for (let j = -2; j <= 0; j++) for (let i = -trx - 1 + (j === -2 ? 2 : 0); i <= trx + 1 - (j === -2 ? 2 : 0); i++) P2(tx + i, ty - tr - 1 + j, j === -2 ? pal[4] : j === -1 ? pal[3] : pal[2]);
+        for (const i of [-trx + 1, 0, trx - 1]) P2(tx + i, ty - tr - 2, '#f4ecdc');
+      } else if (c.huelle === 'ranke') {
+        for (const [i, j] of [[-trx, -1], [trx - 1, -2], [-1, -tr - 1], [1, -tr - 2]]) { P2(tx + i, ty + j, '#3f8240'); P2(tx + i + 1, ty + j - 1, '#7bb757'); P2(tx + i - 1, ty + j, '#5a9c46'); }
+      } else if (c.huelle === 'pelz') {
+        for (let i = -trx + 1; i < trx; i += 2) P2(tx + i, ty - tr - 1, pal[1]);
+        for (const q of parts) { P2(q[0] - q[2] - 1, q[1], pal[1]); P2(q[0] + q[2] + 1, q[1] - 1, pal[1]); }
+      } else if (c.huelle === 'rinde') {
+        for (const q of parts) for (let i = -q[2] + 2; i < q[2]; i += 3) for (let j = -q[3] + 1; j < q[3]; j++) if ((i * i) / (q[2] * q[2]) + (j * j) / (q[3] * q[3]) < 0.7) P2(q[0] + i, q[1] + j, j % 3 === 0 ? '#4f7a3a' : pal[0]);
+      }
     }
     // Umriss dunkel
     const img = x.getImageData(0, 0, W, Hh), D = img.data, out = new Uint8ClampedArray(D);

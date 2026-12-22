@@ -111,3 +111,19 @@ test('Alter Spielstand aus M3 Teil 1 wird ergänzt', () => {
   assert.equal(h.material, 0);
   assert.equal(h.level, 4);
 });
+
+test('Seelenspiegel wirkt erst nach dem Boss und nur einmal', async () => {
+  const { newCharacter } = await import('../src/game/soul.js');
+  const { lernen, spiegeln, spiegelBereit } = await import('../src/game/talents.js');
+  const h = newCharacter(9, 'Test', 'normal', { klasse: 'klingenwacht', seed: 5 });
+  h.level = 4; lernen(h, h.pfade[0]); lernen(h, h.pfade[1]);
+  h.spiegel = 'bereit';
+  assert.equal(spiegelBereit(h), false);
+  assert.equal(spiegeln(h), false);
+  h.bossBesiegt = true;
+  assert.equal(spiegeln(h), true);
+  assert.equal(h.talente.length, 0);
+  assert.equal(h.spiegel, 'leer');
+  lernen(h, h.pfade[0]);
+  assert.equal(spiegeln(h), false);
+});

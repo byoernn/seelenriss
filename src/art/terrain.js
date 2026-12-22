@@ -1,6 +1,6 @@
 // Boden einer Karte als ein Bild. Weiche Übergänge wie im Doppelraster:
 // Jedes Pixel mischt die 4 nächsten Kachel-Mitten, Rauschen macht die Kanten unregelmäßig.
-import { T, ERDE, PFLASTER, WASSER, DIELEN, WAND, MAUER, RISSBODEN, RISSWAND, WALLS } from '../world/tiles.js';
+import { T, ERDE, PFLASTER, WASSER, DIELEN, WAND, MAUER, RISSBODEN, RISSWAND, WALDBODEN, WALDWAND, WALLS } from '../world/tiles.js';
 import { hash, noise, bayer, canvas, pen } from './noise.js';
 import * as P from './palette.js';
 
@@ -20,6 +20,7 @@ export function renderGround(map) {
     let c;
     if (t0 === DIELEN || WALLS.has(t0)) c = indoor(map, tile, px, py, t0);
     else if (t0 === RISSBODEN) c = riftFloor(tile, px, py);
+    else if (t0 === WALDBODEN || t0 === WALDWAND || t0 === -1 && map.tiles.includes(WALDBODEN)) c = forest(px, py, field);
     else {
       const n = (noise(px, py, 7) - 0.5) * 0.28 + (hash(px, py) - 0.5) * 0.06, b = bayer(px, py);
       const fw = field(px, py, WASSER) + n, fp = field(px, py, ERDE) + n, fs = field(px, py, PFLASTER) + n * 0.6;
@@ -161,10 +162,44 @@ function riftFloor(tile, px, py) {
   return RF[Math.max(0, Math.min(4, k))];
 }
 
+// Waldriss: dunkler Moosboden mit Laub und Nebelflecken; dichte Baumkronen als Wand.
+const MOOS = [[22, 40, 36], [28, 50, 42], [34, 60, 46], [44, 72, 52], [58, 88, 60]];
+const KRONE = [[10, 22, 20], [16, 36, 30], [24, 52, 38], [36, 72, 48], [62, 104, 62], [92, 136, 74]];
+const LAUB = [[96, 70, 40], [120, 84, 44], [70, 52, 36]];
+function forest(px, py, field) {
+  const n = (noise(px, py, 9) - 0.5) * 0.36 + (hash(px, py) - 0.5) * 0.05;
+  const fw = field(px, py, WALDWAND) + n;
+  if (fw > 0.42) {
+    // Kronen: Punkte auf einem verschobenen Raster, je ein Kreis mit Licht von links oben
+    let front = -1e9, tone = 0;
+    const gx = Math.floor(px / 11), gy = Math.floor(py / 11);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const cx = (gx + i) * 11 + hash(gx + i, gy + j) * 9, cy = (gy + j) * 11 + hash(gy + j, gx + i + 7) * 9, rad = 7 + hash(gx + i, gy + j + 3) * 3;
+      const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy) / rad;
+      if (d >= 1 || cy <= front) continue; // die vordere Krone (weiter unten) liegt oben
+      front = cy;
+      const lit = (-dx - dy) / rad;
+      tone = d > 0.86 ? 1 : lit > 0.75 ? 4 : lit > 0.2 ? 3 : lit > -0.45 ? 2 : 1;
+    }
+    if (fw < 0.5 && tone > 1) tone--;
+    if (tone >= 3 && hash(px * 3, py * 5) > 0.97) tone = 5;
+    return KRONE[tone];
+  }
+  // Schatten der Kronen auf dem Boden
+  const shade = fw > 0.3 ? 2 : fw > 0.2 ? 1 : 0;
+  const v = noise(px, py, 18) * 0.6 + noise(px + 40, py, 5) * 0.25 + bayer(px, py) * 0.2;
+  let k = v < 0.45 ? 1 : v < 0.62 ? 2 : v < 0.78 ? 3 : 4;
+  k = Math.max(0, k - shade);
+  const h = hash(px, py);
+  if (shade === 0 && h > 0.993) return LAUB[Math.floor(hash(py, px) * 3)];
+  if (shade === 0 && noise(px * 0.7, py * 0.7, 13) > 0.8 && bayer(px, py) < 0.35) return [74, 62, 104];
+  return MOOS[k];
+}
+
 /** Grasbüschel, Blumen und Schilf direkt in den Boden zeichnen. */
 function decorate(map, x, field) {
   const { p } = pen(x);
-  if (map.tiles.every((t) => t === DIELEN || t === RISSBODEN || WALLS.has(t))) return;
+  if (map.tiles.every((t) => t === DIELEN || t === RISSBODEN || t === WALDBODEN || t === WALDWAND || WALLS.has(t))) return;
   const n = Math.floor(map.pw * map.ph / 300);
   for (let k = 0; k < n; k++) {
     const a = Math.floor(hash(k, 1) * map.pw), b = Math.floor(hash(k, 2) * map.ph);

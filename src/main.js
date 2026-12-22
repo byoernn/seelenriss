@@ -6,6 +6,7 @@ import gildenhausJson from './content/karten/gildenhaus.json';
 import schleifereiJson from './content/karten/schleiferei.json';
 import schmiedeJson from './content/karten/schmiede.json';
 import archivJson from './content/karten/archiv.json';
+import hollerfelderJson from './content/karten/hollerfelder.json';
 import { load, save, wipe, all } from './save/store.js';
 import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
 import { werte } from './game/stats.js';
@@ -22,22 +23,23 @@ import { text, wrap, measure } from './art/font.js';
 import { ELEMENT_FARBE } from './art/creatures.js';
 import { createRift, isBossLevel } from './gen/rift.js';
 import W from './content/wesen.json' with { type: 'json' };
-import { createRun, step, roomClear, TICK, bannGrade } from './sim/combat.js';
+import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
+import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
 import { log, setDiag, flushDiag, addSink, diagOn, diagCount, diagText, clearDiag, diagSession } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
-const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson, schmiede: schmiedeJson, archiv: archivJson };
+const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson, schmiede: schmiedeJson, archiv: archivJson, hollerfelder: hollerfelderJson };
 const maps = {}, scenes = {};
 const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', fps: false, debug: location.hash.includes('debug'), diagnose: location.hash.includes('diagnose') };
+const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, debug: location.hash.includes('debug'), diagnose: location.hash.includes('diagnose') };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
-const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, fps: settings.fps, diagnose: settings.diagnose })); } catch { /* ohne Speicher */ } };
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps, diagnose: settings.diagnose })); } catch { /* ohne Speicher */ } };
 
 // Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
 const view = $('view');
@@ -141,10 +143,21 @@ function say(key, who = null, then = null) {
   const lines = t(key);
   game.dialog = { lines: Array.isArray(lines) ? lines : [lines], i: 0, who, then };
 }
+/** Kapitel 2 beginnt, wenn ein Charakter im Gildenriss den Rastpunkt nach Ebene 10 erreicht hat. */
+const KAPITEL2_RAST = 10;
 function talkKey(target) {
   const n = target.text;
   if (n === 'kaja') return game.flags.tutorial ? 'talk.kaja_nach' : 'talk.kaja_prolog';
-  if (n === 'ysolde') return game.flags.kapitel1 ? (game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach') : 'talk.ysolde_k1';
+  if (n === 'ysolde') {
+    const F = game.flags;
+    if (!F.kapitel1) return 'talk.ysolde_k1';
+    if (F.tamas && !F.kapitel2_ende) return 'talk.ysolde_k2_ende';
+    if (F.kapitel2 && !F.kapitel2_ende) return 'talk.ysolde_k2_nach';
+    if (!F.kapitel2 && game.hero.rast >= KAPITEL2_RAST) return 'talk.ysolde_k2';
+    if (F.kapitel2_ende) return 'talk.ysolde_k2_danach';
+    return game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach';
+  }
+  if (n === 'tamas') return game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
   return 'talk.' + n;
 }
 function openDialog(target) {
@@ -156,6 +169,17 @@ function openDialog(target) {
   let then = null;
   if (key === 'talk.ysolde_k1') then = () => { game.flags.kapitel1 = true; game.hero.fassungFrei = Math.max(game.hero.fassungFrei, 1); game.hint = { key: 'hint.fassung', t: 5 }; persist(); };
   if (target.obj.dienst) then = () => openService(target.obj.dienst, game, api);
+  if (key === 'talk.ysolde_k2') then = () => { game.flags.kapitel2 = true; game.hint = { key: 'hint.kapitel2', t: 6 }; log('kapitel', { n: 2, stand: 'start' }); persist(); };
+  if (key === 'talk.ysolde_k2_ende') then = () => { game.flags.kapitel2_ende = true; if (game.hero.seelenanker < 1) game.hero.seelenanker = 1; game.hint = { key: 'hint.kapitel2_ende', t: 6 }; log('kapitel', { n: 2, stand: 'ende' }); persist(); };
+  if (target.text === 'ysolde') {
+    const vorher = then;
+    then = () => {
+      vorher?.();
+      const h = game.hero;
+      if (game.flags.kapitel1) h.fassungFrei = Math.max(h.fassungFrei, 1);
+      if (game.flags.kapitel1 && !h.spiegel) { h.spiegel = 'bereit'; if (!game.hint) game.hint = { key: 'hint.spiegel', t: 6 }; log('spiegel', { stand: 'erhalten' }); persist(); }
+    };
+  }
   say(key, target.obj, then);
 }
 
@@ -182,33 +206,40 @@ function choose(options) {
 }
 
 // ---------- Riss ----------
-const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: h.bannkristalle, bann2: h.bannkristalle2 || 0, kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
+const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
 const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
 
+/** Risse mit Ebenen: Gildenriss und Waldriss. */
+const TIEF = {
+  gilde: { cfg: W.gildenriss, rast: 'rast', tief: 'tiefste', ort: 'gilde' },
+  wald: { cfg: W.waldriss, rast: 'rastWald', tief: 'tiefsteWald', ort: 'wald' },
+};
 function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
   const seed = art === 'tutorial' ? 1337 : (Date.now() & 0x7fffffff);
-  const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene);
+  const story = art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : null;
+  const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene, { story });
   refreshHero();
-  game.run = createRun(seed, map, game.hero, spawns, art === 'gilde' ? ebene : 1);
+  game.run = createRun(seed, map, game.hero, spawns, TIEF[art] ? ebene : 1, TIEF[art]?.ort || 'gilde');
   game.riftScene = prepareScene(map);
-  game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene;
+  game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene; spiele('riss');
   game.stats = runStats();
   log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
-  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'gilde' ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene } } : null;
+  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
 function nextLevel() {
   const h = game.hero;
   bankLoot(game.run);
-  game.fade = { t: 0, then: () => enterRift('gilde', game.ebene + 1) };
+  game.fade = { t: 0, then: () => enterRift(game.art, game.ebene + 1) };
 }
-function askGilde() {
-  const h = game.hero, opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift('gilde', 1) }; } }];
-  for (let r = 5; r <= Math.min(h.rast, 10); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift('gilde', r + 1) }; } });
+function askGilde(art = 'gilde') {
+  const h = game.hero, R = TIEF[art], opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, 1) }; } }];
+  for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
-  const warn = h.modus === 'hardcore' || (h.level <= 2 && h.seelenanker === 0);
-  say(warn ? 'talk.keller_warnung' : 'talk.keller', null, () => choose(opts));
+  const warn = h.modus === 'hardcore' || (art === 'gilde' ? h.level <= 2 : h.level < 15) && h.seelenanker === 0;
+  const pre = art === 'gilde' ? 'talk.keller' : 'talk.waldriss';
+  say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
 }
 /** Beute des Abstiegs in den Besitz des Charakters. Gegenstände entstehen erst jetzt aus ihrem Startwert. */
 function bankLoot(run) {
@@ -225,7 +256,8 @@ function leaveRift(how) {
   log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, sekunden: Math.round((performance.now() - st.start) / 1000), ticks: run.tick, beute: run.beute.roh, uebrig: run.mobs.filter((m) => m.state !== 'weg').length, stat: { ...st, start: undefined }, held: heroInfo() });
   const loot = bankLoot(run);
   h.hp = h.hpMax;
-  if (game.art === 'gilde') h.tiefste = Math.max(h.tiefste, game.ebene);
+  const R = TIEF[game.art];
+  if (R) h[R.tief] = Math.max(h[R.tief] || 0, game.ebene);
   const wasTut = !game.flags.tutorial;
   if (how === 'geschafft' && wasTut) game.flags.tutorial = true;
   let key = how === 'zusammenbruch' ? 'story.zusammenbruch' : how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : how === 'anker' ? 'story.anker' : 'story.raus';
@@ -235,7 +267,7 @@ function leaveRift(how) {
     const res = soulTear(h);
     key = 'story.reissen_' + res; who = null;
     if (res === 'tod') {
-      game.world.gedenktafel.push(memorial(h, game.art === 'gilde' ? `gildenriss:${game.ebene}` : 'riss'));
+      game.world.gedenktafel.push(memorial(h, R ? `${game.art}riss:${game.ebene}` : 'riss'));
       save('characters', h.id, h);
       game.dead = true;
     }
@@ -248,6 +280,12 @@ function leaveRift(how) {
     player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
     who = getMap('gildenhaus').objects.find((o) => o.name === 'ysolde');
     if (key === 'story.uebung_ende' || key === 'story.raus') key = 'story.gilde_raus';
+  } else if (game.art === 'wald') {
+    game.map = 'hollerfelder';
+    const rs = getMap('hollerfelder').objects.find((o) => o.name === 'waldriss');
+    player.x = rs.x; player.y = rs.y + 26; player.dir = 0;
+    who = null;
+    if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = 'story.wald_raus';
   } else {
     game.map = 'hollerfurt';
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
@@ -265,12 +303,13 @@ function onEvents(run) {
   const st = game.stats;
   for (const e of run.events) {
     if (st) {
-      if (e.type === 'schlag') { st.schlaege++; if (e.treffer) st.treffer++; }
+      if (e.type === 'schlag') { st.schlaege++; if (e.treffer) st.treffer++; spiele(e.treffer ? 'treffer' : 'schlag'); }
       else if (e.type === 'ausweichen') st.ausweichen++;
-      else if (e.type === 'kristall') st.kristall[e.art] = (st.kristall[e.art] || 0) + 1;
-      else if (e.type === 'schaden') { st.schaden += e.dmg; st.seele += e.soul || 0; }
+      else if (e.type === 'kristall') { st.kristall[e.art] = (st.kristall[e.art] || 0) + 1; spiele('kristall'); }
+      else if (e.type === 'schaden') { st.schaden += e.dmg; st.seele += e.soul || 0; spiele('schaden'); }
       else if (e.type === 'bann_abbruch') st.bannAbbruch++;
       else if (e.type === 'erholt') st.erholt++;
+      else if (e.type === 'trank') { st.traenke = (st.traenke || 0) + 1; spiele('kraut'); }
       else if (st[e.type] !== undefined) st[e.type]++;
     }
     if (!['schlag', 'ausweichen', 'kristall', 'anlauf', 'bann_start'].includes(e.type)) {
@@ -281,6 +320,8 @@ function onEvents(run) {
       game.seen.add(e.type);
       game.hint = { key: TUT[e.type], t: 6 };
     }
+    if (e.type === 'gebannt') spiele('gebannt');
+    if (e.type === 'level') spiele('level');
     if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element) } };
     if (e.type === 'level') game.hint = { key: 'hint.level', t: 3, vars: { level: e.level } };
     if (e.type === 'level' && game.flags.tutorial) game.talentHint = true;
@@ -289,7 +330,10 @@ function onEvents(run) {
       const count = (kat, x) => { const o = ((B[kat] ||= {})[x] ||= { besiegt: 0, gebannt: 0 }); o.besiegt++; if (e.type === 'gebannt') o.gebannt++; };
       count('form', c.form); count('element', c.element); count('huelle', c.huelle); for (const x of c.eigenschaften) count('eigenschaft', x);
     }
-    if (e.type === 'boss') { game.hero.fassungFrei = 2; if (run.r.chance(W.gildenriss.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
+    if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
+    if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
+    if (e.type === 'gebannt' && run.mobs[e.id]?.c.story) game.hint = { key: 'hint.kern', t: 6 };
+    if (e.type === 'boss') { game.hero.fassungFrei = 2; game.hero.bossBesiegt = true; if (run.r.chance((TIEF[game.art] || TIEF.gilde).cfg.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
   run.events.length = 0;
 }
@@ -302,10 +346,29 @@ function riftInput() {
   const cast = btn.cast >= 0 ? btn.cast : k.has('Digit1') || k.has('KeyU') ? 0 : k.has('Digit2') || k.has('KeyI') ? 1 : k.has('Digit3') || k.has('KeyO') ? 2 : -1;
   const r = {
     mx: dx, my: dy, hit: btn.hit || k.has('Space') || k.has('KeyJ'), dodge: btn.dodge || k.has('ShiftLeft') || k.has('KeyK'),
-    cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'),
+    cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'), trank: btn.trank || k.has('KeyH') || k.has('KeyQ'),
   };
-  btn.dodge = false; btn.cast = -1;
+  btn.dodge = false; btn.cast = -1; btn.trank = false;
   return r;
+}
+
+// ---------- Umland: Kräuter sammeln ----------
+const NACHWACHSEN = 5 * 60 * 1000; // ms
+function kraeuterZeigen(map) {
+  const k = game.world.kraut ||= {}, now = Date.now();
+  (map.herbs || []).forEach((o, i) => { o.hidden = now - (k[map.name + i] || 0) < NACHWACHSEN; });
+  for (const r of map.rifts) if (r.obj.kapitel) r.obj.hidden = !game.flags['kapitel' + r.obj.kapitel];
+  for (const o of map.objects) if (o.flag) o.hidden = !game.flags[o.flag];
+}
+function sammeln(map) {
+  if (!map.zeit || Date.now() - map.zeit > 2000) { map.zeit = Date.now(); kraeuterZeigen(map); }
+  (map.herbs || []).forEach((o, i) => {
+    if (o.hidden || Math.abs(player.x - o.x) > 9 || Math.abs(player.y - o.y) > 7) return;
+    o.hidden = true; game.world.kraut[map.name + i] = Date.now();
+    game.hero.kraeuter = (game.hero.kraeuter || 0) + 1; spiele('kraut');
+    game.hint = { key: 'hint.kraut', t: 2.5, vars: { n: game.hero.kraeuter } };
+    log('kraut', { karte: map.name, n: game.hero.kraeuter });
+  });
 }
 
 // ---------- Update ----------
@@ -321,6 +384,7 @@ function updateWorld(dt) {
         game.map = game.fade.to;
         log('karte', { karte: game.map });
         const m = getMap(game.map);
+        kraeuterZeigen(m);
         const pos = game.fade.pos || doorExit(m, from);
         player.x = pos.x; player.y = pos.y; player.dir = game.fade.dir;
       }
@@ -345,13 +409,16 @@ function updateWorld(dt) {
   if (player.moving) {
     if (Math.abs(dx) > Math.abs(dy) * 1.1) player.dir = dx < 0 ? 1 : 2; else player.dir = dy < 0 ? 3 : 0;
     move(map, player, dx * SPEED * dt, dy * SPEED * dt);
-    const door = doorAt(map, player, dy);
+    const door = doorAt(map, player, dy, dx);
     if (door) {
       const target = getMap(door.ziel);
-      game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' ? 3 : 0, pos: door.dir === 'up' ? { ...target.start } : null };
+      const seite = door.dir === 'ost' || door.dir === 'west';
+      game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' ? 3 : door.dir === 'ost' ? 2 : door.dir === 'west' ? 1 : 0, pos: seite ? { x: door.zx, y: door.zy } : door.dir === 'up' ? { ...target.start } : null };
     }
+    sammeln(map);
     const rift = riftAt(map, player);
     if (rift && rift.obj.type === 'kellertreppe' && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 8; player.dir = 0; askGilde(); }
+    else if (rift && rift.obj.name === 'waldriss' && !rift.obj.hidden && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 10; player.dir = 0; askGilde('wald'); }
     else if (rift && !rift.obj.hidden && !game.flags.prolog) game.fade = { t: 0, rift: true };
   }
   game.near = talkAt(map, player);
@@ -389,22 +456,29 @@ function updateRift(dt) {
   const herz = run.map.objects.find((o) => o.type === 'herz');
   if (Math.hypot(herz.x - p.x, herz.y + 4 - p.y) < 22) {
     const core = run.map.dungeon.core.index;
-    if (roomClear(run, core) && game.art === 'gilde') { heartChoice(); } else if (roomClear(run, core)) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; } else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
+    if (roomClear(run, core) && TIEF[game.art]) { heartChoice(); } else if (roomClear(run, core)) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; } else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
   }
 }
 
 function heartChoice() {
   const run = game.run, h = game.hero, p = run.p;
   p.y += 14;
-  if (isBossLevel(game.ebene) && h.rast < game.ebene) { h.rast = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
+  const R = TIEF[game.art];
+  if (isBossLevel(game.ebene) && (h[R.rast] || 0) < game.ebene) { h[R.rast] = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
   const opts = [];
-  if (game.ebene < W.gildenriss.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
+  if (game.art === 'wald' && game.ebene === 5 && game.flags.tamas && !game.flags.tamasGesehen) {
+    game.flags.tamasGesehen = true;
+    say('story.tamas_fund', null, () => heartChoice());
+    return;
+  }
+  if (game.ebene < R.cfg.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
   opts.push({ label: t('ui.anker'), fn: () => { run.ende = 'anker'; game.fade = { t: 0, how: 'anker' }; } });
   choose(opts);
 }
 
 function update(dt) {
   game.time += dt;
+  wechsle(game.mode === 'riss' ? (game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);
@@ -421,7 +495,7 @@ function fill(s, vars) { return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]
 
 function drawUi() {
   const d = game.dialog;
-  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), ebene: game.art === 'gilde' ? t('ui.ebene').replace(' {n}', '') : '' });
+  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), ebene: TIEF[game.art] ? t('ui.ebene').replace(' {n}', '') : '' });
   if (!d && game.near && game.mode === 'welt') {
     const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
@@ -470,6 +544,8 @@ actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.st.act
 $('btn-hit').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.hit = true; btn.hitHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-hit').addEventListener(ev, () => { btn.hitHeld = false; });
 $('btn-dodge').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.dodge = true; });
+const trankBtn = $('btn-trank');
+trankBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.trank = true; });
 const bannBtn = $('btn-bann');
 bannBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.bannHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bannBtn.addEventListener(ev, () => { btn.bannHeld = false; });
@@ -477,6 +553,8 @@ const kBtns = [0, 1, 2].map((i) => { const b = $('btn-k' + i); b.addEventListene
 $('btn-gear').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
 $('btn-close').addEventListener('click', () => { $('settings').hidden = true; });
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
+for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
+initKlang(); setzePegel(settings.musik, settings.ton);
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
 $('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
 $('opt-diag').addEventListener('change', (e) => { settings.diagnose = e.target.checked; setDiag(settings.diagnose); if (settings.diagnose) startInfo(); saveSettings(); syncSettings(); });
@@ -487,6 +565,7 @@ $('btn-char').addEventListener('click', () => { if (game.mode === 'welt' && !gam
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
+  for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
   $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = settings.diagnose;
   $('diag-row').hidden = !settings.diagnose;
   $('btn-diag-save').hidden = !!window.claude?.use; // im Artifact gibt es keine Downloads
@@ -511,6 +590,9 @@ function syncButtons() {
   if (btn.hitHeld && p.cdHit === 0) btn.hit = true;
   const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && bannGrade(game.hero, m.c.stufe));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
+  const tr = game.hero.traenke || 0;
+  if (trankBtn.hidden === tr > 0) trankBtn.hidden = !(tr > 0);
+  if (tr > 0) { const lbl = '⚗' + tr; if (trankBtn.textContent !== lbl) trankBtn.textContent = lbl; trankBtn.style.setProperty('--cd', String((p.cdTrank || 0) / (TRANK.abklingen * TICK))); }
   kBtns.forEach((b, i) => {
     const a = game.hero.crystals[i];
     const cd = a ? p.cds[i] / a.abklingen : 1;

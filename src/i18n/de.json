@@ -11,8 +11,7 @@
   "Hier ruhen deine Gefährten. Die Truhe und die Gedenktafel stehen am Kamin."
  ],
  "talk.schild_umland": [
-  "Hollerfelder – Hollerwald",
-  "Der Weg ins Umland kommt mit M4."
+  "Stadttor → Hollerfelder"
  ],
  "ui.talk": "Sprechen",
  "ui.next": "Weiter",
@@ -26,13 +25,13 @@
  "ui.close": "Schließen",
  "ui.rotate": "Bitte das Gerät quer halten.",
  "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F). Das Spiel speichert in der Stadt von selbst.",
- "ui.version": "M3 Teil 2",
+ "ui.version": "M4 (in Arbeit)",
  "talk.kaja_prolog": [
   "Der Riss ist noch offen. Ich gehe mit dir hinein.",
   "Lauf einfach in den Spalt neben dem Brunnen. Ich bleibe an deiner Seite."
  ],
  "talk.kaja_nach": [
-  "Du hast dein erstes Wesen gebannt. Jetzt bist du eine Riftmancerin oder ein Riftmancer.",
+  "Du hast dein erstes Wesen gebannt. Jetzt gehörst du zu den Riftmancern.",
   "Den kleinen Riss halte ich offen, zum Üben. Jedes Mal ist er anders.",
   "Ysolde im Gildenhaus hat bald Aufträge für dich."
  ],
@@ -45,7 +44,8 @@
  ],
  "talk.wilma": [
   "Kräuter aus den Hollerfeldern, frisch getrocknet.",
-  "Bring mir Kräuter und Leder, dann mache ich dir Heiltränke."
+  "Bring mir Hollerkraut. Es wächst am Wegrand vor dem Stadttor.",
+  "Aus drei Bündeln braue ich dir einen Heiltrank."
  ],
  "talk.fenno": [
   "Fenno Lautwein, Archivar. Jedes Wesen, das du besiegst, schreibe ich auf.",
@@ -71,7 +71,7 @@
  ],
  "story.tutorial_ende": [
   "Geschafft. Der Riss ist geschlossen, das Herz ist erloschen.",
-  "Du trägst jetzt die Kraft eines Wesens im Kristall. Du bist eine von uns.",
+  "Du trägst jetzt die Kraft eines Wesens im Kristall. Du gehörst jetzt zu uns.",
   "Ich öffne dir einen kleinen Übungsriss. Lauf hinein, wenn du üben willst."
  ],
  "story.uebung_ende": [
@@ -113,7 +113,8 @@
   "Unter diesem Haus liegt der Gildenriss. Wir verwalten ihn seit Jahren. Er hat 15 Ebenen: Keller, Gewölbe, Kanalisation.",
   "Auf jeder 5. Ebene wartet ein Riss-Boss. Dahinter liegt ein Rastpunkt. Von dort kannst du später direkt starten.",
   "Ich gebe dir eine Kristall-Fassung. Sie trägt einen Essenzkristall nur für seine passiven Boni. Ansgar setzt ihn ein.",
-  "Die Treppe in den Keller ist dort hinten rechts."
+  "Die Treppe in den Keller ist dort hinten rechts.",
+  "Und nimm diesen Seelenspiegel. Er zeigt dir einmal, wer du hättest sein können. Er erwacht aber erst, wenn du einen Riss-Boss besiegt hast."
  ],
  "talk.ysolde_nach": [
   "Der Riss-Boss auf Ebene 5 ist dein nächstes Ziel.",
@@ -145,11 +146,11 @@
  ],
  "story.reissen_tod": [
   "Der Riss reißt deine Seele mit sich. Dein Charakter ist für immer verloren.",
-  "Sein Name steht jetzt auf der Gedenktafel. Ein neuer Riftmancer beginnt in Hollerfurt."
+  "Der Name steht jetzt auf der Gedenktafel. In Hollerfurt beginnt eine neue Geschichte."
  ],
  "hint.fassung": "Fassung 1 ist frei. Ansgar in der Kristallschleiferei setzt Kristalle ein.",
- "hint.ebene": "Gildenriss, Ebene {n}",
- "hint.ebene_boss": "Gildenriss, Ebene {n}: Ein Riss-Boss wartet im Kern.",
+ "hint.ebene": "{riss}, Ebene {n}",
+ "hint.ebene_boss": "{riss}, Ebene {n}: Ein Riss-Boss wartet im Kern.",
  "hint.rast": "Rastpunkt erreicht: Seele +30. Von hier kannst du später starten.",
  "hint.anker": "Ein Seelenanker! Er fängt ein Seelenreißen ab.",
  "dienst.schleiferei": "Kristallschleiferei",
@@ -400,5 +401,127 @@
  "hint.talent": "Neuer Talentpunkt. Öffne den Charakter oben rechts.",
  "hint.beute": "Gegenstand gefunden: {name}",
  "pas.kristallkraft": "Kristallkraft",
- "pas.lebenProzent": "Leben"
+ "pas.lebenProzent": "Leben",
+ "aussehen.haut": "Hautton",
+ "aussehen.frisur": "Frisur",
+ "aussehen.haar": "Haarfarbe",
+ "aussehen.form": "Körperform",
+ "aussehen.bart": "Bart",
+ "aussehen.kleidung": "Kleidung",
+ "aussehen.brille": "Brille",
+ "aussehen.zufall": "Zufall",
+ "aussehen.kurz": "Kurz",
+ "aussehen.lang": "Lang",
+ "aussehen.glatze": "Glatze",
+ "aussehen.fade": "Fade",
+ "aussehen.afro": "Afro",
+ "aussehen.locken": "Locken",
+ "aussehen.zoepfe": "Zöpfe",
+ "aussehen.kopftuch": "Kopftuch",
+ "aussehen.schmal": "Schmal",
+ "aussehen.kraeftig": "Kräftig",
+ "aussehen.keiner": "Keiner",
+ "aussehen.stoppeln": "Stoppeln",
+ "aussehen.voll": "Vollbart",
+ "ui.spiegel": "Seelenspiegel",
+ "ui.spiegel_wartet": "Der Spiegel bleibt trüb. Er erwacht erst, wenn du einen Riss-Boss besiegt hast.",
+ "ui.spiegel_bereit": "Der Spiegel ist klar. Er setzt einmal alle Talente zurück. Danach ist er verbraucht.",
+ "ui.spiegel_nutzen": "Spiegel benutzen",
+ "ui.spiegel_sicher": "Wirklich alle Talente zurücksetzen?",
+ "ui.spiegel_leer": "Dein Seelenspiegel ist verbraucht.",
+ "hint.spiegel": "Du hast einen Seelenspiegel erhalten. Er liegt im Charakter-Fenster unter Talente.",
+ "hint.kraut": "Hollerkraut gesammelt ({n})",
+ "talk.bauer": [
+  "Na, auch mal raus aus der Stadt?",
+  "Seit die Risse da sind, ist der Wald so still. Die Rehe kommen bis an meine Rüben.",
+  "Hollerkraut wächst überall am Wegrand. Wilma in der Stadt braut daraus Heiltränke."
+ ],
+ "talk.schild_stadt": [
+  "← Hollerfurt"
+ ],
+ "talk.schild_wald": [
+  "Hollerwald →",
+  "Jemand hat darunter gekritzelt: „Nicht nach Einbruch der Nacht.“"
+ ],
+ "ui.bann3": "Bannkristalle III",
+ "ui.bann4": "Bannkristalle IV",
+ "ui.veredeln3": "Bannkristall III veredeln",
+ "ui.veredeln4": "Bannkristall IV veredeln",
+ "talk.waldriss": [
+  "Der Riss im Hollerwald. Kalter Nebel zieht zwischen den Bäumen heraus.",
+  "Wie tief willst du gehen?"
+ ],
+ "talk.waldriss_warnung": [
+  "Der Riss im Hollerwald. Kalter Nebel zieht zwischen den Bäumen heraus.",
+  "Die Wesen hier sind stark. Ysolde rät erst ab Level 15 dazu.",
+  "Wie tief willst du gehen?"
+ ],
+ "story.wald_raus": [
+  "Du trittst aus dem Nebel zurück auf die Hollerfelder. Die Luft ist warm."
+ ],
+ "biom.wald": "Waldriss",
+ "huelle.ranke": "Ranke",
+ "huelle.pelz": "Pelz",
+ "huelle.pilz": "Pilz",
+ "huelle.rinde": "Rinde",
+ "talk.ysolde_k2": [
+  "Gut, dass du da bist. Ich brauche dich.",
+  "Tamas Rell, unser Jäger, ist seit drei Tagen fort. Er wollte im Hollerwald nach den Rehen sehen.",
+  "Heute Morgen kam der Bauer von den Hollerfeldern. Der Wald ist still. Kein Vogel, kein Wind. Nur Nebel.",
+  "Der ganze Wald ist zum Riss geworden. Der Eingang liegt dort, wo der Waldweg beginnt.",
+  "Die Wesen dort sind stärker als hier im Keller. Du brauchst Bannkristalle vom Grad III.",
+  "Finde Tamas. Seine Spur führt bestimmt tiefer hinein."
+ ],
+ "talk.ysolde_k2_nach": [
+  "Noch keine Spur von Tamas?",
+  "Der Eingang zum Waldriss liegt östlich vom Stadttor, am Ende des Weges über die Hollerfelder."
+ ],
+ "talk.ysolde_k2_ende": [
+  "Du hast Tamas gefunden. Er lebt.",
+  "Aber ein Teil von ihm fehlt. Er erinnert sich nicht an seine Schwester, nicht an sein Haus.",
+  "Und dieses Wesen sprach mit seinen Worten?",
+  "Dann reißen die Risse nicht nur Seelen heraus. Sie machen aus ihnen etwas Neues.",
+  "Das muss das Archiv erfahren. Fenno soll alles aufschreiben.",
+  "Nimm diesen Seelenanker. Du hast ihn verdient."
+ ],
+ "talk.ysolde_k2_danach": [
+  "Tamas erholt sich langsam. Er sitzt oft am Waldrand und schaut in den Nebel.",
+  "Sei vorsichtig da drin. Wir wissen nicht, was die Wesen noch alles tragen."
+ ],
+ "talk.tamas": [
+  "…Du? Ich kenne dich nicht. Oder doch?",
+  "Da war ein Hirsch, grau wie Asche. Er hat mich angesehen, und dann war etwas weg.",
+  "Ich weiß noch, wie man einen Bogen spannt. Aber nicht mehr, wer ihn mir geschenkt hat."
+ ],
+ "talk.tamas_danach": [
+  "Fenno sagt, mein Name steht jetzt in seinem Buch. Neben dem Hirsch.",
+  "Wenn du tief in den Wald gehst: Die Rudel jagen immer dem ersten Tier hinterher. Triff das erste."
+ ],
+ "story.fetzen": [
+  "Ein grauer Hirsch tritt zwischen die Bäume. Seine Augen sind fast menschlich.",
+  "Eine Stimme flüstert, leise und gebrochen: „…ruhig atmen… erst loslassen, wenn das Ziel stillsteht…“",
+  "Das sind die Worte eines Jägers."
+ ],
+ "story.tamas_fund": [
+  "Hinter dem Rissherz liegt jemand im Moos. Ein Mann in grüner Jägerkleidung.",
+  "Er atmet. Er sieht dich an, aber er erkennt dich nicht.",
+  "„Tamas?“ – Er nickt langsam. „So heiße ich wohl.“",
+  "Er kann gehen. Du zeigst ihm den Weg zum Ausgang. Ysolde muss das erfahren."
+ ],
+ "hint.kapitel2": "Kapitel 2: Der stille Wald. Der Waldriss liegt östlich vom Stadttor.",
+ "hint.kapitel2_ende": "Kapitel 2 abgeschlossen. Seelenanker erhalten.",
+ "hint.kern": "Kernkristall gebannt: Er trägt einen Erinnerungsfetzen.",
+ "ui.musik": "Musik",
+ "ui.ton": "Töne",
+ "ui.stufe.aus": "Aus",
+ "ui.stufe.leise": "Leise",
+ "ui.stufe.laut": "Laut",
+ "dienst.kraeuterstube": "Kräuterstube",
+ "ui.kraeuter": "Hollerkraut",
+ "ui.traenke": "Heiltränke",
+ "ui.trank_info": "Aus {k} Hollerkraut braut Wilma einen Heiltrank. Im Riss heilt er {p} % des Lebens. Danach wartet der nächste Trank {s} s. Taste H oder der grüne Knopf.",
+ "ui.brauen": "Heiltrank brauen ({k} Hollerkraut)",
+ "aussehen.vorschau_0": "Vorschau von vorn",
+ "aussehen.vorschau_1": "Vorschau von der Seite",
+ "aussehen.vorschau_3": "Vorschau von hinten"
 }

@@ -165,6 +165,39 @@ export const bed = (o) => make(o.breite + 4, 16, 1, 12, (x, { f, p }, a, b) => {
   f('rgba(16,24,48,.3)', a + 1, b, w, 2);
 });
 
+export const field = (o) => make(o.breite + 4, 18, 1, 14, (x, { f, p }, a, b) => {
+  const w = o.breite;
+  f('rgba(40,24,12,.35)', a, b - 1, w, 2);
+  for (let i = 1; i < w - 1; i += 2) {
+    const h = hash(o.x + i, o.y), hh = hash(o.y, o.x + i);
+    if (o.art === 'korn') {
+      const t = 7 + Math.floor(h * 3);
+      f('#a8873a', a + i, b - t, 1, t); p(hh > 0.5 ? '#f0d070' : '#d8b050', a + i, b - t - 1); p('#f0d070', a + i, b - t - 2);
+      if (hh > 0.7) p('#c8a048', a + i + 1, b - t + 2);
+    } else if (i % 4 === 1) {
+      p('#2f6a3c', a + i, b - 2); p('#4f9447', a + i - 1, b - 4); p('#4f9447', a + i + 1, b - 4); p('#7bb757', a + i, b - 5); p('#7bb757', a + i - 1, b - 6); p('#7bb757', a + i + 1, b - 6);
+      p('#c86a8a', a + i, b - 1);
+    }
+  }
+});
+
+export const herb = (o) => make(14, 14, 7, 11, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 4, b - 1, 9, 3, 0.25);
+  for (const [i, j] of [[-3, -2], [3, -2], [-2, -4], [2, -4], [0, -5], [-1, -1], [1, -1]]) p(j < -3 ? '#5a9c46' : '#3f8240', a + i, b + j);
+  f('#2f6a3c', a, b - 4, 1, 4);
+  for (const [i, j] of [[-2, -7], [0, -8], [2, -7], [-1, -6], [1, -6]]) p('#eef0ff', a + i, b + j);
+  p('#b9a0f0', a, b - 7); p('#ffffff', a - 1, b - 8);
+});
+
+export const mushrooms = (o) => make(14, 12, 7, 10, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 5, b - 1, 11, 3, 0.25);
+  const glow = hash(o.x, o.y) > 0.5 ? ['#7cf0d8', '#c8fff0'] : ['#b9a0f0', '#ecdcff'];
+  for (const [i, j, s] of [[-3, 0, 2], [2, -1, 3], [0, 1, 1]]) {
+    f('#d8d0c0', a + i, b + j - s, 1, s + 1);
+    f(glow[0], a + i - 1, b + j - s - 2, 3, 2); p(glow[1], a + i - 1, b + j - s - 2);
+  }
+});
+
 export const tower = () => make(52, 92, 26, 86, (x, { f, p, shadow }, a, b) => {
   shadow(a - 22, b - 6, 48, 12);
   for (let j = 0; j < 58; j++) for (let i = -18; i <= 18; i++) {
@@ -277,6 +310,9 @@ export function spriteFor(o) {
     case 'zaun': return fence(o);
     case 'bruecke': return bridge(o);
     case 'beet': return bed(o);
+    case 'feld': return field(o);
+    case 'pilze': { const s = mushrooms(o); s.lights = [[o.x, o.y - 4, 14, 'riss']]; return s; }
+    case 'kraut': return herb(o);
     case 'kellertreppe': { const s = cellarStairs(o); s.lights = [[o.x, o.y + 4, 20, 'riss']]; return s; }
     case 'kristalle': { const s = crystals(o); s.lights = [[o.x, o.y - 8, 26, 'riss']]; return s; }
     case 'herz': { const s = heart(o); s.lights = [[o.x, o.y - 20, 60, 'riss']]; return s; }

@@ -80,3 +80,8 @@ input[type=checkbox] { width: 22px; height: 22px; }
 .karte small { color: #a79fbd; }
 .karte.leer { opacity: .5; }
 #service #service-close { position: sticky; bottom: 0; box-shadow: 0 -6px 10px rgba(30,24,48,.9); }
+#service-body .vorschau { display: flex; gap: 12px; justify-content: center; padding: 6px 0; }
+#service-body .vorschau canvas { image-rendering: pixelated; width: 80px; height: 128px; background: #2a2236; border-radius: 6px; }
+#service-body .row button.farbe { width: 44px; min-height: 44px; }
+#btn-trank { right: 214px; bottom: 82px; width: 46px; height: 46px; border: 2px solid #7db852; --cd: 0; font-size: 12px !important;
+  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), rgba(40,70,40,.85) 0); }
