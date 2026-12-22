@@ -1,7 +1,17 @@
-# Cloudflare Worker nur mit statischen Assets (kein Server-Code bis M6).
+# Cloudflare Worker: statische Dateien und die Diagnose-Route (src/worker.js).
 # Deploy nur auf ausdrückliche Anweisung des Inhabers.
+# Secret TG_SALT (Salz für den IP-Hash der Ratenbegrenzung) setzt nur der Inhaber. Es steht nie hier.
 name = "seelenriss"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Diagnose: weiter an truegames-diag (truegames-core/docs/diagnose.md)
+[[services]]
+binding = "DIAG"
+service = "truegames-diag"
+entrypoint = "DiagService"

@@ -194,12 +194,11 @@
  "ui.anker": "Seelenanker",
  "ui.wipe": "Spielstand löschen",
  "ui.wipe_frage": "Wirklich alle Charaktere und den Fortschritt löschen?",
- "ui.diag": "Diagnosemodus (Protokoll für Testspiele)",
- "ui.diag_info": "{n} Einträge auf diesem Gerät.",
+ "ui.diag": "Diagnose",
+ "ui.diag_info": "Lauf {run}: {n} Einträge. Sie gehen an den Diagnose-Dienst von TrueGames und bleiben dort höchstens 7 Tage.",
  "ui.diag_claude": "Die Testfassung gibt sie auch an Claude weiter.",
  "ui.diag_copy": "Kopieren",
- "ui.diag_save": "Herunterladen",
- "ui.diag_clear": "Leeren",
+ "ui.diag_save": "Datei speichern",
  "ui.diag_kopiert": "Protokoll kopiert.",
  "ui.diag_fehler": "Kopieren nicht möglich. Nutze „Herunterladen“.",
  "dienst.schmiede": "Schmiede",
@@ -541,5 +540,10 @@
  "ui.kraut_verkaufen": "1 Hollerkraut verkaufen (+{n} Heller)",
  "hint.boss_splitter": "Die Gilde zahlt {n} Seelensplitter für den Boss.",
  "hint.seele_gering": "Vorsicht! Deine Seelenkraft ist gering. Ein Seelenreißen wäre dein Ende.",
- "hint.seelennebel": "Violetter Nebel liegt über dem Hollerwald. Er ist aus Seelenkraft: Seelennebel."
+ "hint.seelennebel": "Violetter Nebel liegt über dem Hollerwald. Er ist aus Seelenkraft: Seelennebel.",
+ "ui.diag_stop": "Beenden",
+ "ui.diag_band": "Diagnose aktiv · {run}",
+ "ui.diag_frage": "Diagnose einschalten? Das Spiel protokolliert dann Fehler und Leistung, ohne Namen und ohne Spielstände. Nach 24 Stunden endet sie von selbst.",
+ "ui.diag_ja": "Einschalten",
+ "ui.diag_datenschutz": "Diagnose (freiwillig, standardmäßig aus): Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen und Ladezeiten. Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die technischen Einträge. Keine IP-Adresse, keine Namen, keine Partie-Codes, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. „Beenden“ schaltet die Diagnose aus und löscht die Einträge in diesem Browser."
 }

@@ -194,12 +194,11 @@
  "ui.anker": "Soul anchors",
  "ui.wipe": "Delete save",
  "ui.wipe_frage": "Really delete all characters and progress?",
- "ui.diag": "Diagnostic mode (log for test play)",
- "ui.diag_info": "{n} entries on this device.",
+ "ui.diag": "Diagnostics",
+ "ui.diag_info": "Run {run}: {n} entries. They go to the TrueGames diagnostics service and stay there for at most 7 days.",
  "ui.diag_claude": "The test build also passes them on to Claude.",
  "ui.diag_copy": "Copy",
- "ui.diag_save": "Download",
- "ui.diag_clear": "Clear",
+ "ui.diag_save": "Save file",
  "ui.diag_kopiert": "Log copied.",
  "ui.diag_fehler": "Copy not possible. Use “Download”.",
  "dienst.schmiede": "Smithy",
@@ -541,5 +540,10 @@
  "ui.kraut_verkaufen": "Sell 1 elderherb (+{n} pennies)",
  "hint.boss_splitter": "The guild pays {n} soul shards for the boss.",
  "hint.seele_gering": "Careful! Your soul power is low. A soul tear would be your end.",
- "hint.seelennebel": "Violet mist lies over the Hollerwald. It is made of soul power: soul mist."
+ "hint.seelennebel": "Violet mist lies over the Hollerwald. It is made of soul power: soul mist.",
+ "ui.diag_stop": "Stop",
+ "ui.diag_band": "Diagnostics on · {run}",
+ "ui.diag_frage": "Turn on diagnostics? The game then logs errors and performance, without names and without saves. It ends by itself after 24 hours.",
+ "ui.diag_ja": "Turn on",
+ "ui.diag_datenschutz": "Diagnostics (optional, off by default): When you turn them on, the game stores technical entries in this browser, for example error messages and load times. While they run, it sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the technical entries are stored. No IP address, no names, no game codes, no input. Cloudflare deletes the entries after 7 days at most. “Stop” turns diagnostics off and deletes the entries in this browser."
 }

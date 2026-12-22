@@ -28,7 +28,7 @@ import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK } from '
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
-import { log, setDiag, flushDiag, addSink, diagOn, diagCount, diagText, clearDiag, diagSession } from './diag/log.js';
+import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
@@ -38,9 +38,9 @@ const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, debug: location.hash.includes('debug'), diagnose: location.hash.includes('diagnose') };
+const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, debug: location.hash.includes('debug') };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
-const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps, diagnose: settings.diagnose })); } catch { /* ohne Speicher */ } };
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps })); } catch { /* ohne Speicher */ } };
 
 // Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
 const view = $('view');
@@ -57,24 +57,25 @@ addEventListener('resize', resize); resize();
 const out = createOutput(view);
 
 // ---------- Diagnose ----------
-// Testfassung als Artifact: Protokoll zusätzlich in die Datenbank des Artifacts, damit Claude es lesen kann.
-if (window.claude?.use) {
-  settings.diagnose = true;
+// Gemeinsamer Baustein aus truegames-core. Fehler, Ladezeiten und Netzfehler erfasst er selbst.
+// Testfassung als Artifact: kein Versand (keine eigene API), Protokoll zusätzlich in die Datenbank des Artifacts.
+const testfassung = !!window.claude?.use;
+initDiag({ endpoint: testfassung ? null : '/api/v1/diag', lang });
+const diagState = { sink: false };
+const startInfo = () => log('start', {
+  stand: t('ui.version'), w: innerWidth, h: innerHeight, dpr: devicePixelRatio, low: `${LW}x${LH}`,
+  out: `${view.width}x${view.height}`, gl: out.kind, crt: settings.crt, sprache: lang, touch: 'ontouchstart' in window,
+});
+if (testfassung) {
+  setDiag(true);
   window.claude.use('db').then((db) => {
     if (!db) return;
     addSink((b) => db.collection('diagnose').add({ ...b, zeit: new Date().toISOString() }));
     diagState.sink = true;
   }).catch(() => {});
 }
-const diagState = { sink: false };
-setDiag(settings.diagnose);
-const startInfo = () => log('start', {
-  version: t('ui.version'), ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, low: `${LW}x${LH}`,
-  out: `${view.width}x${view.height}`, gl: out.kind, crt: settings.crt, sprache: lang, touch: 'ontouchstart' in window,
-});
-startInfo();
-addEventListener('error', (e) => log('fehler', { msg: String(e.message), ort: `${e.filename}:${e.lineno}:${e.colno}`, stack: String(e.error?.stack || '').slice(0, 800) }));
-addEventListener('unhandledrejection', (e) => log('fehler', { msg: String(e.reason?.message || e.reason), stack: String(e.reason?.stack || '').slice(0, 800) }));
+if (diagOn()) startInfo();
+onDiag(() => { syncDiagBand(); syncSettings(); });
 addEventListener('resize', () => log('groesse', { w: innerWidth, h: innerHeight }));
 document.addEventListener('visibilitychange', () => { log('sichtbar', { an: !document.hidden }); if (document.hidden) flushDiag(true); });
 const perf = { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 };
@@ -564,19 +565,32 @@ for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[da
 initKlang(); setzePegel(settings.musik, settings.ton);
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
 $('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
-$('opt-diag').addEventListener('change', (e) => { settings.diagnose = e.target.checked; setDiag(settings.diagnose); if (settings.diagnose) startInfo(); saveSettings(); syncSettings(); });
+$('opt-diag').addEventListener('change', (e) => { setDiag(e.target.checked); if (e.target.checked) startInfo(); syncSettings(); });
 $('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
-$('btn-diag-save').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diagText()], { type: 'text/plain' })); a.download = `seelenriss-diagnose-${diagSession()}.txt`; a.click(); });
-$('btn-diag-clear').addEventListener('click', () => { clearDiag(); syncSettings(); });
+for (const id of ['btn-diag-save', 'btn-band-save']) $(id).addEventListener('click', () => { diagExport(); });
+for (const id of ['btn-diag-clear', 'btn-band-stop']) $(id).addEventListener('click', () => { setDiag(false); syncSettings(); });
+/** Band oben, solange die Diagnose läuft (docs/diagnose.md 5.2). */
+function syncDiagBand() {
+  const on = diagOn();
+  $('diag-band').hidden = !on;
+  if (on) $('diag-band-text').textContent = t('ui.diag_band').replace('{run}', diagRun());
+}
+syncDiagBand();
+// ?diag=1 in der Adresse: einmal nachfragen
+if (/[?&]diag=1\b/.test(location.search) && !diagOn()) {
+  $('settings').hidden = false; $('diag-frage').hidden = false;
+}
+$('btn-diag-ja').addEventListener('click', () => { $('diag-frage').hidden = true; setDiag(true); startInfo(); syncSettings(); });
+$('btn-diag-nein').addEventListener('click', () => { $('diag-frage').hidden = true; });
 $('btn-char').addEventListener('click', () => { if (game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.fade) { game.talentHint = false; openService('charakter', game, api); } });
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); location.reload(); } });
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
-  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = settings.diagnose;
-  $('diag-row').hidden = !settings.diagnose;
-  $('btn-diag-save').hidden = !!window.claude?.use; // im Artifact gibt es keine Downloads
-  $('diag-info').textContent = t('ui.diag_info').replace('{n}', diagCount()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '');
+  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = diagOn();
+  $('diag-row').hidden = !diagOn();
+  $('btn-diag-save').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
+  $('diag-info').textContent = diagOn() ? t('ui.diag_info').replace('{n}', diagCount()).replace('{run}', diagRun()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '') : '';
 }
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
 initServices();
@@ -623,6 +637,7 @@ function frame(now) {
   const fms = performance.now() - t0;
   perf.frames++; perf.ms += fms; if (dt > 0.05 - 1e-4) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += dt;
   if (perf.t >= 10) {
+    metric('perf.fps', Math.round(perf.frames / perf.t), '1/s');
     log('leistung', { fps: Math.round(perf.frames / perf.t), zeichnenMs: +(perf.ms / perf.frames).toFixed(1), langsam: perf.slow, schlimmsteMs: Math.round(perf.worst), modus: game.mode, karte: game.mode === 'riss' ? `${game.art}:${game.ebene}` : game.map, ...(game.mode === 'riss' && game.run ? { wesen: game.run.mobs.filter((m) => m.state !== 'weg').length, hp: game.hero.hp, seele: game.hero.soul } : {}) });
     Object.assign(perf, { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 });
   }

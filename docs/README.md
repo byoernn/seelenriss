@@ -49,6 +49,11 @@ Teil 3 (Antwort des Inhabers vom 22.12.2026: Startwerte der Währung passen, Neb
 - Seelennebel in den Hollerfeldern ab Kapitel 2: violette und türkise Schwaden aus Pixeln, dicht im Hollerwald, dünner bis zum Bach, am dichtesten am Waldriss. Funken aus Seelenkraft steigen am Riss auf. Um die Spielfigur wird der Nebel dünner. Beim ersten Anblick erscheint ein Hinweis.
 - Vor dem Waldriss steht kein Baum mehr. Vorher verdeckte eine Baumkrone den Riss.
 
+Teil 4 (Antwort des Inhabers vom 22.12.2026: Diagnose umstellen):
+- Diagnose mit dem gemeinsamen Baustein aus truegames-core 0.6.1 (Abschnitt Diagnose).
+- Worker `src/worker.js` mit der Route `POST /api/v1/diag`. Alles andere kommt weiter aus den statischen Dateien.
+- 41 Tests.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Feste Pixel-Fenster statt HTML-Fenster für die Dienste (Vorschlag aus M3).
@@ -79,13 +84,23 @@ Offene Fragen an den Inhaber:
 2. Wildtiere: später (Antwort des Inhabers vom 22.12.2026).
 3. Soll es einen Laden für Heller geben (zum Beispiel Ausrüstung beim Händler), oder reichen Heiltränke zum Start?
 
-## Diagnosemodus (22.12.2026, Wunsch des Inhabers)
+## Diagnose (22.12.2026, gemeinsamer Baustein aus truegames-core)
 
-- Schalter in den Einstellungen: „Diagnosemodus“. Aus als Standard. Mit `#diagnose` in der Adresse ist er beim Start an.
-- Das Protokoll hat bis zu 4000 Einträge als Textzeilen (JSON) in `localStorage` (`seelenriss.diagnose`). Es bleibt auf dem Gerät.
-- Inhalt: Gerät und Bildgröße beim Start, Fehler mit Stapel, alle 10 s Bilder pro Sekunde und Zeichenzeit, Kartenwechsel, Gespräche, Auswahl, Dienste, Riss betreten und verlassen mit Wesen und Statistik (Schläge, Treffer, Ausweichen, Kristalle, Schaden, Bannen), Kampf-Ereignisse.
-- „Kopieren“ und „Herunterladen“ geben das Protokoll heraus. Das Spiel sendet nichts von selbst. Das passt zum Grundsatz „kein Tracking“.
-- Ausnahme Testfassung als Artifact: Dort ist der Modus an, und das Protokoll geht zusätzlich in die Datenbank des Artifacts (Sammlung `diagnose`). Claude liest es nach dem Testspiel.
+Seit M4 Teil 4 nutzt Seelenriss den gemeinsamen Baustein (truegames-core 0.6.1, `docs/diagnose.md`). Die Route im Worker ist `handleDiag()` aus `truegames-core/server`. Vorher hatte das Spiel ein eigenes Protokoll nur auf dem Gerät.
+
+- Aus als Standard. Einschalten: Schalter „Diagnose“ in den Einstellungen oder `?diag=1` in der Adresse. Das Spiel fragt dann einmal nach.
+- Solange sie läuft, zeigt ein Band oben „Diagnose aktiv“ mit Lauf-ID, „Datei speichern“ und „Beenden“. Nach 24 Stunden endet sie von selbst.
+- Format: OTLP/JSON. Der Baustein erfasst Fehler, Ladezeiten und Netzfehler selbst. Das Spiel schreibt dazu seine Ereignisse (Start, Karten, Risse, Kampf, Dienste) mit `event.name` = Typ und kurzem JSON im `body`. Bilder pro Sekunde gehen als Messwert `perf.fps`.
+- Keine Namen, kein Freitext, keine Spielstände im Protokoll.
+- Versand an `/api/v1/diag` beim eigenen Worker. Der Worker leitet per Service Binding `DIAG` an `truegames-diag` weiter. Dort bleiben die Einträge höchstens 7 Tage.
+- Datei speichern: `truegames-diag-seelenriss-<Lauf-ID>.json`. In der TrueGames-App gehen die Einträge an `window.TrueGames`.
+- Datenschutztext aus truegames-core, `docs/diagnose.md`, Kapitel 10, steht wörtlich in den Einstellungen unter dem Schalter (Englisch wie Käsekästchen 0.8.0). Seelenriss hat keine eigene Info-Seite.
+- Testfassung als Artifact: Diagnose ist an, ohne Versand. Die Einträge gehen in die Datenbank des Artifacts (Sammlung `diagnose`).
+
+Voraussetzungen vor dem Deploy (Inhaber):
+- [x] `truegames-diag` erlaubt `seelenriss` (Meldung der TrueGames-Session vom 22.12.2026).
+- [ ] Secret `TG_SALT` im Worker `seelenriss` setzen (Salz für den IP-Hash der Ratenbegrenzung).
+- [ ] Workers Builds muss `truegames-core` von GitHub installieren können, wie bei Käsekästchen.
 
 ## M3 Teil 2: Stand vom 22.12.2026
 

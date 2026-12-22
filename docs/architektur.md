@@ -79,7 +79,8 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
 | Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world` | – |
-| Diagnose | `src/diag/` | Protokoll für Testspiele: Start, Fehler, Leistung, Karten, Risse, Kampf, Dienste. Aus als Standard. | – |
+| Diagnose | `src/diag/` | Hülle um `createDiag()` aus truegames-core: Ereignisse des Spiels als OTLP-LogRecords, Band, Datei-Export. Aus als Standard. | `truegames-core/client` |
+| Worker | `src/worker.js` | Route `POST /api/v1/diag` mit `handleDiag()` aus dem Kern: leitet per Service Binding `DIAG` an `truegames-diag` weiter. Sonst statische Dateien. | `truegames-core/server` |
 | Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube), Charakter, Charakter anlegen | `game`, `content`, `art` |
 | Klang | `src/audio/` | Musik als Notendaten und kurze Töne mit der Web Audio API. Startet nach der ersten Berührung. | – |
 
@@ -128,11 +129,11 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 ## 7. Verteilungssicht
 
-- Worker `seelenriss` mit statischen Assets unter `seelenriss.byoernn.workers.dev`. Ohne Server-Code bis M6.
+- Worker `seelenriss` mit statischen Assets unter `seelenriss.byoernn.workers.dev`. Server-Code nur für die Diagnose-Route, bis M6 der Online-Teil kommt.
 - Verworfen: GitHub Pages wie `polimetris`. Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
-- `wrangler.toml` beschreibt einen Worker nur mit Assets aus `dist/`. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
+- `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
 - Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
@@ -183,7 +184,7 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 
 ### 8.7 Ab 13 und Datenschutz
 
-- Kein Netzverkehr nach dem Laden, außer Updates des Service Workers.
+- Kein Netzverkehr nach dem Laden, außer Updates des Service Workers und der Diagnose, wenn die Person sie selbst einschaltet.
 - Charakternamen bleiben auf dem Gerät. Regeln für Namen wie in `truegames-core`, Kapitel 8.6.
 - Gewalt ohne Blut. Wesen lösen sich in Licht auf. Der Tod eines Charakters zeigt ein abstraktes Bild.
 - Hinweis zur Altersfreigabe im Spiel, siehe [spiel.md](spiel.md), Kapitel 10.
@@ -317,7 +318,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Zielhilfe | Waffe und Kristalle drehen die Figur zum nächsten Wesen |
 | Ankündigung | Rote oder violette Fläche am Boden vor einem starken Angriff |
 | Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch |
-| Diagnosemodus | Einstellung für Testspiele. Das Spiel schreibt dann ein Protokoll auf dem Gerät. |
+| Diagnose | Einstellung für Testspiele. Das Spiel protokolliert dann nach dem gemeinsamen Baustein aus truegames-core und sendet an den eigenen Worker. |
+| Lauf-ID | 10 Zeichen, neu bei jedem Einschalten der Diagnose. Sie findet die Einträge eines Laufs. |
 | Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |
 | Gepäck | Ablage des Charakters für Ausrüstung, die er nicht trägt |
 | Schliff | Stufe 0 bis 5 eines Essenzkristalls. Jede Stufe gibt +10 % Schaden der Fähigkeit. |

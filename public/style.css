@@ -87,3 +87,8 @@ input[type=checkbox] { width: 22px; height: 22px; }
   background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), rgba(40,70,40,.85) 0); }
 #service-body .warn { color: #ffb0a0; border-left: 3px solid #e06050; padding: 4px 8px; background: rgba(90,24,30,.35); font-size: 14px; }
 #service-body button.riskant { border-color: #e06050; color: #ffc8b8; }
+/* Diagnose aktiv: Band oben (truegames-core, docs/diagnose.md 5.2) */
+#diag-band { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px; padding: 3px 6px 3px 12px; border-radius: 0 0 8px 8px; background: rgba(90,24,40,.92); border: 1px solid #e06050; border-top: 0; color: #ffe0d8; font: 600 12px system-ui, sans-serif; }
+#diag-band[hidden] { display: none; }
+#diag-band button { min-height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #e0a090; background: rgba(30,14,20,.8); color: #ffe0d8; font: 600 12px system-ui, sans-serif; }
+#diag-band button[hidden] { display: none; }
