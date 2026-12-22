@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut, Test durch den Inhaber und Deploy offen
+Stand: 22.12.2026 · Status: abgenommen (M0), M4 (Version 1) gebaut und deployed, Test durch den Inhaber offen
 
 | Datei | Inhalt |
 | --- | --- |
@@ -184,7 +184,8 @@ Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzei
 ## Offene Punkte
 
 - [ ] M4 auf dem Handy testen. Die Testfassung liegt als Artifact vor, mit Testcharakter für den Waldriss. Der Speicher im Artifact kann fehlen, dann zeigt der Titel einen Hinweis.
-- [ ] Deploy auf `seelenriss.byoernn.workers.dev` (Anweisung des Inhabers). Erst danach lässt sich der Start ohne Netz auf dem Handy prüfen.
+- [x] Deploy am 22.12.2026 auf https://seelenriss.byoernn.workers.dev/ über Cloudflare Workers Builds. Cloudflare baut bei jedem Push auf `main` neu. Geprüft: Die Dateien sind gleich dem lokalen Build. Neu laden ohne Netz startet das Spiel, ein Charakter lässt sich anlegen.
+- [ ] Start ohne Netz auf dem Handy prüfen: Seite einmal öffnen, zum Startbildschirm hinzufügen, im Flugmodus starten.
 - [ ] Katalog: Entscheidung vom 22.12.2026: Der Eintrag kommt erst in den Katalog, wenn die Story fertig ist. Bis dahin bleibt er in `catalog/` und wird gepflegt. Das Repo muss vorher öffentlich sein, weil der Eintrag `sourceUrl` nennt.
 - [ ] Story (Vorschlag oben): Passt, dass Tamas lebt und nur seine Erinnerungen verliert?
 - [ ] Stadt als Menü (Vorschlag oben): Reicht das für Version 1, oder muss die begehbare Stadt vorher kommen?
@@ -193,5 +194,5 @@ Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzei
 - [ ] Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
 - [ ] Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.
 - [ ] Seelenreißen ist bei kleinen Leveln fast immer tödlich. Beispiel: Level 3 mit 50 XP hat 433 XP Seelenkraft, der Riss nimmt 520. Ist das gewollt?
-- [ ] M1 auf einem echten Handy testen. Dafür braucht es einen Deploy auf `seelenriss.byoernn.workers.dev` (Anweisung des Inhabers) oder `npm run dev` im lokalen Netz.
+- [ ] M1 auf einem echten Handy messen: https://seelenriss.byoernn.workers.dev/ öffnen, Belastungsprobe unter `#stress`.
 - [ ] Marke: „Seelenriss“ im DPMAregister und bei EUIPO prüfen (Klassen 9, 28, 41). Google Play nach gleichnamigen Apps durchsuchen. Das macht der Inhaber.

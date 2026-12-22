@@ -128,7 +128,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Verworfen: GitHub Pages wie `polimetris`. Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
-- `wrangler.toml` beschreibt einen Worker nur mit Assets aus `dist/`. Build-Befehl in Cloudflare Workers Builds: `npm ci && npm run build`.
+- `wrangler.toml` beschreibt einen Worker nur mit Assets aus `dist/`. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
 - Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).

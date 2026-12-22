@@ -2,7 +2,7 @@
 
 Ein Action-Rollenspiel in Echtzeit, isometrisch und im Querformat. In Rissen leben Seelenwesen aus Bausteinen. Wer sie bannt, gewinnt ihre Essenz als Kristall-Fähigkeit. Wer im Riss scheitert, riskiert seine Seele. Läuft offline als Web-App, ohne Werbung, ohne Käufe, ohne Tracking.
 
-Status: Design abgenommen (M0). M1 Technik-Probe, M2 Prototyp, M3 erster spielbarer Stand und M4 Version 1 gebaut. Deploy offen.
+Status: Design abgenommen (M0). M1 Technik-Probe, M2 Prototyp, M3 erster spielbarer Stand und M4 Version 1 gebaut. Läuft unter https://seelenriss.byoernn.workers.dev/ (Deploy bei jedem Push auf `main`).
 
 ## Schnellstart
 
