@@ -21,3 +21,16 @@ input[type=checkbox] { width: 22px; height: 22px; }
 .primary { width: 100%; margin-top: 6px; background: #c9b48a; color: #1e1622; }
 #rotate { display: none; }
 @media (orientation: portrait) { #rotate { display: flex; position: fixed; inset: 0; background: #0b0812; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 18px; } }
+/* Kampfknöpfe rechts: großer Schlag, darüber Ausweichen und 3 Kristalle im Bogen */
+#combat { position: fixed; right: calc(0px + env(safe-area-inset-right, 0px)); bottom: 0; width: 260px; height: 230px; pointer-events: none; }
+#combat[hidden] { display: none; }
+#combat button { position: absolute; pointer-events: auto; border-radius: 50%; color: #efe6d4; font: 700 14px system-ui, sans-serif; touch-action: none; }
+#btn-hit { right: 26px; bottom: 26px; width: 84px; height: 84px; border: 2px solid #c9b48a; background: rgba(60,40,40,.8); font-size: 15px !important; }
+#btn-dodge { right: 118px; bottom: 18px; width: 84px; height: 50px; padding: 0; border-radius: 25px !important; border: 2px solid #8a80a0; background: rgba(30,22,34,.8); font-size: 11px !important; }
+#combat .k { width: 54px; height: 54px; border: 2px solid var(--col, #3a3448); --cd: 1;
+  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), color-mix(in srgb, var(--col, #3a3448) 35%, rgba(30,22,34,.85)) 0); }
+#btn-k0 { right: 124px; bottom: 88px; }
+#btn-k1 { right: 70px; bottom: 128px; }
+#btn-k2 { right: 8px; bottom: 130px; }
+#btn-bann { right: 24px; bottom: 118px; width: 88px !important; height: 88px !important; border: 3px solid #7cf0d8 !important; background: rgba(20,60,60,.9); color: #e8fff8 !important; animation: puls 0.6s infinite alternate; }
+@keyframes puls { from { box-shadow: 0 0 0 0 rgba(124,240,216,.6); } to { box-shadow: 0 0 18px 6px rgba(124,240,216,.6); } }

@@ -7,6 +7,7 @@ import { canvas, hash } from '../art/noise.js';
 const LIGHT = {
   nachmittag: { tint: 'rgba(255,196,140,0.16)', edge: 'rgb(150,140,178)', lamps: 0.35 },
   innen: { tint: 'rgba(255,170,90,0.18)', edge: 'rgb(110,90,100)', lamps: 0.6 },
+  riss: { tint: 'rgba(90,70,160,0.28)', edge: 'rgb(40,32,70)', lamps: 0.75, dark: true },
 };
 const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };
 
@@ -28,6 +29,7 @@ export function prepareScene(map) {
   const ground = renderGround(map);
   const items = [];
   for (const o of map.objects) {
+    if (o.type === 'riss') { items.push({ o, tear: true, sortY: o.y + 4 }); continue; }
     if (o.type === 'person') { o.frames = charFrames(o.aussehen); o.dir = 0; items.push({ o, person: true, sortY: o.sortY }); continue; }
     const s = spriteFor(o);
     if (s) items.push({ o, s, sortY: o.sortY, floor: o.floor, wall: o.wall });
@@ -49,7 +51,7 @@ export function camera(map, who, W, H) {
 }
 
 export function drawScene(x, sc, player, t, W, H, opt = {}) {
-  const cam = camera(sc.map, player, W, H);
+  const cam = camera(sc.map, opt.camFor || player, W, H);
   x.fillStyle = '#0b0812'; x.fillRect(0, 0, W, H);
   x.drawImage(sc.ground.canvas, -cam.x, -cam.y);
   // Glitzern auf dem Wasser
@@ -63,11 +65,15 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
   };
   for (const it of sc.items) if (it.floor || it.wall) if (vis(it.o, it.s)) x.drawImage(it.s.cv, it.o.x - it.s.ox - cam.x, it.o.y - it.s.oy - cam.y);
   // Sortiert nach Fuß-Y
-  const list = sc.items.filter((it) => !it.floor && !it.wall);
-  list.push({ player: true, sortY: player.y });
+  opt.floor?.(x, cam);
+  const list = sc.items.filter((it) => !it.floor && !it.wall && !(it.tear && it.o.hidden));
+  if (player) list.push({ player: true, sortY: player.y });
+  for (const a of opt.actors || []) list.push(a);
   list.sort((a, b) => a.sortY - b.sortY);
   for (const it of list) {
-    if (it.player) { drawPerson(x, player, cam, t); continue; }
+    if (it.player) { (opt.drawPlayer || drawPerson)(x, player, cam, t); continue; }
+    if (it.draw) { it.draw(x, cam); continue; }
+    if (it.tear) { drawTear(x, it.o, cam, t); continue; }
     if (it.person) { drawPerson(x, it.o, cam, t); continue; }
     if (vis(it.o, it.s)) x.drawImage(it.s.cv, it.o.x - it.s.ox - cam.x, it.o.y - it.s.oy - cam.y);
   }
@@ -101,7 +107,13 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
     x.globalAlpha = L.lamps * flick;
     x.drawImage(glowSprite(r, kind), lx - r - cam.x, ly - r - cam.y);
   }
+  for (const it of sc.items) if (it.tear && !it.o.hidden) {
+    x.globalAlpha = 0.6 + Math.sin(t * 3) * 0.15;
+    x.drawImage(glowSprite(46, 'riss'), it.o.x - 46 - cam.x, it.o.y - 12 - 46 - cam.y);
+  }
+  for (const [gx, gy, r, kind] of opt.glows || []) { x.globalAlpha = 0.8; x.drawImage(glowSprite(r, kind), gx - r - cam.x, gy - r - cam.y); }
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  opt.fx?.(x, cam);
   if (opt.debug) {
     x.strokeStyle = 'rgba(255,0,0,.8)';
     for (const s of sc.map.solids) x.strokeRect(s.x - cam.x + 0.5, s.y - cam.y + 0.5, s.w, s.h);
@@ -111,7 +123,25 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
   return cam;
 }
 
-function drawPerson(x, p, cam, t) {
+/** Riss: ein senkrechter, leuchtender Spalt, der pulsiert. */
+function drawTear(x, o, cam, t) {
+  const cx = Math.round(o.x - cam.x), cy = Math.round(o.y - cam.y);
+  for (let j = -22; j <= 4; j++) {
+    const k = 1 - Math.abs(j + 9) / 14, w = Math.max(0, Math.round(k * (5 + Math.sin(t * 4 + j * 0.6) * 1.5)));
+    const off = Math.round(Math.sin(j * 0.5 + t * 2) * 1.5);
+    if (w <= 0) continue;
+    x.fillStyle = '#120c1c'; x.fillRect(cx - w - 1 + off, cy + j, w * 2 + 2, 1);
+    x.fillStyle = '#2a8a8a'; x.fillRect(cx - w + off, cy + j, w * 2, 1);
+    x.fillStyle = '#7cf0d8'; x.fillRect(cx - Math.max(1, w - 2) + off, cy + j, Math.max(1, w - 2) * 2, 1);
+    if (w > 3) { x.fillStyle = '#e8fff8'; x.fillRect(cx - 1 + off, cy + j, 2, 1); }
+  }
+  for (let k = 0; k < 6; k++) {
+    const ph = (t * 0.7 + k / 6) % 1, px = cx + Math.round(Math.sin(k * 2.3 + t) * 10 * ph), py = cy - 8 - Math.round(ph * 24);
+    x.fillStyle = ph < 0.5 ? '#c8a0f0' : '#7cf0d8'; x.fillRect(px, py, 1, 1);
+  }
+}
+
+export function drawPerson(x, p, cam, t) {
   const fr = p.frames[p.dir || 0][p.moving ? [1, 2, 3, 2][Math.floor(t * 9) % 4] : 0];
   x.drawImage(fr.cv, Math.round(p.x) - fr.ox - cam.x, Math.round(p.y) - fr.oy - cam.y);
 }

@@ -1,0 +1,367 @@
+// Kampf im Riss: reine Simulation mit festen Ticks (30 pro Sekunde), ohne DOM.
+// Gleiche Eingaben und gleicher Startwert geben das gleiche Ergebnis.
+import W from '../content/wesen.json' with { type: 'json' };
+import { rng } from './rng.js';
+import { move, free } from '../world/world.js';
+import { abilityOf } from '../gen/creature.js';
+
+export const TICK = 30;
+const HELD = W.held;
+const SOUL_DRAIN = 1800; // 1 Punkt Seele pro Minute
+const len = (x, y) => Math.sqrt(x * x + y * y);
+const norm = (x, y) => { const l = len(x, y) || 1; return { x: x / l, y: y / l }; };
+
+/** Waffenanteil gegen ein Wesen: 20 % + 10 % je Level Vorsprung, 20 % bis 100 %. */
+export const weaponShare = (level, stufe) => Math.max(0.2, Math.min(1, 0.2 + 0.1 * (level - stufe)));
+
+/** Faktor aus den Elementen: stark ×1,5, schwach ×0,67. */
+export function elementFactor(att, def) {
+  if (!att || !def) return 1;
+  if (W.elemente[att].stark === def) return 1.5;
+  if (W.elemente[def].stark === att) return 0.67;
+  return 1;
+}
+
+export function levelFor(xp) { let l = 1; while (l < W.xp.length && xp >= W.xp[l]) l++; return l; }
+
+/** Neuer Charakter für den Riss (M2: ohne Speichern). */
+export function createHero() {
+  return { level: 1, xp: 0, hpMax: HELD.hp, hp: HELD.hp, soul: 100, crystals: [null, null, null], bannkristalle: 2, roh: 0, essenzen: [] };
+}
+
+/** Startet einen Abstieg in eine Riss-Ebene. map: Karte aus gen/rift.js, spawns: [{x,y,c,raum}] */
+export function createRun(seed, map, hero, spawns) {
+  return {
+    seed, r: rng(seed), map, tick: 0, hero,
+    p: { x: map.start.x, y: map.start.y, face: { x: 0, y: 1 }, dir: 0, moving: false, cdHit: 0, swing: 0, dodge: null, cdDodge: 0, iframes: 0, cds: [0, 0, 0], bann: null, shield: 0, shieldT: 0, leap: null, hurt: 0 },
+    mobs: spawns.map((s, i) => ({
+      id: i, c: s.c, x: s.x, y: s.y, raum: s.raum, hp: s.c.hp, hpMax: s.c.hp, state: 'ruhe', t: 0, aim: { x: 0, y: 1 },
+      st: {}, flash: 0, wach: false, dash: null,
+    })),
+    shots: [], fx: [], events: [], beute: { roh: 0 }, ende: null,
+  };
+}
+
+const ev = (run, type, data = {}) => run.events.push({ type, tick: run.tick, ...data });
+
+/** Schaden an einem Wesen. Bei ≤ 25 % wird es erschöpft, Schaden kann es dann nicht töten, nur zerschlagen. */
+function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
+  if (m.state === 'weg') return;
+  m.wach = true;
+  if (m.state === 'erschoepft') { if (weapon || dmg > 0) smash(run, m); return; }
+  let d = dmg * elementFactor(element, m.c.element) * (m.st.geschwaecht ? 1.2 : 1);
+  if (weapon) d *= weaponShare(run.hero.level, m.c.stufe);
+  d = Math.max(1, Math.round(d));
+  m.hp -= d; m.flash = 4;
+  run.fx.push({ k: 'zahl', x: m.x, y: m.y - 20, v: d, t: 24, el: element });
+  if (element) applyStatus(run, m, element, d);
+  if (m.hp <= m.hpMax * 0.25) {
+    m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.t = 4 * TICK; m.dash = null;
+    ev(run, 'erschoepft', { id: m.id });
+  } else if (m.state === 'ruhe') { m.state = 'jagt'; wakeRoom(run, m); }
+}
+
+function applyStatus(run, m, element, d) {
+  const z = W.elemente[element].zustand;
+  if (z === 'brennt') m.st.brennt = { t: 3 * TICK, dmg: Math.max(1, Math.round(d * 0.1)) };
+  else if (z === 'verlangsamt') m.st.verlangsamt = 3 * TICK;
+  else if (z === 'geschwaecht') m.st.geschwaecht = 4 * TICK;
+  else if (z === 'springt' && !m.st.sprang) {
+    const o = nearest(run, m.x, m.y, 48, (q) => q !== m);
+    if (o) { o.st.sprang = true; hurtMob(run, o, d * 0.5, { element: null }); o.st.sprang = false; run.fx.push({ k: 'blitz', x0: m.x, y0: m.y - 8, x1: o.x, y1: o.y - 8, t: 6 }); }
+  }
+}
+
+function smash(run, m) {
+  m.state = 'weg';
+  run.beute.roh += 1 + (m.c.selten ? 1 : 0);
+  gainXp(run, m);
+  run.fx.push({ k: 'splitter', x: m.x, y: m.y - 8, t: 20 });
+  ev(run, 'zerschlagen', { id: m.id });
+  if (m.c.eigenschaften.includes('platzt')) area(run, m.x, m.y, 26, 10, 'gegner', m.c.element);
+}
+
+function gainXp(run, m) {
+  const h = run.hero, before = h.level;
+  h.xp += 20 * m.c.stufe * (m.c.selten ? 2 : 1) * (m.c.boss ? 5 : 1);
+  h.level = levelFor(h.xp);
+  if (h.level > before) { h.hpMax = HELD.hp + HELD.hpProLevel * (h.level - 1); h.hp = h.hpMax; ev(run, 'level', { level: h.level }); }
+}
+
+function wakeRoom(run, m) {
+  for (const o of run.mobs) if (o.raum === m.raum && o.state === 'ruhe') { o.state = 'jagt'; o.wach = true; }
+}
+
+function nearest(run, x, y, r, filter = () => true) {
+  let best = null, bd = r;
+  for (const m of run.mobs) {
+    if (m.state === 'weg' || !filter(m)) continue;
+    const d = len(m.x - x, m.y - y);
+    if (d < bd) { bd = d; best = m; }
+  }
+  return best;
+}
+
+/** Schaden am Helden. */
+function hurtHero(run, dmg, soul = 0) {
+  const p = run.p, h = run.hero;
+  if (p.iframes > 0 || p.leap) return;
+  if (p.shield > 0) { const a = Math.min(p.shield, dmg); p.shield -= a; dmg -= a; }
+  if (dmg > 0) {
+    h.hp = Math.max(0, h.hp - Math.round(dmg)); p.hurt = 8;
+    if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
+  }
+  if (soul) { h.soul = Math.max(0, h.soul - soul); run.fx.push({ k: 'seele', x: p.x, y: p.y - 20, t: 20 }); }
+  if (h.hp <= 0) collapse(run);
+}
+
+/** Zusammenbruch: raus aus dem Riss, Seele −40, die Hälfte der Rohkristalle bleibt im Riss. */
+function collapse(run) {
+  if (run.ende) return;
+  run.hero.soul = Math.max(0, run.hero.soul - 40);
+  run.beute.roh = Math.floor(run.beute.roh / 2);
+  run.ende = 'zusammenbruch';
+  ev(run, 'zusammenbruch');
+}
+
+/** Fläche: trifft Wesen (seite 'held') oder den Helden (seite 'gegner'). */
+function area(run, x, y, r, dmg, seite, element, soul = 0) {
+  run.fx.push({ k: 'ring', x, y, r, t: 10, el: element });
+  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && len(m.x - x, m.y - y) <= r + m.c.r) hurtMob(run, m, dmg, { element }); }
+  else if (len(run.p.x - x, run.p.y - y) <= r + 4) hurtHero(run, dmg, soul);
+}
+
+function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
+  run.fx.push({ k: 'strahl', x, y, dx: dir.x, dy: dir.y, l, w, t: 8, el: element });
+  const test = (px, py, r) => {
+    const rx = px - x, ry = py - y, along = rx * dir.x + ry * dir.y, side = Math.abs(rx * dir.y - ry * dir.x);
+    return along >= -r && along <= l + r && side <= w / 2 + r;
+  };
+  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && test(m.x, m.y - 4, m.c.r)) hurtMob(run, m, dmg, { element }); }
+  else if (test(run.p.x, run.p.y - 4, 4)) hurtHero(run, dmg, soul);
+}
+
+/** Ein Tick. inp: { mx, my, hit, dodge, cast (0..2 oder -1), bann (gehalten) } */
+export function step(run, inp) {
+  if (run.ende) return;
+  run.tick++;
+  const p = run.p, h = run.hero, map = run.map;
+  if (run.tick % SOUL_DRAIN === 0) { h.soul = Math.max(0, h.soul - 1); }
+  for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i]--;
+  if (p.cdHit > 0) p.cdHit--;
+  if (p.cdDodge > 0) p.cdDodge--;
+  if (p.iframes > 0) p.iframes--;
+  if (p.hurt > 0) p.hurt--;
+  if (p.swing > 0) p.swing--;
+  if (p.shieldT > 0 && --p.shieldT === 0) p.shield = 0;
+
+  // Bewegung, Ausweichen, Sprung
+  const speed = 2.4 * (1 + passive(h, 'tempo') / 100);
+  if (p.leap) {
+    const L = p.leap; L.t++;
+    move(map, p, L.dx / L.n, L.dy / L.n);
+    if (L.t >= L.n) { p.leap = null; area(run, p.x, p.y, L.radius, L.dmg, 'held', L.el); }
+  } else if (p.dodge) {
+    move(map, p, p.dodge.dx, p.dodge.dy);
+    if (--p.dodge.t <= 0) p.dodge = null;
+  } else {
+    const m = len(inp.mx, inp.my);
+    p.moving = m > 0.15 && !p.bann;
+    if (p.moving) {
+      p.face = norm(inp.mx, inp.my);
+      move(map, p, inp.mx * speed, inp.my * speed);
+    }
+    if (inp.dodge && p.cdDodge === 0) {
+      const d = m > 0.15 ? norm(inp.mx, inp.my) : p.face, n = HELD.ausweichen.dauer;
+      p.dodge = { dx: d.x * HELD.ausweichen.weg / n, dy: d.y * HELD.ausweichen.weg / n, t: n };
+      p.iframes = n; p.cdDodge = HELD.ausweichen.abklingen; p.bann = null;
+      ev(run, 'ausweichen');
+    }
+  }
+  if (Math.abs(p.face.x) > Math.abs(p.face.y) * 1.1) p.dir = p.face.x < 0 ? 1 : 2; else p.dir = p.face.y < 0 ? 3 : 0;
+
+  // Waffe: Ziel automatisch, wenn ein Wesen nah ist
+  if (inp.hit && p.cdHit === 0 && !p.dodge && !p.leap) {
+    const tgt = nearest(run, p.x, p.y, 44, (m) => m.state !== 'ruhe' || true);
+    if (tgt) p.face = norm(tgt.x - p.x, tgt.y - p.y);
+    p.cdHit = HELD.waffe.abklingen; p.swing = 8; p.bann = null;
+    const dmg = HELD.waffe.schaden + HELD.waffe.schadenProLevel * (h.level - 1);
+    const reach = HELD.waffe.reichweite;
+    let any = false;
+    for (const m of run.mobs) {
+      if (m.state === 'weg') continue;
+      const dx = m.x - p.x, dy = (m.y - 4) - (p.y - 4), d = len(dx, dy);
+      if (d > reach + m.c.r + 4) continue;
+      if (d > 6 && (dx * p.face.x + dy * p.face.y) / d < 0.1) continue;
+      hurtMob(run, m, dmg * (1 + passive(h, 'kraft') / 100), { weapon: true });
+      any = true;
+    }
+    if (any) for (let i = 0; i < 3; i++) p.cds[i] = Math.max(0, p.cds[i] - 5); // Waffe lädt Kristalle
+    ev(run, 'schlag', { treffer: any });
+  }
+
+  // Kristall-Fähigkeit
+  if (inp.cast >= 0 && h.crystals[inp.cast] && p.cds[inp.cast] === 0 && !p.dodge && !p.leap) {
+    const a = h.crystals[inp.cast];
+    const tgt = nearest(run, p.x, p.y, 120);
+    if (tgt && a.ziel !== 'selbst') p.face = norm(tgt.x - p.x, tgt.y - p.y);
+    cast(run, a);
+    p.cds[inp.cast] = Math.round(a.abklingen * (1 - passive(h, 'fokus') / 100));
+    p.bann = null;
+    ev(run, 'kristall', { art: a.art });
+  }
+
+  // Bannen: halten, 1,2 s, nah am erschöpften Wesen
+  if (inp.bann) {
+    const tgt = p.bann ? run.mobs[p.bann.id] : nearest(run, p.x, p.y, 48, (m) => m.state === 'erschoepft');
+    if (tgt && tgt.state === 'erschoepft' && h.bannkristalle > 0 && len(tgt.x - p.x, tgt.y - p.y) < 56) {
+      if (!p.bann) { p.bann = { id: tgt.id, t: 0 }; ev(run, 'bann_start'); }
+      if (++p.bann.t >= 36) banish(run, tgt);
+    } else p.bann = null;
+  } else if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
+
+  // Regeneration aus Hüllen
+  const reg = passive(h, 'regeneration');
+  if (reg && run.tick % (5 * TICK) === 0) h.hp = Math.min(h.hpMax, h.hp + reg);
+
+  for (const m of run.mobs) stepMob(run, m);
+  stepShots(run);
+  for (const f of run.fx) f.t--;
+  run.fx = run.fx.filter((f) => f.t > 0);
+}
+
+function passive(h, art) {
+  let v = 0;
+  for (const c of h.crystals) if (c && c.passiv.art === art) v += c.passiv.wert;
+  return v;
+}
+
+function banish(run, m) {
+  const h = run.hero, p = run.p;
+  m.state = 'weg'; p.bann = null; h.bannkristalle--;
+  const a = abilityOf(m.c);
+  const slot = h.crystals.indexOf(null);
+  if (slot >= 0) h.crystals[slot] = a; else h.essenzen.push(a);
+  gainXp(run, m);
+  run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 });
+  ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element });
+}
+
+function cast(run, a) {
+  const p = run.p, f = p.face, el = a.element, E = a.eigenschaften;
+  const zehrt = E.includes('zehrt');
+  const heal = (d) => { if (zehrt) run.hero.hp = Math.min(run.hero.hpMax, run.hero.hp + Math.round(d * 0.1)); };
+  const A = W.faehigkeiten[a.art];
+  switch (a.art) {
+    case 'schuss': case 'welle': {
+      const dirs = E.includes('teilt') ? [-0.25, 0, 0.25] : [0];
+      for (const da of dirs) {
+        const d = norm(f.x - f.y * da, f.y + f.x * da);
+        run.shots.push({
+          seite: 'held', x: p.x + d.x * 6, y: p.y - 6 + d.y * 6, vx: d.x * A.tempo, vy: d.y * A.tempo, r: A.r, rest: A.reichweite,
+          dmg: a.schaden * (dirs.length > 1 ? 0.5 : 1), el, art: a.art, pierce: a.art === 'welle' || E.includes('durchdringt'), prall: E.includes('prallt') ? 2 : 0,
+          platzt: E.includes('platzt'), spur: E.includes('hinterlaesst'), heal, hit: new Set(),
+        });
+      }
+      break;
+    }
+    case 'strahl': line(run, p.x, p.y - 6, f, A.reichweite, A.breite + (E.includes('durchdringt') ? 3 : 0), a.schaden, 'held', el); break;
+    case 'wirbel': area(run, p.x, p.y - 4, A.reichweite, a.schaden, 'held', el); if (E.includes('zieht')) pull(run, p.x, p.y, 60); break;
+    case 'sprung': p.leap = { dx: f.x * A.reichweite, dy: f.y * A.reichweite, n: A.dauer, t: 0, radius: A.radius, dmg: a.schaden, el }; break;
+    case 'schild': p.shield = Math.round(a.schaden * 1.5); p.shieldT = A.dauer; area(run, p.x, p.y, A.radius, a.schaden * 0.5, 'held', el); break;
+  }
+}
+
+function pull(run, x, y, r) {
+  for (const m of run.mobs) if (m.state !== 'weg' && len(m.x - x, m.y - y) < r) move(run.map, m, (x - m.x) * 0.4, (y - m.y) * 0.4);
+}
+
+function stepMob(run, m) {
+  if (m.state === 'weg') return;
+  const p = run.p, F = W.formen[m.c.form];
+  if (m.flash > 0) m.flash--;
+  for (const k of ['verlangsamt', 'geschwaecht']) if (m.st[k] > 0) m.st[k]--;
+  if (m.st.brennt) { if (--m.st.brennt.t % 15 === 0 && m.state !== 'erschoepft') hurtMob(run, m, m.st.brennt.dmg); if (m.st.brennt && m.st.brennt.t <= 0) m.st.brennt = null; }
+  if (m.state === 'weg') return;
+  const dx = p.x - m.x, dy = p.y - m.y, d = len(dx, dy);
+  const sp = F.tempo * (m.st.verlangsamt ? 0.5 : 1) * (m.c.boss ? 1.1 : 1);
+  m.t--;
+  switch (m.state) {
+    case 'ruhe':
+      if (d < 96) { m.state = 'jagt'; m.wach = true; wakeRoom(run, m); ev(run, 'gesehen', { id: m.id }); }
+      break;
+    case 'jagt': {
+      const reach = F.reichweite + (m.c.boss ? 8 : 0);
+      if (d <= reach && m.t <= 0) {
+        m.state = 'anlauf'; m.t = F.anlauf; m.aim = norm(dx, dy); ev(run, 'anlauf', { id: m.id });
+        break;
+      }
+      let vx = dx / (d || 1), vy = dy / (d || 1);
+      if (F.abstand && d < F.abstand) { vx = -vx * 0.5; vy = -vy * 0.5; if (!free(run.map, m.x + vx * 6, m.y + vy * 6)) { vx = 0; vy = 0; } }
+      else if (d < m.c.r + 9) { vx = 0; vy = 0; } // nicht in den Helden laufen
+      // seitlich ausweichen, wenn andere Wesen im Weg sind
+      for (const o of run.mobs) if (o !== m && o.state !== 'weg') {
+        const ox = m.x - o.x, oy = m.y - o.y, od = len(ox, oy);
+        if (od < 14 && od > 0) { vx += ox / od * 0.6; vy += oy / od * 0.6; }
+      }
+      const v = norm(vx, vy), k = Math.min(1, len(vx, vy));
+      if (!(F.abstand && Math.abs(d - F.abstand) < 10)) move(run.map, m, v.x * sp * k, v.y * sp * k);
+      break;
+    }
+    case 'anlauf':
+      if (m.c.form !== 'flatterer' && m.c.form !== 'kriecher') m.aim = norm(m.aim.x * 3 + dx / (d || 1), m.aim.y * 3 + dy / (d || 1));
+      if (m.t <= 0) { attack(run, m, F); m.state = 'erholung'; m.t = F.erholung; }
+      break;
+    case 'erholung':
+      if (m.dash) { move(run.map, m, m.dash.x, m.dash.y); if (len(p.x - m.x, p.y - m.y) < 10 && !m.dash.hit) { m.dash.hit = true; hurtHero(run, m.c.schaden, m.c.seelenangriff ? 6 : 0); } if (--m.dash.t <= 0) m.dash = null; }
+      if (m.t <= 0) { m.state = 'jagt'; m.t = 10; }
+      break;
+    case 'erschoepft':
+      if (m.t <= 0 && (!p.bann || p.bann.id !== m.id)) { m.state = 'jagt'; m.hp = Math.round(m.hpMax * 0.4); m.t = 20; ev(run, 'erholt', { id: m.id }); }
+      break;
+  }
+}
+
+function attack(run, m, F) {
+  const soul = m.c.seelenangriff ? 6 + (m.c.boss ? 6 : 0) : 0, dmg = m.c.schaden, el = m.c.element;
+  switch (F.angriff) {
+    case 'schuss': {
+      const n = m.c.eigenschaften.includes('teilt') ? [-0.2, 0, 0.2] : [0];
+      for (const da of n) { const d = norm(m.aim.x - m.aim.y * da, m.aim.y + m.aim.x * da); run.shots.push({ seite: 'gegner', x: m.x, y: m.y - 14, vx: d.x * 3.2, vy: d.y * 3.2, r: 3, rest: 150, dmg, el, soul, hit: new Set(), prall: m.c.eigenschaften.includes('prallt') ? 2 : 0 }); }
+      break;
+    }
+    case 'welle': run.shots.push({ seite: 'gegner', x: m.x, y: m.y - 3, vx: m.aim.x * 2.6, vy: m.aim.y * 2.6, r: 6, rest: F.reichweite + 24, dmg, el, soul, art: 'welle', pierce: true, hit: new Set() }); break;
+    case 'satz': m.dash = { x: m.aim.x * 4.5, y: m.aim.y * 4.5, t: 9 }; break;
+    case 'stampfer': area(run, m.x + m.aim.x * 10, m.y + m.aim.y * 10, 22 + (m.c.boss ? 10 : 0), dmg, 'gegner', el, soul); break;
+    case 'peitsche': line(run, m.x, m.y - 6, m.aim, F.reichweite + 8, 7, dmg, 'gegner', el, soul); break;
+    case 'wirbel': area(run, m.x, m.y - 4, 26 + (m.c.boss ? 10 : 0), dmg, 'gegner', el, soul); break;
+  }
+}
+
+function stepShots(run) {
+  for (const s of run.shots) {
+    s.x += s.vx; s.y += s.vy; s.rest -= len(s.vx, s.vy);
+    if (s.spur && run.tick % 6 === 0) run.fx.push({ k: 'spur', x: s.x, y: s.y + 4, t: 90, el: s.el, dmg: Math.round(s.dmg * 0.1) });
+    if (!free(run.map, s.x, s.y + 6) && s.art !== 'welle') {
+      if (s.prall > 0) { s.prall--; if (!free(run.map, s.x - s.vx, s.y + 6)) s.vy = -s.vy; else s.vx = -s.vx; s.x += s.vx; s.y += s.vy; } else s.rest = 0;
+    }
+    if (s.seite === 'held') {
+      for (const m of run.mobs) {
+        if (m.state === 'weg' || s.hit.has(m.id)) continue;
+        if (len(m.x - s.x, m.y - 6 - s.y) <= s.r + m.c.r + 2) {
+          s.hit.add(m.id); hurtMob(run, m, s.dmg, { element: s.el }); s.heal?.(s.dmg);
+          if (!s.pierce) { s.rest = 0; break; }
+        }
+      }
+    } else if (len(run.p.x - s.x, run.p.y - 6 - s.y) <= s.r + 4 && !s.hit.has('p')) {
+      s.hit.add('p'); if (run.p.iframes <= 0) { hurtHero(run, s.dmg, s.soul); if (!s.pierce) s.rest = 0; }
+    }
+    if (s.rest <= 0 && s.platzt) area(run, s.x, s.y + 6, 22, s.dmg * 0.6, 'held', s.el);
+  }
+  run.shots = run.shots.filter((s) => s.rest > 0);
+  // Spuren am Boden
+  for (const f of run.fx) if (f.k === 'spur' && f.t % 15 === 0) for (const m of run.mobs) if (m.state !== 'weg' && m.state !== 'erschoepft' && len(m.x - f.x, m.y - f.y) < 10) hurtMob(run, m, f.dmg, { element: f.el });
+}
+
+/** Alle Wesen eines Raums besiegt? */
+export const roomClear = (run, raum) => run.mobs.every((m) => m.raum !== raum || m.state === 'weg');

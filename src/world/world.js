@@ -17,7 +17,7 @@ export function loadMap(json) {
   const map = {
     name: props.name, light: props.licht || 'nachmittag',
     w: json.width, h: json.height, pw: json.width * T, ph: json.height * T,
-    tiles: Uint8Array.from(ground.data), objects: objs, solids: [], walk: [], doors: [], talk: [],
+    tiles: Uint8Array.from(ground.data), objects: objs, solids: [], walk: [], doors: [], talk: [], rifts: [],
   };
   const [sx, sy] = (props.start || '0,0').split(',').map(Number);
   map.start = { x: sx, y: sy };
@@ -27,7 +27,7 @@ export function loadMap(json) {
 
 const box = (x, y, w, h) => ({ x, y, w, h });
 
-function addGeometry(map, o) {
+export function addGeometry(map, o) {
   const s = map.solids;
   switch (o.type) {
     case 'haus': {
@@ -58,6 +58,10 @@ function addGeometry(map, o) {
     case 'kamin': s.push(box(o.x, o.y - 4, 34, 4)); o.sortY = o.y; break;
     case 'tisch': s.push(box(o.x - 14, o.y - 10, 28, 10)); o.sortY = o.y; break;
     case 'treppe': s.push(box(o.x - 12, o.y - 40, 24, 40)); o.sortY = o.y; break;
+    case 'turm': s.push(box(o.x - 18, o.y - 14, 37, 14)); o.sortY = o.y; break;
+    case 'riss': o.sortY = -1; map.rifts.push({ ...box(o.x - 10, o.y - 18, 20, 22), obj: o }); break;
+    case 'kristalle': s.push(box(o.x - 6, o.y - 4, 12, 4)); o.sortY = o.y; break;
+    case 'herz': s.push(box(o.x - 9, o.y - 6, 18, 6)); o.sortY = o.y; break;
     case 'beet': s.push(box(o.x, o.y - 6, o.breite, 6)); o.sortY = o.y; break;
     case 'fenster': o.sortY = -1; o.wall = true; break;
     case 'teppich': o.sortY = -1; o.floor = true; break;
@@ -114,6 +118,12 @@ export function doorAt(map, who, dy) {
     if (hit(b, area) && ((d.dir === 'up' && dy < 0) || (d.dir === 'down' && dy > 0))) return d;
   }
   return null;
+}
+
+/** Riss-Eingang unter den Füßen. */
+export function riftAt(map, who) {
+  const b = feetBox(who.x, who.y);
+  return map.rifts.find((r) => hit(b, r)) || null;
 }
 
 /** Gesprächspartner in Reichweite. */

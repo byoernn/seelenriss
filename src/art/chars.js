@@ -5,6 +5,13 @@ export const LOOKS = {
   held: { hair: '#5a3a22', hairL: '#7a5232', body: '#2f8a8a', bodyL: '#4fb0a8', bodyD: '#1f5a60', leg: '#3a2e4a', cape: '#6a3050', capeL: '#8a4068', skin: '#f0c09a', sword: true },
   kaja: { hair: '#d8d0c0', hairL: '#f4f0e8', body: '#7a3a6a', bodyL: '#a05a8a', bodyD: '#4a2040', leg: '#3a2e3a', cape: '#2a2a44', capeL: '#3a3a5a', skin: '#e8b48a' },
   haendler: { hair: '#2a1a10', hairL: '#4a3020', body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', leg: '#4a3a2a', skin: '#d89a6a', apron: '#e8e0d0' },
+  ysolde: { hair: '#2a1a30', hairL: '#4a3050', body: '#2c4678', bodyL: '#3a5a9a', bodyD: '#1f2f5a', leg: '#2a2a3a', cape: '#8e3329', capeL: '#b5473a', skin: '#e8b48a' },
+  ansgar: { hair: '#6a6a7a', hairL: '#9a9aaa', body: '#3a7a52', bodyL: '#5a9c6a', bodyD: '#1f3a2e', leg: '#3a3a3a', skin: '#f0c09a', apron: '#7a5236', beard: true },
+  berit: { hair: '#b5473a', hairL: '#d46a50', body: '#5a5560', bodyL: '#7a7280', bodyD: '#3a3640', leg: '#3a2a20', skin: '#e0a07a', apron: '#4a3222' },
+  wilma: { hair: '#c8c0a0', hairL: '#e8e0c8', body: '#5a7a3a', bodyL: '#7a9a50', bodyD: '#3a5a28', leg: '#4a3a2a', skin: '#e8b48a', apron: '#d8c8a0' },
+  fenno: { hair: '#3a2a1a', hairL: '#5a4a3a', body: '#4a3a6a', bodyL: '#6a5a8a', bodyD: '#2a1e40', leg: '#2a2a3a', skin: '#f0c09a', cape: '#2a1e40', capeL: '#3a2e50' },
+  wache: { hair: '#5a5560', hairL: '#958c97', body: '#7a7280', bodyL: '#b3aab0', bodyD: '#4a4550', leg: '#3a3a4a', skin: '#e0a07a', cape: '#2c4678', capeL: '#3a5a9a' },
+  mira: { hair: '#e0a030', hairL: '#f2c050', body: '#c06a8a', bodyL: '#e08aa8', bodyD: '#8a4060', leg: '#4a3a4a', skin: '#f0c09a' },
   olm: { hair: '#8a6a4a', hairL: '#a88a6a', body: '#7a3a2a', bodyL: '#9a5a3a', bodyD: '#4a2018', leg: '#3a2a20', skin: '#f0b890', apron: '#efe4cc', beard: true },
 };
 

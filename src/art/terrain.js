@@ -1,6 +1,6 @@
 // Boden einer Karte als ein Bild. Weiche Übergänge wie im Doppelraster:
 // Jedes Pixel mischt die 4 nächsten Kachel-Mitten, Rauschen macht die Kanten unregelmäßig.
-import { T, GRAS, ERDE, PFLASTER, WASSER, DIELEN, WAND } from '../world/tiles.js';
+import { T, ERDE, PFLASTER, WASSER, DIELEN, WAND, MAUER, RISSBODEN, RISSWAND, WALLS } from '../world/tiles.js';
 import { hash, noise, bayer, canvas, pen } from './noise.js';
 import * as P from './palette.js';
 
@@ -18,7 +18,8 @@ export function renderGround(map) {
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const t0 = tile(Math.floor(px / T), Math.floor(py / T));
     let c;
-    if (t0 === DIELEN || t0 === WAND) c = indoor(map, tile, px, py, t0);
+    if (t0 === DIELEN || WALLS.has(t0)) c = indoor(map, tile, px, py, t0);
+    else if (t0 === RISSBODEN) c = riftFloor(tile, px, py);
     else {
       const n = (noise(px, py, 7) - 0.5) * 0.28 + (hash(px, py) - 0.5) * 0.06, b = bayer(px, py);
       const fw = field(px, py, WASSER) + n, fp = field(px, py, ERDE) + n, fs = field(px, py, PFLASTER) + n * 0.6;
@@ -53,6 +54,10 @@ export function renderGround(map) {
         c = P.GRAS[k];
       }
     }
+    const ly = py % T;
+    if (ly < 4 && !WALLS.has(t0) && WALLS.has(tile(Math.floor(px / T), Math.floor(py / T) - 1))) {
+      const k = ly < 2 ? 0.62 : 0.8; c = [c[0] * k, c[1] * k, c[2] * k];
+    }
     const i = (py * W + px) * 4;
     D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255;
   }
@@ -73,35 +78,93 @@ function indoor(map, tile, px, py, t0) {
     if (tile(tx, ty - 1) === WAND && ly < 4) k = Math.max(0, k - (ly < 2 ? 2 : 1));
     return P.HOLZ[k];
   }
+  const isW = (t) => t === -1 || WALLS.has(t);
   const below = tile(tx, ty + 1), below2 = tile(tx, ty + 2);
-  const face = below === DIELEN || (below === WAND && below2 === DIELEN && ty > 0);
+  const face = !isW(below) || (isW(below) && !isW(below2) && ty > 0 && isW(tile(tx, ty - 1)));
+  const lower = !isW(below);
+  if (t0 === MAUER) return wallStone(px, py, lx, ly, face, lower, { l: isW(tile(tx - 1, ty)), r: isW(tile(tx + 1, ty)), u: isW(tile(tx, ty - 1)) });
+  if (t0 === RISSWAND) return wallRift(px, py, lx, ly, face, lower);
   if (face) {
-    const lower = below === DIELEN; // untere Kachel der Wandfläche
     if (lower && ly >= 8) { // Holzvertäfelung
       const k = ly === 8 ? 4 : ly === 15 ? 0 : (px % 12 === 0 ? 1 : 2);
       return P.HOLZ[k];
     }
     if (!lower && ly < 2) return P.HOLZ[1]; // Balken oben
-    let k = 3;
-    if (hash(px, py) > 0.85) k = 2;
     if (px % 48 === 0) return P.HOLZ[1];
-    return P.WAND[k];
+    return P.WAND[hash(px, py) > 0.85 ? 2 : 3];
   }
   // Mauerkrone (von oben gesehen)
-  const edgeBelow = below === DIELEN || (below === WAND && below2 === DIELEN);
+  const edgeBelow = !isW(below2) && isW(below);
   if (edgeBelow && ly >= 14) return ly === 14 ? P.HOLZ[3] : P.HOLZ[1];
-  // Balkenlage: Bretter längs, feine Maserung, Kante zum Raum hell
-  const along = tile(tx - 1, ty) === WAND && tile(tx + 1, ty) === WAND;
+  const along = isW(tile(tx - 1, ty)) && isW(tile(tx + 1, ty));
   const u = along ? py : px, v = along ? px : py;
   const board = Math.floor(u / 5), seam = u % 5 === 0;
   if (seam) return P.HOLZ[0];
   return hash(board, Math.floor(v / 13)) > 0.75 ? P.HOLZ[2] : (noise(px, py, 3) > 0.62 ? P.HOLZ[2] : P.HOLZ[1]);
 }
 
+/** Stadtmauer aus Steinquadern, unten etwas Moos. */
+function wallStone(px, py, lx, ly, face, lower, nb) {
+  if (face) {
+    const row = Math.floor(py / 6), off = (row & 1) * 5, bx = Math.floor((px + off) / 10);
+    const seamY = py % 6 === 5, seamX = (px + off) % 10 === 0;
+    if (lower && ly >= 13) return ly === 15 ? P.STEIN[0] : (hash(px, py) > 0.5 ? P.GRAS[1] : P.STEIN[1]);
+    if (seamY || seamX) return P.STEIN[0];
+    let k = 2 + (hash(bx, row) > 0.55 ? 1 : 0);
+    if (py % 6 === 0) k = Math.min(4, k + 1);
+    if (lower && ly > 9 && hash(px, py * 3) > 0.6) return P.GRAS[2];
+    return P.STEIN[k];
+  }
+  // Krone: Wehrgang aus Platten, am Rand eine Brüstung mit Zinnen
+  const edgeL = !nb.l && lx < 4, edgeR = !nb.r && lx > 11, edgeU = !nb.u && ly < 4;
+  if (edgeL || edgeR || edgeU) {
+    const along = edgeU ? px : py, notch = along % 8 < 3;
+    const inner = (edgeL && lx === 3) || (edgeR && lx === 12) || (edgeU && ly === 3);
+    if (inner) return P.STEIN[0];
+    return notch ? P.STEIN[2] : P.STEIN[4];
+  }
+  if (px % 8 === 0 || py % 8 === 0) return P.STEIN[0];
+  return P.STEIN[hash(px >> 3, py >> 3) > 0.6 ? 2 : 1];
+}
+
+const RW = ['#0e0916', '#171024', '#221832', '#302344', '#40305a'].map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+const SEAM = [[40, 150, 150], [124, 240, 216], [200, 255, 245]];
+/** Wand im Riss: dunkler Fels in Schichten, selten eine leuchtende Ader. Krone fast schwarz. */
+function wallRift(px, py, lx, ly, face, lower) {
+  if (face) {
+    const strata = Math.floor((py + Math.round(noise(px, 0, 4) * 6)) / 5);
+    const n = noise(px, py, 6);
+    const vein = Math.abs(noise(px * 0.5, py * 1.6, 19) - 0.5);
+    if (vein < 0.006 && n > 0.45) return SEAM[1];
+    if (vein < 0.012 && n > 0.45) return SEAM[0];
+    let k = 2 + (strata % 3 === 0 ? 1 : 0) - (n < 0.35 ? 1 : 0);
+    if ((py + 1) % 5 === 0 && hash(px >> 2, strata) > 0.3) k = 1;
+    if (ly < 2 && !lower) k = 4; // Kante oben fängt Licht
+    if (lower && ly > 11) k = Math.max(0, k - (ly > 13 ? 2 : 1));
+    return RW[Math.max(0, Math.min(4, k))];
+  }
+  return hash(px, py) > 0.992 ? RW[2] : RW[noise(px, py, 8) > 0.6 ? 1 : 0];
+}
+
+/** Boden im Riss: große Steinplatten, dunkle Fugen, selten ein leuchtender Splitter. */
+const RF = [[46, 40, 62], [56, 49, 74], [66, 58, 86], [78, 70, 100], [94, 86, 118]];
+function riftFloor(tile, px, py) {
+  const row = Math.floor(py / 12), off = (row & 1) * 9, col = Math.floor((px + off) / 18);
+  const seam = py % 12 === 0 || (px + off) % 18 === 0;
+  const h = hash(col, row);
+  if (seam) return h > 0.5 ? RF[0] : [38, 32, 52];
+  const n = noise(px, py, 7) + (bayer(px, py) - 0.5) * 0.12;
+  let k = h > 0.7 ? 3 : h > 0.3 ? 2 : 1;
+  if (n > 0.66) k++; else if (n < 0.34) k--;
+  if (py % 12 === 1 || (px + off) % 18 === 1) k = Math.min(4, k + 1); // Lichtkante der Platte
+  if (hash(px * 7, py * 3) > 0.9985) return SEAM[1];
+  return RF[Math.max(0, Math.min(4, k))];
+}
+
 /** Grasbüschel, Blumen und Schilf direkt in den Boden zeichnen. */
 function decorate(map, x, field) {
   const { p } = pen(x);
-  if (map.tiles.every((t) => t === DIELEN || t === WAND)) return;
+  if (map.tiles.every((t) => t === DIELEN || t === RISSBODEN || WALLS.has(t))) return;
   const n = Math.floor(map.pw * map.ph / 300);
   for (let k = 0; k < n; k++) {
     const a = Math.floor(hash(k, 1) * map.pw), b = Math.floor(hash(k, 2) * map.ph);

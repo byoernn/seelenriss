@@ -1,19 +1,116 @@
 {
-  "talk.kaja": ["Du bist neu in Hollerfurt? Willkommen!", "Die Herberge liegt gleich dort drüben, das Haus mit dem roten Dach.", "Olm hat immer ein Bett frei. Und eine warme Suppe."],
-  "talk.haendler": ["Frische Äpfel, frisches Brot!", "Seit dem Riss im Gildenkeller kommen weniger Händler in die Stadt."],
-  "talk.olm": ["Willkommen in der Herberge zum Krummen Krug!", "Setz dich ans Feuer. Wer in die Risse steigt, braucht eine warme Mahlzeit."],
-  "talk.schild_umland": ["Hollerfelder – Hollerwald", "Der Weg ins Umland kommt mit M4."],
-  "ui.talk": "Sprechen",
-  "ui.next": "Weiter",
-  "ui.settings": "Einstellungen",
-  "ui.crt": "Röhren-Effekt",
-  "ui.crt.aus": "Aus",
-  "ui.crt.leicht": "Leicht",
-  "ui.crt.stark": "Stark",
-  "ui.fps": "Bilder pro Sekunde zeigen",
-  "ui.debug": "Kollision zeigen",
-  "ui.close": "Schließen",
-  "ui.rotate": "Bitte das Gerät quer halten.",
-  "ui.help": "Laufen: Stick links oder WASD/Pfeile. Sprechen: Knopf rechts, Leertaste oder E. In die Herberge: auf die Tür zulaufen.",
-  "ui.version": "M1 Grafik-Probe"
+ "talk.kaja": [
+  "…"
+ ],
+ "talk.haendler": [
+  "Frische Äpfel, frisches Brot!",
+  "Ein Riss mitten auf dem Markt. Das ist schlecht fürs Geschäft."
+ ],
+ "talk.olm": [
+  "Willkommen in der Herberge zum Krummen Krug!",
+  "Setz dich ans Feuer. Wer in die Risse steigt, braucht eine warme Mahlzeit."
+ ],
+ "talk.schild_umland": [
+  "Hollerfelder – Hollerwald",
+  "Der Weg ins Umland kommt mit M4."
+ ],
+ "ui.talk": "Sprechen",
+ "ui.next": "Weiter",
+ "ui.settings": "Einstellungen",
+ "ui.crt": "Röhren-Effekt",
+ "ui.crt.aus": "Aus",
+ "ui.crt.leicht": "Leicht",
+ "ui.crt.stark": "Stark",
+ "ui.fps": "Bilder pro Sekunde zeigen",
+ "ui.debug": "Kollision zeigen",
+ "ui.close": "Schließen",
+ "ui.rotate": "Bitte das Gerät quer halten.",
+ "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F).",
+ "ui.version": "M2 Prototyp",
+ "talk.kaja_prolog": [
+  "Der Riss ist noch offen. Ich gehe mit dir hinein.",
+  "Lauf einfach in den Spalt neben dem Brunnen. Ich bleibe an deiner Seite."
+ ],
+ "talk.kaja_nach": [
+  "Du hast dein erstes Wesen gebannt. Jetzt bist du eine Riftmancerin oder ein Riftmancer.",
+  "Den kleinen Riss halte ich offen, zum Üben. Jedes Mal ist er anders.",
+  "Ysolde im Gildenhaus hat bald Aufträge für dich."
+ ],
+ "talk.ysolde": [
+  "Ysolde Marr, Gildenmeisterin. Du bist also die Person aus dem Marktriss.",
+  "Unter dem Gildenhaus liegt ein Riss, den wir seit Jahren verwalten. Bald brauche ich dich dort."
+ ],
+ "talk.ansgar": [
+  "Rohkristalle? Bring sie mir.",
+  "Ich schleife daraus Bannkristalle. Bald, wenn meine Werkstatt wieder offen ist."
+ ],
+ "talk.berit": [
+  "Die Schmiede ist kalt, solange ich auf Erz warte.",
+  "Klingen und Rüstung gibt es bald wieder."
+ ],
+ "talk.wilma": [
+  "Kräuter aus den Hollerfeldern, frisch getrocknet.",
+  "Bring mir Kräuter und Leder, dann mache ich dir Heiltränke."
+ ],
+ "talk.fenno": [
+  "Fenno Lautwein, Archivar. Jedes Wesen, das du bannst, schreibe ich auf.",
+  "Im Archiv liegen alte Berichte über Risse. Manche erzählen von Menschen, die ihre Seele verloren."
+ ],
+ "talk.wache": [
+  "Das Tor bleibt bis zum Abend offen.",
+  "Draußen sind nur Felder und der Hollerwald. Noch."
+ ],
+ "talk.mira": [
+  "Hast du den Riss gesehen? Mitten auf dem Markt!",
+  "Mama sagt, ich darf nicht in die Nähe."
+ ],
+ "story.prolog": [
+  "Hollerfurt, ein ruhiger Nachmittag. Auf dem Markt duftet es nach Brot.",
+  "Dann bebt der Boden. Neben dem Brunnen reißt die Luft auf."
+ ],
+ "story.prolog2": [
+  "Zurück! Ein Riss! … Du da, du stehst ja noch.",
+  "Ich bin Kaja Wendt, Riftmancerin. Nimm diesen Bannkristall. Und noch einen.",
+  "Wesen aus dem Riss halten normalen Waffen gut stand. Schlag sie trotzdem, bis sie erschöpft sind. Dann bannst du sie in den Kristall.",
+  "Komm mit. Wenn wir das Herz des Risses berühren, schließt er sich."
+ ],
+ "story.tutorial_ende": [
+  "Geschafft. Der Riss ist geschlossen, das Herz ist erloschen.",
+  "Du trägst jetzt die Kraft eines Wesens im Kristall. Du bist eine von uns.",
+  "Ich öffne dir einen kleinen Übungsriss. Lauf hinein, wenn du üben willst."
+ ],
+ "story.uebung_ende": [
+  "Gut gemacht. Rohkristalle bringst du später zu Ansgar."
+ ],
+ "story.raus": [
+  "Zurück aus dem Riss? Ruh dich aus. Er bleibt offen."
+ ],
+ "story.zusammenbruch": [
+  "Alles wird schwarz. Der Riss stößt dich hinaus.",
+  "Du liegst auf dem Pflaster. Die Seele fühlt sich dünner an. Die Hälfte der Rohkristalle ist im Riss geblieben."
+ ],
+ "tut.start": "Lauf mit dem Stick. Der Riss führt durch Kammern bis zum leuchtenden Herz.",
+ "tut.waffe": "Ein Wesen! Tippe „Schlag“. Halten schlägt weiter. Die Waffe zielt von selbst.",
+ "tut.ausweichen": "Rote Fläche am Boden: Ein Angriff kommt. Tippe „Ausweichen“ oder lauf aus der Fläche.",
+ "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, bis der Faden voll ist. Ein Treffer bricht es ab.",
+ "tut.kristall": "Die Essenz liegt jetzt im Kristall. Tippe den farbigen Knopf, um die Fähigkeit zu nutzen.",
+ "tut.zerschlagen": "Zerschlagen gibt Rohkristalle statt einer Essenz. Beides gibt Erfahrung.",
+ "hint.riss": "Der Riss neben dem Brunnen ist offen. Lauf hinein.",
+ "hint.herz": "Das Herz ist noch geschützt. Besiege erst die Wesen in dieser Kammer.",
+ "hint.gebannt": "Gebannt: {art} aus {el}.",
+ "hint.level": "Level {level}!",
+ "art.schuss": "Geschoss",
+ "art.welle": "Bodenwelle",
+ "art.sprung": "Sprung",
+ "art.schild": "Schild",
+ "art.strahl": "Strahl",
+ "art.wirbel": "Wirbel",
+ "el.glut": "Glut",
+ "el.frost": "Frost",
+ "el.funke": "Funke",
+ "el.moder": "Moder",
+ "ui.hit": "Schlag",
+ "ui.dodge": "Ausweichen",
+ "ui.bann": "Bannen",
+ "ui.level": "Lv"
 }

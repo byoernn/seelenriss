@@ -30,7 +30,7 @@ export function createInput(zone, knobBase, knob) {
   const end = (e) => { if (touch && e.pointerId === touch.id) { touch = null; knobBase.hidden = true; } };
   zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
   return {
-    st,
+    st, keys,
     poll() {
       let dx = 0, dy = 0;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;

@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: Neustart, M1 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: Neustart, M2 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -67,16 +67,18 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 
 | Baustein | Ordner | Aufgabe | Darf nutzen |
 | --- | --- | --- | --- |
+| Simulation | `src/sim/` | Kampf im Riss mit 30 Ticks pro Sekunde, Zufall mit Startwert. Reine Funktionen. | `world`, `gen`, `content` |
+| Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
 | Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
-| Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Farbrampen | `world` |
-| Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation), Ausgabe mit Röhren-Shader | `art`, `world` |
+| Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
+| Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
 | Eingabe | `src/input/` | Touch-Stick, Tastatur → Richtung und Aktion | – |
-| Inhalte | `src/content/karten/` | Karten im Format von Tiled | – |
+| Inhalte | `src/content/` | Karten im Format von Tiled, Bausteine der Wesen und Startwerte (`wesen.json`) | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole | – |
 
-Ab M2 kommen Simulation (`src/sim/`), Erzeugung der Risse (`src/gen/`), Spielstand (`src/game/`) und Speicher (`src/save/`) dazu.
+Ab M3 kommen Spielstand (`src/game/`) und Speicher (`src/save/`) dazu.
 
 Regel: `sim`, `gen` und `content` kennen kein DOM, kein Canvas und keine Browser-Schnittstelle. Sie laufen auch in Node und im Web Worker. Das ist die Grundlage für Tests, Balancing und Koop.
 
@@ -296,6 +298,13 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Verschmelzen | 2 passende Essenzkristalle zu 1 stärkeren machen |
 | Schleifen | Einen Essenzkristall mit Rohkristallen verstärken |
 | Kristallkasten | Ablage für nicht eingesetzte Essenzkristalle |
+| Rissherz | Leuchtender Kern einer Riss-Ebene. Wer es berührt, wenn seine Kammer frei ist, schließt den Riss. |
+| Übungsriss | Kleiner Riss auf dem Marktplatz nach dem Tutorial, jedes Mal neu erzeugt (nur bis M3) |
+| Kammer | Raum einer Riss-Ebene. Gänge verbinden die Kammern. |
+| Ausweichen | Kurzer Satz in eine Richtung. Während des Satzes trifft kein Angriff. |
+| Zielhilfe | Waffe und Kristalle drehen die Figur zum nächsten Wesen |
+| Ankündigung | Rote oder violette Fläche am Boden vor einem starken Angriff |
+| Pixelschrift | Eigene Schrift des Spiels aus Pixeln, 7 Pixel hoch |
 | Material | Rohstoff für Ausrüstung aus zerschlagenen Wesen |
 | Abstieg | Ein Gang in einen Riss, vom Betreten bis zur Rückkehr |
 | Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |

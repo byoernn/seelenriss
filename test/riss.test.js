@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createDungeon, checkDungeon } from '../src/gen/dungeon.js';
+import { createRift } from '../src/gen/rift.js';
+import { createCreature, abilityOf } from '../src/gen/creature.js';
+import { createRun, createHero, step, weaponShare, elementFactor, roomClear } from '../src/sim/combat.js';
+import { free } from '../src/world/world.js';
+
+const idle = { mx: 0, my: 0, hit: false, dodge: false, cast: -1, bann: false };
+
+test('Dungeon: alle Kammern verbunden, 200 Startwerte', () => {
+  for (let s = 1; s <= 200; s++) {
+    const d = createDungeon(s * 7919);
+    assert.ok(d.rooms.length >= 4, `zu wenig Kammern bei ${s}`);
+    assert.ok(checkDungeon(d), `nicht verbunden bei ${s}`);
+  }
+});
+
+test('Riss: Start, Wesen und Rissherz stehen auf freiem Boden', () => {
+  for (const [seed, art] of [[1337, 'tutorial'], [42, 'uebung'], [99, 'uebung'], [5, 'uebung']]) {
+    const { map, spawns } = createRift(seed, art);
+    assert.ok(free(map, map.start.x, map.start.y), 'Start frei');
+    for (const s of spawns) assert.ok(free(map, s.x, s.y), `Wesen frei bei ${seed}`);
+    assert.ok(spawns.length >= 4);
+  }
+});
+
+test('Gleicher Startwert gibt das gleiche Wesen', () => {
+  assert.deepEqual(createCreature(77, { stufe: 3 }), createCreature(77, { stufe: 3 }));
+  const a = abilityOf(createCreature(5, { form: 'flatterer', element: 'frost', eigenschaft: 'teilt' }));
+  assert.equal(a.art, 'schuss'); assert.equal(a.element, 'frost');
+});
+
+test('Waffenanteil und Elemente', () => {
+  assert.equal(weaponShare(1, 1), 0.2);
+  assert.equal(weaponShare(4, 1), 0.5);
+  assert.equal(weaponShare(20, 1), 1);
+  assert.equal(elementFactor('glut', 'moder'), 1.5);
+  assert.equal(elementFactor('glut', 'frost'), 0.67);
+  assert.equal(elementFactor('glut', 'funke'), 1);
+});
+
+function setup() {
+  const { map, spawns } = createRift(1337, 'tutorial');
+  const run = createRun(1337, map, createHero(), spawns);
+  return run;
+}
+
+test('Erschöpfen, Bannen gibt eine Fähigkeit im Kristall', () => {
+  const run = setup();
+  const m = run.mobs[0];
+  run.p.x = m.x; run.p.y = m.y + 14; // direkt davor
+  let ticks = 0;
+  while (m.state !== 'erschoepft' && ticks++ < 2000) { step(run, { ...idle, hit: true }); run.hero.hp = run.hero.hpMax; }
+  assert.equal(m.state, 'erschoepft');
+  for (let i = 0; i < 40 && m.state !== 'weg'; i++) step(run, { ...idle, bann: true });
+  assert.equal(m.state, 'weg');
+  assert.ok(run.hero.crystals[0], 'Kristall belegt');
+  assert.equal(run.hero.bannkristalle, 1);
+});
+
+test('Ein erschöpftes Wesen weiter schlagen zerschlägt es: Rohkristalle', () => {
+  const run = setup();
+  const m = run.mobs[0];
+  run.p.x = m.x; run.p.y = m.y + 14;
+  let n = 0;
+  while (m.state !== 'weg' && n++ < 3000) { step(run, { ...idle, hit: true }); run.hero.hp = run.hero.hpMax; }
+  assert.equal(m.state, 'weg');
+  assert.ok(run.beute.roh >= 1);
+  assert.ok(run.hero.xp > 0);
+});
+
+test('Zusammenbruch: Leben 0 → Seele −40, halbe Beute', () => {
+  const run = setup();
+  run.beute.roh = 5;
+  const m = run.mobs[0];
+  run.p.x = m.x; run.p.y = m.y + 10;
+  run.hero.hp = 1;
+  let n = 0;
+  while (!run.ende && n++ < 3000) step(run, idle);
+  assert.equal(run.ende, 'zusammenbruch');
+  assert.equal(run.hero.soul, 60);
+  assert.equal(run.beute.roh, 2);
+});
+
+test('Simulation ist deterministisch', () => {
+  const play = () => {
+    const run = setup();
+    for (let i = 0; i < 900; i++) step(run, { mx: Math.sign(Math.sin(i / 40)), my: Math.sign(Math.cos(i / 55)), hit: i % 7 === 0, dodge: i % 90 === 0, cast: i % 50 === 0 ? 0 : -1, bann: i % 3 === 0 });
+    return JSON.stringify([run.p.x, run.p.y, run.hero, run.mobs.map((m) => [m.x, m.y, m.hp, m.state])]);
+  };
+  assert.equal(play(), play());
+});
+
+test('Herz-Kammer ist erst frei, wenn ihre Wesen weg sind', () => {
+  const run = setup();
+  const core = run.map.dungeon.core.index;
+  assert.equal(roomClear(run, core), false);
+  for (const m of run.mobs) if (m.raum === core) m.state = 'weg';
+  assert.equal(roomClear(run, core), true);
+});

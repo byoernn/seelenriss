@@ -20,6 +20,39 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
+## M2 Prototyp (Neustart): Stand vom 22.12.2026
+
+Gebaut:
+- Hollerfurt ganz: Stadtmauer mit Tor und 2 Türmen, 8 Häuser, 9 Personen mit Gesprächen, Archiv und Kräuterstube neu.
+- Prolog: Ein Riss bricht auf dem Marktplatz auf. Kaja gibt 2 Bannkristalle und führt in den Riss.
+- Tutorial-Riss: 5 Kammern mit festen Wesen. Hinweise erscheinen beim ersten Wesen, beim ersten Angriff, beim Erschöpfen, nach dem Bannen.
+- Riss-Ebenen als Kachelkarte aus Kammern und Gängen. Jede Kammer ist erreichbar (Test mit 200 Startwerten).
+- Kampf: Schlag mit Zielhilfe, Ausweichen mit kurzer Unverwundbarkeit, 3 Kristall-Plätze mit 6 Fähigkeiten, 4 Elemente mit Zuständen, Waffenanteil nach Level.
+- Wesen aus Pixel-Teilen: 6 Körperformen, 4 Elemente als Farben, 4 Hüllen als Oberfläche. Starke Angriffe zeigen vorher eine rote Fläche, Seelenangriffe eine violette.
+- Bannen (1,2 s halten) oder Zerschlagen (Rohkristalle). Rissherz schließt den Riss, wenn seine Kammer frei ist.
+- Leben- und Seelenleiste. Zusammenbruch: zurück in die Stadt, Seele −40, halbe Beute.
+- Eigene Pixelschrift für alle Texte im Spiel.
+
+Gemessen: 17 Tests grün. Ein Testspieler (Programm) schafft das Tutorial in etwa 15 s Kampfzeit und einen Übungsriss auf Level 2 in 15 bis 20 s. Ein Mensch braucht länger, weil er laufen muss.
+
+Von Claude in M2 festgelegt (Startwerte, Inhaber kann ändern):
+- Nach dem Tutorial bleibt ein **Übungsriss** auf dem Marktplatz offen. Jedes Mal mit neuem Startwert. Grund: Bis der Gildenriss in M3 kommt, braucht der Prototyp einen Ort zum Kämpfen.
+- Die Wesen im Tutorial haben 40 bis 50 % Leben, im Übungsriss 70 %. Grund: Mit 20 % Waffenanteil dauert der Kampf sonst zu lange.
+- Waffe und Kristalle zielen von selbst auf das nächste Wesen. Grund: Auf dem Handy gibt es keinen zweiten Stick zum Zielen.
+- Läuft das Bannfenster (4 s) ab, erholt sich das Wesen mit 40 % Leben.
+- Die Simulation rechnet mit Gleitkomma, nur mit Grundrechenarten und Wurzel. Diese Rechnungen sind in JavaScript auf jedem Gerät gleich. Festkomma ist dafür nicht nötig.
+- Wesen laufen direkt auf die Figur zu, ohne Wegsuche. Wegsuche kommt mit dem Gildenriss.
+- M2 speichert nichts. Jeder Start beginnt mit dem Prolog.
+
+Noch nicht in M2:
+- Eigenschaften der Wesen wirken erst teilweise auf ihr Verhalten (platzt, teilt und prallt bei Geschossen). „Teilt sich bei halbem Leben“ fehlt.
+- Seelenreißen bei Seele 0, Rastpunkte, Bosse, Ebenen-Tiefe.
+- Gebäude innen (außer Herberge) und Dienste: kommen mit M3.
+
+Offen:
+- [ ] Test durch den Inhaber: Macht Erkunden und Kämpfen Spaß? Sind die Knöpfe gut erreichbar?
+- [ ] Vorschlag: Eine Update-Funktion in der TrueGames-App, damit neue Stände leicht aufs Handy kommen. Weitergegeben an die TrueGames-Session am 22.12.2026.
+
 ## M1 Grafik-Probe (Neustart): Stand vom 22.12.2026
 
 Gebaut:
@@ -40,7 +73,7 @@ Von Claude in M1 festgelegt:
 - Ist die Figur hinter einem Haus, verdeckt das Dach sie ganz. Vorschlag für M2: Umriss der Figur durchscheinen lassen.
 
 Offen:
-- [ ] Test auf dem Handy durch den Inhaber: Stil, Detail, Tempo, Steuerung.
+- [x] Test auf dem Handy durch den Inhaber: abgenommen am 22.12.2026 („Sieht gut aus“).
 - [ ] Katalog-Bilder in `catalog/assets/` zeigen noch den ersten Anlauf. Neue Bilder kommen mit M4.
 
 ## Namensprüfung (22.12.2026)

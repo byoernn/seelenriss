@@ -14,6 +14,8 @@ const ICON = {
   herberge: (f, a, b) => { f('#e8e0d0', a + 1, b + 1, 4, 5); f('#f2c040', a + 2, b + 2, 2, 3); f('#e8e0d0', a + 5, b + 2, 1, 3); },
   gildenhaus: (f, a, b) => { f('#3a5a9a', a + 1, b, 6, 4); f('#3a5a9a', a + 2, b + 4, 4, 1); f('#3a5a9a', a + 3, b + 5, 2, 1); f('#e0c070', a + 3, b + 1, 2, 3); },
   schmiede: (f, a, b) => { f('#3c3640', a, b + 1, 7, 2); f('#3c3640', a + 2, b + 3, 3, 2); f('#3c3640', a + 1, b + 5, 5, 1); },
+  archiv: (f, a, b) => { f('#6a3a2a', a, b, 7, 6); f('#efe6d4', a + 1, b + 1, 2, 4); f('#efe6d4', a + 4, b + 1, 2, 4); f('#3a2414', a + 3, b, 1, 6); },
+  kraeuterstube: (f, a, b) => { f('#5a9c46', a + 3, b, 2, 2); f('#7db852', a + 1, b + 1, 2, 2); f('#c8e8f0', a + 1, b + 3, 5, 3); f('#e98fb0', a + 2, b + 4, 3, 2); },
   schleiferei: (f, a, b) => { f('#7cf0d8', a + 2, b, 3, 6); f('#7cf0d8', a + 1, b + 1, 5, 4); f('#e8fff8', a + 2, b + 1, 1, 2); },
 };
 
@@ -163,6 +165,43 @@ export const bed = (o) => make(o.breite + 4, 16, 1, 12, (x, { f, p }, a, b) => {
   f('rgba(16,24,48,.3)', a + 1, b, w, 2);
 });
 
+export const tower = () => make(52, 92, 26, 86, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 22, b - 6, 48, 12);
+  for (let j = 0; j < 58; j++) for (let i = -18; i <= 18; i++) {
+    const shade = i < -10 ? 4 : i < 6 ? 3 : i < 13 ? 2 : 1;
+    const row = Math.floor(j / 6), seam = j % 6 === 5 || (i + 18 + (row & 1) * 5) % 10 === 0;
+    p(seam ? '#5b5560' : ['#5b5560', '#7a7280', '#958c97', '#b3aab0', '#cfc6c4'][shade], a + i, b - 6 - j);
+  }
+  for (let i = -20; i <= 20; i++) { f(i < 0 ? '#958c97' : '#7a7280', a + i, b - 66, 1, 4); if (((i + 20) >> 2) % 2 === 0) f(i < 0 ? '#b3aab0' : '#7a7280', a + i, b - 72, 1, 6); }
+  f('#3c3640', a - 20, b - 62, 41, 1);
+  f('#1e1622', a - 3, b - 46, 6, 10); f('#ffcf6e', a - 2, b - 45, 4, 7);
+  f('#8e3329', a + 2, b - 86, 1, 14); f('#c84030', a + 3, b - 86, 8, 5); f('#e06050', a + 3, b - 86, 8, 1);
+});
+
+/** Leuchtender Kristall-Haufen im Riss. */
+export const crystals = (o) => make(24, 26, 12, 22, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 8, b - 3, 16, 5);
+  const shard = (dx, h, w) => {
+    for (let j = 0; j < h; j++) {
+      const ww = Math.max(1, Math.round(w * (1 - j / h)));
+      for (let i = 0; i < ww; i++) p(i === 0 ? '#e8fff8' : i < ww / 2 ? '#7cf0d8' : '#2a8a8a', a + dx + i - (ww >> 1), b - j);
+    }
+  };
+  const k = Math.floor(hash(o.x, o.y) * 3);
+  shard(-5, 9 + k, 4); shard(3, 7, 3); shard(-1, 14 + k * 2, 5);
+});
+
+/** Rissherz: der Kern der Ebene. Wer es berührt, schließt den Riss. */
+export const heart = () => make(40, 48, 20, 42, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 14, b - 4, 28, 8);
+  for (let j = -12; j <= 12; j++) for (let i = -9; i <= 9; i++) {
+    if ((i * i) / 81 + (j * j) / 144 > 1) continue;
+    const t = (i < -2 && j < -2) ? '#e8fff8' : (i > 4 || j > 6) ? '#2a8a8a' : '#7cf0d8';
+    p(hash(i, j) > 0.9 ? '#c8a0f0' : t, a + i, b - 20 + j);
+  }
+  f('#3a2a4e', a - 10, b - 6, 20, 4); f('#4e3a66', a - 8, b - 7, 16, 2);
+});
+
 // ----- Innenraum -----
 export const counter = (o) => make(o.breite + 8, 40, 2, 36, (x, { f, p }, a, b) => {
   const w = o.breite;
@@ -231,6 +270,9 @@ export function spriteFor(o) {
     case 'zaun': return fence(o);
     case 'bruecke': return bridge(o);
     case 'beet': return bed(o);
+    case 'kristalle': { const s = crystals(o); s.lights = [[o.x, o.y - 8, 26, 'riss']]; return s; }
+    case 'herz': { const s = heart(o); s.lights = [[o.x, o.y - 20, 60, 'riss']]; return s; }
+    case 'turm': { const s = tower(o); s.lights = [[o.x, o.y - 42, 18, 'warm']]; return s; }
     case 'tresen': return counter(o);
     case 'regal': return shelf(o);
     case 'kamin': { const s = fireplace(o); s.fire = { x: o.x + 17, y: o.y - 4 }; s.lights = [[o.x + 17, o.y - 10, 70, 'fire']]; return s; }

@@ -1,19 +1,116 @@
 {
-  "talk.kaja": ["New to Hollerfurt? Welcome!", "The inn is right over there, the house with the red roof.", "Olm always has a bed free. And a warm soup."],
-  "talk.haendler": ["Fresh apples, fresh bread!", "Since the rift opened in the guild cellar, fewer traders come to town."],
-  "talk.olm": ["Welcome to the Crooked Jug inn!", "Sit by the fire. Whoever enters the rifts needs a warm meal."],
-  "talk.schild_umland": ["Hollerfelder – Hollerwald", "The road to the countryside comes with M4."],
-  "ui.talk": "Talk",
-  "ui.next": "Next",
-  "ui.settings": "Settings",
-  "ui.crt": "CRT effect",
-  "ui.crt.aus": "Off",
-  "ui.crt.leicht": "Light",
-  "ui.crt.stark": "Strong",
-  "ui.fps": "Show frames per second",
-  "ui.debug": "Show collision",
-  "ui.close": "Close",
-  "ui.rotate": "Please hold the device in landscape.",
-  "ui.help": "Walk: left stick or WASD/arrows. Talk: right button, space or E. Enter the inn: walk into the door.",
-  "ui.version": "M1 graphics test"
+ "talk.kaja": [
+  "…"
+ ],
+ "talk.haendler": [
+  "Fresh apples, fresh bread!",
+  "A rift right in the market. Bad for business."
+ ],
+ "talk.olm": [
+  "Welcome to the Crooked Jug inn!",
+  "Sit by the fire. Whoever enters the rifts needs a warm meal."
+ ],
+ "talk.schild_umland": [
+  "Hollerfelder – Hollerwald",
+  "The way to the countryside comes with M4."
+ ],
+ "ui.talk": "Talk",
+ "ui.next": "Next",
+ "ui.settings": "Settings",
+ "ui.crt": "CRT effect",
+ "ui.crt.aus": "Off",
+ "ui.crt.leicht": "Light",
+ "ui.crt.stark": "Strong",
+ "ui.fps": "Show frames per second",
+ "ui.debug": "Show collision",
+ "ui.close": "Close",
+ "ui.rotate": "Please hold the device in landscape.",
+ "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F).",
+ "ui.version": "M2 prototype",
+ "talk.kaja_prolog": [
+  "The rift is still open. I'll go in with you.",
+  "Just walk into the tear next to the well. I'll stay by your side."
+ ],
+ "talk.kaja_nach": [
+  "You bound your first creature. Now you are a riftmancer.",
+  "I'll keep the small rift open for practice. It changes every time.",
+  "Ysolde at the guild hall will have tasks for you soon."
+ ],
+ "talk.ysolde": [
+  "Ysolde Marr, guild master. So you are the one from the market rift.",
+  "Below the guild hall lies a rift we have managed for years. Soon I will need you there."
+ ],
+ "talk.ansgar": [
+  "Raw crystals? Bring them to me.",
+  "I cut them into binding crystals. Soon, once my workshop opens again."
+ ],
+ "talk.berit": [
+  "The forge is cold while I wait for ore.",
+  "Blades and armour will be back soon."
+ ],
+ "talk.wilma": [
+  "Herbs from the Hollerfelder, freshly dried.",
+  "Bring me herbs and leather and I will brew healing potions."
+ ],
+ "talk.fenno": [
+  "Fenno Lautwein, archivist. Every creature you bind, I write down.",
+  "The archive holds old reports on rifts. Some tell of people who lost their soul."
+ ],
+ "talk.wache": [
+  "The gate stays open until evening.",
+  "Outside there are only fields and the Hollerwald. For now."
+ ],
+ "talk.mira": [
+  "Did you see the rift? Right in the market!",
+  "Mum says I must not go near it."
+ ],
+ "story.prolog": [
+  "Hollerfurt, a quiet afternoon. The market smells of bread.",
+  "Then the ground shakes. Next to the well, the air tears open."
+ ],
+ "story.prolog2": [
+  "Get back! A rift! … You there, you're still standing.",
+  "I'm Kaja Wendt, riftmancer. Take this binding crystal. And another one.",
+  "Rift creatures shrug off normal weapons. Hit them anyway until they are exhausted. Then bind them into the crystal.",
+  "Come with me. If we touch the heart of the rift, it closes."
+ ],
+ "story.tutorial_ende": [
+  "Done. The rift is closed, its heart has gone dark.",
+  "You now carry a creature's power in your crystal. You are one of us.",
+  "I'll open a small practice rift for you. Walk in whenever you want to train."
+ ],
+ "story.uebung_ende": [
+  "Well done. Take your raw crystals to Ansgar later."
+ ],
+ "story.raus": [
+  "Back from the rift? Get some rest. It stays open."
+ ],
+ "story.zusammenbruch": [
+  "Everything goes black. The rift throws you out.",
+  "You lie on the cobblestones. Your soul feels thinner. Half of your raw crystals stayed in the rift."
+ ],
+ "tut.start": "Move with the stick. The rift leads through chambers to the glowing heart.",
+ "tut.waffe": "A creature! Tap “Strike”. Hold to keep striking. The weapon aims by itself.",
+ "tut.ausweichen": "Red area on the ground: an attack is coming. Tap “Dodge” or step out of it.",
+ "tut.bannen": "The creature is exhausted! Hold “Bind” until the thread is full. A hit breaks it.",
+ "tut.kristall": "The essence now rests in your crystal. Tap the coloured button to use its ability.",
+ "tut.zerschlagen": "Shattering gives raw crystals instead of an essence. Both give experience.",
+ "hint.riss": "The rift next to the well is open. Walk into it.",
+ "hint.herz": "The heart is still shielded. Defeat the creatures in this chamber first.",
+ "hint.gebannt": "Bound: {art} of {el}.",
+ "hint.level": "Level {level}!",
+ "art.schuss": "Bolt",
+ "art.welle": "Ground wave",
+ "art.sprung": "Leap",
+ "art.schild": "Shield",
+ "art.strahl": "Beam",
+ "art.wirbel": "Whirl",
+ "el.glut": "Ember",
+ "el.frost": "Frost",
+ "el.funke": "Spark",
+ "el.moder": "Rot",
+ "ui.hit": "Strike",
+ "ui.dodge": "Dodge",
+ "ui.bann": "Bind",
+ "ui.level": "Lv"
 }
