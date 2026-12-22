@@ -1,0 +1,135 @@
+{
+ "_hinweis": "Gildenriss: 15 Ebenen in 3 Abschnitten. Riss-Boss auf Ebene 5, 10 und 15, danach ein Rastpunkt.",
+ "gilde": {
+  "layers": 15,
+  "sections": [
+   {
+    "id": "keller",
+    "from": 1
+   },
+   {
+    "id": "gewoelbe",
+    "from": 6
+   },
+   {
+    "id": "kanalisation",
+    "from": 11
+   }
+  ],
+  "rankFrom": 1,
+  "rankTo": 20,
+  "bossLayers": [
+   5,
+   10,
+   15
+  ],
+  "husks": [
+   "schleim",
+   "ratte",
+   "knochen",
+   "wachs"
+  ]
+ },
+ "bosses": {
+  "5": {
+   "id": "wachsvogt",
+   "form": "panzerer",
+   "el": "glut",
+   "traits": [
+    "sammelt",
+    "hinterlaesst"
+   ],
+   "husk": "wachs",
+   "hp": 900,
+   "r": 150,
+   "summon": [
+    "flatterer",
+    "glut"
+   ],
+   "core": {
+    "form": "panzerer",
+    "el": "glut",
+    "traits": [
+     "platzt",
+     "hinterlaesst"
+    ],
+    "husk": "wachs"
+   }
+  },
+  "10": {
+   "id": "knochenchor",
+   "form": "wirbler",
+   "el": "moder",
+   "traits": [
+    "zieht",
+    "zehrt"
+   ],
+   "husk": "knochen",
+   "hp": 1500,
+   "r": 140,
+   "summon": [
+    "springer",
+    "moder"
+   ],
+   "core": {
+    "form": "wirbler",
+    "el": "moder",
+    "traits": [
+     "zieht",
+     "zehrt"
+    ],
+    "husk": "knochen"
+   }
+  },
+  "15": {
+   "id": "schleimflut",
+   "form": "kriecher",
+   "el": "frost",
+   "traits": [
+    "teilt",
+    "prallt"
+   ],
+   "husk": "schleim",
+   "hp": 2300,
+   "r": 170,
+   "summon": [
+    "kriecher",
+    "frost"
+   ],
+   "core": {
+    "form": "kriecher",
+    "el": "frost",
+    "traits": [
+     "teilt",
+     "prallt"
+    ],
+    "husk": "schleim"
+   }
+  }
+ },
+ "anchorChance": 10,
+ "bindGrades": [
+  10,
+  20,
+  30,
+  40
+ ],
+ "refine": [
+  {
+   "raw": 3,
+   "gold": 0
+  },
+  {
+   "raw": 6,
+   "gold": 40
+  },
+  {
+   "raw": 10,
+   "gold": 120
+  },
+  {
+   "raw": 16,
+   "gold": 300
+  }
+ ]
+}

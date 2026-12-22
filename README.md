@@ -2,7 +2,7 @@
 
 Ein Action-Rollenspiel in Echtzeit, isometrisch und im Querformat. In Rissen leben Seelenwesen aus Bausteinen. Wer sie bannt, gewinnt ihre Essenz als Kristall-Fähigkeit. Wer im Riss scheitert, riskiert seine Seele. Läuft offline als Web-App, ohne Werbung, ohne Käufe, ohne Tracking.
 
-Status: Design abgenommen (M0). M1 Technik-Probe gebaut. In Arbeit: M2 Prototyp.
+Status: Design abgenommen (M0). M1 Technik-Probe, M2 Prototyp und M3 erster spielbarer Stand gebaut.
 
 ## Schnellstart
 

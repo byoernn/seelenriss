@@ -14,6 +14,23 @@ export function initLang() {
   return lang;
 }
 
+export function getLang() {
+  return lang;
+}
+
+/** Sprache wechseln und merken. Feste Texte im HTML neu setzen. */
+export function setLang(l) {
+  lang = l === 'en' ? 'en' : 'de';
+  try { localStorage.setItem('sr.v1.lang', lang); } catch { /* ohne Speicher */ }
+  document.documentElement.lang = lang;
+  applyStatic();
+}
+
+export function applyStatic() {
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+}
+
 export function t(key, params = {}) {
   const s = catalogs[lang][key] ?? catalogs.de[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''));

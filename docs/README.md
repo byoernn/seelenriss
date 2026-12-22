@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M2 in Arbeit
+Stand: 22.12.2026 · Status: abgenommen (M0), M3 gebaut, Test durch den Inhaber offen
 
 | Datei | Inhalt |
 | --- | --- |
@@ -99,9 +99,54 @@ Die Belastungsprobe ist langsamer als in M1 (51). Ursache: Die Wesen haben jetzt
 - Eine Abwandlung, die zur Art nicht passt (zum Beispiel „prallt ab“ beim Wirbel), gibt +15 % Schaden.
 - Spielstand liegt nur im Speicher. Neu laden beginnt einen neuen Charakter. Speichern kommt mit M3.
 
+## M3 Erster spielbarer Stand: Stand vom 22.12.2026
+
+Gebaut:
+
+- Titel, Charaktere (bis zu 6, Löschen, Gedenktafel), Charakter anlegen (Klasse, Modus, Aussehen, Name mit Filter, 3 Pfade mit einmal neu würfeln).
+- Stadt Hollerfurt mit 6 Gebäuden: Gildenhaus (Risse betreten), Charakter (Werte, Talente, Seelenanker), Kristallschleiferei, Schmiede, Herberge (Rasten, Truhe), Archiv (Bestiarium).
+- 2 Klassen: Klingenwacht (Schwert) und Splitterschütze (Armbrust mit Bolzen). Je Klasse 6 Pfade mit 10 Stufen und 2 Gabelungen.
+- Werte aus Level, Talenten und Ausrüstung. Ausrüstung in 8 Plätzen mit 3 Seltenheiten. Schmiede: Fertigen, Verbessern (höchstens 5 Stufen), Zerlegen.
+- Gildenriss: 15 Ebenen in 3 Abschnitten (Keller, Gewölbe, Kanalisation mit Wasser). Räume und Gänge aus einem Startwert. Wesen warten in ihrem Raum und greifen gemeinsam an. Die Tore öffnen sich, wenn der Ausgangsraum leer ist.
+- 3 Riss-Bosse auf Ebene 5, 10 und 15 mit Muster aus Angriff, Herbeirufen und Seelenwelle. Danach ein Rastpunkt. Ein erreichter Rastpunkt ist danach direkt erreichbar.
+- 5 Kristall-Plätze: 3 aktive Plätze und 2 Fassungen. Resonanz: Gleichklang, Vollklang, Vielklang, Formklang, Biomklang.
+- Bannkristalle Grad I bis IV. Verschmelzen, Schleifen, Auflösen.
+- Bestiarium mit Anteil in Prozent. Seelenreißen im normalen Modus (Seelenanker, dann Seelenkraft) und im Hardcore-Modus (endgültiger Tod).
+- Speichern in IndexedDB: Charaktere, Welt, laufender Abstieg. Neu laden setzt am Anfang der Ebene fort. Sicherungsdatei mit SHA-256-Prüfsumme unter Info.
+- Deutsch und Englisch, Umschalten unter Einstellungen. Altershinweis beim ersten Start und unter Info.
+- `localStorage['truegames.progress']` im Format v1 aus `truegames-catalog/docs/progress.md`: 12 Erfolge aus spiel.md (gesperrte mit `unlockedAt: null`), 5 Werte, Level und Titel des Charakters mit dem höchsten Level. Die Prüfung `check-progress` des Katalogs besteht die Datei. Den Zeitpunkt einer Freischaltung speichert die Welt.
+- 53 Tests mit `npm test`. Ein Browser-Bot spielt Tutorial und Gildenriss über 3 Ebenen, lädt mitten im Abstieg neu und kehrt mit dem Anker zurück. Fehler in der Konsole: keine.
+
+Messung in Chromium ohne Grafikkarte, Pixel 7 quer, CPU 4-fach gedrosselt:
+
+| Fall | Bilder pro Sekunde |
+| --- | --- |
+| Gildenriss Ebene 11, alle Wesen der Ebene greifen gleichzeitig an | 54 |
+| Belastungsprobe mit 40 Wesen und rund 200 Geschossen | 31 |
+
+Der Boden liegt jetzt in Blöcken zu 8 × 8 Kacheln im Speicher. Das Spiel zeichnet nur Wände, die an Boden grenzen.
+
+### Von Claude in M3 festgelegt (Startwerte, änderbar)
+
+- **Vorschlag:** Die Stadt ist in M3 ein Menü mit Gebäuden. Das Design nennt eine begehbare Stadt. Die begehbare Stadt kann in M4 oder später kommen.
+- Splitterschütze: 120 Leben, +8 je Level, Tempo 38. Armbrust 34 Schaden, +3 je Level, 1,5 Schüsse pro Sekunde, Reichweite 6 Kacheln. Ein Treffer senkt die Abklingzeit der Kristalle um 0,1 s (Klingenwacht 0,2 s).
+- Talentpunkte: 1 je Level ab Level 2. Mit Level 31 sind alle 30 Stufen gelernt.
+- Grade der Bannkristalle: I bis Stufe 10, II bis 20, III bis 30, IV bis 40. Kosten I: 3 Rohkristalle; II: 6 und 40 Gold; III: 10 und 120 Gold; IV: 16 und 300 Gold.
+- Bosse: 900, 1500 und 2300 Leben. Bannen dauert doppelt so lang. Ein gebannter Boss gibt einen Kernkristall mit +25 % Stärke. Jeder Boss gibt ein rissgezeichnetes Teil und mit 10 % einen Seelenanker.
+- Rastpunkt: Seele +30, Kristalle wechseln. Nach jeder geschafften Ebene: 50 % Leben zurück.
+- Gold: jedes besiegte Wesen gibt Gold. Normale Wesen geben mit 6 % ein Teil Ausrüstung.
+- Verschmelzen: gleiche Körperform und gleiches Element, Stufe +1, 1 Eigenschaft nach Wahl, höchstens 5-mal. Schleifen: +6 % je Stufe, höchstens 5. Auflösen gibt die Hälfte der Kosten zurück.
+- Schmiede: Fertigen kostet 4 Material und 15 Gold je Level. Verbessern: +10 % je Stufe.
+- Im Tutorial-Riss reißt die Seele nicht. Grund: Ein neuer Charakter mit Level 1 würde sonst sofort für immer sterben.
+- Rastpunkte gelten pro Charakter, nicht für die ganze Welt.
+- Formklang gibt +20 % Schaden für Fähigkeiten dieser Körperform. Größere Schilde und ähnliche Wirkungen kommen später.
+
 ## Offene Punkte
 
-- [ ] M2 auf dem Handy testen: Macht der Kampf mit Kristall-Fähigkeiten Spaß? Eine Testfassung liegt als Artifact vor.
+- [ ] M3 auf dem Handy testen. Eine Testfassung liegt als Artifact vor. Der Speicher im Artifact kann fehlen, dann zeigt der Titel einen Hinweis.
+- [ ] Stadt als Menü (Vorschlag oben): Reicht das für Version 1, oder muss die begehbare Stadt vorher kommen?
+- [ ] Neu laden setzt am Anfang der Ebene fort. Wer kurz vor dem Zusammenbruch oder dem Seelenreißen neu lädt, spielt die Ebene noch einmal. Im Hardcore-Modus umgeht man so den Tod. Vorschlag: Im Hardcore-Modus speichert das Spiel Leben und Seele alle 5 s, und neu laden zählt als Zusammenbruch.
+- [ ] Rastpunkte: pro Charakter (so gebaut) oder für die ganze Welt (Tabelle in spiel.md, Kapitel 12)?
 - [ ] Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
 - [ ] Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.
 - [ ] Seelenreißen ist bei kleinen Leveln fast immer tödlich. Beispiel: Level 3 mit 50 XP hat 433 XP Seelenkraft, der Riss nimmt 520. Ist das gewollt?

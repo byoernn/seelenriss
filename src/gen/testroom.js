@@ -27,10 +27,21 @@ export function createTestRoom(seed, w = 22, h = 16) {
     tiles[py * w + px] = 1;
     if (range(rng, 0, 1) === 1) tiles[py * w + px + 1] = 1;
   }
-  return { w, h, tiles };
+  // Ein einziger Raum über die ganze Fläche, damit Testraum und Dungeon dieselbe Form haben.
+  const roomOf = tiles.map((t) => (t === 0 ? 0 : -1));
+  const rooms = [{ x: 1, y: 1, w: w - 2, h: h - 2, cx: w >> 1, cy: h >> 1 }];
+  return { w, h, tiles, roomOf, rooms, start: 0, exit: 0 };
 }
 
+/** Wand: hält Figuren und Geschosse auf. */
 export function isWall(map, tx, ty) {
   if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return true;
   return map.tiles[ty * map.w + tx] === 1;
+}
+
+/** Blockiert Laufen: Wand oder Wasser. */
+export function isBlocked(map, tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return true;
+  const t = map.tiles[ty * map.w + tx];
+  return t === 1 || t === 3;
 }

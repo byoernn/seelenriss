@@ -1,32 +1,60 @@
-// Einstieg des Prototyps M2: Stadt, Abstieg mit festen Ticks, Ergebnis.
+// Einstieg des ersten spielbaren Stands M3: Menüs, Abstieg mit festen Ticks, Speichern.
 
-import { createRun, step, hashState, TICK_HZ, bindTarget, BIND_T } from './sim/index.js';
+import { createRun, step, hashState, TICK_HZ, bindTarget, bindBlocked, defaultLoadout, ACTIVE } from './sim/index.js';
 import { hashString } from './sim/rng.js';
-import { abilityOf } from './gen/ability.js';
-import { applyRun, newProfile, rest, refine, equip, REFINE_COST, COLLAPSE_SOUL } from './game/profile.js';
-import K from './content/klingenwacht.json';
+import { BOSSES } from './gen/rift.js';
+import { newWorld } from './game/character.js';
+import { applyRun, buildLoadout, COLLAPSE_SOUL } from './game/run.js';
+import * as db from './save/db.js';
+import { writeProgress } from './save/progress.js';
 import { createRenderer, EL_CSS } from './render/iso.js';
 import { createInput } from './input/input.js';
-import { initLang, t } from './i18n/index.js';
+import { initLang, applyStatic, t } from './i18n/index.js';
+import { createMenus, crystalName, crystalSet } from './ui/menus.js';
+import { h } from './ui/dom.js';
 
 const TICK_MS = 1000 / TICK_HZ;
 const MAX_STEPS = 4;
 const $ = (id) => document.getElementById(id);
 
 initLang();
-for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+applyStatic();
 
 const canvas = $('view');
 const renderer = createRenderer(canvas);
 window.addEventListener('resize', () => renderer.resize());
 
-// Spielstand liegt im Prototyp nur im Speicher. Speichern kommt mit M3.
-let profile = newProfile();
-let runCount = 0;
+// ---- Spielstand ----
+let world = newWorld();
+let chars = [];
+let current = null;
+const runs = new Set();     // Charaktere mit gespeichertem Abstieg
+let storageOk = false;
+
+const settings = { vibrate: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('sr.v1.settings') || '{}')); } catch { /* Standard */ }
+function saveSettings() {
+  try { localStorage.setItem('sr.v1.settings', JSON.stringify(settings)); } catch { /* ohne Speicher */ }
+}
+function lastId() {
+  try { return Number(localStorage.getItem('sr.v1.last')) || 0; } catch { return 0; }
+}
+
+/** Speichert Charakter und Welt. Fehler zeigt das Spiel, es spielt aber weiter. */
+async function save(ch = current) {
+  writeProgress(world, chars);
+  if (!storageOk) return;
+  try {
+    if (ch && !ch.dead) await db.saveCharacter(ch);
+    await db.saveWorld(world);
+  } catch {
+    toast(t('save.failed'), 3000);
+  }
+}
+
 let state = null;
 let input = null;
-let screen = 'town';     // town | run | result
+let screen = 'menu';     // menu | run | result
 const prev = new Map();
 let paused = false;
 let acc = 0;
@@ -34,191 +62,217 @@ let last = 0;
 
 const player = () => state && state.ents.find((e) => e.id === state.playerId);
 
-// ---- Texte zu Kristallen ----
-function crystalName(ess) {
-  const ab = abilityOf(ess);
-  return t('crystal.name', { el: t('elc.' + ess.el), kind: t('kind.' + ab.kind) });
+const menus = createMenus({
+  get world() { return world; },
+  get chars() { return chars; },
+  get storageOk() { return storageOk; },
+  settings,
+  saveSettings,
+  lastId,
+  current: () => current,
+  hasRun: (id) => runs.has(id),
+  select: selectChar,
+  save,
+  async addChar(ch) { chars.push(ch); await save(ch); },
+  async deleteChar(ch) {
+    chars = chars.filter((c) => c !== ch);
+    if (current === ch) current = null;
+    runs.delete(ch.id);
+    if (storageOk) { await db.deleteCharacter(ch.id); await db.clearRun(ch.id); }
+    await save(null);
+  },
+  startRun,
+  exportBackup: db.exportBackup,
+  async importBackup(text) {
+    await db.importBackup(text);
+    await load();
+    current = null;
+    menus.title();
+  },
+});
+
+async function load() {
+  storageOk = await db.available();
+  if (!storageOk) return;
+  await db.persist();
+  world = (await db.loadWorld()) || newWorld();
+  chars = (await db.loadCharacters()) || [];
+  runs.clear();
+  for (const c of chars) if (await db.loadRun(c.id)) runs.add(c.id);
 }
 
-function crystalCard(ess, buttons) {
-  const ab = abilityOf(ess);
-  const div = document.createElement('div');
-  div.className = 'card';
-  div.style.setProperty('--c', EL_CSS[ess.el]);
-  const mods = ess.traits.map((x) => t('trait.' + x)).join(', ');
-  div.innerHTML = `<b></b><div class="mods"></div><div></div><div></div><div class="meta"></div><div class="meta"></div><div class="row"></div>`;
-  const [b, m, s1, s2, f, w, row] = div.children;
-  b.textContent = crystalName(ess);
-  m.textContent = mods;
-  s1.textContent = t('crystal.stats', { dmg: ab.dmg, cd: (ab.cd / TICK_HZ).toFixed(1) });
-  s2.textContent = t('pas.' + ab.passive.type, { v: ab.passive.value });
-  f.textContent = t('crystal.from', { form: t('form.' + ess.form), husk: t('husk.' + ess.husk), rank: ess.rank, rarity: t('rarity.' + ess.rarity) });
-  w.textContent = t('crystal.weight', { a: ab.weight.active, p: ab.weight.passive });
-  for (const [label, fn] of buttons) {
-    const btn = document.createElement('button');
-    btn.textContent = label;
-    btn.addEventListener('click', fn);
-    row.appendChild(btn);
+/** Charakter wählen. Ein gespeicherter Abstieg geht am Anfang seiner Ebene weiter. */
+async function selectChar(ch) {
+  current = ch;
+  try { localStorage.setItem('sr.v1.last', String(ch.id)); } catch { /* egal */ }
+  if (storageOk && runs.has(ch.id)) {
+    const saved = await db.loadRun(ch.id);
+    if (saved) { resumeRun(saved); return; }
   }
-  return div;
-}
-
-/** Kristall-Satz und Kristallkasten. onEquip(slot, id|null) */
-function renderCrystals(root, slots, box, onEquip) {
-  root.innerHTML = '';
-  const h1 = document.createElement('h2');
-  h1.textContent = t('town.set');
-  const set = document.createElement('div');
-  set.className = 'cards';
-  slots.forEach((ess, i) => {
-    if (!ess) {
-      const d = document.createElement('div');
-      d.className = 'card emptyslot';
-      d.textContent = `${i + 1}: ${t('town.empty')}`;
-      set.appendChild(d);
-    } else {
-      const c = crystalCard(ess, [[t('town.remove'), () => onEquip(i, null)]]);
-      c.querySelector('b').textContent = `${i + 1}: ${crystalName(ess)}`;
-      set.appendChild(c);
-    }
-  });
-  const h2 = document.createElement('h2');
-  h2.textContent = t('town.box');
-  const list = document.createElement('div');
-  list.className = 'cards';
-  if (box.length === 0) {
-    const p = document.createElement('p');
-    p.className = 'hint';
-    p.textContent = t('town.noBox');
-    list.appendChild(p);
-  }
-  for (const ess of box) {
-    list.appendChild(crystalCard(ess, [0, 1, 2].map((i) => [t('town.putIn', { n: i + 1 }), () => onEquip(i, ess.id)])));
-  }
-  root.append(h1, set, h2, list);
+  showTown();
 }
 
 // ---- Stadt ----
 function showTown() {
-  screen = 'town';
+  screen = 'menu';
   state = null;
-  $('town').hidden = false;
   $('result').hidden = true;
   $('crystal-panel').hidden = true;
   setControls(false);
-  renderTown();
+  if (current) menus.town();
+  else menus.title();
 }
-
-function renderTown() {
-  const P = profile;
-  const st = $('town-stats');
-  st.innerHTML = '';
-  for (const s of [
-    t('town.level', { n: P.level }), t('town.xp', { xp: P.xp, need: K.xp[P.level] }), t('town.soul', { v: P.soul, max: P.soulMax }),
-    t('town.bind', { n: P.bindCrystals }), t('town.raw', { n: P.raw }), t('town.material', { n: P.material }),
-  ]) {
-    const d = document.createElement('div');
-    d.textContent = s;
-    st.appendChild(d);
-  }
-  $('town-warn').hidden = P.soul > COLLAPSE_SOUL;
-  $('btn-refine').textContent = t('town.refine', { cost: REFINE_COST });
-  $('btn-refine').disabled = P.raw < REFINE_COST;
-  $('btn-rest').disabled = P.soul >= P.soulMax;
-  renderCrystals($('town-crystals'), P.slots, P.box, (slot, id) => { equip(P, slot, id); renderTown(); });
-}
-
-$('btn-rest').addEventListener('click', () => { rest(profile); renderTown(); });
-$('btn-refine').addEventListener('click', () => { refine(profile); renderTown(); });
-$('btn-newchar').addEventListener('click', () => { profile = newProfile(); renderTown(); });
-$('btn-tutorial').addEventListener('click', () => startRun('tutorial'));
-$('btn-probe').addEventListener('click', () => startRun('probe'));
 
 // ---- Abstieg ----
-function startRun(rift) {
-  runCount++;
-  const stress = rift === 'stress';
-  state = createRun({ seed: hashString(`m2:${rift}:${runCount}`), rift, profile: stress ? newProfile() : profile });
+let tutorialStep = 0;
+let tutTimer = 0;
+
+function beginRun() {
   screen = 'run';
+  paused = false;
   prev.clear();
   input.reset();
   perf.reset();
   clearTimeout(tutTimer);
-  $('btn-crystals').hidden = true;
+  $('btn-crystals').hidden = !state.canSwap;
   $('crystal-panel').hidden = true;
+  $('pause-menu').hidden = true;
+  $('result').hidden = true;
+  menus.hide();
+  setControls(true);
+}
+
+function startRun(rift, layer = 1) {
+  const ch = current;
+  const seed = hashString(`${ch.id}:${ch.seed}:${ch.runs}:${rift}:${layer}`);
+  state = createRun({ seed, rift, loadout: buildLoadout(ch), startLayer: layer });
+  beginRun();
   tutorialStep = rift === 'tutorial' ? 1 : 0;
   if (tutorialStep) toast(t('tut.1'), 6000);
-  $('town').hidden = true;
-  $('result').hidden = true;
-  setControls(true);
+  else toast(t('hud.layerN', { n: layer }), 1500);
+  saveRunState();
+}
+
+function resumeRun(saved) {
+  state = saved;
+  beginRun();
+  tutorialStep = 0;
+  toast(t('run.resumed', { n: state.layer }), 2500);
+}
+
+function startStress() {
+  current = null;
+  state = createRun({ seed: hashString('m3:stress'), rift: 'stress', loadout: defaultLoadout() });
+  beginRun();
+}
+
+/** Abstieg sichern, immer am Anfang einer Ebene. */
+function saveRunState() {
+  if (!storageOk || !current || !state || state.rift === 'stress') return;
+  runs.add(current.id);
+  db.saveRun(current.id, state).catch(() => toast(t('save.failed'), 3000));
 }
 
 function setControls(on) {
   for (const id of ['hud', 'buttons', 'stick-zone']) $(id).hidden = !on;
+  if (!on) $('boss-bar').hidden = true;
 }
 
-let tutorialStep = 0;
-let tutTimer = 0;
 function onEvents(events, now) {
   renderer.pushEvents(events, now);
+  const p = player();
   for (const ev of events) {
-    if (ev.t === 'hurt' && navigator.vibrate) { try { navigator.vibrate(10); } catch { /* egal */ } }
+    if (ev.t === 'hurt' && settings.vibrate && navigator.vibrate) { try { navigator.vibrate(10); } catch { /* egal */ } }
     if (ev.t === 'levelUp') toast(t('event.levelUp', { n: ev.level }));
     if (ev.t === 'bound') {
       toast(t('event.bound', { name: crystalName(ev.ess) }));
       if (tutorialStep === 1) { tutorialStep = 2; tutTimer = setTimeout(() => toast(t('tut.2'), 6000), 1800); }
     }
     if (ev.t === 'shattered' && tutorialStep === 2) { tutorialStep = 3; toast(t('tut.3'), 6000); }
-    if (ev.t === 'exhausted' && tutorialStep !== 1) {
-      const p = player();
-      toast(p && p.bindCrystals > 0 ? t('event.exhausted') : t('event.noBind'), 1500);
+    if (ev.t === 'exhausted' && tutorialStep !== 1 && p) {
+      const e = state.ents.find((x) => x.id === ev.id);
+      const ok = e && p.bindCrystals.some((n) => n > 0);
+      toast(!ok ? t('event.noBind') : bindBlocked(state, p) === e ? t('event.noGrade') : t('event.exhausted'), 1500);
     }
     if (ev.t === 'wave') toast(t('event.wave'), 1200);
+    if (ev.t === 'ambush') toast(t('event.ambush'), 1000);
+    if (ev.t === 'summon') toast(t('event.summon'), 1200);
+    if (ev.t === 'item') toast(t('event.item'), 1400);
+    if (ev.t === 'anchor') toast(t('event.anchor'), 3000);
+    if (ev.t === 'bossDown') toast(t('event.bossDown'), 2500);
     if (ev.t === 'cleared') {
-      $('btn-crystals').hidden = false;
-      $('rest-help').textContent = state.rift === 'tutorial' ? t('rest.helpTutorial') : t('rest.help');
-      toast(t('rest.title'), 2000);
+      $('btn-crystals').hidden = !state.canSwap;
+      $('rest-help').textContent = state.rift === 'tutorial' ? t('rest.helpTutorial') : state.haven ? t('rest.haven') : t('rest.help');
+      toast(state.haven ? t('event.haven') : t('event.cleared'), 2500);
     }
-    if (ev.t === 'layer') { $('btn-crystals').hidden = true; toast(t('hud.layerN', { n: ev.layer }), 1500); prev.clear(); }
-    if (ev.t === 'done') setTimeout(() => showResult(), 900);
+    if (ev.t === 'layer') {
+      $('btn-crystals').hidden = true;
+      prev.clear();
+      const b = BOSSES[ev.layer];
+      toast(b && state.rift === 'gilde' ? t('event.bossLayer', { n: ev.layer, boss: t('boss.' + b.id) }) : t('hud.layerN', { n: ev.layer }), 2200);
+      saveRunState();
+    }
+    if (ev.t === 'done') finishRun();
   }
 }
 
 // ---- Ergebnis ----
-function showResult() {
+async function finishRun() {
   if (!state || screen !== 'run') return;
-  if (state.rift === 'stress') { startRun('stress'); return; }
-  const sum = applyRun(profile, state);
+  if (state.rift === 'stress') { setTimeout(startStress, 500); return; }
   screen = 'result';
+  const ch = current;
+  const sum = applyRun(ch, world, state);
+  // Erst speichern, dann zeigen. Ein Tod ist damit sicher geschrieben.
+  runs.delete(ch.id);
+  if (storageOk) {
+    try {
+      await db.clearRun(ch.id);
+      if (sum.died) await db.deleteCharacter(ch.id);
+    } catch { /* weiter */ }
+  }
+  if (sum.died) { chars = chars.filter((c) => c !== ch); current = null; }
+  await save(sum.died ? null : ch);
+  setTimeout(() => showResult(sum), 900);
+}
+
+function showResult(sum) {
   setControls(false);
   $('crystal-panel').hidden = true;
   $('result-title').textContent = t('result.' + sum.reason);
-  const body = $('result-body');
-  body.innerHTML = '';
   const lines = [
     t('result.layer', { n: sum.layer }),
     t('result.loot', sum),
+    t('result.gold', { n: sum.gold }),
   ];
+  if (sum.essences) lines.push(t('result.essences', { n: sum.essences }));
+  if (sum.items.length) lines.push(t('result.items', { n: sum.items.length }));
+  if (sum.anchor) lines.push(t('result.anchor2'));
+  if (sum.level > sum.levelBefore) lines.push(t('result.levelUp', { n: sum.level }));
   if (sum.reason === 'collapse') lines.push(t('result.lost', { raw: sum.lostRaw, material: sum.lostMaterial, soul: COLLAPSE_SOUL }));
-  if (sum.tear) lines.push(sum.tear.died ? t('result.died') : t('result.tear', { from: sum.tear.before.level, to: sum.tear.level }));
-  for (const l of lines) {
-    const p = document.createElement('p');
-    p.textContent = l;
-    body.appendChild(p);
+  if (sum.tear) {
+    if (sum.tear.died) lines.push(t(sum.mode === 'hardcore' ? 'result.diedHc' : 'result.died'));
+    else if (sum.tear.anchor) lines.push(t('result.anchorBroke'));
+    else lines.push(t('result.tear', { from: sum.tear.before.level, to: sum.tear.level }));
   }
+  $('result-body').replaceChildren(...lines.map((l) => h('p', { text: l })));
   $('result').hidden = false;
 }
-$('btn-result-ok').addEventListener('click', showTown);
+$('btn-result-ok').addEventListener('click', () => {
+  $('result').hidden = true;
+  if (current) showTown();
+  else { screen = 'menu'; state = null; menus.characters(); }
+});
 
 // ---- Kristalle wechseln nach einer geschafften Ebene ----
 function openCrystalPanel() {
   const p = player();
-  if (!p || state.phase !== 'clear') return;
+  if (!p || !state.canSwap) return;
   $('crystal-panel').hidden = false;
-  renderCrystals($('rest-crystals'), p.slots, p.box, (slot, id) => {
+  $('rest-crystals').replaceChildren(...crystalSet(p.slots, p.box, ACTIVE + p.settings, (slot, id) => {
     input.push({ t: 'equip', slot, id });
     setTimeout(openCrystalPanel, 80);   // nach dem nächsten Tick neu zeichnen
-  });
+  }, state.biome));
 }
 $('btn-crystals').addEventListener('click', openCrystalPanel);
 $('btn-crystals-close').addEventListener('click', () => { $('crystal-panel').hidden = true; });
@@ -261,7 +315,7 @@ function frame(now) {
   acc += dt;
   let steps = 0;
   const t0 = performance.now();
-  while (acc >= TICK_MS && steps < MAX_STEPS) {
+  while (acc >= TICK_MS && steps < MAX_STEPS && screen === 'run') {
     for (const e of state.ents) prev.set(e.id, [e.x, e.y]);
     const cmds = input.collect().map((c) => ({ ...c, tick: state.tick, actor: 0 }));
     const { events } = step(state, cmds);
@@ -296,6 +350,7 @@ function frame(now) {
 }
 
 function render(now, alpha) {
+  if (!state) return;
   const p = player();
   const bt = p && state.phase === 'fight' ? bindTarget(state, p) : null;
   renderer.draw(state, prev, alpha, input.preview(), now, bt);
@@ -311,13 +366,14 @@ function setStyle(el, prop, v) {
   if (hudCache[k] !== v) { hudCache[k] = v; el.style.setProperty(prop, v); }
 }
 function setHidden(id, v) { const k = id + ':h'; if (hudCache[k] !== v) { hudCache[k] = v; $(id).hidden = v; } }
+const GR = ['I', 'II', 'III', 'IV'];
 function updateHud(p, bt) {
   if (!p) return;
   setStyle($('hp-fill'), 'width', Math.round((200 * Math.max(0, p.hp)) / p.hpMax) / 2 + '%');
   setStyle($('soul-fill'), 'width', Math.round((200 * Math.max(0, p.soul)) / p.soulMax) / 2 + '%');
   setText('layer', t('hud.layerN', { n: state.layer }));
   setText('level', t('town.level', { n: p.level }));
-  setText('bind-count', String(p.bindCrystals));
+  setText('bind-count', p.bindCrystals.map((n, i) => (n ? `${GR[i]}×${n}` : '')).filter(Boolean).join(' ') || '0');
   cdEls.forEach((el, i) => {
     const ab = p.abs[i];
     const key = ab ? ab.kind + ab.el : '';
@@ -332,7 +388,13 @@ function updateHud(p, bt) {
   });
   setStyle($('btn-dodge'), 'opacity', p.dodgeCd > 0 ? '0.45' : '1');
   setHidden('btn-bind', !(state.phase === 'fight' && (p.bind || bt)));
-  setStyle($('bind-ring'), '--k', p.bind ? String(p.bind.t / BIND_T) : '0');
+  setStyle($('bind-ring'), '--k', p.bind ? String(p.bind.t / p.bind.T) : '0');
+  const boss = state.boss ? state.ents.find((e) => e.id === state.boss && e.ai !== 'gone') : null;
+  setHidden('boss-bar', !boss);
+  if (boss) {
+    setText('boss-name', t('boss.' + boss.bossId));
+    setStyle($('boss-fill'), 'width', Math.round((200 * Math.max(0, boss.hp)) / boss.hpMax) / 2 + '%');
+  }
 }
 
 function setPaused(v) {
@@ -345,17 +407,38 @@ function setPaused(v) {
 
 $('btn-pause').addEventListener('click', () => setPaused(!paused));
 $('btn-resume').addEventListener('click', () => setPaused(false));
+$('btn-quit').addEventListener('click', () => {
+  // Der Abstieg bleibt gespeichert und setzt am Anfang der Ebene fort.
+  setPaused(false);
+  $('pause-menu').hidden = true;
+  setControls(false);
+  const stress = state && state.rift === 'stress';
+  screen = 'menu';
+  state = null;
+  if (stress) menus.title();
+  else menus.characters();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 
 function route() {
-  if (/^#\/?stress$/.test(location.hash)) startRun('stress');
-  else showTown();
+  if (/^#\/?stress$/.test(location.hash)) startStress();
+  else if (screen !== 'run') { screen = 'menu'; state = null; setControls(false); menus.title(); }
 }
 window.addEventListener('hashchange', route);
 
 input = createInput({ renderer, getPlayer: player, onPause: () => setPaused(!paused) });
-route();
+setControls(false);
 requestAnimationFrame(frame);
+load().then(() => {
+  writeProgress(world, chars);
+  route();
+  let seen = true;
+  try { seen = !!localStorage.getItem('sr.v1.ageSeen'); localStorage.setItem('sr.v1.ageSeen', '1'); } catch { /* egal */ }
+  if (!seen) toast(t('info.ageShort'), 6000);
+});
 
 // Für Tests und Messungen (Playwright).
-window.__sr = { get state() { return state; }, get profile() { return profile; }, hashState, startRun };
+window.__sr = {
+  get state() { return state; }, get current() { return current; }, get world() { return world; }, get chars() { return chars; },
+  hashState, startRun, startStress, menus, get input() { return input; },
+};

@@ -2,10 +2,12 @@
 
 import B from '../content/bausteine.json' with { type: 'json' };
 import { FP, div, len, norm } from './fixed.js';
-import { addEntity, move, distToSegment } from './world.js';
+import { addEntity, move, distToSegment, pathDir, flowField } from './world.js';
+import { generateCreature } from '../gen/creature.js';
+import { mix } from './rng.js';
 import { hurtPlayer, tickStatus, EXHAUST_T } from './combat.js';
 
-const AGGRO = 14 * FP;
+const AGGRO = 3 * FP;            // so nah bemerkt ein Wesen die Person auch außerhalb seines Raums
 const SOUL_STRIKE = 8;
 
 /** Legt ein Wesen aus seinen Bausteinen an. */
@@ -19,10 +21,24 @@ export function spawnCreature(state, bs, x, y) {
     rank: bs.rank, soulStrike: bs.soulStrike, look: bs.look,
     x, y, r: bs.rarity === 'alt' ? div(f.r * 120, 100) : f.r,
     hp, hpMax: hp, small: false,
-    ai: 'idle', t: 0, tel: null, tx: 0, ty: 0, hitDone: false, trailT: 0, burstT: 0,
+    ai: 'idle', t: 0, tel: null, tx: 0, ty: 0, hitDone: false, trailT: 0, burstT: 0, room: -1, boss: false,
     fx: FP, fy: 0,
     st: { burn: 0, burnDmg: 0, slow: 0, weak: 0 },
   });
+}
+
+/** Riss-Boss: fest vorgegeben, mit Mustern aus Angriff, Beschwören und Seelenwelle. */
+export function spawnBoss(state, b, x, y) {
+  const e = spawnCreature(state, { form: b.form, el: b.el, traits: b.traits, husk: b.husk, rarity: 'alt', rank: b.rank, soulStrike: true, look: b.look }, x, y);
+  e.hp = e.hpMax = b.hp;
+  e.r = b.r;
+  e.boss = true;
+  e.bossId = b.id;
+  e.core = b.core;
+  e.summon = b.summon;
+  e.pat = 0;
+  e.room = b.room;
+  return e;
 }
 
 function dmgOf(e) {
@@ -54,10 +70,15 @@ export function updateCreature(state, e, p, events) {
     case 'chase': {
       [e.fx, e.fy] = norm(dx, dy);
       const sp = speedOf(e);
+      // Weg zur Person in Kacheln. Angriffe nur, wenn keine Wand dazwischen liegt.
+      const flow = flowField(state.map, p.x, p.y);
+      const steps = flow[div(e.y, FP) * state.map.w + div(e.x, FP)];
+      const near = steps >= 0 && steps <= div(f.reach, FP) + 2;
       if (f.keep && d < f.keep) {
         move(state.map, e, -div(e.fx * sp, FP), -div(e.fy * sp, FP));
-      } else if (d > f.reach) {
-        move(state.map, e, div(e.fx * sp, FP), div(e.fy * sp, FP));
+      } else if (d > f.reach || !near) {
+        const [mx, my] = pathDir(state.map, e, p.x, p.y);
+        move(state.map, e, div(mx * sp, FP), div(my * sp, FP));
       } else {
         if (f.keep) {
           // Flatterer kreisen seitlich, bevor sie schießen.
@@ -74,6 +95,10 @@ export function updateCreature(state, e, p, events) {
     }
 
     case 'windup':
+      if (e.nova) {
+        if (--e.t <= 0) nova(state, e, p, events);
+        break;
+      }
       if (e.t > 6) aimAt(e, p, f);
       if (--e.t <= 0) execute(state, e, p, f, events);
       break;
@@ -106,6 +131,17 @@ export function updateCreature(state, e, p, events) {
 
 function startWindup(state, e, p, events) {
   const f = B.forms[e.form];
+  if (e.boss) {
+    e.pat = (e.pat + 1) % 4;
+    if (e.pat === 2) { summon(state, e, events); e.ai = 'recover'; e.t = 30; return; }
+    if (e.pat === 3) {
+      e.ai = 'windup';
+      e.t = 36;
+      e.nova = true;
+      e.tel = { type: 'circle', x: e.x, y: e.y, r: 640, soul: true };
+      return;
+    }
+  }
   e.ai = 'windup';
   e.t = e.traits.includes('sammelt') ? div(f.windup * 3, 2) : f.windup;
   aimAt(e, p, f);
@@ -210,3 +246,27 @@ export function addHazard(state, x, y, r, life, team, dmg, el) {
 }
 
 export { EXHAUST_T };
+
+/** Boss ruft 2 Wesen herbei, höchstens 4 gleichzeitig. */
+function summon(state, e, events) {
+  const alive = state.ents.filter((x) => x.kind === 'creature' && x.summoned && x.ai !== 'gone').length;
+  if (alive >= 4) return;
+  for (let i = 0; i < 2; i++) {
+    const bs = generateCreature(mix(e.look, state.tick + i), { rank: Math.max(1, e.rank - 3), fixed: { form: e.summon[0], el: e.summon[1], husk: e.husk, rarity: 'gewoehnlich', soulStrike: false } });
+    const c = spawnCreature(state, bs, e.x + (i ? 200 : -200), e.y + 100);
+    c.room = e.room;
+    c.ai = 'chase';
+    c.summoned = true;
+  }
+  events.push({ t: 'summon', x: e.x, y: e.y, el: e.el });
+}
+
+/** Seelenwelle des Bosses: großer Kreis, kostet Leben und Seele. */
+function nova(state, e, p, events) {
+  e.nova = false;
+  e.tel = null;
+  events.push({ t: 'burst', x: e.x, y: e.y, r: 640, el: e.el, soul: true });
+  if (len(p.x - e.x, p.y - e.y) <= 640 + p.r) hurtPlayer(state, p, dmgOf(e), 15, e.el, events);
+  e.ai = 'recover';
+  e.t = 45;
+}

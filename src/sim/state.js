@@ -1,98 +1,125 @@
-// Startzustand eines Abstiegs aus Startwert, Riss und Spielstand.
+// Startzustand eines Abstiegs aus Startwert, Riss und Ausstattung des Charakters.
+// Die Ausstattung (loadout) baut der Spielstand (src/game) aus Level, Talenten und Ausrüstung.
 
-import K from '../content/klingenwacht.json' with { type: 'json' };
+import CL from '../content/klassen.json' with { type: 'json' };
 import { FP, div } from './fixed.js';
 import { createRng, mix } from './rng.js';
 import { createLayer, createStressLayer } from '../gen/rift.js';
 import { abilityOf } from '../gen/ability.js';
-import { addEntity, freeSpot } from './world.js';
-import { spawnCreature } from './creatures.js';
+import { resonanceOf } from '../gen/resonance.js';
+import { addEntity, freeSpot, spotInRoom } from './world.js';
+import { spawnCreature, spawnBoss } from './creatures.js';
 
 export const PLAYER_R = 77;
+export const SLOTS = 5;          // 3 aktive Plätze, 2 Fassungen
+export const ACTIVE = 3;
 
-/** Spielstand für einen neuen Charakter (Prototyp: ohne Anlegen). */
-export function newProfile() {
+/** Ausstattung für Tests und die Belastungsprobe. */
+export function defaultLoadout(cls = 'klingenwacht') {
   return {
-    v: 1,
-    level: 1, xp: 0,
+    cls, level: 1, xp: 0, stats: {},
+    slots: [null, null, null, null, null], settings: 0,
     soul: 100, soulMax: 100,
-    bindCrystals: 1,          // erster Bannkristall von Kaja Wendt (Prolog)
-    raw: 0, material: 0,
-    slots: [null, null, null],
-    box: [],
-    nextCrystalId: 1,
+    bindCrystals: [1, 0, 0, 0],
+    look: { cloak: 0, skin: 0, hair: 0, body: 0 },
   };
 }
 
-export function hpMaxFor(level) {
-  return K.hp + K.hpPerLevel * (level - 1);
+export function hpMaxOf(cls, level, stats) {
+  const C = CL[cls];
+  return div((C.hp + C.hpPerLevel * (level - 1) + (stats.hp || 0)) * (100 + (stats.hpPct || 0)), 100);
 }
 
 /**
  * Erzeugt den Zustand eines Abstiegs.
- * @param {{ seed: number, rift?: 'tutorial'|'probe'|'stress', profile?: object, stress?: boolean }} opts
+ * @param {{ seed: number, rift?: string, loadout?: object, startLayer?: number, stress?: boolean }} opts
  */
-export function createRun({ seed, rift = 'tutorial', profile = newProfile(), stress = false }) {
+export function createRun({ seed, rift = 'tutorial', loadout = defaultLoadout(), startLayer = 1, stress = false }) {
   if (stress) rift = 'stress';
-  const prof = JSON.parse(JSON.stringify(profile));
+  const L = JSON.parse(JSON.stringify(loadout));
   const state = {
-    v: 2,
+    v: 3,
     tick: 0,
     seed,
     rift,
-    layer: 1,
+    biome: 'gilde',
+    layer: startLayer,
+    startLayer,
     phase: 'fight',          // fight | clear | done
+    canSwap: false,
     result: null,
     rng: createRng(mix(seed, 2)),
     map: null,
-    waves: [],
+    waves: null,
     wave: -1,
     waveT: 0,
+    exitRoom: 0,
+    boss: null,
+    haven: false,
+    last: false,
+    bosses: [],
     nextId: 1,
     playerId: 0,
     ents: [],
   };
-  const hpMax = hpMaxFor(prof.level);
+  const hpMax = hpMaxOf(L.cls, L.level, L.stats);
   const p = addEntity(state, {
     kind: 'player',
+    cls: L.cls, look: L.look,
     x: 0, y: 0, r: PLAYER_R,
-    level: prof.level, xp: prof.xp,
+    level: L.level, xp: L.xp, base: L.stats,
     hp: hpMax, hpMax,
-    soul: prof.soul, soulMax: prof.soulMax, soulT: 0,
+    soul: L.soul, soulMax: L.soulMax, soulT: 0,
     fx: FP, fy: 0,
     mx: 0, my: 0,
     atkHeld: false, atkCd: 0, atkAnim: 0,
     dodge: 0, dodgeCd: 0, ddx: 0, ddy: 0,
-    slots: prof.slots, abs: [], cd: [0, 0, 0], cdMax: [0, 0, 0],
-    box: prof.box, nextCrystalId: prof.nextCrystalId,
-    pas: { regen: 0, tempo: 0, ruestung: 0, fokus: 0 },
-    bindCrystals: prof.bindCrystals, bindHeld: false, bind: null,
+    slots: L.slots, settings: L.settings, abs: [], cd: [0, 0, 0], cdMax: [0, 0, 0],
+    box: [], nextCrystalId: 1,
+    pas: { regen: 0, tempo: 0, ruestung: 0, fokus: 0 }, res: null,
+    bindCrystals: L.bindCrystals, bindHeld: false, bind: null,
     leap: null, whirl: 0, pulses: null,
     shield: 0, shieldT: 0, shieldBurst: 0, shieldEl: 'body',
     pull: null,
     st: { burn: 0, burnDmg: 0, slow: 0, weak: 0 },
-    loot: { raw: 0, material: 0, shattered: 0, bound: 0 },
+    loot: newLoot(),
     start: [0, 0],
   });
   state.playerId = p.id;
-  refreshCrystals(p);
+  refreshCrystals(p, state.biome);
   if (rift === 'stress') {
     p.hp = p.hpMax = 1000000;
     p.soul = p.soulMax = 1000000;
   }
-  enterLayer(state, 1);
+  enterLayer(state, startLayer);
   return state;
 }
 
-/** Fähigkeiten und passive Boni aus den aktiven Plätzen neu berechnen. */
-export function refreshCrystals(p) {
-  p.abs = p.slots.map((e) => (e ? abilityOf(e) : null));
+export function newLoot() {
+  return {
+    raw: 0, material: 0, gold: 0, shattered: 0, bound: 0,
+    essences: [], items: [], anchor: false,
+    seen: { form: {}, el: {}, trait: {}, husk: {} },
+    known: { form: {}, el: {}, trait: {}, husk: {} },
+  };
+}
+
+/** Fähigkeiten, passive Boni und Resonanz aus den Kristall-Plätzen neu berechnen. */
+export function refreshCrystals(p, biome) {
+  p.abs = p.slots.slice(0, ACTIVE).map((e) => (e ? abilityOf(e) : null));
+  p.res = resonanceOf(p.slots, biome);
   const pas = { regen: 0, tempo: 0, ruestung: 0, fokus: 0 };
-  for (const a of p.abs) if (a) pas[a.passive.type] += a.passive.value;
+  // Alle 5 Plätze geben passive Boni. Fassungen verstärken nichts.
+  for (const e of p.slots) {
+    if (!e) continue;
+    const a = abilityOf(e);
+    pas[a.passive.type] += a.passive.value;
+  }
+  if (p.res.passivePct) for (const k of Object.keys(pas)) pas[k] = div(pas[k] * (100 + p.res.passivePct), 100);
   p.pas = pas;
 }
 
-/** Baut eine Ebene auf und setzt die Person in die Mitte. */
+/** Baut eine Ebene auf und setzt die Person an den Start. */
 export function enterLayer(state, layer) {
   const L = state.rift === 'stress' ? createStressLayer(state.seed) : createLayer(state.seed, state.rift, layer);
   state.layer = layer;
@@ -101,16 +128,44 @@ export function enterLayer(state, layer) {
   state.wave = -1;
   state.waveT = 0;
   state.phase = 'fight';
+  state.canSwap = false;
+  state.exitRoom = L.map.exit;
+  state.haven = L.haven;
+  state.last = L.last;
+  state.biome = L.biome;
+  state.boss = null;
   const p = state.ents.find((e) => e.id === state.playerId);
   state.ents = [p];
-  p.x = div(L.map.w, 2) * FP + FP / 2;
-  p.y = div(L.map.h, 2) * FP + FP / 2;
+  const sr = L.map.rooms[L.map.start];
+  p.x = sr.cx * FP + FP / 2;
+  p.y = sr.cy * FP + FP / 2;
   p.start = [p.x, p.y];
   p.leap = null;
   p.bind = null;
   p.pull = null;
   p.pulses = null;
-  nextWave(state);
+  if (L.waves) nextWave(state);
+  if (L.groups) {
+    for (const g of L.groups) {
+      const room = L.map.rooms[g.room];
+      for (const bs of g.list) {
+        const [x, y] = spotInRoom(state, room);
+        const e = spawnCreature(state, bs, x, y);
+        e.room = g.room;
+      }
+    }
+  }
+  if (L.boss) {
+    const room = L.map.rooms[L.boss.room];
+    const b = spawnBoss(state, L.boss, room.cx * FP + FP / 2, room.cy * FP + FP / 2);
+    state.boss = b.id;
+  }
+  if (L.groups) {
+    // Tore im Ausgangsraum. Sie öffnen sich, wenn der Raum leer ist.
+    const er = L.map.rooms[L.map.exit];
+    addEntity(state, { kind: 'portal', to: 'anchor', x: (er.x + 1) * FP + FP / 2, y: (er.y + 1) * FP + FP / 2, r: 128, open: false });
+    if (!L.last) addEntity(state, { kind: 'portal', to: 'deeper', x: (er.x + er.w - 2) * FP + FP / 2, y: (er.y + er.h - 2) * FP + FP / 2, r: 128, open: false });
+  }
 }
 
 export function nextWave(state) {
@@ -120,6 +175,8 @@ export function nextWave(state) {
   for (const bs of state.waves[state.wave]) {
     const [x, y] = freeSpot(state, p.x, p.y, 5);
     const e = spawnCreature(state, bs, x, y);
+    e.room = 0;
+    e.ai = 'chase';
     if (bs.hpPct !== 100) e.hp = div(e.hpMax * bs.hpPct, 100);
   }
 }

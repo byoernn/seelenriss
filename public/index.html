@@ -36,40 +36,27 @@
   <button id="btn-dodge" data-i18n-label="btn.dodge"><span class="ico dodge"></span></button>
 </div>
 
+<div id="boss-bar" hidden><span id="boss-name"></span><div class="track"><div id="boss-fill" class="fill boss"></div></div></div>
+
 <div id="pause-menu" class="overlay" hidden>
   <div class="panel">
-    <h1>Seelenriss</h1>
-    <p class="sub" data-i18n="probe.title"></p>
-    <p data-i18n="probe.help"></p>
-    <button id="btn-resume" class="primary" data-i18n="hud.resume"></button>
+    <h1 data-i18n="hud.pause"></h1>
+    <p data-i18n="pause.help"></p>
+    <p class="hint" data-i18n="pause.quitHint"></p>
+    <div class="col">
+      <button id="btn-resume" class="primary" data-i18n="hud.resume"></button>
+      <button id="btn-quit" data-i18n="pause.quit"></button>
+    </div>
   </div>
 </div>
 
-<div id="town" class="overlay scroll" hidden>
-  <div class="town">
-    <header>
-      <div><h1 data-i18n="town.title"></h1><p class="sub" data-i18n="probe.title"></p></div>
-      <div id="town-stats" class="stats"></div>
-    </header>
-    <div id="town-warn" class="warn" hidden data-i18n="town.soulLow"></div>
-    <div class="actions">
-      <button id="btn-tutorial" class="primary" data-i18n="town.enterTutorial"></button>
-      <button id="btn-probe" class="primary" data-i18n="town.enterProbe"></button>
-      <button id="btn-rest" data-i18n="town.rest"></button>
-      <button id="btn-refine"></button>
-    </div>
-    <p class="hint" data-i18n="town.probeHint"></p>
-    <section id="town-crystals"></section>
-    <footer>
-      <a id="mode-stress" href="#/stress" data-i18n="probe.stress"></a>
-      <button id="btn-newchar" class="link" data-i18n="town.newChar"></button>
-    </footer>
-  </div>
+<div id="menu" class="overlay scroll" hidden>
+  <div id="menu-body" class="town"></div>
 </div>
 
 <div id="crystal-panel" class="overlay scroll" hidden>
   <div class="town">
-    <header><h1 data-i18n="rest.title"></h1><button id="btn-crystals-close" data-i18n="town.close"></button></header>
+    <header><h1 data-i18n="rest.title"></h1><button id="btn-crystals-close" class="btn" data-i18n="town.close"></button></header>
     <p id="rest-help" class="hint"></p>
     <section id="rest-crystals"></section>
   </div>
@@ -79,7 +66,7 @@
   <div class="panel">
     <h1 id="result-title"></h1>
     <div id="result-body"></div>
-    <button id="btn-result-ok" class="primary" data-i18n="result.ok"></button>
+    <button id="btn-result-ok" class="primary wide" data-i18n="result.ok"></button>
   </div>
 </div>
 

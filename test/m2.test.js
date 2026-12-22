@@ -1,10 +1,14 @@
 // Prototyp M2: Bausteine, Fähigkeiten, Bannen, Zerschlagen, Spielstand.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRun, step, newProfile, bindTarget, FP } from '../src/sim/index.js';
+import { createRun, step, bindTarget, FP } from '../src/sim/index.js';
 import { generateCreature, FORMS, ELEMENTS, TRAITS } from '../src/gen/creature.js';
 import { abilityOf, essenceOf } from '../src/gen/ability.js';
-import { applyRun, soulTear, refine } from '../src/game/profile.js';
+import { applyRun, soulTear, buildLoadout } from '../src/game/run.js';
+import { refine } from '../src/game/crystals.js';
+import { newWorld, createCharacter } from '../src/game/character.js';
+
+const newChar = (w = newWorld()) => createCharacter(w, { name: 'Test', cls: 'klingenwacht', mode: 'normal', look: {}, paths: ['bollwerk', 'jaeger', 'glutblut'], seed: 1 });
 import { hitCreature } from '../src/sim/combat.js';
 
 const player = (s) => s.ents.find((e) => e.kind === 'player');
@@ -43,7 +47,7 @@ test('Bannen: Wesen erschöpfen, Knopf halten, Essenzkristall im freien Platz', 
   step(s, [{ actor: 0, t: 'bind', on: true }]);
   for (let i = 0; i < 40 && !bound; i++) bound = step(s, []).events.find((e) => e.t === 'bound');
   assert.ok(bound, 'nicht gebannt');
-  assert.equal(p.bindCrystals, 0);
+  assert.deepEqual(p.bindCrystals, [0, 0, 0, 0]);
   assert.equal(p.slots[0].form, 'springer');
   assert.equal(p.abs[0].kind, 'leap');
 });
@@ -79,15 +83,16 @@ test('Zerschlagen: weiter schlagen gibt Rohkristalle und XP', () => {
 });
 
 test('Zusammenbruch: halbe Beute, Seele −40, Essenzen bleiben', () => {
-  const prof = newProfile();
-  const s = createRun({ seed: 9, rift: 'probe', profile: prof });
+  const world = newWorld();
+  const prof = newChar(world);
+  const s = createRun({ seed: 9, rift: 'probe', loadout: buildLoadout(prof) });
   const p = player(s);
   p.loot.raw = 7; p.loot.material = 4;
   p.box.push({ id: 99, form: 'wirbler', el: 'glut', traits: ['zieht'], husk: 'wachs', rarity: 'gewoehnlich', rank: 1, look: 1 });
   p.hp = 0;
   step(s, []);
   assert.equal(s.result.reason, 'collapse');
-  const sum = applyRun(prof, s);
+  const sum = applyRun(prof, world, s);
   assert.equal(prof.raw, 3);
   assert.equal(prof.material, 2);
   assert.equal(sum.lostRaw, 4);
@@ -97,22 +102,24 @@ test('Zusammenbruch: halbe Beute, Seele −40, Essenzen bleiben', () => {
 
 test('Seelenreißen nimmt erst XP, dann Level; ohne Seelenkraft endgültiger Tod', () => {
   // Level 5 braucht 1118 XP zum Aufstieg: 50 aus Level 5, 800 aus Level 4, 268 aus Level 3.
-  const prof = { ...newProfile(), level: 5, xp: 50 };
-  const r = soulTear(prof);
+  const world = newWorld();
+  const prof = { ...newChar(world), level: 5, xp: 50 };
+  const r = soulTear(prof, world);
   assert.equal(r.died, false);
   assert.equal(prof.level, 3);
   assert.equal(prof.xp, 520 - 268);
   assert.equal(prof.soul, 50);
-  const weak = { ...newProfile(), level: 3, xp: 50 };   // 433 XP Seelenkraft < 520
-  assert.equal(soulTear(weak).died, true);
+  const weak = { ...newChar(world), level: 3, xp: 50 };   // 433 XP Seelenkraft < 520
+  assert.equal(soulTear(weak, world).died, true);
+  assert.equal(world.memorial.length, 1);
 });
 
 test('Veredeln: 3 Rohkristalle werden 1 Bannkristall', () => {
-  const prof = { ...newProfile(), raw: 7 };
+  const prof = { ...newChar(), raw: 7 };
   assert.ok(refine(prof));
   assert.ok(refine(prof));
   assert.ok(!refine(prof));
-  assert.equal(prof.bindCrystals, 3);
+  assert.deepEqual(prof.bindCrystals, [3, 0, 0, 0]);
   assert.equal(prof.raw, 1);
 });
 

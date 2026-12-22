@@ -3,6 +3,8 @@
 
 import { FP } from '../sim/fixed.js';
 import { creatureLook } from '../gen/creature.js';
+import { guildSection } from '../gen/rift.js';
+import { LOOK } from './looks.js';
 
 const TW = 64;          // Kachelbreite in Pixel bei Zoom 1
 const TH = 32;          // Kachelhöhe
@@ -40,8 +42,6 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let scale = 1;
-  let floor = null;
-  let floorKey = null;
   let wallSprite = null;
   const glowCache = new Map();
   const lookCache = new Map();
@@ -89,66 +89,153 @@ export function createRenderer(canvas) {
     return l;
   }
 
-  function buildFloor(map, rift) {
-    const S = 2;
-    const w = (map.w + map.h) * (TW / 2);
-    const h = (map.w + map.h) * (TH / 2);
+  // Farben je Riss und Abschnitt: [Farbton, Sättigung]
+  function paletteOf(state) {
+    if (state.rift === 'tutorial') return [30, 12];
+    if (state.rift === 'gilde') {
+      const sec = guildSection(state.layer);
+      return sec === 'kanalisation' ? [160, 14] : sec === 'gewoelbe' ? [222, 16] : [265, 18];
+    }
+    return [265, 22];
+  }
+
+  let tiles = null;     // Kachelbilder für den aktuellen Zoom und die aktuelle Palette
+  let tilesKey = '';
+  const edgeCache = new WeakMap();
+
+  function diamond(g, x, y) {
+    g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2);
+    g.closePath();
+  }
+
+  function tileCanvas(draw) {
     const c = document.createElement('canvas');
-    c.width = w * S;
-    c.height = h * S;
+    c.width = Math.ceil(TW * scale) + 2;
+    c.height = Math.ceil(TH * scale) + 2;
     const g = c.getContext('2d');
-    g.scale(S, S);
-    const ox = map.h * (TW / 2);
-    g.fillStyle = '#120d1c';
-    g.fillRect(0, 0, w, h);
-    const hue = rift === 'tutorial' ? 30 : 265;
-    const sat = rift === 'tutorial' ? 12 : 22;
-    for (let ty = 0; ty < map.h; ty++) {
-      for (let tx = 0; tx < map.w; tx++) {
-        if (map.tiles[ty * map.w + tx]) continue;
-        const sx = ox + (tx - ty) * (TW / 2);
-        const sy = (tx + ty) * (TH / 2);
-        const v = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
+    g.translate(1 + (TW * scale) / 2, 1);
+    g.scale(scale, scale);
+    draw(g);
+    return c;
+  }
+
+  function buildTiles([hue, sat]) {
+    const floor = [];
+    for (let v = 0; v < 10; v++) {
+      floor.push(tileCanvas((g) => {
+        diamond(g, 0, 0);
         g.fillStyle = `hsl(${hue} ${sat}% ${15 + (v % 5)}%)`;
-        g.beginPath();
-        g.moveTo(sx, sy); g.lineTo(sx + TW / 2, sy + TH / 2); g.lineTo(sx, sy + TH); g.lineTo(sx - TW / 2, sy + TH / 2);
-        g.closePath();
         g.fill();
         g.strokeStyle = 'rgba(0,0,0,0.35)';
         g.lineWidth = 1;
         g.stroke();
-        if (v % 11 === 0) {
+        if (v >= 5) {
           g.strokeStyle = 'rgba(95,240,216,0.55)';
           g.lineWidth = 1.5;
           g.beginPath();
-          g.moveTo(sx - 10, sy + 10); g.lineTo(sx + 2, sy + 15); g.lineTo(sx - 2, sy + 20); g.lineTo(sx + 12, sy + 24);
+          g.moveTo(-10, 10); g.lineTo(2, 15); g.lineTo(-2, 20); g.lineTo(12, 24);
           g.stroke();
         }
-      }
+      }));
     }
-    return { canvas: c, ox, S };
-  }
-
-  function buildWallSprite() {
-    const s = scale;
-    const w = TW * s;
-    const h = (TH + WALL_H) * s;
+    const door = tileCanvas((g) => {
+      diamond(g, 0, 0);
+      g.fillStyle = '#3b2a1e';
+      g.fill();
+      g.strokeStyle = 'rgba(255,200,140,0.35)';
+      g.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 8 - 8, TH / 2 + i * 4 - 4); g.lineTo(i * 8 + 8, TH / 2 + i * 4 + 4); g.stroke(); }
+    });
+    const water = [0, 1].map((f) => tileCanvas((g) => {
+      diamond(g, 0, 0);
+      g.fillStyle = f ? '#173b3a' : '#16403f';
+      g.fill();
+      g.strokeStyle = 'rgba(120,230,210,0.35)';
+      g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(-14 + f * 6, 12); g.quadraticCurveTo(-4 + f * 6, 8, 6 + f * 6, 14); g.stroke();
+    }));
     const c = document.createElement('canvas');
+    const w = TW * scale;
+    const h = (TH + WALL_H) * scale;
     c.width = Math.ceil(w) + 2;
     c.height = Math.ceil(h) + 2;
     const g = c.getContext('2d');
     g.translate(1 + w / 2, 1);
-    g.scale(s, s);
-    g.fillStyle = '#3a2d55';
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(TW / 2, TH / 2); g.lineTo(0, TH); g.lineTo(-TW / 2, TH / 2); g.closePath(); g.fill();
-    g.fillStyle = '#271d3b';
+    g.scale(scale, scale);
+    g.fillStyle = `hsl(${hue} ${sat + 10}% 25%)`;
+    diamond(g, 0, 0); g.fill();
+    g.fillStyle = `hsl(${hue} ${sat + 10}% 17%)`;
     g.beginPath(); g.moveTo(-TW / 2, TH / 2); g.lineTo(0, TH); g.lineTo(0, TH + WALL_H); g.lineTo(-TW / 2, TH / 2 + WALL_H); g.closePath(); g.fill();
-    g.fillStyle = '#1e1630';
+    g.fillStyle = `hsl(${hue} ${sat + 10}% 13%)`;
     g.beginPath(); g.moveTo(TW / 2, TH / 2); g.lineTo(0, TH); g.lineTo(0, TH + WALL_H); g.lineTo(TW / 2, TH / 2 + WALL_H); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(168,121,255,0.35)';
     g.lineWidth = 1;
     g.beginPath(); g.moveTo(-TW / 2, TH / 2); g.lineTo(0, 0); g.lineTo(TW / 2, TH / 2); g.stroke();
+    return { floor, door, water, wall: c };
+  }
+
+  const CH_OX = 8 * (TW / 2);
+  const chunkMaps = new WeakMap();
+  function chunkCache(map, key) {
+    let c = chunkMaps.get(map);
+    if (!c || c.key !== key) { c = { key, list: new Map(), water: map.tiles.includes(3) }; chunkMaps.set(map, c); }
     return c;
+  }
+
+  function chunk(list, map, cx, cy) {
+    const k = cy * 1000 + cx;
+    if (list.has(k)) return list.get(k);
+    let any = false;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(8 * TW * scale) + 2;
+    c.height = Math.ceil(8 * TH * scale) + 2;
+    const g = c.getContext('2d');
+    for (let ly = 0; ly < 8; ly++) {
+      for (let lx = 0; lx < 8; lx++) {
+        const tx = cx * 8 + lx;
+        const ty = cy * 8 + ly;
+        if (tx >= map.w || ty >= map.h) continue;
+        const t = map.tiles[ty * map.w + tx];
+        if (t === 1 || t === 3) continue;
+        let img;
+        if (t === 2) img = tiles.door;
+        else {
+          const v = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
+          img = tiles.floor[(v % 5) + (v % 11 === 0 ? 5 : 0)];
+        }
+        const sx = 1 + ((lx - ly) * (TW / 2) + CH_OX) * scale;
+        const sy = 1 + (lx + ly) * (TH / 2) * scale;
+        g.drawImage(img, sx - img.width / 2, sy - 1);
+        any = true;
+      }
+    }
+    const out = any ? c : null;
+    list.set(k, out);
+    return out;
+  }
+
+  /** Wände mit Boden daneben. Nur sie werden gezeichnet. */
+  function edgeWalls(map) {
+    let e = edgeCache.get(map);
+    if (e) return e;
+    e = new Uint8Array(map.w * map.h);
+    for (let ty = 0; ty < map.h; ty++) {
+      for (let tx = 0; tx < map.w; tx++) {
+        const i = ty * map.w + tx;
+        if (map.tiles[i] !== 1) continue;
+        for (let dy = -1; dy <= 1 && !e[i]; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = tx + dx;
+            const y = ty + dy;
+            if (x < 0 || y < 0 || x >= map.w || y >= map.h) continue;
+            if (map.tiles[y * map.w + x] !== 1) { e[i] = 1; break; }
+          }
+        }
+      }
+    }
+    edgeCache.set(map, e);
+    return e;
   }
 
   let toScreen = null;
@@ -162,9 +249,9 @@ export function createRenderer(canvas) {
    */
   function draw(state, prev, alpha, preview, timeMs, bindable) {
     const { map } = state;
-    const key = `${state.seed}:${state.rift}:${state.layer}`;
-    if (floorKey !== key) { floor = buildFloor(map, state.rift); floorKey = key; }
-    if (!wallSprite) wallSprite = buildWallSprite();
+    const pal = paletteOf(state);
+    const key = `${pal}:${scale}`;
+    if (!tiles || tilesKey !== key || !wallSprite) { tiles = buildTiles(pal); tilesKey = key; wallSprite = tiles.wall; }
 
     const pos = (e) => {
       const p = prev.get(e.id);
@@ -188,7 +275,43 @@ export function createRenderer(canvas) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#0b0812';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(floor.canvas, camX - floor.ox * scale, camY, (floor.canvas.width / floor.S) * scale, (floor.canvas.height / floor.S) * scale);
+    // Sichtbarer Bereich in Kacheln, aus den 4 Ecken des Bildschirms.
+    const corners = [[0, 0], [canvas.width, 0], [0, canvas.height], [canvas.width, canvas.height]].map(([cx, cy]) => {
+      const dx = (cx - camX) / scale;
+      const dy = (cy - camY) / scale;
+      return [(dx / (TW / 2) + dy / (TH / 2)) / 2, (dy / (TH / 2) - dx / (TW / 2)) / 2];
+    });
+    const tx0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[0]))) - 1);
+    const tx1 = Math.min(map.w - 1, Math.ceil(Math.max(...corners.map((c) => c[0]))) + 2);
+    const ty0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1]))) - 1);
+    const ty1 = Math.min(map.h - 1, Math.ceil(Math.max(...corners.map((c) => c[1]))) + 2);
+    const tw2 = (TW * scale) / 2;
+    // Boden in Blöcken zu 8 × 8 Kacheln, einmal gezeichnet und dann nur kopiert.
+    const cache = chunkCache(map, key);
+    const chunks = cache.list;
+    for (let cy = ty0 >> 3; cy <= ty1 >> 3; cy++) {
+      for (let cx = tx0 >> 3; cx <= tx1 >> 3; cx++) {
+        const ch = chunk(chunks, map, cx, cy);
+        if (!ch) continue;
+        const sx = camX + ((cx - cy) * 8 * (TW / 2) - CH_OX) * scale;
+        const sy = camY + (cx + cy) * 8 * (TH / 2) * scale;
+        if (sx > canvas.width || sy > canvas.height || sx + ch.width < 0 || sy + ch.height < 0) continue;
+        ctx.drawImage(ch, sx - 1, sy - 1);
+      }
+    }
+    // Wasser bewegt sich, darum jedes Bild neu.
+    if (cache.water) {
+      const waterFrame = Math.floor(timeMs / 500) % 2;
+      const img = tiles.water[waterFrame];
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          if (map.tiles[ty * map.w + tx] !== 3) continue;
+          const sx = camX + (tx - ty) * tw2;
+          const sy = camY + (tx + ty) * (TH / 2) * scale;
+          ctx.drawImage(img, sx - img.width / 2, sy - 1);
+        }
+      }
+    }
 
     // Bodenebene: Flächen, Tore, Ansagen, Zielvorschau
     for (const e of state.ents) {
@@ -206,9 +329,10 @@ export function createRenderer(canvas) {
 
     // Wände und Figuren nach Tiefe sortiert
     const items = [];
-    for (let ty = 0; ty < map.h; ty++) {
-      for (let tx = 0; tx < map.w; tx++) {
-        if (map.tiles[ty * map.w + tx]) items.push({ d: (tx + ty + 1) * FP, wall: true, tx, ty });
+    const edges = edgeWalls(map);
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        if (edges[ty * map.w + tx]) items.push({ d: (tx + ty + 1) * FP, wall: true, tx, ty });
       }
     }
     for (const e of state.ents) {
@@ -230,7 +354,16 @@ export function createRenderer(canvas) {
       if (sx < -margin || sx > canvas.width + margin || sy < -margin || sy > canvas.height + margin) continue;
       const e = it.e;
       if (e.kind === 'player') drawPlayer(e, sx, sy, timeMs);
-      else if (e.kind === 'creature') drawCreature(e, sx, sy, timeMs, bindable && bindable.id === e.id);
+      else if (e.kind === 'creature') {
+        drawCreature(e, sx, sy, timeMs, bindable && bindable.id === e.id);
+        if (e.boss) {
+          ctx.strokeStyle = rgba(SOUL, 0.85);
+          ctx.lineWidth = 2.5 * scale;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, (e.r / 3.2) * scale, (e.r / 6.4) * scale, 0, 0, TAU);
+          ctx.stroke();
+        }
+      }
       else if (e.kind === 'shot') drawShot(e, sx, sy, timeMs);
     }
 
@@ -274,13 +407,13 @@ export function createRenderer(canvas) {
   }
 
   function drawPortal(e, time) {
-    const c = e.to === 'anchor' ? ACC : SOUL;
-    const pulse = 0.5 + 0.5 * Math.sin(time / 300);
-    groundCircle(e.x, e.y, e.r, rgba(c, 0.15 + 0.15 * pulse), rgba(c, 0.95), 3);
+    const c = e.open === false ? [110, 100, 130] : e.to === 'anchor' ? ACC : SOUL;
+    const pulse = e.open === false ? 0 : 0.5 + 0.5 * Math.sin(time / 300);
+    groundCircle(e.x, e.y, e.r, rgba(c, 0.1 + 0.15 * pulse), rgba(c, e.open === false ? 0.5 : 0.95), 3);
     const [sx, sy] = toScreen(e.x, e.y);
     const s = scale;
-    addGlow(c, sx, sy - 24 * s, 90 * s);
-    ctx.strokeStyle = rgba(c, 1);
+    if (e.open !== false) addGlow(c, sx, sy - 24 * s, 90 * s);
+    ctx.strokeStyle = rgba(c, e.open === false ? 0.6 : 1);
     ctx.lineWidth = 3 * s;
     ctx.beginPath();
     if (e.to === 'anchor') {
@@ -334,25 +467,46 @@ export function createRenderer(canvas) {
     }
     ctx.globalAlpha = p.dodge > 0 ? 0.45 : 1;
     const y = sy - lift;
-    ctx.fillStyle = '#2f6f78';
+    const lk = p.look || {};
+    ctx.fillStyle = LOOK.cloak[lk.cloak | 0] || LOOK.cloak[0];
     ctx.beginPath(); ctx.moveTo(sx, y - 34 * s); ctx.lineTo(sx + 11 * s, y - 2 * s); ctx.lineTo(sx - 11 * s, y - 2 * s); ctx.closePath(); ctx.fill();
     addGlow(rgb, sx, y - 22 * s, 20 * s);
-    ctx.fillStyle = '#e9d8c4';
+    ctx.fillStyle = LOOK.skin[lk.skin | 0] || LOOK.skin[0];
     ctx.beginPath(); ctx.arc(sx, y - 38 * s, 6 * s, 0, TAU); ctx.fill();
-    // Schild am Arm (Klingenwacht)
-    ctx.fillStyle = '#4b5d7a';
-    ctx.beginPath(); ctx.ellipse(sx - 10 * s, y - 18 * s, 5 * s, 8 * s, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = LOOK.hair[lk.hair | 0] || LOOK.hair[0];
+    ctx.beginPath(); ctx.arc(sx, y - 40 * s, 6 * s, Math.PI, TAU); ctx.fill();
+    const bow = p.cls === 'splitterschuetze';
+    if (!bow) {
+      // Schild am Arm (Klingenwacht)
+      ctx.fillStyle = '#4b5d7a';
+      ctx.beginPath(); ctx.ellipse(sx - 10 * s, y - 18 * s, 5 * s, 8 * s, 0, 0, TAU); ctx.fill();
+    }
     const [fsx, fsy] = iso(p.fx, p.fy);
     const fl = Math.hypot(fsx, fsy) || 1;
     let ang = Math.atan2(fsy / fl, fsx / fl);
     if (p.atkAnim > 0) ang += (p.atkAnim / 8 - 0.5) * 2.2;
     const hx = sx + Math.cos(ang) * 8 * s;
     const hy = y - 18 * s + Math.sin(ang) * 4 * s;
-    ctx.strokeStyle = '#d8e2f0';
-    ctx.lineWidth = 3 * s;
     ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(ang) * 26 * s, hy + Math.sin(ang) * 13 * s); ctx.stroke();
-    if (p.atkAnim > 4) {
+    if (bow) {
+      // Armbrust: Schaft und Bogen quer dazu
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const kick = p.atkAnim > 4 ? -3 * s : 0;
+      const ex = hx + ca * (18 * s + kick);
+      const ey = hy + sa * (9 * s + kick / 2);
+      ctx.strokeStyle = '#8a6a48';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = '#c9d4e4';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath(); ctx.moveTo(ex - sa * 10 * s, ey + ca * 5 * s); ctx.lineTo(ex + sa * 10 * s, ey - ca * 5 * s); ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#d8e2f0';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(ang) * 26 * s, hy + Math.sin(ang) * 13 * s); ctx.stroke();
+    }
+    if (p.atkAnim > 4 && !bow) {
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.lineWidth = 6 * s;
       ctx.beginPath(); ctx.ellipse(sx, y - 12 * s, 34 * s, 17 * s, 0, ang - 1, ang + 1); ctx.stroke();
@@ -543,6 +697,19 @@ export function createRenderer(canvas) {
       ctx.ellipse(sx, sy, (e.r / 4 + k * 4) * s, (e.r / 8 + k * 2) * s, 0, 0, TAU);
       ctx.stroke();
       addGlow(rgb, sx, sy - 4 * s, (e.r / 2) * s);
+      return;
+    }
+    if (e.bolt) {
+      // Armbrustbolzen: kurzer heller Strich in Flugrichtung
+      const [vx, vy] = iso(e.vx, e.vy);
+      const l = Math.hypot(vx, vy) || 1;
+      ctx.strokeStyle = '#e8eef8';
+      ctx.lineWidth = 2.5 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx - (vx / l) * 14 * s, sy - 18 * s - (vy / l) * 14 * s);
+      ctx.lineTo(sx + (vx / l) * 6 * s, sy - 18 * s + (vy / l) * 6 * s);
+      ctx.stroke();
       return;
     }
     const g = Math.max(14, e.r / 2) * s;

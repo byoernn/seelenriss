@@ -2,9 +2,9 @@
 
 import { FP, div, len, norm } from './fixed.js';
 import { range } from './rng.js';
-import { isWall } from '../gen/testroom.js';
+import { isWall, isBlocked } from '../gen/testroom.js';
 
-export { isWall };
+export { isWall, isBlocked };
 
 export function addEntity(state, ent) {
   ent.id = state.nextId++;
@@ -29,7 +29,7 @@ export function collides(map, x, y, r) {
   const y1 = div(y + r, FP);
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
-      if (isWall(map, tx, ty)) return true;
+      if (isBlocked(map, tx, ty)) return true;
     }
   }
   return false;
@@ -61,7 +61,7 @@ export function freeSpot(state, x0, y0, minTiles) {
   for (let i = 0; i < 60; i++) {
     const tx = range(state.rng, 1, map.w - 2);
     const ty = range(state.rng, 1, map.h - 2);
-    if (isWall(map, tx, ty) || isWall(map, tx + 1, ty) || isWall(map, tx, ty + 1)) continue;
+    if (isBlocked(map, tx, ty) || isBlocked(map, tx + 1, ty) || isBlocked(map, tx, ty + 1)) continue;
     const x = tx * FP + FP / 2;
     const y = ty * FP + FP / 2;
     const dx = div(x - x0, FP);
@@ -110,4 +110,81 @@ export function separate(state) {
       move(state.map, b, div(nx * push, FP), div(ny * push, FP));
     }
   }
+}
+
+/** Freier Bodenpunkt in einem Raum (Kachelkoordinaten des Raums). */
+export function spotInRoom(state, room) {
+  const { map } = state;
+  for (let i = 0; i < 40; i++) {
+    const tx = range(state.rng, room.x + 1, room.x + room.w - 2);
+    const ty = range(state.rng, room.y + 1, room.y + room.h - 2);
+    if (isBlocked(map, tx, ty) || isBlocked(map, tx + 1, ty) || isBlocked(map, tx, ty + 1)) continue;
+    return [tx * FP + FP / 2, ty * FP + FP / 2];
+  }
+  return [room.cx * FP + FP / 2, room.cy * FP + FP / 2];
+}
+
+/** Raum einer Position: Nummer des Raums, -1 im Gang. Türen zählen zum Raum. */
+export function roomAt(map, x, y) {
+  const tx = div(x, FP);
+  const ty = div(y, FP);
+  if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return -1;
+  const r = map.roomOf[ty * map.w + tx];
+  return r <= -2 ? -2 - r : r;
+}
+
+// Wegfeld zur Person: Abstand in Kacheln über begehbare Kacheln.
+// Abgeleitete Daten, nicht Teil des Zustands. Gleicher Zustand ergibt dasselbe Feld.
+const flowCache = new WeakMap();
+
+export function flowField(map, x, y) {
+  const tile = div(y, FP) * map.w + div(x, FP);
+  const c = flowCache.get(map);
+  if (c && c.tile === tile) return c.dist;
+  const n = map.w * map.h;
+  const dist = new Int16Array(n).fill(-1);
+  const q = new Int32Array(n);
+  let head = 0;
+  let tail = 0;
+  dist[tile] = 0;
+  q[tail++] = tile;
+  while (head < tail) {
+    const i = q[head++];
+    const d = dist[i] + 1;
+    if (d > 60) continue;
+    for (const o of [1, -1, map.w, -map.w]) {
+      const j = i + o;
+      if (j < 0 || j >= n || dist[j] >= 0) continue;
+      const t = map.tiles[j];
+      if (t === 1 || t === 3) continue;
+      dist[j] = d;
+      q[tail++] = j;
+    }
+  }
+  flowCache.set(map, { tile, dist });
+  return dist;
+}
+
+/** Richtung (Länge FP) für ein Wesen zur Person, um Wände herum. */
+export function pathDir(map, e, px, py) {
+  const tx = div(e.x, FP);
+  const ty = div(e.y, FP);
+  const dist = flowField(map, px, py);
+  const here = dist[ty * map.w + tx];
+  if (here >= 0 && here <= 1) return norm(px - e.x, py - e.y);
+  let best = -1;
+  let bd = here < 0 ? 32767 : here;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const j = (ty + dy) * map.w + tx + dx;
+    const d = dist[j];
+    if (d < 0 || d >= bd) continue;
+    // Diagonal nur, wenn beide Nachbarn frei sind.
+    if (dx && dy && (dist[ty * map.w + tx + dx] < 0 || dist[(ty + dy) * map.w + tx] < 0)) continue;
+    bd = d;
+    best = j;
+  }
+  if (best < 0) return norm(px - e.x, py - e.y);
+  const bx = (best % map.w) * FP + FP / 2;
+  const by = div(best, map.w) * FP + FP / 2;
+  return norm(bx - e.x, by - e.y);
 }

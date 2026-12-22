@@ -1,0 +1,701 @@
+{
+ "_hinweis": "Talentpfade: 10 Stufen in einer Reihe. Stufe 4 und 8 sind Gabelungen mit 2 Möglichkeiten. Werte in Prozent, außer hp, soulMax, regen (Punkte) und bindWindow, cdFromHit (Ticks).",
+ "paths": {
+  "bollwerk": [
+   [
+    {
+     "armor": 3
+    }
+   ],
+   [
+    {
+     "hp": 15
+    }
+   ],
+   [
+    {
+     "armor": 3
+    }
+   ],
+   [
+    {
+     "hpPct": 5
+    },
+    {
+     "regen": 2
+    }
+   ],
+   [
+    {
+     "armor": 4
+    }
+   ],
+   [
+    {
+     "hp": 20
+    }
+   ],
+   [
+    {
+     "armor": 4
+    }
+   ],
+   [
+    {
+     "hpPct": 8
+    },
+    {
+     "dodgeCd": 10
+    }
+   ],
+   [
+    {
+     "armor": 5
+    }
+   ],
+   [
+    {
+     "hp": 40
+    }
+   ]
+  ],
+  "klingentanz": [
+   [
+    {
+     "atkSpeed": 4
+    }
+   ],
+   [
+    {
+     "power": 4
+    }
+   ],
+   [
+    {
+     "atkSpeed": 4
+    }
+   ],
+   [
+    {
+     "power": 6
+    },
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "atkSpeed": 5
+    }
+   ],
+   [
+    {
+     "power": 6
+    }
+   ],
+   [
+    {
+     "atkSpeed": 5
+    }
+   ],
+   [
+    {
+     "power": 10
+    },
+    {
+     "cdFromHit": 2
+    }
+   ],
+   [
+    {
+     "atkSpeed": 6
+    }
+   ],
+   [
+    {
+     "power": 12
+    }
+   ]
+  ],
+  "kristallschliff": [
+   [
+    {
+     "cdr": 3
+    }
+   ],
+   [
+    {
+     "focus": 4
+    }
+   ],
+   [
+    {
+     "cdr": 3
+    }
+   ],
+   [
+    {
+     "focus": 6
+    },
+    {
+     "cdFromHit": 1
+    }
+   ],
+   [
+    {
+     "cdr": 4
+    }
+   ],
+   [
+    {
+     "focus": 6
+    }
+   ],
+   [
+    {
+     "cdr": 4
+    }
+   ],
+   [
+    {
+     "focus": 10
+    },
+    {
+     "power": 8
+    }
+   ],
+   [
+    {
+     "cdr": 5
+    }
+   ],
+   [
+    {
+     "focus": 12
+    }
+   ]
+  ],
+  "seelenhueter": [
+   [
+    {
+     "soulMax": 5
+    }
+   ],
+   [
+    {
+     "regen": 1
+    }
+   ],
+   [
+    {
+     "soulMax": 5
+    }
+   ],
+   [
+    {
+     "hp": 20
+    },
+    {
+     "armor": 5
+    }
+   ],
+   [
+    {
+     "soulMax": 10
+    }
+   ],
+   [
+    {
+     "regen": 1
+    }
+   ],
+   [
+    {
+     "soulMax": 10
+    }
+   ],
+   [
+    {
+     "soulResist": 25
+    },
+    {
+     "bindWindow": 15
+    }
+   ],
+   [
+    {
+     "soulMax": 10
+    }
+   ],
+   [
+    {
+     "regen": 2
+    }
+   ]
+  ],
+  "glutblut": [
+   [
+    {
+     "el_glut": 5
+    }
+   ],
+   [
+    {
+     "hp": 10
+    }
+   ],
+   [
+    {
+     "el_glut": 5
+    }
+   ],
+   [
+    {
+     "power": 6
+    },
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "hp": 15
+    }
+   ],
+   [
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "focus": 8
+    },
+    {
+     "regen": 2
+    }
+   ],
+   [
+    {
+     "el_glut": 10
+    }
+   ],
+   [
+    {
+     "el_glut": 12
+    }
+   ]
+  ],
+  "jaeger": [
+   [
+    {
+     "hunter": 8
+    }
+   ],
+   [
+    {
+     "bindWindow": 10
+    }
+   ],
+   [
+    {
+     "hunter": 8
+    }
+   ],
+   [
+    {
+     "bindSpeed": 15
+    },
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "hunter": 10
+    }
+   ],
+   [
+    {
+     "bindWindow": 15
+    }
+   ],
+   [
+    {
+     "hunter": 10
+    }
+   ],
+   [
+    {
+     "bindSpeed": 20
+    },
+    {
+     "power": 8
+    }
+   ],
+   [
+    {
+     "hunter": 12
+    }
+   ],
+   [
+    {
+     "raw": 25
+    }
+   ]
+  ],
+  "scharfschuss": [
+   [
+    {
+     "power": 4
+    }
+   ],
+   [
+    {
+     "range": 5
+    }
+   ],
+   [
+    {
+     "power": 5
+    }
+   ],
+   [
+    {
+     "atkSpeed": 6
+    },
+    {
+     "hunter": 10
+    }
+   ],
+   [
+    {
+     "power": 6
+    }
+   ],
+   [
+    {
+     "range": 8
+    }
+   ],
+   [
+    {
+     "power": 8
+    }
+   ],
+   [
+    {
+     "atkSpeed": 8
+    },
+    {
+     "focus": 8
+    }
+   ],
+   [
+    {
+     "power": 10
+    }
+   ],
+   [
+    {
+     "power": 12
+    }
+   ]
+  ],
+  "windlauf": [
+   [
+    {
+     "speed": 4
+    }
+   ],
+   [
+    {
+     "dodgeCd": 8
+    }
+   ],
+   [
+    {
+     "speed": 4
+    }
+   ],
+   [
+    {
+     "hp": 15
+    },
+    {
+     "atkSpeed": 6
+    }
+   ],
+   [
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "dodgeCd": 10
+    }
+   ],
+   [
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "armor": 5
+    },
+    {
+     "regen": 2
+    }
+   ],
+   [
+    {
+     "dodgeCd": 12
+    }
+   ],
+   [
+    {
+     "speed": 6
+    }
+   ]
+  ],
+  "frostsplitter": [
+   [
+    {
+     "el_frost": 5
+    }
+   ],
+   [
+    {
+     "focus": 3
+    }
+   ],
+   [
+    {
+     "el_frost": 5
+    }
+   ],
+   [
+    {
+     "cdr": 4
+    },
+    {
+     "el_glut": 8
+    }
+   ],
+   [
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "focus": 5
+    }
+   ],
+   [
+    {
+     "el_frost": 8
+    }
+   ],
+   [
+    {
+     "hp": 25
+    },
+    {
+     "el_moder": 8
+    }
+   ],
+   [
+    {
+     "el_frost": 10
+    }
+   ],
+   [
+    {
+     "el_frost": 12
+    }
+   ]
+  ],
+  "funkenflug": [
+   [
+    {
+     "el_funke": 5
+    }
+   ],
+   [
+    {
+     "atkSpeed": 3
+    }
+   ],
+   [
+    {
+     "el_funke": 5
+    }
+   ],
+   [
+    {
+     "cdr": 4
+    },
+    {
+     "el_moder": 8
+    }
+   ],
+   [
+    {
+     "el_funke": 8
+    }
+   ],
+   [
+    {
+     "atkSpeed": 5
+    }
+   ],
+   [
+    {
+     "el_funke": 8
+    }
+   ],
+   [
+    {
+     "focus": 8
+    },
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "el_funke": 10
+    }
+   ],
+   [
+    {
+     "el_funke": 12
+    }
+   ]
+  ],
+  "seelenpfeil": [
+   [
+    {
+     "focus": 4
+    }
+   ],
+   [
+    {
+     "soulMax": 5
+    }
+   ],
+   [
+    {
+     "focus": 5
+    }
+   ],
+   [
+    {
+     "cdr": 4
+    },
+    {
+     "cdFromHit": 2
+    }
+   ],
+   [
+    {
+     "focus": 6
+    }
+   ],
+   [
+    {
+     "soulMax": 10
+    }
+   ],
+   [
+    {
+     "focus": 8
+    }
+   ],
+   [
+    {
+     "soulResist": 25
+    },
+    {
+     "regen": 2
+    }
+   ],
+   [
+    {
+     "focus": 10
+    }
+   ],
+   [
+    {
+     "cdr": 6
+    }
+   ]
+  ],
+  "faehrte": [
+   [
+    {
+     "bindSpeed": 10
+    }
+   ],
+   [
+    {
+     "hunter": 6
+    }
+   ],
+   [
+    {
+     "bindWindow": 10
+    }
+   ],
+   [
+    {
+     "raw": 15
+    },
+    {
+     "speed": 5
+    }
+   ],
+   [
+    {
+     "bindSpeed": 15
+    }
+   ],
+   [
+    {
+     "hunter": 8
+    }
+   ],
+   [
+    {
+     "bindWindow": 15
+    }
+   ],
+   [
+    {
+     "hunter": 10
+    },
+    {
+     "material": 25
+    }
+   ],
+   [
+    {
+     "raw": 20
+    }
+   ],
+   [
+    {
+     "bindSpeed": 20
+    }
+   ]
+  ]
+ }
+}

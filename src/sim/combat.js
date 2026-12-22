@@ -2,7 +2,8 @@
 
 import B from '../content/bausteine.json' with { type: 'json' };
 import { FP, div, len, norm } from './fixed.js';
-import { range } from './rng.js';
+import R from '../content/risse.json' with { type: 'json' };
+import { range, next, chance } from './rng.js';
 import { addEntity, move } from './world.js';
 
 export const EXHAUST_T = 120;      // Bannfenster 4 s
@@ -24,6 +25,7 @@ export function hitCreature(state, e, hit, events) {
   if (e.ai === 'gone') return 0;
   let dmg = div(hit.dmg * elementFactor(hit.el, e.el), 100);
   if (e.st.weak > 0) dmg = div(dmg * 125, 100);
+  if (e.ai === 'exhausted' && hit.hunter) dmg = div(dmg * (100 + hit.hunter), 100);
   // Panzerer blocken von vorn 70 %.
   if (e.form === 'panzerer' && hit.from && e.ai !== 'exhausted') {
     const [dx, dy] = norm(hit.from[0] - e.x, hit.from[1] - e.y);
@@ -50,12 +52,14 @@ function applyDamage(state, e, dmg, el, events) {
     return;
   }
   // Teilt sich bei halbem Leben einmal.
-  if (e.traits.includes('teilt') && !e.small && e.hp * 2 <= e.hpMax) split(state, e, events);
+  if (e.traits.includes('teilt') && !e.small && !e.boss && e.hp * 2 <= e.hpMax) split(state, e, events);
 }
 
 function exhaust(state, e, events) {
+  const p = state.ents.find((x) => x.id === state.playerId);
   e.ai = 'exhausted';
-  e.t = EXHAUST_T;
+  e.nova = false;
+  e.t = EXHAUST_T + (p.base.bindWindow || 0);
   e.tel = null;
   events.push({ t: 'exhausted', id: e.id, x: e.x, y: e.y });
   if (e.traits.includes('platzt')) {
@@ -68,17 +72,54 @@ export function shatter(state, e, events) {
   e.hp = 0;
   e.ai = 'gone';
   e.t = 0;
-  const raw = 1 + div(e.rank, 3) + (e.rarity === 'gewoehnlich' ? 0 : 1);
-  const material = range(state.rng, 1, 2);
   const p = state.ents.find((x) => x.id === state.playerId);
+  const base = 1 + div(e.rank, 3) + (e.rarity === 'gewoehnlich' ? 0 : 1) + (e.boss ? 8 : 0);
+  const raw = div(base * (100 + (p.base.raw || 0)), 100);
+  const material = div(range(state.rng, 1, 2) * (100 + (p.base.material || 0)), 100) + (e.boss ? 6 : 0);
   p.loot.raw += raw;
   p.loot.material += material;
   p.loot.shattered++;
-  events.push({ t: 'shattered', id: e.id, x: e.x, y: e.y, raw, material, el: e.el, xp: xpFor(e) });
+  const reward = rewardDefeat(state, p, e, false, events);
+  events.push({ t: 'shattered', id: e.id, x: e.x, y: e.y, raw, material, el: e.el, xp: xpFor(e), core: reward.core });
+  if (reward.core) addEssenceLater(state, p, reward.core);
 }
 
 export function xpFor(e) {
-  return 10 + 5 * e.rank + (e.rarity === 'alt' ? 20 : e.rarity === 'selten' ? 8 : 0);
+  return 10 + 5 * e.rank + (e.rarity === 'alt' ? 20 : e.rarity === 'selten' ? 8 : 0) + (e.boss ? 200 : 0);
+}
+
+/** Kernkristall eines zerschlagenen Bosses kommt in den Beutel des Abstiegs. */
+function addEssenceLater(state, p, ess) {
+  p.box.push(ess);
+}
+
+const mark = (book, e) => {
+  book.form[e.form] = 1;
+  book.el[e.el] = 1;
+  for (const t of e.traits) book.trait[t] = 1;
+  book.husk[e.husk] = 1;
+};
+
+/**
+ * Belohnung für ein besiegtes Wesen, gebannt oder zerschlagen:
+ * Gold, Bestiarium, manchmal Ausrüstung. Bosse: Kernkristall, rissgezeichnete Ausrüstung, selten ein Seelenanker.
+ */
+export function rewardDefeat(state, p, e, bound, events) {
+  p.loot.gold += 2 + e.rank + range(state.rng, 0, e.rank);
+  mark(p.loot.seen, e);
+  if (bound) mark(p.loot.known, e);
+  let core = null;
+  if (e.boss) {
+    state.bosses.push(state.layer);
+    core = { ...e.core, rarity: 'alt', rank: e.rank, look: e.look, polish: 0, fused: 0, core: e.bossId, id: p.nextCrystalId++ };
+    p.loot.items.push({ seed: next(state.rng), level: e.rank, rarity: 'rissgezeichnet' });
+    if (chance(state.rng, R.anchorChance)) { p.loot.anchor = true; events.push({ t: 'anchor' }); }
+    events.push({ t: 'bossDown', layer: state.layer });
+  } else if (chance(state.rng, 6)) {
+    p.loot.items.push({ seed: next(state.rng), level: e.rank, rarity: null });
+    events.push({ t: 'item', x: e.x, y: e.y });
+  }
+  return { core };
 }
 
 function split(state, e, events) {
@@ -93,9 +134,11 @@ function split(state, e, events) {
 
 function applyStatus(state, e, hit, events) {
   const s = B.elements[hit.el]?.status;
-  if (s === 'burn') { e.st.burn = STATUS_T.burn; e.st.burnDmg = Math.max(1, div(hit.dmg, 10)); }
-  if (s === 'slow') e.st.slow = STATUS_T.slow;
-  if (s === 'weak') e.st.weak = STATUS_T.weak;
+  // Bosse sind halb so empfindlich. Vollklang verlängert Zustände.
+  const k = (100 + (hit.statusPct || 0)) * (e.boss ? 50 : 100);
+  if (s === 'burn') { e.st.burn = div(STATUS_T.burn * k, 10000); e.st.burnDmg = Math.max(1, div(hit.dmg, 10)); }
+  if (s === 'slow') e.st.slow = div(STATUS_T.slow * k, 10000);
+  if (s === 'weak') e.st.weak = div(STATUS_T.weak * k, 10000);
   if (s === 'chain' && !hit.chained) {
     // Funke springt auf das nächste Wesen über, halber Schaden.
     let best = null;
@@ -126,7 +169,8 @@ export function tickStatus(state, e, events) {
 /** Schaden an der Person. soul: zusätzlicher Verlust an Seele. */
 export function hurtPlayer(state, p, dmg, soul, el, events) {
   if (p.dodge > 0 || p.leap || state.phase !== 'fight') return 0;
-  let d = div(dmg * (100 - Math.min(60, p.pas.ruestung)), 100);
+  let d = div(dmg * (100 - Math.min(60, p.pas.ruestung + (p.base.armor || 0))), 100);
+  if (soul) soul = div(soul * (100 - Math.min(75, p.base.soulResist || 0)), 100);
   if (p.st.weak > 0) d = div(d * 125, 100);
   if (p.shield > 0) {
     const a = Math.min(p.shield, d);

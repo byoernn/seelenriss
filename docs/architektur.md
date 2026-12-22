@@ -1,6 +1,6 @@
 # Seelenriss – Architektur
 
-Stand: 22.12.2026 · Status: abgenommen (M0), M2 in Arbeit · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0), M3 gebaut · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Diese Datei beschreibt die Architektur des Spiels. Regeln, Inhalte und Bildschirme stehen in [spiel.md](spiel.md). Version 1 braucht keinen Server. Koop kommt später über den TrueGames CoreService, siehe [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md).
 
@@ -72,9 +72,9 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Inhalte | `src/content/` | Bausteine, Klassen, Pfade, Ausrüstung, Story als JSON | – |
 | Darstellung | `src/render/` | Isometrisches Canvas, Kamera, Wesen aus Teilen, Effekte | liest `sim`-Zustand |
 | Eingabe | `src/input/` | Touch, Tastatur, Maus, Gamepad → Befehle | – |
-| Oberfläche | `src/ui/` | HUD, Menüs, Stadt-Bildschirme (DOM). Im Prototyp M2 noch in `src/main.js`. | `sim`, `save`, `i18n` |
+| Oberfläche | `src/ui/` | Menüs und Stadt-Bildschirme (DOM). HUD und Spielschleife liegen in `src/main.js`. | `sim`, `game`, `i18n` |
 | Ton | `src/audio/` | Web Audio, reagiert auf Ereignisse der Simulation | – |
-| Spielstand | `src/game/` | Stadt, Beute übernehmen, Zusammenbruch, Seelenreißen, Veredeln, Kristall-Satz (reine Funktionen) | `sim`, `content` |
+| Spielstand | `src/game/` | Charakter, Talente, Ausrüstung, Kristalle, Beute übernehmen, Zusammenbruch, Seelenreißen, Truhe (reine Funktionen) | `sim`, `gen`, `content` |
 | Speicher | `src/save/` | IndexedDB, Sicherungsdatei, `truegames.progress` | – |
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Werkzeuge | `tools/` | Balancing-Simulator, Inhalts-Prüfung | `sim`, `gen` |
@@ -294,6 +294,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Ebene | Eine Karte in einem Riss. Tiefere Ebenen sind gefährlicher. |
 | Riss-Anker | Ausgang am Ende einer Ebene zurück in die Stadt |
 | Rastpunkt | Ruhiger Ort alle 5 Ebenen, später direkt erreichbar |
+| Ausgangsraum | Raum einer Ebene mit den Toren. Ist er leer, öffnen sich die Tore. |
+| Truhe | Ablage für Gegenstände, Kristalle und Seelenanker, je eine pro Modus |
 | Riss-Boss | Fest vorgegebenes starkes Wesen vor einem Rastpunkt |
 | Seelenangriff | Angriff, der die Seelenleiste senkt |
 | Tutorial-Riss | Riss auf dem Marktplatz im Prolog |
@@ -366,6 +368,8 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Ebene | layer |
 | Riss-Anker | rift anchor |
 | Rastpunkt | haven |
+| Ausgangsraum | exit room |
+| Truhe | chest |
 | Riss-Boss | rift boss |
 | Riss-Resistenz | rift resistance |
 | Waffenanteil | weapon share |
