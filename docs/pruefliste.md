@@ -43,7 +43,7 @@ Jeder Schritt muss ohne Fehler auf der Seite laufen. Die Testfassung hat Knöpfe
 
 - [x] Keine Werbung, keine Käufe, keine kaufbare Währung (Claude, M4).
 - [x] Kein Tracking. Der Diagnosemodus speichert nur lokal (Claude, M3).
-- [x] Hinweis zur Altersfreigabe ab 12 im Spiel (Claude, M3).
+- [x] Hinweis zur Altersfreigabe ab 12 auf dem Titelbild und unter Info (Claude, 23.12.2026; der Haken aus M3 war falsch, der Hinweis fehlte).
 - [x] Kein Blut, keine Story-Figur stirbt auf dem Bildschirm (Claude, 23.12.2026).
 - [x] Eigene Namen und eigenes Aussehen, keine fremden Marken (Claude, 23.12.2026).
 - [x] Katalog-Bilder zeigen das aktuelle Spiel: Markt, Waldriss, Moorriss, Grund, Graufenn, Gildenriss (Claude, 23.12.2026).

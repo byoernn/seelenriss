@@ -111,29 +111,29 @@ input[type=checkbox] { width: 22px; height: 22px; }
    --p: ein Schriftpixel in CSS-Pixeln, immer ganze Gerätepixel. --ph: dasselbe für Überschriften. */
 @font-face { font-family: 'Seelenriss Pixel'; src: url(fonts/seelenriss-pixel.otf) format('opentype'); font-display: block; }
 :root { --p: 1.5px; --ph: 2.2px; --pix: 'Seelenriss Pixel', system-ui, sans-serif; }
-:is(#settings, #pause, #service, #choice, #diag-band, #rotate) :is(*, button, input) {
+:is(#settings, #titel, #pause, #service, #choice, #diag-band, #rotate) :is(*, button, input) {
   font-family: var(--pix) !important; font-weight: 400 !important; font-size: calc(10 * var(--p)) !important;
   line-height: 1.4; font-synthesis: none; -webkit-font-smoothing: none; letter-spacing: 0; }
-:is(#settings, #pause, #service) h1 { font-size: calc(10 * var(--ph)) !important; color: #efd9a8; margin-bottom: calc(4 * var(--p)) !important; }
+:is(#settings, #titel, #pause, #service) h1 { font-size: calc(10 * var(--ph)) !important; color: #efd9a8; margin-bottom: calc(4 * var(--p)) !important; }
 .panel { border-radius: 0 !important; border-style: solid; border-width: calc(8 * var(--p)); border-color: transparent;
   border-image: var(--rahmen) var(--slice-f) fill / calc(8 * var(--p)) stretch; background: none !important; }
-:is(#settings, #pause, #service, #choice, #diag-band) button { border-radius: 0 !important; border-style: solid !important; border-color: transparent !important;
+:is(#settings, #titel, #pause, #service, #choice, #diag-band) button { border-radius: 0 !important; border-style: solid !important; border-color: transparent !important;
   border-width: calc(3 * var(--p)) !important; border-image: var(--knopf) var(--slice-k) fill / calc(3 * var(--p)) stretch !important;
   background: none !important; color: #efe6d4 !important; box-shadow: none !important; }
-:is(#settings, #pause, #service, #choice) button:active:not(:disabled) { transform: translateY(var(--p)); }
-:is(#settings, #pause, #service) button[aria-pressed=true], #service .slot.sel { border-image: var(--knopf-an) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #10202a !important; }
-:is(#settings, #pause, #service) .primary { border-image: var(--knopf-gold) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #1e1622 !important; }
-:is(#settings, #pause, #service) .danger, #diag-band button { border-image: var(--knopf-rot) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #f0c0b0 !important; }
-:is(#settings, #pause, #service, #choice) button:focus-visible { outline: calc(2 * var(--p)) solid #7cf0d8; outline-offset: 0; }
+:is(#settings, #titel, #pause, #service, #choice) button:active:not(:disabled) { transform: translateY(var(--p)); }
+:is(#settings, #titel, #pause, #service) button[aria-pressed=true], #service .slot.sel { border-image: var(--knopf-an) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #10202a !important; }
+:is(#settings, #titel, #pause, #service) .primary { border-image: var(--knopf-gold) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #1e1622 !important; }
+:is(#settings, #titel, #pause, #service) .danger, #diag-band button { border-image: var(--knopf-rot) var(--slice-k) fill / calc(3 * var(--p)) stretch !important; color: #f0c0b0 !important; }
+:is(#settings, #titel, #pause, #service, #choice) button:focus-visible { outline: calc(2 * var(--p)) solid #7cf0d8; outline-offset: 0; }
 /* Kristallplätze: Farbe des Elements als Pixelrand */
 #service .slot { border-image: none !important; border-color: var(--col, #3a3448) !important; border-width: calc(2 * var(--p)) !important;
   background: #1a1428 !important; box-shadow: inset 0 calc(-2 * var(--p)) 0 #0b0812, 0 0 0 var(--p) #0b0812 !important; }
 #service .slot.sel { color: #10202a !important; border-color: #7cf0d8 !important; }
-#service .slot small, :is(#settings, #pause, #service) .hint { color: #a79fbd; }
-:is(#settings, #pause, #service) input[type=text], :is(#settings, #pause, #service) input:not([type]) { border-radius: 0; border: calc(2 * var(--p)) solid #5a4a6a; background: #120e1c; color: #efe6d4;
+#service .slot small, :is(#settings, #titel, #pause, #service) .hint { color: #a79fbd; }
+:is(#settings, #titel, #pause, #service) input[type=text], :is(#settings, #titel, #pause, #service) input:not([type]) { border-radius: 0; border: calc(2 * var(--p)) solid #5a4a6a; background: #120e1c; color: #efe6d4;
   box-shadow: inset 0 calc(2 * var(--p)) 0 #0b0812; padding: calc(3 * var(--p)) calc(4 * var(--p)); }
-:is(#settings, #pause, #service) input[type=checkbox] { appearance: none; width: calc(10 * var(--p)); height: calc(10 * var(--p)); margin: 0; border: calc(2 * var(--p)) solid #c9b48a; background: #120e1c; flex: none; }
-:is(#settings, #pause, #service) input[type=checkbox]:checked { background: #7cf0d8; box-shadow: inset 0 0 0 calc(2 * var(--p)) #120e1c; }
+:is(#settings, #titel, #pause, #service) input[type=checkbox] { appearance: none; width: calc(10 * var(--p)); height: calc(10 * var(--p)); margin: 0; border: calc(2 * var(--p)) solid #c9b48a; background: #120e1c; flex: none; }
+:is(#settings, #titel, #pause, #service) input[type=checkbox]:checked { background: #7cf0d8; box-shadow: inset 0 0 0 calc(2 * var(--p)) #120e1c; }
 #choice button { box-shadow: 0 0 0 var(--p) #0b0812 !important; }
 #diag-band { border-radius: 0; }
 #service #service-close { box-shadow: 0 calc(8 * var(--p)) 0 #1e1830, 0 calc(-4 * var(--p)) 0 #1e1830 !important; }
@@ -148,3 +148,33 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service p.code { letter-spacing: 0.06em; color: #7cf0d8; user-select: all; -webkit-user-select: all; }
 #service .pfad .stufe.ziel { outline: 2px dashed #c9b48a; outline-offset: -2px; }
 #build-eingabe { text-transform: uppercase; min-width: 0; flex: 1; }
+
+/* ---------- Titelbild (Bild: src/art/titel.js) ---------- */
+#titel { position: fixed; inset: 0; padding: 0 calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; }
+#titel[hidden] { display: none; }
+#titel h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#titel button { min-height: 48px; width: 210px; flex: none; margin: 0; padding: 0 16px; }
+#titel p { margin: 0; color: #d8cfe4; text-shadow: 0 var(--p) 0 #07060f; max-width: 41%; line-height: 1.25 !important; }
+#titel-stand { color: #f0d8a0 !important; }
+
+/* ---------- Charakter anlegen ---------- */
+#service-body .klassen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#service-body .klassen button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; text-align: center; min-width: 0; }
+#service-body .klassen canvas { image-rendering: pixelated; width: 80px; height: 128px; margin: -8px 0 -2px; }
+#service-body .klassen small { color: #a79fbd; }
+#service-body .klassen button[aria-pressed=true] small { color: #1e4a4a; }
+#service-body .anlegen { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; }
+#service-body .anlegen .vorschau { flex-direction: column; padding: 0; }
+#service-body .zeile { display: flex; gap: 6px; }
+#service-body .zeile input { flex: 1; min-width: 0; }
+#service-body .zeile button { min-height: 44px; }
+#service-body .fuss { position: sticky; bottom: -10px; margin: 4px 0 -10px; padding: 6px 0 10px; background: #1e1830; flex-wrap: nowrap; }
+#service-body .fuss .primary { flex: 1; width: auto; margin: 0; min-height: 44px; }
+#service-body .klassen button:focus-visible { outline-offset: -4px; }
+@media (max-height: 370px) { #service-body .klassen canvas { width: 60px; height: 96px; } }
+#service-body .anlegen :is(.label, .hint, .info) { margin: 0 0 2px; line-height: 1.25; }
+#service-body .anlegen .row { margin: 2px 0 4px; }
+#service-body .aus { padding-left: 100px; }
+#service-body .aus .vorschau { float: left; position: sticky; top: 0; flex-direction: column; margin-left: -100px; padding: 0; gap: 4px; }
+#service-body .aus .vorschau canvas:nth-child(n+2) { width: 60px; height: 96px; margin: auto; }
+#service-body .aus .label { margin: 0; }

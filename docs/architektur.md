@@ -70,7 +70,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Simulation | `src/sim/` | Kampf im Riss mit 30 Ticks pro Sekunde, Zufall mit Startwert. Reine Funktionen. | `world`, `gen`, `content` |
 | Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Gefahrenzonen (`zonen.js`), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
 | Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
-| Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
+| Grafik | `src/art/` | Erzeugte Pixelgrafik: Titelbild (`titel.js`), Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
 | Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation, Seelennebel), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
 | Eingabe | `src/input/` | Touch-Stick, Tastatur → Richtung und Aktion | – |
 | Inhalte | `src/content/` | Karten im Format von Tiled, Bausteine der Wesen und Startwerte (`wesen.json`) | – |

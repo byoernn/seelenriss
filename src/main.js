@@ -31,6 +31,7 @@ import { FRAGEN, frageOffen, antworten, tat, gruss, geschenk, geschenkNehmen, ve
 import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK, kannBannen, faehigkeitKosten, heilenKosten } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
+import { drawTitel } from './art/titel.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
 import { initPixelFenster } from './ui/pixelrahmen.js';
 import { fortschritt, schreibeFortschritt } from './save/progress.js';
@@ -318,14 +319,24 @@ const abspannKey = () => (game.flags.ende && game.flags.ende !== 'heim' ? 'story
 rissObj.hidden = true;
 game.fade = { t: 0.25, done: true, to: 'hollerfurt', dir: 0 };
 const prolog = () => setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
+// Titelbild: Es steht bei jedem Start davor. Der erste Druck weckt auch den Ton.
+game.titel = true;
 restore().then((had) => {
+  const h = game.hero, lebt = had && !game.gefallen;
+  $('btn-start').textContent = t(lebt ? 'ui.weiterspielen' : 'ui.spielen');
+  $('titel-stand').textContent = lebt ? `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}` : '';
+  $('titel').hidden = false;
+  $('btn-start').addEventListener('click', () => { game.titel = false; $('titel').hidden = true; losgehen(had); }, { once: true });
+});
+$('btn-titel-einst').addEventListener('click', () => { syncSettings(); $('settings').hidden = false; });
+function losgehen(had) {
   if (had && game.flags.rianZurueck) zeigeRian();
   if (had && !game.flags.prolog) rissObj.hidden = false;
   if (game.gefallen) return newCharacterScreen('ui.neu_tod', game.flags.prolog ? prolog : null);
   if (had && fortsetzen()) return;
   if (had && !game.flags.prolog) return;
   if (!had) { game.hero.name = '…'; newCharacterScreen('ui.neu_start', prolog); } else prolog();
-});
+}
 
 // ---------- Auswahl ----------
 const choiceEl = $('choice');
@@ -833,6 +844,7 @@ addEventListener('keydown', (e) => {
 });
 
 function update(dt) {
+  if (game.titel) { input.take(); game.time += dt; wechsle('stadt'); return; }
   if (angehalten()) { input.take(); return; }
   game.time += dt; game.dt = dt;
   wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
@@ -891,6 +903,7 @@ function bossBanner(b) {
 }
 
 function draw() {
+  if (game.titel) return drawTitel(lx, game.time, LW, LH, player.frames);
   if (game.mode === 'riss' && game.run) {
     const run = game.run;
     dazwischen(run, Math.min(1, game.acc * TICK), () => { game.cam = drawScene(lx, game.riftScene, run.p, game.time, LW, LH, {
@@ -1038,10 +1051,13 @@ const VORRAT_BILD = { 'btn-heilen': ['heilen', 'rot'], 'btn-trank': ['tee', 'gru
 /** Zahl unten am Knopf: Kosten oder Vorrat. */
 function knopfZahl(b, n) { const z = b.querySelector('.zahl'), s = n == null ? '' : String(n); if (z.textContent !== s) z.textContent = s; }
 function syncButtons() {
+  if (game.titel) { for (const b of [$('btn-gear'), charBtn, actBtn, combat]) if (!b.hidden) b.hidden = true; return; }
+  const zuGear = game.mode === 'riss' && !!game.run || game.service === 'neu';
   const inRift = game.mode === 'riss' && game.run && !game.dialog && !game.choice;
   if (combat.hidden === !!inRift) combat.hidden = !inRift;
   const imRiss = game.mode === 'riss' && !!game.run;
-  if ($('btn-gear').hidden !== imRiss) { $('btn-gear').hidden = imRiss; $('btn-pause').hidden = !imRiss; }
+  if ($('btn-gear').hidden !== zuGear) $('btn-gear').hidden = zuGear;
+  if ($('btn-pause').hidden === imRiss) $('btn-pause').hidden = !imRiss;
   const showAct = !inRift && !game.choice && !game.service && !!(game.dialog || game.near);
   if (actBtn.hidden === showAct) actBtn.hidden = !showAct;
   const showChar = game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.flags.prolog;

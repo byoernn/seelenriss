@@ -144,9 +144,12 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 
 ### Anlegen
 
-1. Klasse wählen.
-2. Modus wählen: Normal oder Hardcore. Der Modus lässt sich später nicht ändern.
-3. Aussehen wählen (Entscheidung vom 22.12.2026, nach einer Recherche zu Inklusion):
+Das Anlegen braucht 2 Schritte. Alles außer der Klasse ist vorbelegt.
+
+1. Klasse wählen. Jede Klasse zeigt ihre Figur groß mit Waffe.
+2. Namen annehmen oder ändern: 1 bis 16 Zeichen, Regeln wie in `truegames-core`, Kapitel 8.6. Das Spiel schlägt einen Namen vor.
+3. Modus wählen: Normal oder Hardcore. Der Modus lässt sich später nicht ändern. Der Text darunter sagt ehrlich, wann der Charakter für immer stirbt.
+4. Aussehen ändern, wenn gewünscht (Entscheidung vom 22.12.2026, nach einer Recherche zu Inklusion):
    - Hautton: 8 Stufen, unabhängig von Haaren und Kleidung.
    - Frisur: 9 Arten (kurz, lang, Glatze, Fade, Afro, Locken, Zöpfe, Kopftuch, Turban), für jede Körperform.
    - Später ändern: beim Barbier Jorek Kammer in Hollerfurt (Frisur, Haarfarbe, Bart, Brille). Hautton, Körperform und Kleidung bleiben.
@@ -157,8 +160,7 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
    - Kleidung: 6 Farbsätze.
    - Das Aussehen startet zufällig. Augenfarbe und Gesichtsform sind bei 16 × 24 Pixeln nicht sichtbar und fehlen darum.
    - Texte sprechen die Figur mit „du“ an. Personen sprechen nicht in der 3. Person über die Figur. Darum sind keine Pronomen nötig.
-4. Namen eingeben: 1 bis 16 Zeichen, Regeln wie in `truegames-core`, Kapitel 8.6.
-5. Das Spiel würfelt 3 Talentpfade der Klasse und zeigt sie an.
+5. Das Spiel würfelt 3 Talentpfade der Klasse und zeigt sie an. Einmal neu würfeln ist erlaubt.
 
 Bis zu 6 Charaktere pro Gerät. Hardcore-Charaktere tragen ein eigenes Zeichen. Normale und Hardcore-Charaktere haben je eine eigene Truhe. So bekommt kein Hardcore-Charakter Gegenstände von einem normalen Charakter.
 
@@ -705,7 +707,7 @@ Das Spiel ist eine Seite mit Hash-Routen. Das Spielfeld zeichnet ein Canvas. Fen
 | Einstellungen | `#/einstellungen` | Sprache, Ton, Vibration, Knöpfe, Zielhilfe, Schadenszahlen, Bildschirmwackeln, Bewegungen reduzieren |
 | Info | `#/info` | Altersangabe, Inhaltshinweis, Datenschutzhinweis, Lizenzen, Daten sichern, Daten löschen |
 
-Das Spiel zeigt beim ersten Start und unter Info einen Hinweis: „Ab 12 Jahren. Fantasy-Kämpfe ohne Blut. Ein Charakter kann für immer sterben.“ Das verlangt `truegames-catalog`, `CONTRIBUTING.md`, ab `usk: 6`.
+Das Spiel beginnt immer mit dem Titelbild: Hollerfurt bei Nacht, darüber der Riss, davor der eigene Charakter. Das Titelbild und der Abschnitt „Info“ in den Einstellungen zeigen einen Hinweis: „Ab 12 Jahren. Fantasy-Kämpfe ohne Blut. Ein Charakter kann für immer sterben.“ Das verlangt `truegames-catalog`, `CONTRIBUTING.md`, ab `usk: 6`.
 
 ## 11. Grafik und Ton
 

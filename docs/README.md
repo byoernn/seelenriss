@@ -463,6 +463,7 @@ Neues Seelensystem (23.12.2026), von Claude festgelegt und leicht zu ändern:
 - [ ] **Vorschlag:** Boni auf die alte Seelenleiste heißen jetzt „Sparsamkeit“ (2 Punkte = 1 % weniger Kosten). Seelenschutz wirkt gegen Seelenangriffe, Raub und Gefahrenzonen.
 - [ ] **Vorschlag:** Abstimmung mit dem Balancing-Simulator: kluger Bot 23 % endgültig tot, verschwenderischer Bot 76 %, Ziel war 10 und 90 % (spiel.md, Kapitel 8). Fühlt sich das am Handy richtig an?
 - [ ] Vibration, Trefferpause und Zielen durch Ziehen am echten Handy prüfen.
+- [ ] **Vorschlag:** Titelbild bei jedem Start, Namensvorschlag aus 20 eigenen Namen.
 - [ ] **Vorschlag:** Regeneration wirkt nur im Kampf. Sonst füllt Warten die Seele kostenlos.
 - [ ] Andere Riftmancer als Gegner und Wildtiere sind noch nicht gebaut.
 

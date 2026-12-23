@@ -194,7 +194,7 @@
  "dienst.herberge": "The Crooked Jug Inn",
  "dienst.archiv": "Archive",
  "dienst.charakter": "Character",
- "dienst.neu": "New character",
+ "dienst.neu": "Who goes into the rifts?",
  "ui.charakter": "Character",
  "ui.stufe": "Tier",
  "ui.schliff": "Cut",
@@ -1180,5 +1180,17 @@
  "zone.boden": "Burning ground",
  "zone.nebel": "Poison mist",
  "zone.atem": "No air",
- "tut.schaden": "Hits lower your soul. “Mend” turns soul power back into soul, but it is expensive."
+ "tut.schaden": "Hits lower your soul. “Mend” turns soul power back into soul, but it is expensive.",
+ "ui.weiterspielen": "Continue",
+ "ui.alter": "Ages 12 and up. Fantasy combat without blood. A character can die forever.",
+ "ui.info": "Info",
+ "ui.datenschutz": "The game saves only on this device. No ads, no purchases.",
+ "ui.weiter_name": "Next",
+ "ui.name_neu": "Suggest",
+ "ui.zurueck": "Back",
+ "ui.fertig": "Done",
+ "klasse.klingenwacht_kurz": "Sword, sturdy",
+ "klasse.splitterschuetze_kurz": "Crossbow, far",
+ "klasse.nebelweber_kurz": "Staff, crystals",
+ "klasse.klingenlaeufer_kurz": "Blades, fast"
 }

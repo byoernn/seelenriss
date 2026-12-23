@@ -480,31 +480,48 @@ function barbier(box, h) {
 }
 
 // ---------- Charakter anlegen ----------
+// Zwei Schritte: Klasse mit großer Figur, dann Name und Modus. Das Aussehen ist schon gewürfelt und lässt sich ändern.
+const figurBild = (look, dir = 0) => {
+  const fr = charFrames(look)[dir][0].cv, cv = el('canvas'), g = cv.getContext('2d');
+  cv.width = fr.width; cv.height = fr.height; g.drawImage(fr, 0, 0); cv.setAttribute('aria-hidden', 'true');
+  return cv;
+};
+const NAMEN = ['Runa', 'Falk', 'Ilvi', 'Joren', 'Merle', 'Tarek', 'Sanna', 'Edvin', 'Nurith', 'Kelan', 'Oda', 'Veit', 'Amira', 'Lorin', 'Yuna', 'Hagen', 'Selma', 'Timur', 'Wiebke', 'Aris'];
+const nameVorschlag = (alt) => { const l = NAMEN.filter((n) => n !== alt); return l[Math.floor(Math.random() * l.length)]; };
 function neu(box) {
-  const f = ctx.form ||= { name: '', klasse: 'klingenwacht', modus: 'normal', aussehen: zufallsAussehen(), seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false };
+  const f = ctx.form ||= { name: nameVorschlag(), klasse: 'klingenwacht', modus: 'normal', aussehen: zufallsAussehen(), seed: (Date.now() & 0x7fffffff) >>> 0, gewuerfelt: false, schritt: 'klasse' };
   f.pfade ||= wuerfelPfade(f.klasse, f.seed);
-  if (ctx.opts.pflicht) box.append(el('p', 'hint', t(ctx.opts.grund || 'ui.neu_start')));
+  const zu = (s) => { f.schritt = s; rerender(); document.querySelector('#service .panel').scrollTop = 0; };
+  ({ klasse: neuKlasse, name: neuName, aussehen: neuAussehen })[f.schritt](box, f, zu);
+}
+function neuKlasse(box, f, zu) {
+  if (ctx.opts.grund === 'ui.neu_tod') box.append(el('p', 'hint', t('ui.neu_tod')));
+  const g = el('div', 'klassen');
+  for (const k of KLASSEN) {
+    const b = button('', () => { f.klasse = k; f.pfade = wuerfelPfade(k, f.seed); rerender(); document.querySelector(`#service-body [data-klasse="${k}"]`)?.focus(); }, { an: f.klasse === k });
+    b.dataset.klasse = k;
+    b.append(figurBild(heldLook(f.aussehen, k)), el('span', null, t('klasse.' + k)), el('small', null, t('klasse.' + k + '_kurz')));
+    g.append(b);
+  }
+  box.append(g, el('p', 'hint', t('klasse.' + f.klasse + '_text')));
+  const r = row(button(t('ui.weiter_name'), () => zu('name'), { cls: 'primary' }));
   // Neues Gerät oder Stand gelöscht: Eine Sicherung lässt sich auch hier laden (Einstellungen sind verdeckt).
   const laden = document.getElementById('btn-sicherung-laden');
-  if (ctx.opts.pflicht && laden && !document.getElementById('sicherung-row')?.hidden) {
-    box.append(row(button(t('ui.neu_sicherung'), () => laden.click())));
-  }
-  box.append(el('p', 'label', t('ui.name')));
-  const inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = f.name; inp.autocomplete = 'off'; inp.id = 'neu-name';
-  const err = el('p', 'hint');
-  box.append(inp, err);
-  box.append(el('p', 'label', t('ui.klasse')));
-  box.append(row(...KLASSEN.map((k) => button(t('klasse.' + k), () => { f.klasse = k; f.pfade = wuerfelPfade(k, f.seed); rerender(); }, { an: f.klasse === k }))));
-  box.append(el('p', 'hint', t('klasse.' + f.klasse + '_text')));
-  box.append(el('p', 'label', t('ui.modus')));
-  box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { an: f.modus === m }))));
-  box.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
-  box.append(el('p', 'label', t('ui.aussehen')));
-  aussehenWahl(box, f.aussehen, f.klasse, ['haut', 'frisur', 'haar', 'form', 'bart', 'kleidung', 'brille']);
-  box.append(row(button(t('aussehen.zufall'), () => { f.aussehen = zufallsAussehen(); rerender(); })));
-  box.append(el('p', 'label', t('ui.pfade')));
-  box.append(el('p', 'info', f.pfade.map((p) => t('pfad.' + p)).join(' · ')));
-  box.append(row(button(t('ui.neu_wuerfeln'), () => { f.gewuerfelt = true; f.seed = (f.seed * 48271 + 11) >>> 0; f.pfade = wuerfelPfade(f.klasse, f.seed); rerender(); }, { disabled: f.gewuerfelt })));
+  if (ctx.opts.pflicht && laden && !document.getElementById('sicherung-row')?.hidden) r.append(button(t('ui.neu_sicherung'), () => laden.click()));
+  r.classList.add('fuss'); box.append(r);
+}
+function neuName(box, f, zu) {
+  const w = el('div', 'anlegen'), links = el('div', 'vorschau'), rechts = el('div');
+  links.append(figurBild(heldLook(f.aussehen, f.klasse)), button(t('ui.aussehen'), () => zu('aussehen')));
+  const inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = f.name; inp.autocomplete = 'off'; inp.id = 'neu-name'; inp.setAttribute('aria-label', t('ui.name'));
+  const err = el('p', 'hint'), zeile = el('div', 'zeile');
+  zeile.append(inp, button(t('ui.name_neu'), () => { f.name = nameVorschlag(f.name); rerender(); }));
+  rechts.append(zeile, err);
+  rechts.append(el('p', 'label', t('ui.modus')), row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { an: f.modus === m }))));
+  rechts.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
+  rechts.append(el('p', 'label', t('ui.pfade')), el('p', 'info', f.pfade.map((p) => t('pfad.' + p)).join(' · ')));
+  rechts.append(row(button(t('ui.neu_wuerfeln'), () => { f.gewuerfelt = true; f.seed = (f.seed * 48271 + 11) >>> 0; f.pfade = wuerfelPfade(f.klasse, f.seed); rerender(); }, { disabled: f.gewuerfelt })));
+  w.append(links, rechts); box.append(w);
   const ok = button(t('ui.anlegen_char'), async () => {
     if (pruefeName(f.name) || ctx.busy) return;
     const my = ctx; my.busy = true; ok.disabled = true;
@@ -513,7 +530,13 @@ function neu(box) {
     const fin = my.opts.danach; my.form = null; closeService(); fin?.();
   }, { cls: 'primary', disabled: !!pruefeName(f.name) });
   inp.addEventListener('input', () => { f.name = inp.value; const e = pruefeName(f.name); err.textContent = e && f.name ? t('name.' + e) : ''; ok.disabled = !!e; });
-  box.append(row(ok));
+  const fuss = row(ok, button(t('ui.zurueck'), () => zu('klasse'))); fuss.classList.add('fuss'); box.append(fuss);
+}
+function neuAussehen(box, f, zu) {
+  const fuss = row(button(t('ui.fertig'), () => zu('name'), { cls: 'primary' }), button(t('aussehen.zufall'), () => { f.aussehen = zufallsAussehen(); rerender(); }));
+  const w = el('div', 'aus'); box.append(w);
+  aussehenWahl(w, f.aussehen, f.klasse, ['haut', 'frisur', 'haar', 'form', 'bart', 'kleidung', 'brille']);
+  fuss.classList.add('fuss'); box.append(fuss);
 }
 
 // ---------- Archiv: Bestiarium ----------

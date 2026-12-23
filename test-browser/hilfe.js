@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const DIR = new URL('../dist-test/', import.meta.url).pathname;
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.otf': 'font/otf', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
-export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {} } = {}) {
+export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {}, titel = false } = {}) {
   const server = http.createServer((q, a) => {
     let p = q.url.split('?')[0];
     if (p.endsWith('/')) p += 'index.html';
@@ -25,10 +25,15 @@ export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {} }
   page.on('pageerror', (e) => fehler.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await page.goto(`http://localhost:${server.address().port}/`);
-  await page.waitForFunction(() => window.__sr?.game.service || !window.__sr?.game.flags.prolog);
+  /** Vom Titelbild ins Spiel. */
+  const los = async () => {
+    await page.locator('#btn-start').tap();
+    await page.waitForFunction(() => window.__sr?.game.service || !window.__sr?.game.flags.prolog);
+  };
+  if (titel) await page.locator('#btn-start').waitFor(); else await los();
   const cdp = await context.newCDPSession(page);
   const S = {
-    page, context, cdp, fehler,
+    page, context, cdp, fehler, los,
     ev: (f, a) => page.evaluate(f, a),
     warten: (ms) => page.waitForTimeout(ms),
     mitte: async (s) => { const b = await page.locator(s).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; },
@@ -44,7 +49,7 @@ export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {} }
       await s.persist();
     }, [modus, klasse]),
     riss: (art = 'gilde', ebene = 1) => page.evaluate(([a, e]) => { window.__sr.game.dialog = null; window.__sr.enterRift(a, e); }, [art, ebene]),
-    neuLaden: async () => { await page.reload(); await page.waitForFunction(() => window.__sr?.game.service || !window.__sr?.game.flags.prolog); },
+    neuLaden: async () => { await page.reload(); await los(); },
     ende: async () => { await browser.close(); server.close(); },
   };
   return S;

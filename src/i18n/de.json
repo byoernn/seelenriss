@@ -194,7 +194,7 @@
  "dienst.herberge": "Herberge zum Krummen Krug",
  "dienst.archiv": "Archiv",
  "dienst.charakter": "Charakter",
- "dienst.neu": "Neuer Charakter",
+ "dienst.neu": "Wer steigt in die Risse?",
  "ui.charakter": "Charakter",
  "ui.stufe": "Stufe",
  "ui.schliff": "Schliff",
@@ -1180,5 +1180,17 @@
  "zone.boden": "Schädlicher Boden",
  "zone.nebel": "Giftnebel",
  "zone.atem": "Atemnot",
- "tut.schaden": "Treffer senken deine Seele. „Heilen“ macht aus Seelenkraft wieder Seele, aber das ist teuer."
+ "tut.schaden": "Treffer senken deine Seele. „Heilen“ macht aus Seelenkraft wieder Seele, aber das ist teuer.",
+ "ui.weiterspielen": "Weiterspielen",
+ "ui.alter": "Ab 12 Jahren. Fantasy-Kämpfe ohne Blut. Ein Charakter kann für immer sterben.",
+ "ui.info": "Info",
+ "ui.datenschutz": "Das Spiel speichert nur auf diesem Gerät. Keine Werbung, keine Käufe.",
+ "ui.weiter_name": "Weiter",
+ "ui.name_neu": "Vorschlag",
+ "ui.zurueck": "Zurück",
+ "ui.fertig": "Fertig",
+ "klasse.klingenwacht_kurz": "Schwert, robust",
+ "klasse.splitterschuetze_kurz": "Armbrust, fern",
+ "klasse.nebelweber_kurz": "Stab, Kristalle",
+ "klasse.klingenlaeufer_kurz": "Klingen, schnell"
 }
