@@ -406,5 +406,27 @@
   "leben": 0.9,
   "rast": 5,
   "ankerChance": 0.15
+ },
+ "bannen": {
+  "_hinweis": "Bannchance nach Seelenstufe (Entwurf M6, Kapitel 2). Abstand = Stufe des Wesens minus Seelenstufe.",
+  "max": 0.9,
+  "min": 0.01,
+  "versatz": 5,
+  "breite": 5,
+  "guete": [
+   1,
+   1.25,
+   1.5,
+   1.75,
+   2
+  ],
+  "restleben": 0.5,
+  "selten": 0.8,
+  "boss": 0.6,
+  "story": 0.5,
+  "fehlLeben": 0.1,
+  "fehlTicks": 30,
+  "lohnMin": 0.5,
+  "lohnMax": 2
  }
 }

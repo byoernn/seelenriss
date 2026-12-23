@@ -4,6 +4,7 @@ import { drawPerson } from './scene.js';
 import { text } from '../art/font.js';
 import W from '../content/wesen.json' with { type: 'json' };
 import { bush } from '../art/props.js';
+import { bannChance, bannGrade } from '../sim/combat.js';
 
 const tarnCache = new Map();
 /** Ein lauerndes Wesen sieht aus wie ein Busch. Nur ein kurzes Glimmen der Augen verrät es. */
@@ -20,12 +21,12 @@ export function actors(run, t, bframes = null) {
   if (b && bframes) list.push({ sortY: b.y, draw: (x, cam) => drawPerson(x, { x: b.x, y: b.y, dir: b.dir || 0, moving: !!b.moving, frames: bframes }, cam, t) });
   for (const m of run.mobs) {
     if (m.state === 'weg') continue;
-    list.push({ sortY: m.y, draw: (x, cam) => drawMob(x, m, cam, t) });
+    list.push({ sortY: m.y, draw: (x, cam) => drawMob(x, m, cam, t, run) });
   }
   return list;
 }
 
-function drawMob(x, m, cam, t) {
+function drawMob(x, m, cam, t, run) {
   if (m.versteckt && m.state === 'ruhe') {
     const b = tarnung(m), bx = Math.round(m.x) - b.ox - cam.x, by = Math.round(m.y) - b.oy - cam.y;
     x.drawImage(b.cv, bx, by);
@@ -56,6 +57,12 @@ function drawMob(x, m, cam, t) {
     x.fillStyle = k > 0.5 ? '#e8fff8' : '#7cf0d8';
     x.fillRect(Math.round(m.x) - cam.x - 1, sy - 6, 3, 3);
     x.fillRect(Math.round(m.x) - cam.x, sy - 9, 1, 2);
+    // Bannchance über dem Wesen. Grau: kein Bannkristall da.
+    if (run && m.c.story !== 'sammlerin') {
+      const h = run.hero, k2 = run.w.bannkraft, g = bannGrade(h, m, k2);
+      const p = bannChance(h, m, g || 1, k2), s = `${p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : Math.round(p * 100)} %`;
+      text(x, s, Math.round(m.x) - cam.x - s.length * 2, sy - 17, g ? (p >= 0.5 ? '#9ff0c0' : p >= 0.15 ? '#f0e0a0' : '#f0a090') : '#8a8498', '#120c1c');
+    }
   }
 }
 
@@ -216,7 +223,7 @@ export function hud(x, run, labels) {
   text(x, `${labels.level} ${h.level}`, 7, 26, '#efe6d4', '#120c1c');
   const bx = 48;
   x.fillStyle = '#7cf0d8'; x.fillRect(bx, 28, 3, 5); x.fillStyle = '#e8fff8'; x.fillRect(bx, 28, 1, 2);
-  text(x, `${h.bannkristalle}${h.bannkristalle2 ? '+' + h.bannkristalle2 : ''}`, bx + 5, 26, '#efe6d4', '#120c1c');
+  text(x, `${[1, 2, 3, 4, 5].reduce((s, g) => s + (h[g === 1 ? 'bannkristalle' : 'bannkristalle' + g] || 0), 0)}`, bx + 5, 26, '#efe6d4', '#120c1c');
   x.fillStyle = '#958c97'; x.fillRect(bx + 16, 29, 4, 4); x.fillStyle = '#cfc6c4'; x.fillRect(bx + 16, 29, 2, 2);
   text(x, `${h.roh + run.beute.roh}`, bx + 22, 26, '#efe6d4', '#120c1c');
   if (run.ebene > 1 || labels.ebene) text(x, `${labels.ebene} ${run.ebene}`, 7, 36, '#c8ffe8', '#120c1c');

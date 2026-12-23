@@ -57,6 +57,7 @@ export function werte(h, ort = null) {
     ausweichen: Math.round((K.ausweichenBasis || 90) * (1 - Math.min(40, g('ausweichen')) / 100)),
     bannTicks: Math.round(36 * 100 / (100 + g('banntempo'))),
     bannfenster: 4 + g('bannfenster'),
+    bannkraft: g('bannkraft'),
     jaeger: g('jaeger'),
     roh: g('roh'), material: g('material'),
   };

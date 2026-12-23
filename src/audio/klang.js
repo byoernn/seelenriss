@@ -154,6 +154,7 @@ const TOENE = {
   schaden: () => { const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.2); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; o.connect(f); f.connect(g); g.connect(tonBus); o.start(t); o.stop(t + 0.25); },
   kristall: () => { const t = ctx.currentTime; [76, 83, 88].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.04, 0.25, 0.07)); },
   gebannt: () => { const t = ctx.currentTime; [64, 67, 71, 76, 79].forEach((n, i) => ton(tonBus, 'sine', hz(n), t + i * 0.07, 0.5, 0.1, { a: 0.01 })); },
+  fehl: () => { const t = ctx.currentTime; [71, 67, 62].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.06, 0.18, 0.07, { lp: 1400 })); },
   level: () => { const t = ctx.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.06, 0.4, 0.09)); },
   kraut: () => { const t = ctx.currentTime; ton(tonBus, 'sine', hz(84), t, 0.25, 0.08); ton(tonBus, 'sine', hz(91), t + 0.06, 0.3, 0.06); },
   tuer: () => { const t = ctx.currentTime; ton(tonBus, 'triangle', 140, t, 0.12, 0.1, { lp: 600 }); },

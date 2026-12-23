@@ -42,15 +42,11 @@ test('Moorriss: Inseln, Wesen, Herz und Ausgang sind über Stege erreichbar', ()
   }
 });
 
-test('Moorriss: Glas, Schlick, Abtauchen, Geschosse über Wasser, Bannkristall V', async () => {
-  const { createRun, step, bannGrade } = await import('../src/sim/combat.js');
+test('Moorriss: Glas, Schlick, Abtauchen, Geschosse über Wasser, Höchstlevel 65', async () => {
+  const { createRun, step } = await import('../src/sim/combat.js');
   const { newCharacter } = await import('../src/game/soul.js');
   const { WASSER, T } = await import('../src/world/tiles.js');
   const W = (await import('../src/content/wesen.json', { with: { type: 'json' } })).default;
-  // Bannkristall V bannt bis Stufe 70
-  assert.equal(bannGrade({ bannkristalle4: 1, bannkristalle5: 1 }, 40), 4);
-  assert.equal(bannGrade({ bannkristalle4: 1, bannkristalle5: 1 }, 67), 5);
-  assert.equal(bannGrade({ bannkristalle5: 1 }, 71), 0);
   assert.equal(W.xp.length - 1, 65);
 
   const h = newCharacter(1, 'Test', 'normal', { seed: 3 });

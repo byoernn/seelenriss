@@ -13,7 +13,7 @@ import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade, s
 import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigenKosten, verbessern, verbessernKosten, zerlegen, zerlegenWert } from '../game/items.js';
 import { schleifen, schliffKosten, schliffSplitter, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
 import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
-import { bannVorrat, BANN_KEY, TRANK } from '../sim/combat.js';
+import { bannVorrat, BANN_KEY, TRANK, seelenstufe } from '../sim/combat.js';
 import { KATEGORIEN, bestiarAnteil } from '../game/bestiar.js';
 import { G, reissVerlust, seeleGefaehrdet, bindePreis, binden, rohZuSplitter, wechseln } from '../game/geld.js';
 
@@ -147,6 +147,7 @@ function schleiferei(box, h) {
       h.roh -= cost; h[BANN_KEY(g)] = bannVorrat(h, g) + 1; log('veredeln', { grad: g }); rerender();
     }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
   };
+  box.append(el('p', 'hint', t('ui.guete_info')));
   box.append(row(...[1, 2, 3, 4, 5].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
   splitterBlock(box, h);
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
@@ -288,14 +289,14 @@ function charakter(box, h) {
   if (ctx.tab === 'werte') {
     const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
     const lines = [
-      [t('ui.seelenkraft'), `${h.seelenkraft}`], [t('ui.gesamt'), `${h.xp} / ${xpNext}`],
+      [t('ui.seelenkraft'), `${h.seelenkraft}`], [t('ui.gesamt'), `${h.xp} / ${xpNext}`], [t('ui.seelenstufe'), seelenstufe(h.xp).toFixed(1).replace('.', ',')],
       [t('ui.reissverlust'), `${reissVerlust(h)}`], [t('ui.splitter'), `${h.splitter}`], [t('ui.heller'), fmtHeller(h.heller)],
       [t('wert.leben'), `${h.hp} / ${w.hpMax}`], [t('wert.seele'), `${h.soul} / ${w.seeleMax}`],
       [t('wert.waffe'), `${Math.round(w.waffeSchaden)} · ${(30 / w.waffeAbklingen).toFixed(1)} ${t('ui.proSekunde')}`],
       [t('wert.tempo'), `${Math.round((w.tempo - 1) * 100)} %`], [t('wert.ruestung'), `${Math.round(w.ruestung)} %`],
       [t('wert.kristallkraft'), `${Math.round(w.kristallkraft)} %`], [t('wert.fokus'), `−${Math.round(w.fokus)} %`],
       [t('wert.ladung'), `${Math.round(w.ladung)}`], [t('wert.seelenschutz'), `${Math.round(w.seelenschutz)} %`],
-      [t('wert.regeneration'), `${Math.round(w.regeneration)}`], [t('wert.bannfenster'), `${w.bannfenster.toFixed(1)} s`],
+      [t('wert.regeneration'), `${Math.round(w.regeneration)}`], [t('wert.bannfenster'), `${w.bannfenster.toFixed(1)} s`], [t('wert.bannkraft'), `+${Math.round(w.bannkraft)} %`],
       [t('wert.jaeger'), `${Math.round(w.jaeger)} %`], [t('ui.roh'), `${h.roh}`], [t('ui.material'), `${h.material}`],
       [t('ui.tiefste'), `${h.tiefste || 0}`], [t('ui.anker'), `${h.seelenanker}`],
     ];

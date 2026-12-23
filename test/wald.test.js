@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWald, checkWald } from '../src/gen/wald.js';
 import { createRift, stufeWald } from '../src/gen/rift.js';
-import { createRun, step, bannGrade } from '../src/sim/combat.js';
+import { createRun, step } from '../src/sim/combat.js';
 import { newCharacter } from '../src/game/soul.js';
 import { WALDBODEN } from '../src/world/tiles.js';
 import { free } from '../src/world/world.js';
@@ -47,13 +47,6 @@ test('Lauernde Wesen bleiben versteckt, bis man nah kommt', () => {
   step(run, {});
   assert.equal(m.state, 'jagt');
   assert.equal(m.versteckt, false);
-});
-
-test('Bannkristall-Grade III und IV', () => {
-  const h = { bannkristalle: 0, bannkristalle2: 0, bannkristalle3: 1, bannkristalle4: 1 };
-  assert.equal(bannGrade(h, 25), 3);
-  assert.equal(bannGrade(h, 35), 4);
-  assert.equal(bannGrade(h, 41), 0);
 });
 
 test('Heiltrank heilt 40 % und wartet dann 10 s', async () => {

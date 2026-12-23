@@ -296,7 +296,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Zerschlagen | Wesen besiegen, ohne es zu bannen. Gibt Rohkristalle und Material. |
 | Essenz | Was von einem gebannten Wesen bleibt. Gibt Fähigkeit und Boni. |
 | Rohkristall | Rohstoff aus zerschlagenen Wesen |
-| Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis V |
+| Bannkristall | Veredelter leerer Kristall zum Bannen, mit Güte I bis V |
 | Essenzkristall | Bannkristall mit Essenz |
 | Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
 | Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt. Der erste steckt im Kernkristall des Grauhirschs (Kapitel 2). |
@@ -362,9 +362,9 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Grund | Ort, an dem alle Risse enden. Finale der Story mit 5 festen Ebenen |
 | Altfenn | Dorf im Moor, vor 200 Jahren in einem Riss verschwunden. Seine Seelen leben im Moorriss |
 | Fährmann | Story-Wesen auf Ebene 15 des Moorrisses. Bringt Seelen in den Grund |
-| Seelenstufe | Level aus der gesamten Seelenkraft, ohne Obergrenze. Regelt die Bannchance (Entwurf M6) |
-| Bannchance | Chance in Prozent, dass ein Bannversuch gelingt (Entwurf M6) |
-| Güte | Grad eines Bannkristalls. Eine höhere Güte erhöht die Bannchance (Entwurf M6) |
+| Seelenstufe | Level aus der gesamten Seelenkraft, ohne Obergrenze. Regelt die Bannchance |
+| Bannchance | Chance in Prozent, dass ein Bannversuch gelingt |
+| Güte | Grad eines Bannkristalls. Eine höhere Güte erhöht die Bannchance |
 | Vertrauen | Wie eine Person zum Charakter steht, −3 bis +3 (Entwurf M6) |
 | Nebelweber | Klasse mit Stab. Nebelkugeln auf kurze Distanz, Kristalle laden schneller |
 | Klingenläufer | Klasse mit Doppelklingen. Sehr schnell, Serie aus 3 Treffern |

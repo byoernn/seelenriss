@@ -88,12 +88,12 @@
  "tut.start": "Lauf mit dem Stick. Der Riss führt durch Kammern bis zum leuchtenden Herz.",
  "tut.waffe": "Ein Wesen! Tippe „Schlag“. Halten schlägt weiter. Die Waffe zielt von selbst.",
  "tut.ausweichen": "Rote Fläche am Boden: Ein Angriff kommt. Tippe „Ausweichen“ oder lauf aus der Fläche.",
- "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, bis der Faden voll ist. Ein Treffer bricht es ab.",
+ "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, bis der Faden voll ist. Ein Treffer bricht es ab. Die Zahl über dem Wesen ist deine Chance.",
  "tut.kristall": "Die Essenz liegt jetzt im Kristall. Tippe den farbigen Knopf, um die Fähigkeit zu nutzen.",
  "tut.zerschlagen": "Zerschlagen gibt Rohkristalle statt einer Essenz. Beides gibt Erfahrung.",
  "hint.riss": "Der Riss neben dem Brunnen ist offen. Lauf hinein.",
  "hint.herz": "Das Herz ist noch geschützt. Besiege erst die Wesen in dieser Kammer.",
- "hint.gebannt": "Gebannt: {art} aus {el}.",
+ "hint.gebannt": "Gebannt: {art} aus {el} ({p} %).",
  "hint.level": "Level {level}!",
  "art.schuss": "Geschoss",
  "art.welle": "Bodenwelle",
@@ -874,5 +874,9 @@
   "Sichelpaar"
  ],
  "erfolg.nebelweber": "Level 10 als Nebelweber",
- "erfolg.klingenlaeufer": "Level 10 als Klingenläufer"
+ "erfolg.klingenlaeufer": "Level 10 als Klingenläufer",
+ "hint.bann_fehl": "Losgerissen! Die Chance war {p} %.",
+ "ui.seelenstufe": "Seelenstufe",
+ "wert.bannkraft": "Bannkraft",
+ "ui.guete_info": "Jeder Bannkristall passt auf jedes Wesen. Eine höhere Güte erhöht die Chance: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Die Chance hängt vom Abstand zwischen Wesen und deiner Seelenstufe ab."
 }

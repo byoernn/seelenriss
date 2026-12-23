@@ -433,9 +433,18 @@ Wesen erschöpfen ──▶ bannen (Bannkristall) ──▶ Essenzkristall ─�
 1. Ein Wesen mit höchstens 25 % Leben ist erschöpft. Es taumelt und leuchtet. Das Bannfenster dauert 4 s.
 2. Der Knopf „Bannen“ erscheint. Die Person hält ihn 1,2 s. Ein Leuchtfaden verbindet Kristall und Wesen.
 3. Wenn die Person während des Bannens Schaden nimmt, bricht das Bannen ab.
-4. Nach dem Bannen löst sich das Wesen auf. Der Bannkristall wird zum Essenzkristall.
+4. Gelingt das Bannen, löst sich das Wesen auf. Der Bannkristall wird zum Essenzkristall.
 
-Das Bannen hat keinen Zufall. Es gelingt immer, wenn der Kanal vollständig läuft. Der Grad des Bannkristalls begrenzt die Stufe: Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40, Grad V bis 70 (ab M5).
+Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen hat eine **Bannchance**.
+- Am Ende des Kanals verbraucht das Spiel einen Bannkristall und würfelt.
+- Die Chance hängt vom Abstand zwischen der Stufe des Wesens und der **Seelenstufe** ab. Die Seelenstufe ist das Level aus der gesamten Seelenkraft, ohne Obergrenze.
+- Gleich stark: 24 % mit Bannkristall I. 10 Stufen schwächer: 66 %. 10 Stufen stärker: 4 %. Immer mindestens 1 %, höchstens 90 %.
+- Der Grad des Bannkristalls ist eine **Güte**: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Jeder Bannkristall passt auf jedes Wesen.
+- Wenig Restleben erhöht die Chance bis ×1,5. Seltene Wesen ×0,8, Bosse ×0,6, Story-Wesen ×0,5. Das Talent „Bannkraft“ erhöht die Chance.
+- Fehlschlag: Das Wesen reißt sich los, bekommt 10 % Leben zurück, und das Bannfenster verliert 1 s.
+- Das Spiel zeigt die Chance über dem erschöpften Wesen. Es nimmt den kleinsten Bannkristall, der fast so gut ist wie der beste vorhandene.
+- Ein gebanntes Wesen gibt mehr Seelenkraft, wenn es stärker ist: ×2 bei 10 Stufen über der Seelenstufe, ×0,5 bei 10 Stufen darunter.
+- Im Tutorial gelingt das Bannen immer. Die Sammlerin wird aufgelöst, nicht gebannt.
 
 Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
 

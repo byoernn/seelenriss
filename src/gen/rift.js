@@ -155,6 +155,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       if (spec.story === 'tamas') { c.story = spec.story; c.name = 'Grauhirsch'; c.eigenschaften = ['zehrt', 'teilt']; }
       if (spec.story === 'faehrmann') { c.story = spec.story; c.eigenschaften = ['zehrt', 'zieht']; }
       if (spec.story === 'sammlerin') { c.story = spec.story; c.eigenschaften = ['sammelt', 'zehrt']; c.hp = Math.round(c.hp * W.grund.sammlerinLeben); }
+      if (tut) c.tutorial = true;
       if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (grund ? W.grund.leben : tief ? W.tiefergrund.leben : gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
       const { x, y } = spot(room);
       if (moor && c.huelle === 'schuppe') c.hp = Math.round(c.hp * W.moorriss.schuppeLeben);

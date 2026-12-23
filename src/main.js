@@ -249,6 +249,8 @@ function choose(options) {
 }
 
 // ---------- Riss ----------
+/** Bannchance als Text, z. B. 24 oder 4,3. */
+const prozent = (p) => (p == null ? '100' : p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : String(Math.round(p * 100)));
 const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4, 5].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
 const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
 
@@ -423,7 +425,7 @@ function onEvents(run) {
     }
     if (!['schlag', 'ausweichen', 'kristall', 'anlauf', 'bann_start'].includes(e.type)) {
       const m = e.id != null ? run.mobs[e.id] : null;
-      log('kampf', { e: e.type, tick: e.tick, ...(e.dmg ? { dmg: e.dmg, hp: e.hp, seele: e.soul || 0 } : {}), ...(m ? { wesen: `${m.c.form}/${m.c.element}/S${m.c.stufe}` } : {}), ...(e.level ? { level: e.level } : {}) });
+      log('kampf', { e: e.type, tick: e.tick, ...(e.dmg ? { dmg: e.dmg, hp: e.hp, seele: e.soul || 0 } : {}), ...(m ? { wesen: `${m.c.form}/${m.c.element}/S${m.c.stufe}` } : {}), ...(e.level ? { level: e.level } : {}), ...(e.chance != null ? { chance: +e.chance.toFixed(3), grad: e.grad } : {}) });
     }
     if (!game.flags.tutorial && TUT[e.type] && !game.seen.has(e.type)) {
       game.seen.add(e.type);
@@ -431,7 +433,8 @@ function onEvents(run) {
     }
     if (e.type === 'gebannt') spiele('gebannt');
     if (e.type === 'level') spiele('level');
-    if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element) } };
+    if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element), p: prozent(e.chance) } };
+    if (e.type === 'bann_fehl') { spiele('fehl'); game.hint = { key: 'hint.bann_fehl', t: 3, vars: { p: prozent(e.chance) } }; }
     if (e.type === 'level') game.hint = { key: 'hint.level', t: 3, vars: { level: e.level } };
     if (e.type === 'level' && game.flags.tutorial) game.talentHint = true;
     if (e.type === 'gebannt' || e.type === 'zerschlagen') {
@@ -795,7 +798,7 @@ function syncButtons() {
   const run = game.run, p = run.p;
   // Gedrückt halten schlägt weiter
   if (btn.hitHeld && p.cdHit === 0) btn.hit = true;
-  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && bannGrade(game.hero, m.c.stufe));
+  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && bannGrade(game.hero, m));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
   const tr = game.hero.traenke || 0;
   if (trankBtn.hidden === tr > 0) trankBtn.hidden = !(tr > 0);

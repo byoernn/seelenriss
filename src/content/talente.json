@@ -332,7 +332,7 @@
    ],
    [
     {
-     "banntempo": 20
+     "bannkraft": 20
     },
     {
      "kraft": 8
@@ -693,7 +693,7 @@
    ],
    [
     {
-     "banntempo": 20
+     "bannkraft": 20
     }
    ]
   ],
@@ -1041,7 +1041,7 @@
    ],
    [
     {
-     "banntempo": 20
+     "bannkraft": 20
     }
    ]
   ],
@@ -1376,7 +1376,7 @@
    ],
    [
     {
-     "banntempo": 20
+     "bannkraft": 20
     },
     {
      "kraft": 8
