@@ -1132,5 +1132,7 @@
  "ui.grund_erneut": "Den Grund erneut betreten",
  "erfolg.ende_heim": "Heimkehren lassen",
  "erfolg.ende_siegel": "Den Grund versiegeln",
- "erfolg.ende_hueten": "Hüter des Grunds"
+ "erfolg.ende_hueten": "Hüter des Grunds",
+ "ui.tief_ebene": "Tiefer Grund: Ebene {n}",
+ "ui.tief_rast": "Tiefer Grund: ab Ebene {n}"
 }

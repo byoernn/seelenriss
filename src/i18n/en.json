@@ -1132,5 +1132,7 @@
  "ui.grund_erneut": "Enter the Ground again",
  "erfolg.ende_heim": "Let them go home",
  "erfolg.ende_siegel": "Seal the Ground",
- "erfolg.ende_hueten": "Guardian of the Ground"
+ "erfolg.ende_hueten": "Guardian of the Ground",
+ "ui.tief_ebene": "Deep Ground: level {n}",
+ "ui.tief_rast": "Deep Ground: from level {n}"
 }

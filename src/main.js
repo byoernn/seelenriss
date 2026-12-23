@@ -238,18 +238,18 @@ function openDialog(target) {
   if (g) { const weiter = then; then = () => say('geschenk.' + wer, target.obj, () => { geschenkNehmen(V, game.hero, wer); log('geschenk', { wer }); persist(); weiter?.(); }); }
   if (frageOffen(V, key)) { const weiter = then; then = () => frage(key, target.obj, weiter); }
   say(key, target.obj, then);
-  const gr = !FRAGEN[key] && gruss(V, wer);
+  const gr = !FRAGEN[key] && !['talk.kaja_wahl', 'talk.kaja_finale'].includes(key) && gruss(V, wer);
   if (gr) game.dialog.lines.unshift(t(gr));
 }
 /** Antworten im Gespräch: 2 oder 3 Knöpfe, danach die Antwort der Person. */
 function frage(key, who, weiter) {
-  const k = key.replace('talk.', '');
+  const k = key.replace('talk.', ''), z = t(key), zuletzt = Array.isArray(z) ? z[z.length - 1] : z;
   choose(FRAGEN[key].antworten.map((a) => ({ label: t(`antwort.${k}.${a.id}`), fn: () => {
     antworten(game.world, key, a.id);
     log('vertrauen', { frage: k, antwort: a.id, wer: FRAGEN[key].wer, wert: vertrauen(game.world, FRAGEN[key].wer) });
     persist();
     say(`antwort.${k}.${a.id}_r`, who, weiter);
-  } })));
+  } })), zuletzt);
 }
 /** Story-Wesen gebannt? Flagge oder ein Kernkristall dieses Wesens beim Charakter (Spielstände vor M6). */
 const storyGebannt = (st) => game.flags['gebannt_' + st] || [...game.hero.crystals, ...(game.hero.kasten || [])].some((a) => a?.story === st);
@@ -262,6 +262,7 @@ function endeWaehlen(run) {
   const spricht = sammlerinSpricht();
   if (spricht && !game.flags.sammlerinGehoert) { game.flags.sammlerinGehoert = true; log('verborgen', { ende: 'sammlerin' }); return say('story.sammlerin_spricht', null, () => endeWaehlen(run)); }
   const enden = ['heim', 'siegel', 'hueten', ...(spricht ? ['vergeben'] : [])];
+  const wahlText = t(!run ? 'talk.kaja_wahl' : game.flags.allein ? 'story.wahl_allein' : 'story.wahl');
   choose(enden.map((ende) => ({ label: t('ui.ende_' + ende), fn: () => {
     game.flags.ende = ende;
     const E = (game.world.enden ||= []); if (!E.includes(ende)) E.push(ende);
@@ -276,7 +277,7 @@ function endeWaehlen(run) {
       else { game.flags.abspann = true; say(abspannKey(), null); }
     };
     say(ende === 'heim' ? 'story.finale' : 'story.finale_' + ende, null, rian ? () => say('story.rian_zurueck', null, weiter) : weiter);
-  } })));
+  } })), wahlText[wahlText.length - 1]);
 }
 /** Rian steht nach dem verborgenen Ende neben Kaja auf dem Markt. */
 function zeigeRian() {
@@ -300,10 +301,13 @@ restore().then((had) => {
 
 // ---------- Auswahl ----------
 const choiceEl = $('choice');
-function choose(options) {
+/** Auswahl mit Knöpfen. frage: optionale Zeile darüber, zum Beispiel die letzte Zeile der Person. */
+function choose(options, frage = null) {
   log('auswahl', { optionen: options.map((o) => o.label) });
   game.choice = options;
-  choiceEl.replaceChildren(...options.map((o) => {
+  const kopf = [];
+  if (frage) { const p = document.createElement('p'); p.className = 'frage'; p.textContent = frage; kopf.push(p); }
+  choiceEl.replaceChildren(...kopf, ...options.map((o) => {
     const b = document.createElement('button'); b.textContent = o.label;
     b.addEventListener('click', () => { log('gewaehlt', { label: o.label }); game.choice = null; choiceEl.hidden = true; o.fn(); });
     return b;
@@ -355,8 +359,8 @@ function nextLevel() {
   game.fade = { t: 0, then: () => enterRift(game.art, game.ebene + 1) };
 }
 function askGilde(art = 'gilde') {
-  const h = game.hero, R = TIEF[art], opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, 1) }; } }];
-  for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
+  const h = game.hero, R = TIEF[art], ebene = art === 'tief' ? 'ui.tief_ebene' : 'ui.ebene', opts = [{ label: t(ebene).replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, 1) }; } }];
+  for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t(art === 'tief' ? 'ui.tief_rast' : 'ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
   if (art === 'gilde' && game.flags.kapitel1) opts.push({ label: t('ui.tagesriss'), fn: tagesrissFrage });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
   const gefahr = seeleGefaehrdet(h);
