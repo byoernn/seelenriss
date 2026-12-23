@@ -19,12 +19,12 @@ const held = () => S.ev(() => { const h = window.__sr.game.hero; return { sk: h.
 
 test('Kosten stehen an den Knöpfen, Tippen setzt Seelenkraft ein', async () => {
   await S.held(); await ruhig();
-  assert.equal(await S.page.locator('#btn-k0 .zahl').textContent(), '12');
-  assert.equal(await S.page.locator('#btn-heilen .zahl').textContent(), '10');
+  assert.equal(await S.page.locator('#btn-k0 .zahl').textContent(), '39');
+  assert.equal(await S.page.locator('#btn-heilen .zahl').textContent(), '18');
   await S.tippen('#btn-k0'); await S.warten(150);
-  assert.equal((await held()).sk, 88);
+  assert.equal((await held()).sk, 61);
   await S.tippen('#btn-heilen'); await S.warten(150);
-  const h = await held(); assert.equal(h.sk, 78); assert.equal(h.hp, 20 + Math.round(h.max * 0.4));
+  const h = await held(); assert.equal(h.sk, 43); assert.equal(h.hp, 20 + Math.round(h.max * 0.6));
   await S.ev(() => { window.__sr.game.hero.seelenkraft = 3; }); await S.warten(150);
   assert.ok(await S.page.locator('#btn-k0.arm').count(), 'zu teuer: Knopf ist dunkel');
 });
@@ -47,7 +47,7 @@ test('Kein Kampfknopf verdeckt einen anderen', async () => {
 
 test('Vor dem Riss und nach der Ebene: ehrliche Ansage und Bilanz', async () => {
   await S.ev(() => { const s = window.__sr, g = s.game; g.run = null; g.mode = 'welt'; g.world.lauf = null; g.hero.seelenkraft = 10; g.dialog = null; s.askGilde('gilde'); g.dialog.then(); g.dialog = null; });
-  assert.match(await S.page.locator('#choice .frage').textContent(), /next defeat is final.*40.*10/);
+  assert.match(await S.page.locator('#choice .frage').textContent(), /next defeat is final.*30.*10/);
   await S.ev(() => { document.getElementById('choice').hidden = true; window.__sr.game.choice = null; });
   await ruhig({ moosbeeren: 1 });
   await S.ev(() => { const r = window.__sr.game.run, z = r.map.objects.find((o) => o.type === 'herz'); r.bilanz = { gesammelt: 60, eingesetzt: 24, verloren: 0 }; r.p.x = z.x; r.p.y = z.y + 20; });
@@ -63,8 +63,8 @@ test('Niederlage kostet Seelenkraft und nennt die Zahlen; im Tutorial kostet sie
   await ruhig({ seelenkraft: 100 });
   await S.ev(() => { const g = window.__sr.game; g.hero.hp = 0; g.run.ende = 'niederlage'; });
   await S.page.waitForFunction(() => window.__sr.game.mode === 'welt' && window.__sr.game.dialog);
-  assert.match(await S.ev(() => window.__sr.game.dialog.lines.join(' ')), /takes 40 soul power. You have 60 left/);
-  let h = await held(); assert.equal(h.sk, 60); assert.equal(h.hp, h.max); assert.equal(h.tot, false);
+  assert.match(await S.ev(() => window.__sr.game.dialog.lines.join(' ')), /takes 30 soul power. You have 70 left/);
+  let h = await held(); assert.equal(h.sk, 70); assert.equal(h.hp, h.max); assert.equal(h.tot, false);
   await ruhig({ seelenkraft: 0 }, 'tutorial');
   await S.ev(() => { const g = window.__sr.game; g.hero.hp = 0; g.run.ende = 'niederlage'; });
   await S.page.waitForFunction(() => window.__sr.game.mode === 'welt' && window.__sr.game.dialog);

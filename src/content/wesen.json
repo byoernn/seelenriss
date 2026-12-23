@@ -338,7 +338,7 @@
   "ebenen": 15,
   "stufeVon": 15,
   "stufeBis": 40,
-  "leben": 0.85,
+  "leben": 1.05,
   "rast": 5,
   "ankerChance": 0.12,
   "abschnitte": [
@@ -367,7 +367,8 @@
   "ebenen": 15,
   "stufeVon": 40,
   "stufeBis": 65,
-  "leben": 0.85,
+  "leben": 0.9,
+  "schaden": 0.7,
   "rast": 5,
   "ankerChance": 0.14,
   "abschnitte": [
@@ -409,8 +410,8 @@
  },
  "seele": {
   "_hinweis": "Seelensystem (Entscheidung des Inhabers vom 23.12.2026, docs/spiel.md Kapitel 8). Anteile von 0 bis 1. Einheit: ein normales Wesen der Stufe s gibt 20 · s Seelenkraft.",
-  "gegnerSchaden": 2.5, "gegnerLeben": 2, "bossLeben": 1, "tutorialSchaden": 0.5,
-  "faehigkeit": 0.2, "heilen": 0.4, "heilenKosten": 0.5, "heilenTicks": 30, "niederlage": 0.4,
+  "gegnerSchaden": 1, "gegnerLeben": 2, "bossLeben": 2.6, "lebenProStufe": 0.12, "schadenProStufe": 0.28, "tutorialSchaden": 1,
+  "faehigkeit": 0.65, "heilen": 0.6, "heilenKosten": 0.9, "heilenTicks": 30, "niederlage": 0.3, "niederlageHoch": 2,
   "seelenangriff": 0.1, "seelenangriffBoss": 0.2, "raubSeele": 0.4, "raubKraft": 0.1,
   "kristallRaubSeele": 0.1, "kristallRaubKraft": 0.05, "kristallRaubMax": 0.5,
   "seelenkristall": 0.5, "kraftkristall": 1, "kristallMax": 2, "kristallRoh": 6, "kristallTicks": 30,

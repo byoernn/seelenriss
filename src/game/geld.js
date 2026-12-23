@@ -6,7 +6,7 @@ import W from '../content/wesen.json' with { type: 'json' };
 export const G = W.waehrung;
 
 /** So viel Seelenkraft kostet eine Niederlage. */
-export const niederlageKosten = (h) => Math.round(W.seele.niederlage * 100 * h.level ** 1.5);
+export const niederlageKosten = (h) => Math.round(W.seele.niederlage * 100 * h.level ** W.seele.niederlageHoch);
 /** true, wenn die nächste Niederlage den endgültigen Tod bedeutet. */
 export const niederlageEndgueltig = (h) => h.modus === 'hardcore' || (!(h.seelenanker > 0) && h.seelenkraft < niederlageKosten(h));
 /** Seelenkraft für 1 Seelensplitter. Steigt mit dem Level, damit Splitter wertvoll bleiben. */

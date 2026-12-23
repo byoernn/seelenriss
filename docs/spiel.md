@@ -564,16 +564,16 @@ Seelenkraft 0 allein tötet nicht. Sie macht aber die nächste Niederlage endgü
 
 ### Einsatz von Seelenkraft
 
-Alle Zahlen sind Startwerte für das Balancing. Sie stehen in `src/content/wesen.json`, Abschnitt `seele`.
+Die Zahlen sind mit dem Balancing-Simulator abgestimmt (Abschnitt „Abstimmung“ unten). Sie stehen in `src/content/wesen.json`, Abschnitt `seele`.
 
 | Einsatz | Kosten |
 | --- | --- |
 | Schlag mit der Waffe | Kostenlos |
-| Kristall-Fähigkeit | 20 % von (20 · Stufe des Kristalls). Ein normales Wesen derselben Stufe bringt also 5 Fähigkeiten. |
-| Heilen: 40 % der Seele | 50 % von (20 · Level), jederzeit |
+| Kristall-Fähigkeit | 65 % von (20 · Stufe des Kristalls). Ein normales Wesen derselben Stufe bringt also 1 bis 2 Fähigkeiten. |
+| Heilen: 60 % der Seele | 90 % von (20 · Level), jederzeit. Wer zu früh heilt, verschenkt den Überschuss. |
 | Bannen | Einsatz nach Kraftbalken (Kapitel 6) |
 | 1 Seelensplitter | 20 · Level |
-| Niederlage | 40 % von (100 · Level^1,5) |
+| Niederlage | 30 · Level² |
 
 „Sparsamkeit“ aus Talenten, Ausrüstung und Kristallen senkt die Kosten für Fähigkeiten und Heilen.
 
@@ -630,6 +630,35 @@ Der Grund und der Tiefe Grund nutzen die Zone ihrer Bauart. Zonen liegen nie am 
 - Er ist selten, wird nur erspielt und ist nie käuflich.
 - Quellen: Riss-Bosse mit kleiner Chance, Story-Aufträge, tiefe Ebenen.
 - Ein Charakter trägt höchstens 1 Seelenanker. Weitere liegen in der Truhe seines Modus.
+
+### Abstimmung
+
+Ziel des Inhabers: Haushalten entscheidet. Kluge Spieler kommen durch. Verschwendung führt oft zum endgültigen Tod. Ein Boss dauert 30 bis 60 s.
+
+`tools/balance.mjs` spielt Charaktere mit dem echten Kampf-Code von Level 1 durch die Risse. Beide Bots weichen gleich gut aus. Der kluge Bot spart Fähigkeiten auf, heilt spät und kehrt vor dem Boss um, wenn er eine Niederlage nicht übersteht. Der verschwenderische Bot nutzt jede Fähigkeit, heilt früh, bannt mit voller Kraft und bindet die Hälfte seiner Seelenkraft zu Splittern.
+
+Gildenriss, 30 Charaktere je Klasse und Bot (240 Läufe):
+
+| Messwert | Startwerte | Abgestimmt |
+| --- | --- | --- |
+| Endgültig tot, kluger Bot | 17 % | 18 % |
+| Endgültig tot, verschwenderischer Bot | 18 % | 87 % |
+| Dauer der Bosse auf Ebene 5 / 10 / 15, kluger Bot | 29 / 22 / 17 s | 42 / 37 / 34 s |
+| Bannversuche mit Erfolg, kluger Bot | 54 % | 58 % |
+
+| Wert | Startwert | Abgestimmt |
+| --- | --- | --- |
+| Schaden der Wesen auf Stufe 1 | ×2,5 | ×1 |
+| Schaden je weiterer Stufe | +8 % | +28 % |
+| Leben der Bosse, zusätzlich | ×1 | ×2,6 |
+| Kosten einer Fähigkeit | 20 % | 65 % |
+| Heilen: Wirkung / Kosten | 40 % / 50 % | 60 % / 90 % |
+| Kosten einer Niederlage | 40 · Level^1,5 | 30 · Level² |
+| Seele auf Level 0: Splitterschütze, Nebelweber | 120, 105 | 140, 125 |
+| Waldriss: Leben der Wesen | ×0,85 | ×1,05 |
+| Moorriss: Leben / Schaden der Wesen | ×0,85 / ×1 | ×0,9 / ×0,7 |
+
+Grund für den flachen Anfang: Mit den Startwerten lag mindestens die Hälfte der endgültigen Tode auf Ebene 1, bevor jemand haushalten konnte. Die späten Risse halten mit: Ein kluger Bot verliert je Ebene meist die 1- bis 4-fache Seele und trägt Seelenkraft für 2 bis 3 Niederlagen. Grenze: Der Bot ist kein Mensch. Die Werte brauchen eine Probe am Handy.
 
 ### Alte Spielstände
 

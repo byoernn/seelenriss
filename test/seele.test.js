@@ -24,7 +24,7 @@ const zauber = (o = {}) => ({ art: 'wirbel', element: 'funke', eigenschaften: ['
 
 test('Niederlage: Anker, dann Seelenkraft, sonst Tod; Hardcore immer Tod; Tutorial verliert nichts', () => {
   const h = held(3, { seelenkraft: 500, seelenanker: 1 }), k = niederlageKosten(h);
-  assert.equal(k, Math.round(40 * 3 ** 1.5));
+  assert.equal(k, Math.round(S.niederlage * 100 * 3 ** S.niederlageHoch));
   assert.equal(niederlage(h), 'anker'); assert.equal(h.seelenkraft, 500);
   h.hp = 0;
   assert.equal(niederlage(h), 'seelenkraft'); assert.equal(h.seelenkraft, 500 - k); assert.equal(h.hp, h.hpMax); assert.equal(h.level, 3);
@@ -35,19 +35,19 @@ test('Niederlage: Anker, dann Seelenkraft, sonst Tod; Hardcore immer Tod; Tutori
 });
 
 test('Fähigkeit und Heilen kosten Seelenkraft, der Waffenschlag nicht; Sparsamkeit senkt die Kosten', () => {
-  const h = held(5, { seelenkraft: 100 }); h.crystals[0] = zauber();
+  const h = held(5, { seelenkraft: 200 }); h.crystals[0] = zauber(); const F = Math.round(S.faehigkeit * 100), H = Math.round(S.heilenKosten * 100);
   const { run, m } = kampf(h); m.hp = m.hpMax = 1e6;
-  assert.equal(faehigkeitKosten(run.w, h.crystals[0]), 20);
-  step(run, { hit: true }); assert.equal(h.seelenkraft, 100);
-  step(run, { cast: 0 }); assert.equal(h.seelenkraft, 80); assert.equal(run.bilanz.eingesetzt, 20);
+  assert.equal(faehigkeitKosten(run.w, h.crystals[0]), F);
+  step(run, { hit: true }); assert.equal(h.seelenkraft, 200);
+  step(run, { cast: 0 }); assert.equal(h.seelenkraft, 200 - F); assert.equal(run.bilanz.eingesetzt, F);
   h.hp = 1; run.p.iframes = 999;
-  step(run, { heilen: true }); assert.equal(h.seelenkraft, 80 - 50); assert.equal(h.hp, 1 + Math.round(h.hpMax * S.heilen));
+  step(run, { heilen: true }); assert.equal(h.seelenkraft, 200 - F - H); assert.equal(h.hp, 1 + Math.round(h.hpMax * S.heilen));
   for (let i = 0; i < 40; i++) step(run, {});
-  step(run, { heilen: true }); assert.equal(h.seelenkraft, 30, 'reicht nicht'); assert.ok(run.events.some((e) => e.type === 'zu_wenig'));
+  h.seelenkraft = H - 1; step(run, { heilen: true }); assert.equal(h.seelenkraft, H - 1, 'reicht nicht'); assert.ok(run.events.some((e) => e.type === 'zu_wenig'));
   h.seelenkraft = 19; run.p.cds[0] = 0; const hp = m.hp;
   step(run, { cast: 0 }); assert.equal(h.seelenkraft, 19); assert.equal(m.hp, hp);
   const w = { ...run.w, sparsamkeit: 40 };
-  assert.equal(faehigkeitKosten(w, h.crystals[0]), 12); assert.equal(heilenKosten(w, h), 30);
+  assert.equal(faehigkeitKosten(w, h.crystals[0]), Math.round(F * 0.6)); assert.equal(heilenKosten(w, h), Math.round(H * 0.6));
 });
 
 test('Seelenangriff nimmt Seelenkraft, nie mehr als da ist; Zeit im Riss kostet nichts', () => {

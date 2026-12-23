@@ -6,12 +6,12 @@
   "pfade": ["bollwerk", "klingentanz", "kristallschliff", "seelenhueter", "glutblut", "jaeger"]
  },
  "splitterschuetze": {
-  "leben": 120, "lebenProLevel": 8, "tempo": 8, "ladung": 3,
+  "leben": 140, "lebenProLevel": 9, "tempo": 8, "ladung": 3,
   "waffe": { "art": "armbrust", "schaden": 34, "schadenProLevel": 3, "reichweite": 130, "abklingen": 18, "geschoss": 5.5 },
   "pfade": ["scharfschuss", "windlauf", "frostsplitter", "funkenflug", "seelenpfeil", "faehrte"]
  },
  "nebelweber": {
-  "leben": 105, "lebenProLevel": 7, "tempo": 4, "ladung": 0, "kristallRabatt": 30,
+  "leben": 125, "lebenProLevel": 8, "tempo": 4, "ladung": 0, "kristallRabatt": 30,
   "waffe": { "art": "stab", "schaden": 30, "schadenProLevel": 3, "reichweite": 78, "abklingen": 20, "geschoss": 4.2, "nebel": true },
   "pfade": ["nebelschleier", "sternfaden", "frostweben", "moderhauch", "seelenwacht", "sammlerblick"]
  },
