@@ -261,14 +261,22 @@ export function step(run, inp) {
     ev(run, 'kristall', { art: a.art });
   }
 
-  // Bannen: halten, 1,2 s, nah am erschöpften Wesen
+  // Bannen (M6): Halten lädt den Kraftbalken, Loslassen wirft den Bannkristall. Kurz tippen wirft mit dem kleinsten Einsatz.
   if (inp.bann) {
     const tgt = p.bann ? run.mobs[p.bann.id] : nearest(run, p.x, p.y, 48, (m) => m.state === 'erschoepft');
-    if (tgt && tgt.state === 'erschoepft' && (bannGrade(h, tgt, w.bannkraft) || tgt.c.story === 'sammlerin') && len(tgt.x - p.x, tgt.y - p.y) < 56) {
+    if (tgt && tgt.state === 'erschoepft' && kannBannen(h, tgt, w.bannkraft) && len(tgt.x - p.x, tgt.y - p.y) < 56) {
       if (!p.bann) { p.bann = { id: tgt.id, t: 0 }; ev(run, 'bann_start'); }
-      if (++p.bann.t >= w.bannTicks) banish(run, tgt);
-    } else p.bann = null;
-  } else if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
+      else if (p.bann.t < w.bannTicks) p.bann.t++;
+    } else if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
+  } else if (p.bann) {
+    const tgt = run.mobs[p.bann.id];
+    const kraft = Math.min(1, p.bann.t / w.bannTicks);
+    p.bann = null;
+    if (tgt && tgt.state === 'erschoepft' && kannBannen(h, tgt, w.bannkraft)) {
+      run.fx.push({ k: 'wurf', x: p.x, y: p.y - 12, x1: tgt.x, y1: tgt.y - 8, t: 8 });
+      banish(run, tgt, kraft);
+    }
+  }
 
   stepBegleiter(run);
   // Regeneration aus Hüllen
@@ -319,7 +327,7 @@ function flowDir(run, m) {
 }
 
 /** Vorrat an Bannkristallen eines Grades (1 bis 4). */
-/** Anzahl der Grade. Grad I bis IV bannen bis Stufe 10, 20, 30, 40. Grad V bannt bis Stufe 70, also auch die Bosse im Moorriss. */
+/** Anzahl der Güten eines Bannkristalls (I bis V). */
 export const BANN_GRADE = 5;
 export const BANN_KEY = (g) => (g === 1 ? 'bannkristalle' : 'bannkristalle' + g);
 export const bannVorrat = (h, g) => h[BANN_KEY(g)] || 0;
@@ -346,7 +354,7 @@ export function expGleich(x) {
   return s;
 }
 /** Chance (0 bis 1), dass ein Bannkristall des Grads g das Wesen m bannt. */
-export function bannChance(h, m, g, bannkraft = 0) {
+export function bannChance(h, m, g, bannkraft = 0, kraft = 0) {
   if (m.c.story === 'sammlerin') return 1;
   if (m.c.tutorial) return 1; // Das erste Bannen im Tutorial gelingt immer.
   const abstand = m.c.stufe - seelenstufe(h.xp || 0);
@@ -356,18 +364,39 @@ export function bannChance(h, m, g, bannkraft = 0) {
   p *= 1 + B.restleben * (1 - rest);
   if (m.c.story) p *= B.story; else if (m.c.boss) p *= B.boss; else if (m.c.selten) p *= B.selten;
   p *= 1 + bannkraft / 100;
+  p *= einsatzMal(kraft);
   return Math.max(B.min, Math.min(B.max, p));
 }
 
+/** Seelenkraft, die ein Wesen ohne Abstands-Faktor gibt. */
+const seelenLohn = (c) => 20 * c.stufe * (c.selten ? 2 : 1) * (c.boss ? 5 : 1);
+const frei = (m) => m.c.tutorial || m.c.story === 'sammlerin';
+/** Kosten in Seelenkraft für die Kraft k (0 bis 1). Tutorial und Sammlerin: 0. */
+export const einsatzKosten = (m, k) => frei(m) ? 0 : Math.max(1, Math.round(seelenLohn(m.c) * (B.einsatz.min + (B.einsatz.max - B.einsatz.min) * k)));
+/** Faktor auf die Bannchance für die Kraft k. */
+export const einsatzMal = (k) => 1 + (B.einsatz.malMax - 1) * k;
+/** Größte Kraft, die die Seelenkraft erlaubt, ohne auf 0 zu fallen. -1: nicht einmal der kleinste Einsatz. */
+export function maxKraft(h, m) {
+  if (frei(m)) return 1;
+  const s = h.seelenkraft || 0;
+  if (einsatzKosten(m, 0) >= s) return -1;
+  if (einsatzKosten(m, 1) < s) return 1;
+  let lo = 0, hi = 1; // größtes k mit Kosten < Seelenkraft
+  for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (einsatzKosten(m, mid) < s) lo = mid; else hi = mid; }
+  return lo;
+}
+/** Bannen möglich: ein Bannkristall da und genug Seelenkraft für den kleinsten Einsatz. */
+export const kannBannen = (h, m, bannkraft = 0) => m.c.story === 'sammlerin' || (bannGrade(h, m, bannkraft) > 0 && maxKraft(h, m) >= 0);
+
 /** Welcher Bannkristall? Der kleinste Grad, der fast so gut ist wie der beste vorhandene (höchstens 2 Prozentpunkte und höchstens 10 % weniger). 0: keiner da. */
-export function bannGrade(h, m, bannkraft = 0) {
+export function bannGrade(h, m, bannkraft = 0, einsatz = 0) {
   const da = [1, 2, 3, 4, 5].filter((g) => g <= BANN_GRADE && bannVorrat(h, g) > 0);
   if (!da.length) return 0;
-  const best = Math.max(...da.map((g) => bannChance(h, m, g, bannkraft)));
-  return da.find((g) => bannChance(h, m, g, bannkraft) >= best - Math.min(0.02, best * 0.1));
+  const best = Math.max(...da.map((g) => bannChance(h, m, g, bannkraft, einsatz)));
+  return da.find((g) => bannChance(h, m, g, bannkraft, einsatz) >= best - Math.min(0.02, best * 0.1));
 }
 
-function banish(run, m) {
+function banish(run, m, kraft = 0) {
   const h = run.hero, p = run.p;
   if (m.c.story === 'sammlerin') { // Auflösen statt Bannen: kein Kristall, die Fragmente kehren zurück
     m.state = 'weg'; p.bann = null;
@@ -377,14 +406,16 @@ function banish(run, m) {
     ev(run, 'aufgeloest', { id: m.id });
     return;
   }
-  const g = bannGrade(h, m, run.w.bannkraft), chance = bannChance(h, m, g, run.w.bannkraft);
+  const e = Math.min(kraft, maxKraft(h, m)), kosten = einsatzKosten(m, e);
+  const g = bannGrade(h, m, run.w.bannkraft, e), chance = bannChance(h, m, g, run.w.bannkraft, e);
   p.bann = null;
   h[BANN_KEY(g)] = bannVorrat(h, g) - 1;
+  if (kosten) h.seelenkraft -= kosten; // Der Einsatz ist bei Erfolg und Fehlschlag weg.
   if (!run.r.chance(chance)) { // Fehlschlag: Das Wesen reißt sich los.
     m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * B.fehlLeben));
     m.t = Math.max(1, m.t - B.fehlTicks); m.flash = 6;
     run.fx.push({ k: 'ring', x: m.x, y: m.y - 6, r: 22, t: 12 });
-    ev(run, 'bann_fehl', { id: m.id, chance, grad: g });
+    ev(run, 'bann_fehl', { id: m.id, chance, grad: g, kraft: e, kosten });
     return;
   }
   m.state = 'weg';
@@ -397,7 +428,7 @@ function banish(run, m) {
   run.w = werte(h, run.ort);
   gainXp(run, m, Math.max(B.lohnMin, Math.min(B.lohnMax, expGleich((m.c.stufe - seelenstufe(h.xp)) / 10 * 0.6931471805599453))));
   run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 });
-  ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element, chance, grad: g });
+  ev(run, 'gebannt', { id: m.id, slot, art: a.art, element: a.element, chance, grad: g, kraft: e, kosten });
 }
 
 function cast(run, a) {

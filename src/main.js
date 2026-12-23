@@ -26,7 +26,8 @@ import { text, wrap, measure } from './art/font.js';
 import { ELEMENT_FARBE } from './art/creatures.js';
 import { createRift, isBossLevel } from './gen/rift.js';
 import W from './content/wesen.json' with { type: 'json' };
-import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK } from './sim/combat.js';
+import { FRAGEN, frageOffen, antworten, tat, gruss, geschenk, geschenkNehmen, vertrauen } from './game/vertrauen.js';
+import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK, kannBannen } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
@@ -163,6 +164,7 @@ function talkKey(target) {
   const n = target.text;
   const F = game.flags;
   if (n === 'kaja') {
+    if (F.finale && !F.ende) return 'talk.kaja_wahl';
     if (F.finale) return 'talk.kaja_tief';
     if (F.kapitel3_ende) return 'talk.kaja_finale';
     if (F.faehrmann && !F.kapitel3_ende) return 'talk.kaja_grund';
@@ -180,13 +182,13 @@ function talkKey(target) {
     if (F.tamas && !F.kapitel2_ende) return 'talk.ysolde_k2_ende';
     if (F.kapitel2 && !F.kapitel2_ende) return 'talk.ysolde_k2_nach';
     if (!F.kapitel2 && game.hero.rast >= KAPITEL2_RAST) return 'talk.ysolde_k2';
-    if (F.finale) return 'talk.ysolde_finale';
+    if (F.finale) return F.ende && F.ende !== 'heim' ? 'talk.ysolde_finale_' + F.ende : 'talk.ysolde_finale';
     if (F.kapitel3_ende) return 'talk.ysolde_k3_danach';
     if (F.kapitel2_ende && !F.altfenn) return 'talk.ysolde_k3';
     if (F.kapitel2_ende) return 'talk.ysolde_k2_danach';
     return game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach';
   }
-  if (n === 'tamas') return game.flags.finale ? 'talk.tamas_finale' : game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
+  if (n === 'tamas') return game.flags.finale ? (game.flags.ende === 'siegel' ? 'talk.tamas_finale_siegel' : 'talk.tamas_finale') : game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
   return 'talk.' + n;
 }
 function openDialog(target) {
@@ -210,10 +212,11 @@ function openDialog(target) {
     { label: t('ui.noch_nicht'), fn: () => {} },
   ]);
   if (key === 'talk.kaja_tief') then = () => askGilde('tief');
+  if (key === 'talk.kaja_wahl') then = () => endeWaehlen(null);
   if (key === 'talk.pfeife') then = () => { F.pfeife = true; target.obj.hidden = true; game.hint = { key: 'hint.pfeife', t: 5 }; persist(); };
-  if (key === 'talk.linn_danke') then = () => { F.pfeifeZurueck = true; h.heller = (h.heller || 0) + 25; h.moosbeeren = (h.moosbeeren || 0) + 2; game.hint = { key: 'hint.linn_dank', t: 5 }; log('auftrag', { was: 'pfeife' }); persist(); };
+  if (key === 'talk.linn_danke') then = () => { F.pfeifeZurueck = true; tat(game.world, 'pfeife'); h.heller = (h.heller || 0) + 25; h.moosbeeren = (h.moosbeeren || 0) + 2; game.hint = { key: 'hint.linn_dank', t: 5 }; log('auftrag', { was: 'pfeife' }); persist(); };
   if (key === 'talk.ysolde_k2') then = () => { game.flags.kapitel2 = true; game.hint = { key: 'hint.kapitel2', t: 6 }; log('kapitel', { n: 2, stand: 'start' }); persist(); };
-  if (key === 'talk.ysolde_k2_ende') then = () => { game.flags.kapitel2_ende = true; if (game.hero.seelenanker < 1) game.hero.seelenanker = 1; game.hint = { key: 'hint.kapitel2_ende', t: 6 }; log('kapitel', { n: 2, stand: 'ende' }); persist(); };
+  if (key === 'talk.ysolde_k2_ende') then = () => { game.flags.kapitel2_ende = true; tat(game.world, 'tamas_gefunden'); if (game.hero.seelenanker < 1) game.hero.seelenanker = 1; game.hint = { key: 'hint.kapitel2_ende', t: 6 }; log('kapitel', { n: 2, stand: 'ende' }); persist(); };
   if (target.text === 'ysolde') {
     const vorher = then;
     then = () => {
@@ -223,8 +226,39 @@ function openDialog(target) {
       if (game.flags.kapitel1 && !h.spiegel) { h.spiegel = 'bereit'; if (!game.hint) game.hint = { key: 'hint.spiegel', t: 6 }; log('spiegel', { stand: 'erhalten' }); persist(); }
     };
   }
+  // Vertrauen (M6): erst die Frage, dann ein Geschenk, dann das, was das Gespräch sonst auslöst.
+  const wer = target.text, V = game.world;
+  const g = geschenk(V, wer);
+  if (g) { const weiter = then; then = () => say('geschenk.' + wer, target.obj, () => { geschenkNehmen(V, game.hero, wer); log('geschenk', { wer }); persist(); weiter?.(); }); }
+  if (frageOffen(V, key)) { const weiter = then; then = () => frage(key, target.obj, weiter); }
   say(key, target.obj, then);
+  const gr = !FRAGEN[key] && gruss(V, wer);
+  if (gr) game.dialog.lines.unshift(t(gr));
 }
+/** Antworten im Gespräch: 2 oder 3 Knöpfe, danach die Antwort der Person. */
+function frage(key, who, weiter) {
+  const k = key.replace('talk.', '');
+  choose(FRAGEN[key].antworten.map((a) => ({ label: t(`antwort.${k}.${a.id}`), fn: () => {
+    antworten(game.world, key, a.id);
+    log('vertrauen', { frage: k, antwort: a.id, wer: FRAGEN[key].wer, wert: vertrauen(game.world, FRAGEN[key].wer) });
+    persist();
+    say(`antwort.${k}.${a.id}_r`, who, weiter);
+  } })));
+}
+/** Wahl am Schluss (M6): Heimkehren lassen, Versiegeln oder Hüten. Ohne run: nachträgliche Wahl bei Kaja. */
+function endeWaehlen(run) {
+  choose(['heim', 'siegel', 'hueten'].map((ende) => ({ label: t('ui.ende_' + ende), fn: () => {
+    game.flags.ende = ende;
+    if (ende === 'hueten') game.hero.titel = 'hueter';
+    log('kapitel', { n: 4, stand: 'ende', ende });
+    persist();
+    say(ende === 'heim' ? 'story.finale' : 'story.finale_' + ende, null, () => {
+      if (run) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; }
+      else { game.flags.abspann = true; say(abspannKey(), null); }
+    });
+  } })));
+}
+const abspannKey = () => game.flags.ende && game.flags.ende !== 'heim' ? 'story.abspann_' + game.flags.ende : 'story.abspann';
 
 // Prolog: Ein Riss bricht auf dem Marktplatz auf. Kaja rettet die Person und gibt ihr den ersten Bannkristall.
 rissObj.hidden = true;
@@ -389,7 +423,7 @@ function leaveRift(how) {
     game.map = 'hollerfurt';
     player.x = kaja.x + 8; player.y = kaja.y + 26; player.dir = 3;
     who = kaja;
-    if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = 'story.abspann'; who = null; }
+    if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = abspannKey(); who = null; }
     else if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = game.art === 'grund' ? 'story.grund_raus' : 'story.tief_raus';
   } else if (game.art === 'moor') {
     game.map = 'graufenn';
@@ -445,7 +479,7 @@ function onEvents(run) {
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
     if (e.type === 'echo') say(e.name === 'Fährmann' ? 'story.echo_faehrmann' : 'story.echo_hirsch', kaja);
-    if (e.type === 'aufgeloest') { game.flags.finale = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; log('kapitel', { n: 4, stand: 'ende' }); say('story.finale', null, () => { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; }); }
+    if (e.type === 'aufgeloest') { game.flags.finale = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; log('kapitel', { n: 4, stand: 'ende' }); say('story.wahl', null, () => endeWaehlen(run)); }
     if (e.type === 'boss' && e.story === 'faehrmann') { game.flags.faehrmannBesiegt = true; log('kapitel', { n: 3, stand: 'boss' }); }
     if (e.type === 'gesehen' && game.art === 'moor' && !game.tages) {
       const m = run.mobs[e.id];
@@ -603,7 +637,7 @@ function heartChoice() {
     return;
   }
   if (game.art === 'moor' && game.ebene === 15 && game.flags.faehrmannBesiegt && !game.flags.faehrmann && !game.tages) {
-    game.flags.faehrmann = true;
+    game.flags.faehrmann = true; tat(game.world, 'faehrmann');
     say('story.grund_spalt', null, () => heartChoice());
     return;
   }
@@ -798,7 +832,7 @@ function syncButtons() {
   const run = game.run, p = run.p;
   // Gedrückt halten schlägt weiter
   if (btn.hitHeld && p.cdHit === 0) btn.hit = true;
-  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && bannGrade(game.hero, m));
+  const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && kannBannen(game.hero, m));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
   const tr = game.hero.traenke || 0;
   if (trankBtn.hidden === tr > 0) trankBtn.hidden = !(tr > 0);
@@ -841,7 +875,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { diagText, api, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+window.__sr = { diagText, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

@@ -22,11 +22,11 @@ export function materialVerkaufen(h, n, tag = heute()) {
 
 export const besitztKleid = (h, i) => i < KLEIDUNG_START || (h.kleider || []).includes(i);
 /** Kleidung anziehen: eigene kostenlos, Händlerware einmal kaufen. Rückgabe: true bei Erfolg. */
-export function kleidNehmen(h, i) {
+export function kleidNehmen(h, i, preis = G.kleidHeller) {
   if (!Number.isInteger(i) || i < 0 || i >= KLEIDUNG.length) return false;
   if (!besitztKleid(h, i)) {
-    if (h.heller < G.kleidHeller) return false;
-    h.heller -= G.kleidHeller; (h.kleider ||= []).push(i);
+    if (h.heller < preis) return false;
+    h.heller -= preis; (h.kleider ||= []).push(i);
   }
   h.aussehen = { ...h.aussehen, kleidung: i };
   return true;

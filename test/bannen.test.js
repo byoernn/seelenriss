@@ -39,7 +39,7 @@ test('Wahl des Bannkristalls: kleinster Grad ohne Verlust, sonst der beste', () 
 
 test('Fehlschlag: Kristall weg, Wesen reißt sich los, Erfolg zeigt die Chance', () => {
   const h = newCharacter(1, 'T', 'normal', { seed: 4 });
-  h.bannkristalle = 40;
+  h.bannkristalle = 40; h.seelenkraft = 1e6;
   const { map, spawns } = createRift(99, 'gilde', 1, 1);
   const run = createRun(99, map, h, spawns, 1, 'gilde');
   const m = run.mobs[0];
@@ -50,7 +50,7 @@ test('Fehlschlag: Kristall weg, Wesen reißt sich los, Erfolg zeigt die Chance',
     m.state = 'erschoepft'; m.t = 200; m.hp = Math.round(m.hpMax * 0.2);
     run.p.x = m.x + 20; run.p.y = m.y; run.p.bann = null;
     const vorher = h.bannkristalle;
-    for (let i = 0; i < 60; i++) { step(run, { bann: true }); if (h.bannkristalle < vorher) break; }
+    step(run, { bann: true }); step(run, {});
     assert.equal(h.bannkristalle, vorher - 1);
     if (m.state !== 'weg') { fehl++; assert.ok(m.hp > Math.round(m.hpMax * 0.2)); }
   }
@@ -63,4 +63,40 @@ test('Fehlschlag: Kristall weg, Wesen reißt sich los, Erfolg zeigt die Chance',
 test('Wahl des Bannkristalls bei kleiner Chance: der bessere Grad lohnt sich', () => {
   const h = held(1, { bannkristalle: 5, bannkristalle3: 1 });
   assert.equal(bannGrade(h, wesen(10)), 3);
+});
+
+test('Einsatz an Seelenkraft: tippen = kleinster Einsatz, halten = mehr, nie bis 0', async () => {
+  const { einsatzKosten, maxKraft, kannBannen } = await import('../src/sim/combat.js');
+  const m = wesen(20);
+  assert.equal(einsatzKosten(m, 0), 40, '10 % von 400');
+  assert.equal(einsatzKosten(m, 1), 600);
+  assert.equal(einsatzKosten(wesen(5, { tutorial: true }), 1), 0);
+  const h = held(20, { seelenkraft: 10000, bannkristalle: 1 });
+  assert.ok(Math.abs(bannChance(h, m, 1, 0, 1) - 1.5 * bannChance(h, m, 1)) < 1e-9);
+  assert.equal(maxKraft(h, m), 1);
+  const k = maxKraft({ ...h, seelenkraft: 300 }, m);
+  assert.ok(k > 0 && k < 1 && einsatzKosten(m, k) < 300);
+  assert.equal(maxKraft({ ...h, seelenkraft: 40 }, m), -1, 'nie bis 0');
+  assert.equal(kannBannen({ ...h, seelenkraft: 40 }, m), false);
+
+  const lauf = (halten) => {
+    const c = newCharacter(1, 'T', 'normal', { seed: 4 });
+    c.bannkristalle = 5; c.seelenkraft = 5000;
+    const { map, spawns } = createRift(99, 'gilde', 1, 1);
+    const run = createRun(99, map, c, spawns, 1, 'gilde');
+    const w = run.mobs[0];
+    for (const o of run.mobs) if (o !== w) o.state = 'weg';
+    w.state = 'erschoepft'; w.t = 999; w.hp = 1; run.p.x = w.x + 20; run.p.y = w.y;
+    for (let i = 0; i < halten; i++) step(run, { bann: true });
+    assert.equal(c.bannkristalle, 5, 'Halten wirft nicht');
+    step(run, {});
+    const e = run.events.find((x) => x.type === 'gebannt' || x.type === 'bann_fehl');
+    if (e.type === 'bann_fehl') assert.equal(c.seelenkraft, 5000 - e.kosten, 'Einsatz ist auch bei Fehlschlag weg');
+    else assert.ok(c.seelenkraft > 5000 - e.kosten, 'Erfolg gibt Seelenkraft dazu');
+    return e;
+  };
+  const tipp = lauf(1), voll = lauf(200);
+  assert.equal(tipp.kraft, 0); assert.equal(voll.kraft, 1);
+  assert.ok(voll.kosten > tipp.kosten && tipp.kosten >= 1);
+  assert.ok(voll.chance > tipp.chance);
 });

@@ -44,7 +44,7 @@ test('Sammlerin: Echos bei 70 % und 45 %, zerbricht nicht, löst sich ohne Krist
   // Auflösen: Bann-Kanal ohne Bannkristall
   const kristalle = h.crystals.filter(Boolean).length;
   run.p.x = m.x + 20;
-  for (let i = 0; i < 120 && m.state !== 'weg'; i++) step(run, { bann: true });
+  step(run, { bann: true }); step(run, {}); // kurz tippen
   assert.equal(m.state, 'weg');
   assert.ok(run.events.some((e) => e.type === 'aufgeloest'));
   assert.equal(h.crystals.filter(Boolean).length, kristalle);

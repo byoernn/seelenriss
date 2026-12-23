@@ -6,6 +6,7 @@ import { ELEMENT_FARBE } from '../art/creatures.js';
 import { KLEIDUNG_START } from '../art/chars.js';
 import { buildVon, buildCode, buildLesen, vorlageFuer } from '../game/buildcode.js';
 import { ankaufRest, materialVerkaufen, besitztKleid, kleidNehmen } from '../game/laden.js';
+import { ladenPreis } from '../game/vertrauen.js';
 import { HAUT, HAAR, KLEIDUNG, FRISUREN, FORMEN, BAERTE, zufallsAussehen, heldLook, charFrames } from '../art/chars.js';
 import { log } from '../diag/log.js';
 import { werte, resonanz } from '../game/stats.js';
@@ -148,6 +149,7 @@ function schleiferei(box, h) {
     }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
   };
   box.append(el('p', 'hint', t('ui.guete_info')));
+  box.append(el('p', 'hint', t('ui.einsatz_info')));
   box.append(row(...[1, 2, 3, 4, 5].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
   splitterBlock(box, h);
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
@@ -284,7 +286,7 @@ function charakter(box, h) {
   const tabs = ['werte', 'talente', 'ausruestung'];
   ctx.tab ||= 'werte';
   const frei = punkte(h) - h.talente.length;
-  box.append(el('p', 'stock', `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}${h.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}`));
+  box.append(el('p', 'stock', `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}${h.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}${h.titel ? ' · ' + t('titel.' + h.titel) : ''}`));
   box.append(row(...tabs.map((x) => button(t('tab.' + x) + (x === 'talente' && frei > 0 ? ` (${frei})` : ''), () => { ctx.tab = x; ctx.sel = null; rerender(); }, { cls: ctx.tab === x ? 'on' : null }))));
   if (ctx.tab === 'werte') {
     const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
@@ -436,13 +438,15 @@ function laden(box, h) {
     r.append(b);
   });
   box.append(r);
-  box.append(el('p', 'hint', t('ui.laden_kleid_info').replace('{n}', G.kleidHeller)));
+  const preis = ladenPreis(ctx.game.world, G.kleidHeller);
+  box.append(el('p', 'hint', t('ui.laden_kleid_info').replace('{n}', preis)));
+  if (preis !== G.kleidHeller) box.append(el('p', 'hint', t(preis < G.kleidHeller ? 'ui.laden_ruf_gut' : 'ui.laden_ruf_schlecht')));
   const traegt = h.aussehen.kleidung === wahl, hat = besitztKleid(h, wahl);
-  box.append(row(button(traegt ? t('ui.laden_traegt') : hat ? t('ui.laden_anziehen') : t('ui.laden_kaufen').replace('{n}', G.kleidHeller), () => {
+  box.append(row(button(traegt ? t('ui.laden_traegt') : hat ? t('ui.laden_anziehen') : t('ui.laden_kaufen').replace('{n}', preis), () => {
     const gekauft = !hat;
-    if (kleidNehmen(h, wahl)) { log('laden', { kleid: wahl, gekauft, heller: h.heller }); ctx.kleid = null; ctx.api.aussehen?.(); }
+    if (kleidNehmen(h, wahl, preis)) { log('laden', { kleid: wahl, gekauft, heller: h.heller }); ctx.kleid = null; ctx.api.aussehen?.(); }
     rerender();
-  }, { cls: 'primary', disabled: traegt || (!hat && h.heller < G.kleidHeller) })));
+  }, { cls: 'primary', disabled: traegt || (!hat && h.heller < preis) })));
   box.append(el('p', 'label', t('ui.laden_ankauf')));
   const rest = ankaufRest(h);
   box.append(el('p', 'hint', t('ui.laden_ankauf_info').replace('{p}', G.materialHeller).replace('{r}', rest)));

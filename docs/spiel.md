@@ -431,8 +431,8 @@ Wesen erschöpfen ──▶ bannen (Bannkristall) ──▶ Essenzkristall ─�
 ### Bannen
 
 1. Ein Wesen mit höchstens 25 % Leben ist erschöpft. Es taumelt und leuchtet. Das Bannfenster dauert 4 s.
-2. Der Knopf „Bannen“ erscheint. Die Person hält ihn 1,2 s. Ein Leuchtfaden verbindet Kristall und Wesen.
-3. Wenn die Person während des Bannens Schaden nimmt, bricht das Bannen ab.
+2. Der Knopf „Bannen“ erscheint. Tippen wirft den Bannkristall sofort. Halten lädt den Kraftbalken (1,2 s), Loslassen wirft.
+3. Wenn die Person während des Ladens Schaden nimmt, bricht das Laden ab. Der Bannkristall bleibt erhalten.
 4. Gelingt das Bannen, löst sich das Wesen auf. Der Bannkristall wird zum Essenzkristall.
 
 Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen hat eine **Bannchance**.
@@ -444,6 +444,7 @@ Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen h
 - Fehlschlag: Das Wesen reißt sich los, bekommt 10 % Leben zurück, und das Bannfenster verliert 1 s.
 - Das Spiel zeigt die Chance über dem erschöpften Wesen. Es nimmt den kleinsten Bannkristall, der fast so gut ist wie der beste vorhandene.
 - Ein gebanntes Wesen gibt mehr Seelenkraft, wenn es stärker ist: ×2 bei 10 Stufen über der Seelenstufe, ×0,5 bei 10 Stufen darunter.
+- Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der Einsatz ist auch bei Fehlschlag weg und bringt die Seelenkraft nie auf 0.
 - Im Tutorial gelingt das Bannen immer. Die Sammlerin wird aufgelöst, nicht gebannt.
 
 Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.

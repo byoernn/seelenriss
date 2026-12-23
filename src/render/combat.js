@@ -4,7 +4,7 @@ import { drawPerson } from './scene.js';
 import { text } from '../art/font.js';
 import W from '../content/wesen.json' with { type: 'json' };
 import { bush } from '../art/props.js';
-import { bannChance, bannGrade } from '../sim/combat.js';
+import { bannChance, bannGrade, maxKraft, einsatzKosten } from '../sim/combat.js';
 
 const tarnCache = new Map();
 /** Ein lauerndes Wesen sieht aus wie ein Busch. Nur ein kurzes Glimmen der Augen verrät es. */
@@ -59,8 +59,9 @@ function drawMob(x, m, cam, t, run) {
     x.fillRect(Math.round(m.x) - cam.x, sy - 9, 1, 2);
     // Bannchance über dem Wesen. Grau: kein Bannkristall da.
     if (run && m.c.story !== 'sammlerin') {
-      const h = run.hero, k2 = run.w.bannkraft, g = bannGrade(h, m, k2);
-      const p = bannChance(h, m, g || 1, k2), s = `${p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : Math.round(p * 100)} %`;
+      const h = run.hero, k2 = run.w.bannkraft, mk = maxKraft(h, m);
+      const e = run.p.bann?.id === m.id ? Math.min(Math.max(0, mk), run.p.bann.t / run.w.bannTicks) : 0, g = mk < 0 ? 0 : bannGrade(h, m, k2, e);
+      const p = bannChance(h, m, g || 1, k2, e), s = `${p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : Math.round(p * 100)} %`;
       text(x, s, Math.round(m.x) - cam.x - s.length * 2, sy - 17, g ? (p >= 0.5 ? '#9ff0c0' : p >= 0.15 ? '#f0e0a0' : '#f0a090') : '#8a8498', '#120c1c');
     }
   }
@@ -141,14 +142,21 @@ export function heroDrawer(run, frames) {
       for (let a = 0; a < Math.PI * 2; a += 0.15) x.fillRect(Math.round(p.x - cam.x + Math.cos(a) * 12), Math.round(p.y - 9 - cam.y + Math.sin(a) * 13), 1, 1);
       x.globalAlpha = 1;
     }
-    if (p.bann) {
-      const m = run.mobs[p.bann.id], k = p.bann.t / 36;
+    if (p.bann) { // Kraftbalken über der Figur, Zielfaden zum Wesen. Der Teil über der möglichen Kraft bleibt dunkel.
+      const m = run.mobs[p.bann.id], mk = Math.max(0, maxKraft(run.hero, m)), k = Math.min(p.bann.t / run.w.bannTicks, mk);
       const x0 = p.x - cam.x, y0 = p.y - 14 - cam.y, x1 = m.x - cam.x, y1 = m.y - 10 - cam.y;
-      for (let s = 0; s <= 1; s += 0.03) {
-        const wob = Math.sin(s * 12 + t * 20) * 2 * (1 - k);
-        x.fillStyle = s < k ? '#e8fff8' : '#2a8a8a';
-        x.fillRect(Math.round(x0 + (x1 - x0) * s), Math.round(y0 + (y1 - y0) * s + wob), 1, 1);
+      for (let s = 0; s <= 1; s += 0.05) {
+        x.fillStyle = '#2a8a8a'; x.globalAlpha = 0.6;
+        x.fillRect(Math.round(x0 + (x1 - x0) * s), Math.round(y0 + (y1 - y0) * s + Math.sin(s * 12 + t * 20)), 1, 1);
       }
+      x.globalAlpha = 1;
+      const bx = Math.round(x0) - 13, by = Math.round(p.y - cam.y) + 5;
+      x.fillStyle = '#120c1c'; x.fillRect(bx - 1, by - 1, 28, 5);
+      x.fillStyle = '#3a2a50'; x.fillRect(bx, by, 26, 3);
+      x.fillStyle = '#5a4a6a'; x.fillRect(bx + Math.round(26 * mk), by, 26 - Math.round(26 * mk), 3);
+      x.fillStyle = k >= mk && t % 0.3 < 0.15 ? '#e8fff8' : '#a070e0'; x.fillRect(bx, by, Math.max(1, Math.round(26 * k)), 3);
+      const kosten = einsatzKosten(m, k);
+      if (kosten) text(x, `-${kosten}`, bx + 29, by - 3, '#d8c0ff', '#120c1c');
     }
   };
 }
@@ -177,6 +185,11 @@ export function topFx(run, t) {
         x.globalAlpha = 1; continue;
       }
       if (f.k === 'blitz') { x.fillStyle = '#fffbd0'; for (let s = 0; s <= 1; s += 0.08) x.fillRect(Math.round(f.x0 + (f.x1 - f.x0) * s - cam.x + (s * 31 % 3) - 1), Math.round(f.y0 + (f.y1 - f.y0) * s - cam.y), 1, 1); continue; }
+      if (f.k === 'wurf') { // Der Bannkristall fliegt zum Wesen.
+        const k = 1 - f.t / 8, fx = f.x + (f.x1 - f.x) * k, fy = f.y + (f.y1 - f.y) * k - Math.sin(k * Math.PI) * 10;
+        x.fillStyle = '#7cf0d8'; x.fillRect(Math.round(fx - cam.x) - 1, Math.round(fy - cam.y) - 2, 3, 4);
+        x.fillStyle = '#e8fff8'; x.fillRect(Math.round(fx - cam.x), Math.round(fy - cam.y) - 2, 1, 2);
+      }
       if (f.k === 'splitter' || f.k === 'bann') {
         const k = 1 - f.t / (f.k === 'bann' ? 30 : 20);
         for (let i = 0; i < 10; i++) {

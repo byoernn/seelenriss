@@ -365,7 +365,10 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Seelenstufe | Level aus der gesamten Seelenkraft, ohne Obergrenze. Regelt die Bannchance |
 | Bannchance | Chance in Prozent, dass ein Bannversuch gelingt |
 | Güte | Grad eines Bannkristalls. Eine höhere Güte erhöht die Bannchance |
-| Vertrauen | Wie eine Person zum Charakter steht, −3 bis +3 (Entwurf M6) |
+| Einsatz | Seelenkraft, die jeder Bannversuch kostet. Halten erhöht Einsatz und Bannchance |
+| Kraftbalken | Balken beim Halten von „Bannen“. Er bestimmt den Einsatz |
+| Vertrauen | Wie eine Person zum Charakter steht, −3 bis +3 |
+| Ruf | Summe des Vertrauens aller Personen. Ändert Preise im Laden |
 | Nebelweber | Klasse mit Stab. Nebelkugeln auf kurze Distanz, Kristalle laden schneller |
 | Klingenläufer | Klasse mit Doppelklingen. Sehr schnell, Serie aus 3 Treffern |
 | Nebelkugel | Langsames Geschoss aus dem Stab des Nebelwebers |

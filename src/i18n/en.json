@@ -88,7 +88,7 @@
  "tut.start": "Move with the stick. The rift leads through chambers to the glowing heart.",
  "tut.waffe": "A creature! Tap “Strike”. Hold to keep striking. The weapon aims by itself.",
  "tut.ausweichen": "Red area on the ground: an attack is coming. Tap “Dodge” or step out of it.",
- "tut.bannen": "The creature is exhausted! Hold “Bind” until the thread is full. A hit breaks it. The number above the creature is your chance.",
+ "tut.bannen": "The creature is exhausted! Hold “Bind” to charge, release to throw the binding crystal. A quick tap throws at once. The number above the creature is your chance.",
  "tut.kristall": "The essence now rests in your crystal. Tap the coloured button to use its ability.",
  "tut.zerschlagen": "Shattering gives raw crystals instead of an essence. Both give experience.",
  "hint.riss": "The rift next to the well is open. Walk into it.",
@@ -878,5 +878,146 @@
  "hint.bann_fehl": "It broke free! The chance was {p} %.",
  "ui.seelenstufe": "Soul rank",
  "wert.bannkraft": "Binding power",
- "ui.guete_info": "Every binding crystal works on every creature. A higher grade raises the chance: I ×1, II ×1.25, III ×1.5, IV ×1.75, V ×2. The chance depends on the gap between the creature and your soul rank."
+ "ui.guete_info": "Every binding crystal works on every creature. A higher grade raises the chance: I ×1, II ×1.25, III ×1.5, IV ×1.75, V ×2. The chance depends on the gap between the creature and your soul rank.",
+ "ui.einsatz_info": "Binding: hold “Bind”. The bar charges your soul-power stake; release to throw the binding crystal. A quick tap throws at once with the smallest stake. Full bar: chance ×1.5. The stake is lost on a failure too and never takes your soul power to 0.",
+ "antwort.kaja_prolog.mit": "“Thank you for coming with me.”",
+ "antwort.kaja_prolog.mit_r": "Of course. Nobody walks into a rift alone twice.",
+ "antwort.kaja_prolog.folge": "“Show me what to do.”",
+ "antwort.kaja_prolog.folge_r": "Good. Stay close and watch carefully.",
+ "antwort.kaja_prolog.weg": "“I can manage alone.”",
+ "antwort.kaja_prolog.weg_r": "Oh? Then show me. I'm coming anyway.",
+ "antwort.ysolde_k1.bereit": "“I'm ready. What do I do?”",
+ "antwort.ysolde_k1.bereit_r": "I like hearing that. The guild needs people like you.",
+ "antwort.ysolde_k1.lohn": "“What does the guild pay?”",
+ "antwort.ysolde_k1.lohn_r": "Soul shards, when you earn them. But those who only count don't last long in a rift.",
+ "antwort.ysolde_k1.kaja": "“Without Kaja I wouldn't be here.”",
+ "antwort.ysolde_k1.kaja_r": "Kaja always throws herself in first. Good that someone sees it.",
+ "antwort.fenno.helfen": "“I'll bring you every creature I find.”",
+ "antwort.fenno.helfen_r": "Really? Then the bestiary will finally be complete!",
+ "antwort.fenno.spott": "“Books don't stop creatures.”",
+ "antwort.fenno.spott_r": "No. But they tell you where they are weak. Fine.",
+ "antwort.ysolde_k2.finden": "“I'll find him.”",
+ "antwort.ysolde_k2.finden_r": "Thank you. Tamas is stubborn, but he is one of us.",
+ "antwort.ysolde_k2.risiko": "“Why should I risk my life for this?”",
+ "antwort.ysolde_k2.risiko_r": "Because he would do it for you. Think about it.",
+ "antwort.tamas.sicher": "“You're safe. The rest will come back.”",
+ "antwort.tamas.sicher_r": "Maybe. It's good to hear someone say it.",
+ "antwort.tamas.hirsch": "“Tell me more about the stag.”",
+ "antwort.tamas.hirsch_r": "It left no tracks. It walked over the moss and the moss stayed whole.",
+ "antwort.tamas.hart": "“You shouldn't have gone alone.”",
+ "antwort.tamas.hart_r": "Yes. Thanks, I know that myself.",
+ "antwort.ysolde_k2_ende.tamas": "“Please take good care of Tamas.”",
+ "antwort.ysolde_k2_ende.tamas_r": "We will. This is his home, even if he doesn't know it right now.",
+ "antwort.ysolde_k2_ende.lohn": "“And what do I get for it?”",
+ "antwort.ysolde_k2_ende.lohn_r": "The soul anchor is in your hand. That's all for today.",
+ "antwort.fenno_k3.zusammen": "“Let's find out together.”",
+ "antwort.fenno_k3.zusammen_r": "Gladly! I'll write down everything you bring me.",
+ "antwort.fenno_k3.kurz": "“I'll go to Fennhaus.”",
+ "antwort.fenno_k3.kurz_r": "Good. Take care.",
+ "antwort.mara_k3.zuhoeren": "“I'm listening. Take your time.”",
+ "antwort.mara_k3.zuhoeren_r": "Thank you. Nobody has said that in a long time.",
+ "antwort.mara_k3.riss": "“Where exactly is the rift?”",
+ "antwort.mara_k3.riss_r": "Out by the island. Follow the glow.",
+ "antwort.mara_k3.spott": "“Maybe you're just getting old.”",
+ "antwort.mara_k3.spott_r": "Maybe. But I won't forget how you speak to me.",
+ "antwort.ottlieb.setzen": "“Gladly. Tell me about the fen.”",
+ "antwort.ottlieb.setzen_r": "Well now, someone with time. Come back whenever you like.",
+ "antwort.ottlieb.eilig": "“No time, I have to go.”",
+ "antwort.ottlieb.eilig_r": "That's town folk for you.",
+ "antwort.ottlieb_k3.aufhalten": "“I'll stop him.”",
+ "antwort.ottlieb_k3.aufhalten_r": "Then take the song with you. Maybe it helps.",
+ "antwort.ottlieb_k3.wegziehen": "“You should all leave this place.”",
+ "antwort.ottlieb_k3.wegziehen_r": "Leave? My parents and grandparents rest here. No.",
+ "antwort.kaja_rian.ehrlich": "“He said: Kaja, run.”",
+ "antwort.kaja_rian.ehrlich_r": "Thank you for telling me. Even if it hurts.",
+ "antwort.kaja_rian.unsicher": "“I'm not sure what I heard.”",
+ "antwort.kaja_rian.unsicher_r": "It's all right. A rift plays tricks on the ears.",
+ "antwort.kaja_rian.schonen": "“It was nothing. Just the wind.”",
+ "antwort.kaja_rian.schonen_r": "You're a bad liar. I heard the bell too.",
+ "antwort.kaja_grund.zusammen": "“We go down together.”",
+ "antwort.kaja_grund.zusammen_r": "Together. Like on the market.",
+ "antwort.kaja_grund.allein": "“I'll go first. You stay behind me.”",
+ "antwort.kaja_grund.allein_r": "You want to protect me? Fine. But I'll be there anyway.",
+ "antwort.kaja_grund.zweifel": "“Rian is gone, Kaja. You have to accept that.”",
+ "antwort.kaja_grund.zweifel_r": "…Maybe. But I'm going anyway.",
+ "gruss.kaja_hoch": "There you are! I've been waiting for you.",
+ "gruss.kaja_tief": "Oh, you.",
+ "gruss.ysolde_hoch": "Our best riftmancer. Welcome.",
+ "gruss.ysolde_tief": "You again. Keep it short.",
+ "gruss.tamas_hoch": "Ah, you! Come, sit with me.",
+ "gruss.tamas_tief": "Hm.",
+ "gruss.fenno_hoch": "Perfect timing, I have new pages!",
+ "gruss.fenno_tief": "Please don't touch anything.",
+ "gruss.mara_hoch": "Here comes my favourite guest.",
+ "gruss.mara_tief": "I'm busy.",
+ "gruss.ottlieb_hoch": "Sit, sit. The tea is still warm.",
+ "gruss.ottlieb_tief": "The door is back there.",
+ "geschenk.ysolde": [
+  "Before you go: take this soul anchor. The guild trusts you."
+ ],
+ "geschenk.ottlieb": [
+  "Here, moss berries from my garden. Three, the bush gives no more."
+ ],
+ "geschenk.fenno": [
+  "I found an old binding crystal in the archive, grade III. It's better off with you."
+ ],
+ "geschenk.tamas": [
+  "I still had this in my hunting bag. A binding crystal, grade II. For you."
+ ],
+ "geschenk.mara": [
+  "I got more for last year's peat than I thought. Here, 30 heller. No arguing."
+ ],
+ "ui.laden_ruf_gut": "People speak well of you: 10 % discount.",
+ "ui.laden_ruf_schlecht": "Your reputation is poor: 10 % surcharge.",
+ "story.wahl": [
+  "The Collector stops turning. Lights float around you, thousands of voices.",
+  "Kaja whispers: “They don't belong to us. But what do we do with them?”",
+  "The Ground waits. The choice is yours."
+ ],
+ "ui.ende_heim": "Let them go home",
+ "ui.ende_siegel": "Seal the Ground",
+ "ui.ende_hueten": "Guard the Ground",
+ "story.finale_siegel": [
+  "You lay your hand on the floor of the Ground. Kaja does the same.",
+  "The light draws together, then the Ground closes like an eye.",
+  "The voices fall silent. The one young voice too.",
+  "Kaja says nothing for a long time. Then: “It was right. Nobody loses anything anymore.”"
+ ],
+ "story.finale_hueten": [
+  "You let the lights go home. But the Ground stays open.",
+  "“Someone has to make sure it doesn't get hungry again,” says Kaja.",
+  "You stand at the edge for a while. One light stays with Kaja. A young voice says: “Good, Kaja.”",
+  "From today on, the two of you watch over the Ground."
+ ],
+ "story.abspann_siegel": [
+  "The Ground is sealed. The rifts grow weaker, very slowly.",
+  "What they took stays lost. Tamas learns the names again.",
+  "The guild pays you 50 soul shards. Ysolde only nods.",
+  "Kaja is back at the market. Below the seal the Deep Ground goes on, if you want.",
+  "Thank you for playing. Seelenriss goes on."
+ ],
+ "story.abspann_hueten": [
+  "The fragments are home. The Ground stays open, and you guard it.",
+  "The guild honours you both on a plaque in the guild hall: Guardians of the Ground.",
+  "The guild pays you 50 soul shards. Ysolde says it's too little.",
+  "People say Kaja stands at the market and at the Ground at once. The Deep Ground waits.",
+  "Thank you for playing. Seelenriss goes on."
+ ],
+ "talk.kaja_wahl": [
+  "We dissolved the Collector. But we never decided one thing.",
+  "What do we do with the Ground?"
+ ],
+ "talk.ysolde_finale_siegel": [
+  "A seal on the Ground. Brave, and maybe wise.",
+  "The guild stays anyway. The rifts won't close overnight."
+ ],
+ "talk.ysolde_finale_hueten": [
+  "Guardian of the Ground. The plaque hangs over there, have a look.",
+  "Take care of yourself. And of Kaja."
+ ],
+ "talk.tamas_finale_siegel": [
+  "My memories aren't coming back. Kaja explained it to me.",
+  "But a woman named Liese brings me bread every day. I think I like her."
+ ],
+ "titel.hueter": "Guardian of the Ground"
 }

@@ -53,7 +53,9 @@ test('Erschöpfen, Bannen gibt eine Fähigkeit im Kristall', () => {
   let ticks = 0;
   while (m.state !== 'erschoepft' && ticks++ < 2000) { step(run, { ...idle, hit: true }); run.hero.hp = run.hero.hpMax; }
   assert.equal(m.state, 'erschoepft');
-  for (let i = 0; i < 40 && m.state !== 'weg'; i++) step(run, { ...idle, bann: true });
+  for (let i = 0; i < 40; i++) step(run, { ...idle, bann: true });
+  assert.equal(m.state, 'erschoepft', 'Halten lädt nur');
+  step(run, idle); // Loslassen wirft
   assert.equal(m.state, 'weg');
   assert.ok(run.hero.crystals[0], 'Kristall belegt');
   assert.equal(run.hero.bannkristalle, 1);

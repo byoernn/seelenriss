@@ -88,7 +88,7 @@
  "tut.start": "Lauf mit dem Stick. Der Riss führt durch Kammern bis zum leuchtenden Herz.",
  "tut.waffe": "Ein Wesen! Tippe „Schlag“. Halten schlägt weiter. Die Waffe zielt von selbst.",
  "tut.ausweichen": "Rote Fläche am Boden: Ein Angriff kommt. Tippe „Ausweichen“ oder lauf aus der Fläche.",
- "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, bis der Faden voll ist. Ein Treffer bricht es ab. Die Zahl über dem Wesen ist deine Chance.",
+ "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, um Kraft zu laden, und lass los, um den Bannkristall zu werfen. Kurz tippen wirft sofort. Die Zahl über dem Wesen ist deine Chance.",
  "tut.kristall": "Die Essenz liegt jetzt im Kristall. Tippe den farbigen Knopf, um die Fähigkeit zu nutzen.",
  "tut.zerschlagen": "Zerschlagen gibt Rohkristalle statt einer Essenz. Beides gibt Erfahrung.",
  "hint.riss": "Der Riss neben dem Brunnen ist offen. Lauf hinein.",
@@ -878,5 +878,146 @@
  "hint.bann_fehl": "Losgerissen! Die Chance war {p} %.",
  "ui.seelenstufe": "Seelenstufe",
  "wert.bannkraft": "Bannkraft",
- "ui.guete_info": "Jeder Bannkristall passt auf jedes Wesen. Eine höhere Güte erhöht die Chance: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Die Chance hängt vom Abstand zwischen Wesen und deiner Seelenstufe ab."
+ "ui.guete_info": "Jeder Bannkristall passt auf jedes Wesen. Eine höhere Güte erhöht die Chance: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Die Chance hängt vom Abstand zwischen Wesen und deiner Seelenstufe ab.",
+ "ui.einsatz_info": "Bannen: Halte „Bannen“ gedrückt. Der Balken lädt den Einsatz an Seelenkraft, beim Loslassen fliegt der Bannkristall. Kurz tippen wirft sofort mit dem kleinsten Einsatz. Voller Balken: Chance ×1,5. Der Einsatz ist auch bei einem Fehlschlag weg und bringt deine Seelenkraft nie auf 0.",
+ "antwort.kaja_prolog.mit": "„Danke, dass du mitkommst.“",
+ "antwort.kaja_prolog.mit_r": "Gern. Allein in einen Riss zu gehen, das tut niemand zweimal.",
+ "antwort.kaja_prolog.folge": "„Zeig mir, was ich tun muss.“",
+ "antwort.kaja_prolog.folge_r": "Gut. Bleib dicht hinter mir und schau genau hin.",
+ "antwort.kaja_prolog.weg": "„Ich schaffe das auch allein.“",
+ "antwort.kaja_prolog.weg_r": "So? Dann zeig es mir. Ich komme trotzdem mit.",
+ "antwort.ysolde_k1.bereit": "„Ich bin bereit. Was muss ich tun?“",
+ "antwort.ysolde_k1.bereit_r": "So etwas höre ich gern. Die Gilde braucht Leute wie dich.",
+ "antwort.ysolde_k1.lohn": "„Was zahlt die Gilde dafür?“",
+ "antwort.ysolde_k1.lohn_r": "Seelensplitter, wenn du etwas leistest. Aber wer nur zählt, hält im Riss nicht lange durch.",
+ "antwort.ysolde_k1.kaja": "„Ohne Kaja wäre ich nicht hier.“",
+ "antwort.ysolde_k1.kaja_r": "Kaja wirft sich immer zuerst hinein. Gut, dass das jemand sieht.",
+ "antwort.fenno.helfen": "„Ich bringe dir jedes Wesen, das ich finde.“",
+ "antwort.fenno.helfen_r": "Wirklich? Dann wird das Bestiarium endlich vollständig!",
+ "antwort.fenno.spott": "„Bücher halten keine Wesen auf.“",
+ "antwort.fenno.spott_r": "Nein. Aber sie sagen dir, wo sie verwundbar sind. Na gut.",
+ "antwort.ysolde_k2.finden": "„Ich finde ihn.“",
+ "antwort.ysolde_k2.finden_r": "Danke. Tamas ist ein Sturkopf, aber er ist einer von uns.",
+ "antwort.ysolde_k2.risiko": "„Warum soll ich dafür mein Leben riskieren?“",
+ "antwort.ysolde_k2.risiko_r": "Weil er es für dich auch täte. Überleg es dir.",
+ "antwort.tamas.sicher": "„Du bist in Sicherheit. Der Rest kommt wieder.“",
+ "antwort.tamas.sicher_r": "Vielleicht. Es tut gut, das von jemandem zu hören.",
+ "antwort.tamas.hirsch": "„Erzähl mir mehr von dem Hirsch.“",
+ "antwort.tamas.hirsch_r": "Er hatte keine Spuren. Er ging über das Moos und es blieb ganz.",
+ "antwort.tamas.hart": "„Du hättest nicht allein gehen dürfen.“",
+ "antwort.tamas.hart_r": "Ja. Danke, das weiß ich selbst.",
+ "antwort.ysolde_k2_ende.tamas": "„Bitte kümmert euch gut um Tamas.“",
+ "antwort.ysolde_k2_ende.tamas_r": "Das tun wir. Er ist hier zu Hause, auch wenn er es gerade nicht weiß.",
+ "antwort.ysolde_k2_ende.lohn": "„Und was bekomme ich dafür?“",
+ "antwort.ysolde_k2_ende.lohn_r": "Den Seelenanker hast du in der Hand. Mehr gibt es heute nicht.",
+ "antwort.fenno_k3.zusammen": "„Lass uns das zusammen herausfinden.“",
+ "antwort.fenno_k3.zusammen_r": "Gern! Ich schreibe alles auf, was du mir bringst.",
+ "antwort.fenno_k3.kurz": "„Ich gehe nach Fennhaus.“",
+ "antwort.fenno_k3.kurz_r": "Gut. Pass auf dich auf.",
+ "antwort.mara_k3.zuhoeren": "„Ich höre dir zu. Nimm dir Zeit.“",
+ "antwort.mara_k3.zuhoeren_r": "Danke. Das hat lange niemand mehr gesagt.",
+ "antwort.mara_k3.riss": "„Wo genau ist der Riss?“",
+ "antwort.mara_k3.riss_r": "Draußen bei der Insel. Folge dem Leuchten.",
+ "antwort.mara_k3.spott": "„Vielleicht wirst du einfach alt.“",
+ "antwort.mara_k3.spott_r": "Vielleicht. Aber ich vergesse nicht, wie man mit mir redet.",
+ "antwort.ottlieb.setzen": "„Gern. Erzähl mir vom Fenn.“",
+ "antwort.ottlieb.setzen_r": "Na so was, jemand mit Zeit. Komm wieder, wann du willst.",
+ "antwort.ottlieb.eilig": "„Keine Zeit, ich muss weiter.“",
+ "antwort.ottlieb.eilig_r": "So sind sie, die Leute aus der Stadt.",
+ "antwort.ottlieb_k3.aufhalten": "„Ich halte ihn an.“",
+ "antwort.ottlieb_k3.aufhalten_r": "Dann nimm das Lied mit. Vielleicht hilft es dir.",
+ "antwort.ottlieb_k3.wegziehen": "„Ihr solltet von hier wegziehen.“",
+ "antwort.ottlieb_k3.wegziehen_r": "Wegziehen? Hier liegen meine Eltern und Großeltern. Nein.",
+ "antwort.kaja_rian.ehrlich": "„Er sagte: Kaja, lauf.“",
+ "antwort.kaja_rian.ehrlich_r": "Danke, dass du es mir sagst. Auch wenn es wehtut.",
+ "antwort.kaja_rian.unsicher": "„Ich bin nicht sicher, was ich gehört habe.“",
+ "antwort.kaja_rian.unsicher_r": "Schon gut. Ein Riss spielt mit den Ohren.",
+ "antwort.kaja_rian.schonen": "„Es war nichts. Nur der Wind.“",
+ "antwort.kaja_rian.schonen_r": "Du lügst schlecht. Ich habe die Glocke auch gehört.",
+ "antwort.kaja_grund.zusammen": "„Wir gehen zusammen hinunter.“",
+ "antwort.kaja_grund.zusammen_r": "Zusammen. Wie auf dem Markt.",
+ "antwort.kaja_grund.allein": "„Ich gehe vor. Du bleibst hinter mir.“",
+ "antwort.kaja_grund.allein_r": "Du willst mich schützen? Gut. Aber ich bin trotzdem da.",
+ "antwort.kaja_grund.zweifel": "„Rian ist fort, Kaja. Das musst du annehmen.“",
+ "antwort.kaja_grund.zweifel_r": "…Vielleicht. Aber ich gehe trotzdem.",
+ "gruss.kaja_hoch": "Da bist du ja! Ich habe auf dich gewartet.",
+ "gruss.kaja_tief": "Ach, du.",
+ "gruss.ysolde_hoch": "Unsere beste Riftmancerin, unser bester Riftmancer. Willkommen.",
+ "gruss.ysolde_tief": "Du schon wieder. Fass dich kurz.",
+ "gruss.tamas_hoch": "Ah, du! Komm, setz dich zu mir.",
+ "gruss.tamas_tief": "Hm.",
+ "gruss.fenno_hoch": "Du kommst genau richtig, ich habe neue Seiten!",
+ "gruss.fenno_tief": "Bitte nichts anfassen.",
+ "gruss.mara_hoch": "Da kommt ja mein Lieblingsgast.",
+ "gruss.mara_tief": "Ich habe zu tun.",
+ "gruss.ottlieb_hoch": "Setz dich, setz dich. Der Tee ist noch warm.",
+ "gruss.ottlieb_tief": "Die Tür ist da hinten.",
+ "geschenk.ysolde": [
+  "Bevor du gehst: Nimm diesen Seelenanker. Die Gilde vertraut dir."
+ ],
+ "geschenk.ottlieb": [
+  "Hier, Moosbeeren aus meinem Garten. Drei Stück, mehr gibt der Busch nicht her."
+ ],
+ "geschenk.fenno": [
+  "Ich habe im Archiv einen alten Bannkristall gefunden, Güte III. Bei dir ist er besser aufgehoben."
+ ],
+ "geschenk.tamas": [
+  "Den hier hatte ich noch in der Jagdtasche. Ein Bannkristall, Güte II. Für dich."
+ ],
+ "geschenk.mara": [
+  "Für den Torf vom letzten Jahr hab ich mehr bekommen als gedacht. Hier, 30 Heller. Keine Widerrede."
+ ],
+ "ui.laden_ruf_gut": "Man spricht gut über dich: 10 % Rabatt.",
+ "ui.laden_ruf_schlecht": "Dein Ruf ist schlecht: 10 % Aufschlag.",
+ "story.wahl": [
+  "Die Sammlerin hört auf, sich zu drehen. Um euch schweben Lichter, tausende Stimmen.",
+  "Kaja flüstert: „Sie gehören uns nicht. Aber was machen wir mit ihnen?“",
+  "Der Grund wartet. Du hast die Wahl."
+ ],
+ "ui.ende_heim": "Heimkehren lassen",
+ "ui.ende_siegel": "Den Grund versiegeln",
+ "ui.ende_hueten": "Den Grund hüten",
+ "story.finale_siegel": [
+  "Du legst die Hand auf den Boden des Grunds. Kaja tut es dir gleich.",
+  "Das Licht zieht sich zusammen, dann schließt sich der Grund wie ein Auge.",
+  "Die Stimmen verstummen. Auch die eine junge Stimme.",
+  "Kaja sagt lange nichts. Dann: „Es war richtig. Niemand verliert mehr etwas.“"
+ ],
+ "story.finale_hueten": [
+  "Du lässt die Lichter heimkehren. Aber der Grund bleibt offen.",
+  "„Jemand muss aufpassen, dass er nicht wieder hungrig wird“, sagt Kaja.",
+  "Ihr bleibt eine Weile am Rand stehen. Ein Licht bleibt bei Kaja. Eine junge Stimme sagt: „Gut so, Kaja.“",
+  "Von heute an wacht ihr beide über den Grund."
+ ],
+ "story.abspann_siegel": [
+  "Der Grund ist versiegelt. Die Risse werden schwächer, ganz langsam.",
+  "Was sie genommen haben, bleibt verloren. Tamas lernt die Namen neu.",
+  "Die Gilde zahlt dir 50 Seelensplitter. Ysolde nickt nur.",
+  "Kaja steht wieder am Markt. Unter dem Siegel geht der Tiefe Grund weiter, wenn du willst.",
+  "Danke fürs Spielen. Seelenriss geht weiter."
+ ],
+ "story.abspann_hueten": [
+  "Die Fragmente sind zu Hause. Der Grund bleibt offen, und ihr bewacht ihn.",
+  "Die Gilde ehrt euch beide auf einer Tafel im Gildenhaus: Hüter des Grunds.",
+  "Die Gilde zahlt dir 50 Seelensplitter. Ysolde sagt, das sei zu wenig.",
+  "Kaja steht am Markt und am Grund zugleich, sagen die Leute. Der Tiefe Grund wartet.",
+  "Danke fürs Spielen. Seelenriss geht weiter."
+ ],
+ "talk.kaja_wahl": [
+  "Wir haben die Sammlerin aufgelöst. Aber eines haben wir nie entschieden.",
+  "Was machen wir mit dem Grund?"
+ ],
+ "talk.ysolde_finale_siegel": [
+  "Ein Siegel auf dem Grund. Mutig, und vielleicht klug.",
+  "Die Gilde bleibt trotzdem. Die Risse schließen sich nicht von heute auf morgen."
+ ],
+ "talk.ysolde_finale_hueten": [
+  "Hüter des Grunds. Die Tafel hängt da drüben, sieh sie dir an.",
+  "Pass auf dich auf. Und auf Kaja."
+ ],
+ "talk.tamas_finale_siegel": [
+  "Meine Erinnerungen kommen nicht zurück. Kaja hat es mir erklärt.",
+  "Aber eine Frau namens Liese bringt mir jeden Tag Brot. Ich glaube, ich mag sie."
+ ],
+ "titel.hueter": "Hüter des Grunds"
 }
