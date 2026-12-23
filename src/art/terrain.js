@@ -14,12 +14,15 @@ export function renderGround(map) {
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
     return g(i, j) * (1 - sx) * (1 - sy) + g(i + 1, j) * sx * (1 - sy) + g(i, j + 1) * (1 - sx) * sy + g(i + 1, j + 1) * sx * sy;
   };
+  // Riss aus Stein: Wo weder Boden noch Wandfläche ist, bleibt das Bild offen. Dahinter liegt die Tiefe (render/tiefe.js).
+  const tiefe = map.tiles.includes(RISSWAND) && map.tiles.includes(RISSBODEN);
   const sparkle = [], moor = map.biom === 'moor';
   const PG = moor ? P.MOORGRAS : P.GRAS, PW = moor ? P.MOORWASSER : P.WASSER;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const t0 = tile(Math.floor(px / T), Math.floor(py / T));
     let c;
-    if (t0 === DIELEN || WALLS.has(t0)) c = indoor(map, tile, px, py, t0);
+    if (tiefe && t0 === RISSWAND) { c = rissKante(tile, px, py); if (!c) continue; }
+    else if (t0 === DIELEN || WALLS.has(t0)) c = indoor(map, tile, px, py, t0);
     else if (t0 === RISSBODEN) c = riftFloor(tile, px, py);
     else if (t0 === WALDBODEN || t0 === WALDWAND || t0 === -1 && map.tiles.includes(WALDBODEN)) c = forest(px, py, field);
     else {
@@ -65,7 +68,7 @@ export function renderGround(map) {
   }
   x.putImageData(img, 0, 0);
   decorate(map, x, field);
-  return { canvas: cv, sparkle };
+  return { canvas: cv, sparkle, tiefe };
 }
 
 /** Dielen und Wände im Innenraum. Wandflächen sind 2 Kacheln hoch, darüber die Mauerkrone. */
@@ -146,6 +149,21 @@ function wallRift(px, py, lx, ly, face, lower) {
     return RW[Math.max(0, Math.min(4, k))];
   }
   return hash(px, py) > 0.992 ? RW[2] : RW[noise(px, py, 8) > 0.6 ? 1 : 0];
+}
+
+/** Fels am Rand der Leere: Wandfläche über dem Boden, Abbruch unter dem Boden, schmale Kante an den Seiten. null: offen. */
+function rissKante(tile, px, py) {
+  const tx = Math.floor(px / T), ty = Math.floor(py / T), lx = px % T, ly = py % T, W = (i, j) => { const t = tile(i, j); return t === -1 || WALLS.has(t); };
+  const below = W(tx, ty + 1), below2 = W(tx, ty + 2);
+  if (!below || (!below2 && W(tx, ty - 1))) return wallRift(px, py, lx, ly, true, !below);
+  const tief = !W(tx, ty - 1) ? ly : !W(tx, ty - 2) ? ly + 16 : 99, zack = 13 + noise(px, 7, 5) * 12 + hash(px >> 1, 3) * 4;
+  if (tief < zack) { // Abbruch: Platte, dann Fels, unten zerfranst
+    if (tief < 2) return RF[tief === 0 ? 4 : 2];
+    const k = tief < 5 ? 3 : hash(px >> 2, tief >> 2) > 0.6 ? 2 : 1;
+    return px % 11 === 0 || (tief + (px >> 3)) % 6 === 0 ? RW[0] : RW[Math.max(0, k - (tief > zack - 4 ? 1 : 0))];
+  }
+  if ((!W(tx - 1, ty) && lx < 3) || (!W(tx + 1, ty) && lx > 12)) return lx === 2 || lx === 13 ? RW[4] : RW[1];
+  return null;
 }
 
 /** Boden im Riss: große Steinplatten, dunkle Fugen, selten ein leuchtender Splitter. */

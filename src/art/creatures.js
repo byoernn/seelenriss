@@ -29,26 +29,33 @@ const EYES = { kriecher: [-3, -7], flatterer: [-2, -15], springer: [-2, -10], pa
 /** Erzeugt die Bilder eines Wesens. Anker: Fußpunkt (Mitte unten). */
 export function creatureFrames(c) {
   const P = ELEMENT_FARBE[c.element], H = HUELLE[c.huelle] || HUELLE.schleim;
-  const scale = c.boss ? 2 : 1, W = 34 * scale, Hh = 32 * scale, ax = W / 2, ay = Hh - 4 * scale;
+  const scale = c.boss ? 3 : 1, W = 34 * scale, Hh = 32 * scale, ax = W / 2, ay = Hh - 4 * scale;
   const make = (k, mode) => {
     const cv = canvas(W, Hh), x = cv.getContext('2d'), { p, shadow } = pen(x);
     shadow(ax - 9 * scale, ay - 2 * scale, 18 * scale, 5 * scale);
     const parts = FORM[c.form](k);
     const pal = mode === 'erschoepft' ? ['#2a2238', '#4a4060', '#6a6080', '#8a80a0', '#c0b8d0'] : c.story === 'sammlerin' ? ['#1a1028', '#3a2458', '#6a4a90', '#a080c8', '#e8dcff'] : c.story ? ['#1e1a22', '#4a4650', '#7a7680', '#aaa6b0', '#ece8f2'] : P;
+    if (c.boss) { // Bosse tragen Seelensplitter auf dem Rücken. Hinter dem Leib gezeichnet, erschöpft erloschen.
+      const [bx, by, brx, bry] = parts.reduce((b, q) => (q[2] * q[3] > b[2] * b[3] ? q : b)), S = mode === 'erschoepft' ? ['#3a3450', '#5a5474', '#8a84a4'] : ['#3a2470', '#9060e0', '#e8d0ff'];
+      for (let q = 0; q < 5; q++) {
+        const u = (q - 2) / 2, fx = ax + (bx + u * brx * 0.85) * scale, fy = ay + (by - bry * Math.sqrt(1 - u * u * 0.7)) * scale + 4, l = 13 + (q % 2 ? 0 : 6) + Math.floor(hash(c.seed % 89, q) * 5);
+        for (let s = 0; s < l; s++) { const w = s < l * 0.4 ? 3 : Math.max(0, Math.round(3 * (l - s) / (l * 0.6))); for (let i = -w; i <= w; i++) p(S[i < 0 ? 2 : i < 2 ? 1 : 0], fx + u * s * 0.7 + i, fy - s); }
+      }
+    }
     for (const [cx, cy, rx, ry, tone] of parts) {
-      for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) {
+      for (let jj = -ry * scale; jj <= ry * scale + scale - 1; jj++) for (let ii = -rx * scale; ii <= rx * scale + scale - 1; ii++) {
+        const o = (scale - 1) / 2, j = (jj - o) / scale, i = (ii - o) / scale; // Bosse: feine Pixel statt grober Blöcke
         const d = (i * i) / (rx * rx + 0.5) + (j * j) / (ry * ry + 0.5);
         if (d > 1) continue;
         let t = tone;
         if (j < -ry * 0.3 && i < rx * 0.3) t++; // Licht von links oben
         if (j > ry * 0.4 || i > rx * 0.6) t--;
         if (d > 0.75) t--;
-        if (H.flecken && hash(i + cx + c.seed % 97, j + cy) < H.flecken * 0.4) t--;
+        if (H.flecken && hash(Math.round(i) + cx + c.seed % 97, Math.round(j) + cy) < H.flecken * 0.4) t--;
         if (H.hell && t < 2) t++;
         t = Math.max(0, Math.min(4, t));
-        for (let s1 = 0; s1 < scale; s1++) for (let s2 = 0; s2 < scale; s2++) p(pal[t], ax + (cx + i) * scale + s1, ay + (cy + j) * scale + s2);
+        p(pal[t], ax + cx * scale + ii, ay + cy * scale + jj);
       }
-      if (H.glanz > 0.3) p(pal[4], ax + (cx - Math.ceil(rx / 2)) * scale, ay + (cy - Math.ceil(ry / 2)) * scale);
     }
     // Wald-Hüllen bekommen sichtbare Teile: Blätter, Hut, Fellspitzen oder Rindenrillen
     if (mode !== 'erschoepft') {

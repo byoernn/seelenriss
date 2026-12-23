@@ -1,6 +1,6 @@
 // Zeichnet den Kampf: Wesen, Ankündigungen am Boden, Geschosse, Effekte und die Leisten.
 import { creatureFrames, ELEMENT_FARBE } from '../art/creatures.js';
-import { drawPerson } from './scene.js';
+import { drawPerson, umriss, glowSprite } from './scene.js';
 import { text } from '../art/font.js';
 import W from '../content/wesen.json' with { type: 'json' };
 import { bush } from '../art/props.js';
@@ -45,19 +45,13 @@ function drawMob(x, m, cam, t, run) {
   if (m.flash > 0) { x.globalCompositeOperation = 'source-over'; x.filter = 'brightness(3)'; }
   x.drawImage(fr.cv, sx, sy);
   x.filter = 'none';
+  // Helle Kontur in der Farbe des Elements: Das Wesen löst sich vom Boden. Seltene und Bosse leuchten stärker.
+  x.globalAlpha = m.state === 'erschoepft' ? 0.9 : m.c.boss || m.c.selten ? 0.75 : 0.5; x.drawImage(umriss(fr.cv, m.state === 'erschoepft' ? '#7cf0d8' : EL(m.c.element)[3]), sx - 1, sy - 1); x.globalAlpha = 1;
   // Dieb: Er trägt geraubte Seele (rot) oder Seelenkraft (violett).
   if (m.dieb) {
     const bx = Math.round(m.x) - cam.x - 2, by = sy - 11 + Math.round(Math.sin(t * 5));
     x.fillStyle = '#120c1c'; x.fillRect(bx - 1, by, 6, 5); x.fillRect(bx, by - 1, 4, 7);
     x.fillStyle = m.dieb.kraft ? '#c090ff' : '#ff6a5a'; x.fillRect(bx, by, 4, 5); x.fillStyle = '#ffffff'; x.fillRect(bx + 1, by + 1, 1, 1);
-  }
-  // Lebensleiste, sobald wach
-  if (m.wach && m.state !== 'erschoepft') {
-    const w = m.c.boss ? 30 : 16, bx = Math.round(m.x) - (w >> 1) - cam.x, by = sy - 3;
-    x.fillStyle = '#120c1c'; x.fillRect(bx - 1, by - 1, w + 2, 4);
-    x.fillStyle = '#4a2030'; x.fillRect(bx, by, w, 2);
-    x.fillStyle = EL(m.c.element)[3]; x.fillRect(bx, by, Math.max(1, Math.round(w * m.hp / m.hpMax)), 2);
-    x.fillStyle = '#e8fff8'; x.fillRect(bx + Math.round(w * 0.25), by, 1, 2);
   }
   if (m.state === 'erschoepft') {
     const k = (Math.sin(t * 8) + 1) / 2;
@@ -71,6 +65,22 @@ function drawMob(x, m, cam, t, run) {
       const p = bannChance(h, m, g || 1, k2, e), s = `${p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : Math.round(p * 100)} %`;
       text(x, s, Math.round(m.x) - cam.x - s.length * 2, sy - 17, g ? (p >= 0.5 ? '#9ff0c0' : p >= 0.15 ? '#f0e0a0' : '#f0a090') : '#8a8498', '#120c1c');
     }
+  }
+}
+
+/** Lebensleisten über allen Figuren. Liegt eine Leiste auf dem Helden, rückt sie unter das Wesen. */
+function leisten(x, run, cam) {
+  const p = run.p, hx = Math.round(p.x - cam.x), hy = Math.round(p.y - cam.y);
+  for (const m of run.mobs) {
+    if (m.state === 'weg' || m.state === 'erschoepft' || !m.wach || (m.versteckt && m.state === 'ruhe')) continue;
+    const w = m.c.boss ? 40 : 16, h = m.c.boss ? 3 : 2, mx = Math.round(m.x) - cam.x, my = Math.round(m.y) - cam.y, bx = mx - (w >> 1);
+    let by = my - (m.c.boss ? 72 : m.c.form === 'flatterer' ? 27 : 21);
+    if (bx - 1 < hx + 9 && bx + w + 1 > hx - 9 && by + h + 1 > hy - 30 && by - 1 < hy + 2) by = my + 4;
+    x.fillStyle = '#120c1c'; x.fillRect(bx - 1, by - 1, w + 2, h + 2);
+    x.fillStyle = '#4a2030'; x.fillRect(bx, by, w, h);
+    const f = Math.max(1, Math.round(w * m.hp / m.hpMax));
+    x.fillStyle = EL(m.c.element)[3]; x.fillRect(bx, by, f, h); x.fillStyle = EL(m.c.element)[4]; x.fillRect(bx, by, f, 1);
+    x.fillStyle = '#e8fff8'; x.fillRect(bx + Math.round(w * 0.25), by, 1, h);
   }
 }
 
@@ -104,9 +114,14 @@ function zonen(x, run, cam, t) {
 }
 
 /** Ankündigungen starker Angriffe am Boden: Linie, Kreis oder Kegel. */
-export function floorFx(run, t) {
+export function floorFx(run, t, ziel = null) {
   return (x, cam) => {
     zonen(x, run, cam, t);
+    { // Licht unter dem Helden statt über ihm
+      const p = run.p; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.55;
+      x.drawImage(glowSprite(44, 'warm'), Math.round(p.x) - 44 - cam.x, Math.round(p.y) - 30 - cam.y, 88, 60); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    }
+    if (ziel) zielHilfe(x, run, cam, t, ziel);
     for (const m of run.mobs) {
       if (m.state !== 'anlauf') continue;
       const F = W.formen[m.c.form], col = m.c.seelenangriff ? '#c070f0' : '#ff4a3a';
@@ -138,6 +153,18 @@ export function floorFx(run, t) {
   };
 }
 
+/** Von Hand zielen: Richtung und Fläche der Fähigkeit am Boden. */
+function zielHilfe(x, run, cam, t, z) {
+  const a = run.hero.crystals[z.i]; if (!a) return;
+  const p = run.p, A = W.faehigkeiten[a.art], px = p.x - cam.x, py = p.y - 4 - cam.y, l = Math.hypot(z.x, z.y) || 1, dx = z.x / l, dy = z.y / l;
+  x.fillStyle = EL(a.element)[3];
+  if (a.art === 'wirbel' || a.art === 'schild') { x.globalAlpha = 0.3; disc(x, px, py, A.reichweite || A.radius, 1); x.globalAlpha = 1; return; }
+  const w = a.art === 'strahl' ? A.breite + 2 : a.art === 'welle' ? 10 : 4, n = A.reichweite;
+  for (let s = 10; s < n; s++) { x.globalAlpha = (s + Math.floor(t * 40)) % 8 < 5 ? 0.6 : 0.25; x.fillRect(Math.round(px + dx * s - w / 2), Math.round(py + dy * s - 1), w, 2); }
+  x.globalAlpha = 0.45; if (a.art === 'sprung') disc(x, px + dx * n, py + dy * n, A.radius, 1); else disc(x, px + dx * n, py + dy * n, 6, 1);
+  x.globalAlpha = 1;
+}
+
 function disc(x, cx, cy, r, k) {
   const rr = Math.round(r);
   for (let j = -Math.round(rr * 0.55); j <= Math.round(rr * 0.55); j++) {
@@ -153,6 +180,8 @@ function disc(x, cx, cy, r, k) {
   }
 }
 
+/** Kontur des Helden vom letzten Bild. Sie scheint durch große Wesen und Bäume. */
+let kontur = null;
 /** Held: Figur, Schwung der Waffe, Schild, Bannfaden. */
 export function heroDrawer(run, frames) {
   return (x, _p, cam, t) => {
@@ -162,6 +191,7 @@ export function heroDrawer(run, frames) {
     if (p.leap) { const k = Math.sin(Math.PI * p.leap.t / p.leap.n) * 10; fake.y -= k; }
     if (p.hurt > 0 && p.hurt % 2) x.filter = 'brightness(2.5) saturate(0.3)';
     drawPerson(x, fake, cam, t);
+    { const fr = frames[fake.dir || 0][fake.moving ? [1, 2, 3, 2][Math.floor(t * 9) % 4] : 0]; const u = kontur = { cv: umriss(fr.cv, '#ffe9b0'), x: Math.round(fake.x) - fr.ox - cam.x - 1, y: Math.round(fake.y) - fr.oy - cam.y - 1 }; x.drawImage(u.cv, u.x, u.y); }
     x.filter = 'none'; x.globalAlpha = 1;
     if (p.swing > 0) {
       const k = 1 - p.swing / 8, base = Math.atan2(p.face.y, p.face.x), cx = p.x - cam.x, cy = p.y - 8 - cam.y;
@@ -206,6 +236,8 @@ export function heroDrawer(run, frames) {
 /** Geschosse und Effekte über allem (vor dem Licht). */
 export function topFx(run, t) {
   return (x, cam) => {
+    if (kontur) { x.globalAlpha = 0.45; x.drawImage(kontur.cv, kontur.x, kontur.y); x.globalAlpha = 1; }
+    leisten(x, run, cam);
     for (const s of run.shots) {
       const P = EL(s.el), sx = Math.round(s.x - cam.x), sy = Math.round(s.y - cam.y);
       if (s.nebelkugel) { const r = 2 + Math.sin(t * 20 + s.x) * 0.5; x.globalAlpha = 0.45; x.fillStyle = '#9a80d0'; x.fillRect(Math.round(sx - r - 1), Math.round(sy - r - 1), Math.round(2 * r + 2), Math.round(2 * r + 2)); x.globalAlpha = 1; x.fillStyle = '#d8c8ff'; x.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 3, 3); x.fillStyle = '#ffffff'; x.fillRect(Math.round(sx), Math.round(sy) - 1, 1, 1); continue; }
@@ -231,6 +263,15 @@ export function topFx(run, t) {
         const k = 1 - f.t / 8, fx = f.x + (f.x1 - f.x) * k, fy = f.y + (f.y1 - f.y) * k - Math.sin(k * Math.PI) * 10;
         x.fillStyle = '#7cf0d8'; x.fillRect(Math.round(fx - cam.x) - 1, Math.round(fy - cam.y) - 2, 3, 4);
         x.fillStyle = '#e8fff8'; x.fillRect(Math.round(fx - cam.x), Math.round(fy - cam.y) - 2, 1, 2);
+      }
+      if (f.k === 'funken') { // Treffer: heller Stern, dann Splitter in Stoßrichtung
+        const k = 1 - f.t / 10, fx = f.x - cam.x, fy = f.y - cam.y, C = f.el ? P : ['', '#8a7a60', '#c9b48a', '#ffe9b0', '#ffffff'];
+        if (f.t > 6) { const r = f.t - 3; x.fillStyle = '#ffffff'; x.fillRect(Math.round(fx - r), Math.round(fy), r * 2 + 1, 1); x.fillRect(Math.round(fx), Math.round(fy - r), 1, r * 2 + 1); x.fillStyle = C[4]; x.fillRect(Math.round(fx) - 1, Math.round(fy) - 1, 3, 3); }
+        for (let i = 0; i < f.n; i++) {
+          const a = (i / (f.n - 1) - 0.5) * 2, r = 5 + k * (14 + (i * 7 % 5) * 3), qx = f.dx - f.dy * a * 0.8, qy = f.dy + f.dx * a * 0.8;
+          x.fillStyle = C[f.t > 4 ? 4 - (i & 1) : 2 + (i & 1)]; x.fillRect(Math.round(fx + qx * r), Math.round(fy + qy * r * 0.8 + k * k * 8), f.t > 5 ? 2 : 1, f.t > 5 ? 2 : 1);
+        }
+        continue;
       }
       if (f.k === 'splitter' || f.k === 'bann') {
         const k = 1 - f.t / (f.k === 'bann' ? 30 : 20);
@@ -259,12 +300,13 @@ export function glows(run) {
   const g = [];
   for (const s of run.shots) g.push([s.x, s.y, 14, s.el === 'frost' ? 'day' : s.el === 'glut' ? 'fire' : 'riss']);
   if (run.p.bann) g.push([run.p.x, run.p.y - 12, 22, 'riss']);
-  g.push([run.p.x, run.p.y - 10, 44, 'warm']);
+  g.push([run.p.x, run.p.y - 4, 44, 'warm', 0.22]); // das Hauptlicht liegt unter der Figur (floorFx)
   return g;
 }
 
 /** Anzeige oben links: Seele, Seelenkraft, Level, Bannkristalle, Rohkristalle. */
-export function hud(x, run, labels) {
+export function hud(x, run, labels, rand = { x: 0, y: 0 }) {
+  x.save(); x.translate(rand.x, rand.y);
   const h = run.anzeige || run.hero;
   const bar = (y, v, max, c1, c2, label) => {
     x.fillStyle = '#120c1c'; x.fillRect(6, y, 84, 7);
@@ -285,4 +327,5 @@ export function hud(x, run, labels) {
   x.fillStyle = '#958c97'; x.fillRect(bx + 16, 29, 4, 4); x.fillStyle = '#cfc6c4'; x.fillRect(bx + 16, 29, 2, 2);
   text(x, `${h.roh + run.beute.roh}`, bx + 22, 26, '#efe6d4', '#120c1c');
   if (run.ebene > 1 || labels.ebene) text(x, `${labels.ebene} ${run.ebene}`, 7, 36, '#c8ffe8', '#120c1c');
+  x.restore();
 }

@@ -66,6 +66,11 @@ function hurtMob(run, m, dmg, { element = null, weapon = false, druck = null, ra
   d = Math.max(1, Math.round(d));
   if (raub) raeubern(run, m, Math.min(d, m.hp), raub);
   m.hp -= d; m.flash = 4;
+  if (weapon || element) { // Rückstoß: etwa 3 Pixel weg vom Helden, Bosse 1 Pixel. Nahkämpfer stoßen nie aus der eigenen Reichweite.
+    const v = norm(m.x - run.p.x, m.y - run.p.y), n = Math.min(m.c.boss ? 1 : 3, weapon && !run.w.waffe.geschoss ? Math.max(0, run.w.reichweite + m.c.r - len(m.x - run.p.x, m.y - run.p.y)) : 3);
+    m.stoss = { x: v.x * n / 3, y: v.y * n / 3, t: 3 };
+    run.fx.push({ k: 'funken', x: m.x, y: m.y - 8, dx: v.x, dy: v.y, t: 10, el: element, n: m.c.boss ? 9 : 6 });
+  }
   run.fx.push({ k: 'zahl', x: m.x, y: m.y - 20, v: d, t: 24, el: element });
   if (element) applyStatus(run, m, element, d);
   if (m.c.story === 'sammlerin') sammlerinPhase(run, m);
@@ -267,6 +272,7 @@ function stepZone(run) {
 
 /**
  * Ein Tick. inp: { mx, my, hit, halten, dodge, cast (0..2 oder -1), bann (gehalten), trank, heilen, seelenkristall, kraftkristall }.
+ * ziel: Richtung { x, y } für cast. Ohne ziel zielt die Fähigkeit automatisch.
  * halten: Der Schlag kommt vom gehaltenen Knopf. Er trifft kein erschöpftes Wesen.
  */
 export function step(run, inp) {
@@ -349,7 +355,8 @@ export function step(run, inp) {
     const a = h.crystals[inp.cast];
     einsetzen(run, faehigkeitKosten(w, a));
     const tgt = nearest(run, p.x, p.y, 120);
-    if (tgt && a.ziel !== 'selbst') p.face = norm(tgt.x - p.x, tgt.y - p.y);
+    if (inp.ziel) p.face = norm(inp.ziel.x, inp.ziel.y); // von Hand gezielt
+    else if (tgt && a.ziel !== 'selbst') p.face = norm(tgt.x - p.x, tgt.y - p.y);
     const mul = (1 + (w.kristallkraft + (w.b['el_' + a.element] || 0) + (w.b['form_' + a.art] || 0)) / 100) * (1 + 0.1 * (a.schliff || 0));
     cast(run, { ...a, schaden: Math.round(a.schaden * mul) });
     p.cds[inp.cast] = Math.round(a.abklingen * (1 - w.fokus / 100) * (1 - w.kristallRabatt / 100));
@@ -564,6 +571,7 @@ function stepMob(run, m) {
   if (m.state === 'weg') return;
   const p = run.p, F = W.formen[m.c.form];
   if (m.flash > 0) m.flash--;
+  if (m.stoss) { move(run.map, m, m.stoss.x, m.stoss.y); if (--m.stoss.t <= 0) m.stoss = null; }
   for (const k of ['verlangsamt', 'geschwaecht']) if (m.st[k] > 0) m.st[k]--;
   if (m.st.brennt) { if (--m.st.brennt.t % 15 === 0 && m.state !== 'erschoepft') hurtMob(run, m, m.st.brennt.dmg); if (m.st.brennt && m.st.brennt.t <= 0) m.st.brennt = null; }
   if (m.state === 'weg') return;

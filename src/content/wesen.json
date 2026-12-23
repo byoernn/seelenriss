@@ -410,7 +410,7 @@
  },
  "seele": {
   "_hinweis": "Seelensystem (Entscheidung des Inhabers vom 23.12.2026, docs/spiel.md Kapitel 8). Anteile von 0 bis 1. Einheit: ein normales Wesen der Stufe s gibt 20 · s Seelenkraft.",
-  "gegnerSchaden": 1, "gegnerLeben": 2, "bossLeben": 2.6, "lebenProStufe": 0.12, "schadenProStufe": 0.28, "tutorialSchaden": 1,
+  "gegnerSchaden": 0.9, "gegnerLeben": 2, "bossLeben": 2.6, "lebenProStufe": 0.12, "schadenProStufe": 0.28, "tutorialSchaden": 1,
   "faehigkeit": 0.65, "heilen": 0.6, "heilenKosten": 0.9, "heilenTicks": 30, "niederlage": 0.3, "niederlageHoch": 2,
   "seelenangriff": 0.1, "seelenangriffBoss": 0.2, "raubSeele": 0.4, "raubKraft": 0.1,
   "kristallRaubSeele": 0.1, "kristallRaubKraft": 0.05, "kristallRaubMax": 0.5,

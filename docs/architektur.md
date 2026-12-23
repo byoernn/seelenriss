@@ -193,7 +193,8 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 ### 8.8 Barrierefreiheit
 
 - Elemente haben Farbe, Zeichen und Muster.
-- Bildschirmwackeln, Blitze und Schadenszahlen sind abschaltbar. `prefers-reduced-motion` setzt die Standards.
+- Bildschirmwackeln und Vibration sind abschaltbar. `prefers-reduced-motion` schaltet das Wackeln am Anfang aus. Noch nicht abschaltbar: Blitze und Schadenszahlen.
+- Die Anzeige im Bild hält Abstand zu Notch und runden Ecken (`safe-area`).
 - Zielhilfe in 3 Stufen. Knopfgröße und Lage sind änderbar.
 - Pause jederzeit.
 
@@ -216,6 +217,8 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S13 | 22.12.2026 | Gespräche und Story als Daten mit Bedingungen, gezeigt als Textfenster in der Welt | Kein Story-Code in der Simulation, Texte in `de.json` und `en.json` | Gespräche im Code |
 | S14 | 23.12.2026 | Eine Leiste (Seele), Seelenkraft als Vorrat und Einsatz (spiel.md, Kapitel 8) | Entscheidung des Inhabers: eigener Reiz statt klassischem Rollenspiel | 2 Leisten Leben und Seele |
 | S15 | 23.12.2026 | Gefahrenzonen entstehen in `src/gen/zonen.js` mit eigenem Zufallsstrom | Karten und Wesen alter Startwerte bleiben gleich | Zonen im Strom der Karte |
+| S16 | 23.12.2026 | Trefferpause, Wackeln und Vibration liegen außerhalb der Simulation (`src/ui/wucht.js`), der Rückstoß liegt darin | Rückstoß ändert Orte und gehört zum Zustand; der Rest ist nur Darstellung | Alles in der Simulation |
+| S17 | 23.12.2026 | Zwischenbilder setzen die Orte nur beim Zeichnen (`src/render/zwischen.js`) | Die Simulation bleibt bei 30 Schritten und deterministisch | Simulation mit 60 Schritten |
 
 Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
 

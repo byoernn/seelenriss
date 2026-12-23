@@ -16,14 +16,14 @@
 <div id="stick-zone"><div id="stick-base" hidden><div id="stick-knob"></div></div></div>
 <button id="btn-act" hidden></button>
 <div id="combat" hidden>
-  <button id="btn-hit" data-i18n="ui.hit"></button>
-  <button id="btn-dodge" data-i18n="ui.dodge"></button>
-  <button id="btn-k0" class="k"><i class="sym"></i><b class="zahl"></b></button><button id="btn-k1" class="k"><i class="sym"></i><b class="zahl"></b></button><button id="btn-k2" class="k"><i class="sym"></i><b class="zahl"></b></button>
-  <button id="btn-bann" hidden data-i18n="ui.bann"></button>
-  <button id="btn-heilen" class="v" data-i18n-label="ui.heilen"><i class="sym">+</i><b class="zahl"></b></button>
-  <button id="btn-trank" class="v" hidden data-i18n-label="ui.tee"><i class="sym">T</i><b class="zahl"></b></button>
-  <button id="btn-seelenkristall" class="v" hidden data-i18n-label="ui.seelenkristall"><i class="sym">S</i><b class="zahl"></b></button>
-  <button id="btn-kraftkristall" class="v" hidden data-i18n-label="ui.kraftkristall"><i class="sym">K</i><b class="zahl"></b></button>
+  <button id="btn-hit" data-i18n-label="ui.hit"></button>
+  <button id="btn-dodge" data-i18n-label="ui.dodge"></button>
+  <button id="btn-k0" class="k"><b class="zahl"></b></button><button id="btn-k1" class="k"><b class="zahl"></b></button><button id="btn-k2" class="k"><b class="zahl"></b></button>
+  <button id="btn-bann" hidden data-i18n-label="ui.bann"></button>
+  <button id="btn-heilen" class="v" data-i18n-label="ui.heilen"><b class="zahl"></b></button>
+  <button id="btn-trank" class="v" hidden data-i18n-label="ui.tee"><b class="zahl"></b></button>
+  <button id="btn-seelenkristall" class="v" hidden data-i18n-label="ui.seelenkristall"><b class="zahl"></b></button>
+  <button id="btn-kraftkristall" class="v" hidden data-i18n-label="ui.kraftkristall"><b class="zahl"></b></button>
 </div>
 <button id="btn-gear" aria-label="Einstellungen">⚙</button>
 <button id="btn-pause" hidden aria-label="Pause"></button>
@@ -56,6 +56,8 @@
     <div class="seg"><button data-musik="aus" data-i18n="ui.stufe.aus"></button><button data-musik="leise" data-i18n="ui.stufe.leise"></button><button data-musik="laut" data-i18n="ui.stufe.laut"></button></div>
     <p class="label" data-i18n="ui.ton"></p>
     <div class="seg"><button data-ton="aus" data-i18n="ui.stufe.aus"></button><button data-ton="leise" data-i18n="ui.stufe.leise"></button><button data-ton="laut" data-i18n="ui.stufe.laut"></button></div>
+    <label><input type="checkbox" id="opt-vibration"> <span data-i18n="ui.vibration"></span></label>
+    <label><input type="checkbox" id="opt-wackeln"> <span data-i18n="ui.wackeln"></span></label>
     <label><input type="checkbox" id="opt-fps"> <span data-i18n="ui.fps"></span></label>
     <div id="diag-frage" hidden><p class="hint" data-i18n="ui.diag_frage"></p><div class="seg"><button id="btn-diag-ja" data-i18n="ui.diag_ja"></button><button id="btn-diag-nein" data-i18n="ui.abbrechen"></button></div></div>
     <label><input type="checkbox" id="opt-diag"> <span data-i18n="ui.diag"></span></label>

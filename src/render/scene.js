@@ -3,6 +3,7 @@ import { renderGround } from '../art/terrain.js';
 import { spriteFor } from '../art/props.js';
 import { charFrames } from '../art/chars.js';
 import { canvas, hash } from '../art/noise.js';
+import { tiefeFuer, drawTiefe } from './tiefe.js';
 import { nebelFuer, drawNebel, nebelDichte } from './nebel.js';
 
 const LIGHT = {
@@ -62,7 +63,9 @@ export function camera(map, who, W, H) {
 
 export function drawScene(x, sc, player, t, W, H, opt = {}) {
   const cam = camera(sc.map, opt.camFor || player, W, H);
+  if (opt.beben) { cam.x += opt.beben.x; cam.y += opt.beben.y; }
   x.fillStyle = '#0b0812'; x.fillRect(0, 0, W, H);
+  if (sc.ground.tiefe) drawTiefe(x, sc.tiefe ||= tiefeFuer(sc.map.light), cam, t, W, H);
   x.drawImage(sc.ground.canvas, -cam.x, -cam.y);
   // Glitzern auf dem Wasser
   for (const [px, py] of sc.ground.sparkle) {
@@ -125,7 +128,7 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
     x.globalAlpha = 0.6 + Math.sin(t * 3) * 0.15;
     x.drawImage(glowSprite(46, 'riss'), it.o.x - 46 - cam.x, it.o.y - 12 - 46 - cam.y);
   }
-  for (const [gx, gy, r, kind] of opt.glows || []) { x.globalAlpha = 0.8; x.drawImage(glowSprite(r, kind), gx - r - cam.x, gy - r - cam.y); }
+  for (const [gx, gy, r, kind, a = 0.8] of opt.glows || []) { x.globalAlpha = a; x.drawImage(glowSprite(r, kind), gx - r - cam.x, gy - r - cam.y); }
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   opt.fx?.(x, cam);
   if (opt.debug) {
@@ -154,6 +157,21 @@ function drawTear(x, o, cam, t) {
     x.fillStyle = ph < 0.5 ? '#c8a0f0' : '#7cf0d8'; x.fillRect(px, py, 1, 1);
   }
 }
+
+const umrisse = new WeakMap();
+/** Dieselbe Figur als einfarbige Fläche, für helle Konturen. */
+export function umriss(cv, farbe) {
+  let m = umrisse.get(cv); if (!m) umrisse.set(cv, m = new Map());
+  if (!m.has(farbe)) {
+    const w = cv.width, h = cv.height, c = canvas(w + 2, h + 2), y = c.getContext('2d');
+    const a = cv.getContext('2d').getImageData(0, 0, w, h).data, da = (i, j) => i >= 0 && j >= 0 && i < w && j < h && a[(j * w + i) * 4 + 3] > 200;
+    y.fillStyle = farbe;
+    for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (!da(i, j) && (da(i - 1, j) || da(i + 1, j) || da(i, j - 1) || da(i, j + 1))) y.fillRect(i + 1, j + 1, 1, 1);
+    m.set(farbe, c);
+  }
+  return m.get(farbe);
+}
+export { glowSprite };
 
 export function drawPerson(x, p, cam, t) {
   const fr = p.frames[p.dir || 0][p.moving ? [1, 2, 3, 2][Math.floor(t * 9) % 4] : 0];

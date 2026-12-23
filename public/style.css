@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); } /* Maß für die Anzeige im Bild, siehe resize() */
 html, body { margin: 0; height: 100%; background: #000; color: #efe6d4; font: 16px/1.4 system-ui, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 #stick-zone { position: fixed; left: 0; top: 0; width: 55vw; height: 100vh; }
@@ -27,16 +28,16 @@ input[type=checkbox] { width: 22px; height: 22px; }
 /* Kampfknöpfe rechts: großer Schlag, darüber Ausweichen und 3 Kristalle im Bogen */
 #combat { position: fixed; right: calc(0px + env(safe-area-inset-right, 0px)); bottom: 0; width: 260px; height: 230px; pointer-events: none; }
 #combat[hidden] { display: none; }
-#combat button { position: absolute; pointer-events: auto; border-radius: 50%; color: #efe6d4; font: 700 14px system-ui, sans-serif; touch-action: none; }
-#btn-hit { right: 26px; bottom: 26px; width: 84px; height: 84px; border: 2px solid #c9b48a; background: rgba(60,40,40,.8); font-size: 15px !important; }
-#btn-dodge { right: 118px; bottom: 18px; width: 84px; height: 50px; padding: 0; border-radius: 25px !important; border: 2px solid #8a80a0; background: rgba(30,22,34,.8); font-size: 11px !important; }
-#combat .k { width: 54px; height: 54px; border: 2px solid var(--col, #3a3448); --cd: 1;
-  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), color-mix(in srgb, var(--col, #3a3448) 35%, rgba(30,22,34,.85)) 0); }
+#combat button { position: absolute; pointer-events: auto; border-radius: 50%; border: 0; padding: 0; background: none; touch-action: none; }
+#combat button canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
+#btn-hit { right: 26px; bottom: 26px; width: 84px; height: 84px; }
+#btn-dodge { right: 118px; bottom: 18px; width: 84px; height: 50px; border-radius: 25px !important; }
+#combat .k { width: 54px; height: 54px; }
 #btn-k0 { right: 124px; bottom: 88px; }
 #btn-k1 { right: 70px; bottom: 128px; }
 #btn-k2 { right: 8px; bottom: 130px; }
 /* Bannen hat einen eigenen Platz und verdeckt keinen anderen Knopf */
-#btn-bann { right: 188px; bottom: 146px; width: 74px !important; height: 74px !important; border: 3px solid #7cf0d8 !important; background: rgba(20,60,60,.9); color: #e8fff8 !important; animation: puls 0.6s infinite alternate; }
+#btn-bann { right: 188px; bottom: 146px; width: 74px !important; height: 74px !important; animation: puls 0.6s infinite alternate; }
 @keyframes puls { from { box-shadow: 0 0 0 0 rgba(124,240,216,.6); } to { box-shadow: 0 0 18px 6px rgba(124,240,216,.6); } }
 /* Auswahl (zum Beispiel tiefer oder zurück) */
 #choice { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
@@ -89,20 +90,14 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service-body .vorschau canvas { image-rendering: pixelated; width: 80px; height: 128px; background: #2a2236; border-radius: 6px; }
 #service-body .row button.farbe { width: 44px; min-height: 44px; }
 /* Heilen, Hollertee, Seelenkristall, Kraftkristall: links neben „Ausweichen“ */
-#combat .v { width: 48px; height: 48px; padding: 0; border: 2px solid var(--col); --cd: 0;
-  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), color-mix(in srgb, var(--col) 30%, rgba(30,22,34,.85)) 0); }
+#combat .v { width: 48px; height: 48px; }
 #combat .v[hidden] { display: none; }
-#btn-heilen { right: 212px; bottom: 20px; --col: #ff8a78; }
-#btn-trank { right: 212px; bottom: 80px; --col: #7db852; }
-#btn-seelenkristall { right: 270px; bottom: 20px; --col: #ff5a5a; }
-#btn-kraftkristall { right: 270px; bottom: 80px; --col: #b080f0; }
-#combat .sym { display: block; font-style: normal; }
-/* Kosten in Seelenkraft oder Vorrat, am unteren Rand des Knopfs */
-#combat .zahl { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); min-width: 20px; padding: 0 4px; background: #120c1c; color: #d8c0ff; font: 700 12px/15px system-ui, sans-serif; border-radius: 3px; pointer-events: none; }
-#combat .zahl:empty { display: none; }
-#combat :is(#btn-trank, #btn-seelenkristall, #btn-kraftkristall) .zahl { color: #efe6d4; }
-#combat .arm { filter: saturate(.35) brightness(.65); }
-#combat .arm .zahl { color: #ff9a8a; }
+#btn-heilen { right: 212px; bottom: 20px; }
+#btn-trank { right: 212px; bottom: 80px; }
+#btn-seelenkristall { right: 270px; bottom: 20px; }
+#btn-kraftkristall { right: 270px; bottom: 80px; }
+/* Die Zahl steht im Bild des Knopfs (src/ui/kampfknoepfe.js). Der Text bleibt für das Vorlesen. */
+#combat .zahl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #service-body .warn { color: #ffb0a0; border-left: 3px solid #e06050; padding: 4px 8px; background: rgba(90,24,30,.35); font-size: 14px; }
 #service-body button.riskant { border-color: #e06050; color: #ffc8b8; }
 /* Diagnose aktiv: Band oben (truegames-core, docs/diagnose.md 5.2) */

@@ -147,6 +147,13 @@ function plane() {
   }
 }
 
+/** Ein Ton, der von f0 nach f1 gleitet. */
+function gleiten(typ, f0, f1, dauer, vol) {
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = typ; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dauer);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dauer);
+  o.connect(g); g.connect(tonBus); o.start(t); o.stop(t + dauer + 0.05);
+}
 /** Kurze Töne für Ereignisse. */
 const TOENE = {
   schlag: () => { const t = ctx.currentTime; ton(tonBus, 'square', 220, t, 0.08, 0.08, { lp: 900 }); ton(tonBus, 'triangle', 110, t, 0.1, 0.12); },
@@ -157,6 +164,10 @@ const TOENE = {
   fehl: () => { const t = ctx.currentTime; [71, 67, 62].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.06, 0.18, 0.07, { lp: 1400 })); },
   level: () => { const t = ctx.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.06, 0.4, 0.09)); },
   kraut: () => { const t = ctx.currentTime; ton(tonBus, 'sine', hz(84), t, 0.25, 0.08); ton(tonBus, 'sine', hz(91), t + 0.06, 0.3, 0.06); },
+  ausweichen: () => gleiten('triangle', 520, 1300, 0.14, 0.07),
+  erschoepft: () => { const t = ctx.currentTime; gleiten('triangle', 660, 220, 0.35, 0.1); ton(tonBus, 'sine', hz(88), t + 0.12, 0.6, 0.08, { a: 0.01 }); ton(tonBus, 'sine', hz(95), t + 0.2, 0.6, 0.05, { a: 0.01 }); },
+  niederlage: () => { const t = ctx.currentTime; [64, 60, 57, 52, 45].forEach((n, i) => ton(tonBus, 'triangle', hz(n), t + i * 0.16, 0.7, 0.12, { lp: 1200 })); gleiten('sawtooth', 160, 40, 1.1, 0.08); },
+  boss: () => { const t = ctx.currentTime; for (const [n, d] of [[33, 0], [40, 0], [34, 0.35], [41, 0.35]]) ton(tonBus, 'sawtooth', hz(n), t + d, 0.8, 0.12, { lp: 700, a: 0.03 }); },
   tuer: () => { const t = ctx.currentTime; ton(tonBus, 'triangle', 140, t, 0.12, 0.1, { lp: 600 }); },
   riss: () => { const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(660, t + 0.5); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.12, t + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7); o.connect(g); g.connect(tonBus); o.start(t); o.stop(t + 0.75); },
 };

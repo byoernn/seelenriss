@@ -267,7 +267,20 @@ H = Heilen · T = Hollertee · S = Seelenkristall · R = Kraftkristall
 - **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6). Er hat einen eigenen Platz und verdeckt keinen anderen Knopf.
 - **Heilen:** Wandelt Seelenkraft in Seele um (Kapitel 8). Tee und Kristalle erscheinen nur, wenn der Charakter welche trägt.
 - **Kosten:** Jeder Kristall-Knopf und der Knopf „Heilen“ zeigen ihre Kosten in Seelenkraft. Reicht die Seelenkraft nicht, ist der Knopf dunkel.
-- Knöpfe zeigen die Abklingzeit als Kreis. Größe und Lage sind in den Einstellungen änderbar.
+- Knöpfe sind Pixelgrafik: ein Zeichen für die Wirkung, die Farbe des Elements und die Zahl. Sie zeigen die Abklingzeit als dunklen Kreis. Größe und Lage sind in den Einstellungen änderbar.
+
+### Wucht
+
+| Mittel | Regel |
+| --- | --- |
+| Rückstoß | Ein Treffer schiebt das Wesen 3 Pixel weg, einen Boss 1 Pixel. Nahkämpfer stoßen nie aus der eigenen Reichweite. |
+| Trefferpause | Das Bild steht kurz still: 45 ms bei einem Treffer, 70 ms bei Schaden, 90 ms beim Zerschlagen, 250 ms beim Sieg über einen Boss. |
+| Splitter | Jeder Treffer sprüht Splitter in Stoßrichtung, in der Farbe des Elements. |
+| Wackeln | 1 bis 4 Pixel, höchstens 0,5 s. Abschaltbar. Aus, wenn das Gerät „Bewegungen reduzieren“ meldet. |
+| Vibration | Kurz bei Schaden, Erschöpfung, Sieg und Niederlage. Abschaltbar. |
+| Töne | Eigene Töne auch für Ausweichen, Erschöpfung, Boss und Niederlage |
+
+Ein Boss tritt mit einem Band auf, das Name und Stufe nennt. Bosse sind 3-mal so groß wie andere Wesen und tragen Seelensplitter auf dem Rücken. Verdeckt ein Wesen den Charakter, scheint dessen helle Kontur durch.
 
 ### In Stadt und Umland
 
@@ -641,24 +654,24 @@ Gildenriss, 30 Charaktere je Klasse und Bot (240 Läufe):
 
 | Messwert | Startwerte | Abgestimmt |
 | --- | --- | --- |
-| Endgültig tot, kluger Bot | 17 % | 18 % |
-| Endgültig tot, verschwenderischer Bot | 18 % | 87 % |
-| Dauer der Bosse auf Ebene 5 / 10 / 15, kluger Bot | 29 / 22 / 17 s | 42 / 37 / 34 s |
-| Bannversuche mit Erfolg, kluger Bot | 54 % | 58 % |
+| Endgültig tot, kluger Bot (Ziel: 10 %) | 17 % | 23 % |
+| Endgültig tot, verschwenderischer Bot (Ziel: 90 %) | 18 % | 76 % |
+| Dauer der Bosse auf Ebene 5 / 10 / 15, kluger Bot | 29 / 22 / 17 s | 43 / 38 / 31 s |
+| Bannversuche mit Erfolg, kluger Bot | 54 % | 56 % |
 
 | Wert | Startwert | Abgestimmt |
 | --- | --- | --- |
-| Schaden der Wesen auf Stufe 1 | ×2,5 | ×1 |
+| Schaden der Wesen auf Stufe 1 | ×2,5 | ×0,9 |
 | Schaden je weiterer Stufe | +8 % | +28 % |
 | Leben der Bosse, zusätzlich | ×1 | ×2,6 |
 | Kosten einer Fähigkeit | 20 % | 65 % |
 | Heilen: Wirkung / Kosten | 40 % / 50 % | 60 % / 90 % |
 | Kosten einer Niederlage | 40 · Level^1,5 | 30 · Level² |
-| Seele auf Level 0: Splitterschütze, Nebelweber | 120, 105 | 140, 125 |
+| Seele auf Level 0: Splitterschütze, Nebelweber | 120, 105 | 145, 125 |
 | Waldriss: Leben der Wesen | ×0,85 | ×1,05 |
 | Moorriss: Leben / Schaden der Wesen | ×0,85 / ×1 | ×0,9 / ×0,7 |
 
-Grund für den flachen Anfang: Mit den Startwerten lag mindestens die Hälfte der endgültigen Tode auf Ebene 1, bevor jemand haushalten konnte. Die späten Risse halten mit: Ein kluger Bot verliert je Ebene meist die 1- bis 4-fache Seele und trägt Seelenkraft für 2 bis 3 Niederlagen. Grenze: Der Bot ist kein Mensch. Die Werte brauchen eine Probe am Handy.
+Grund für den flachen Anfang: Mit den Startwerten lag mindestens die Hälfte der endgültigen Tode auf Ebene 1, bevor jemand haushalten konnte. Die späten Risse halten mit: Ein kluger Bot verliert je Ebene meist die 1- bis 4-fache Seele und trägt Seelenkraft für 2 bis 3 Niederlagen. Das Ziel 10 zu 90 ist nicht ganz erreicht. Grenze: Der Bot ist kein Mensch. Die Werte brauchen eine Probe am Handy.
 
 ### Alte Spielstände
 

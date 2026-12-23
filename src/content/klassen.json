@@ -6,7 +6,7 @@
   "pfade": ["bollwerk", "klingentanz", "kristallschliff", "seelenhueter", "glutblut", "jaeger"]
  },
  "splitterschuetze": {
-  "leben": 140, "lebenProLevel": 9, "tempo": 8, "ladung": 3,
+  "leben": 145, "lebenProLevel": 9, "tempo": 8, "ladung": 3,
   "waffe": { "art": "armbrust", "schaden": 34, "schadenProLevel": 3, "reichweite": 130, "abklingen": 18, "geschoss": 5.5 },
   "pfade": ["scharfschuss", "windlauf", "frostsplitter", "funkenflug", "seelenpfeil", "faehrte"]
  },

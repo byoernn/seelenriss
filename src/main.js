@@ -13,7 +13,7 @@ import { load, saveAll, ersetzen, wipe, all, beiFehler } from './save/store.js';
 import { laufSichern, laufLaden } from './sim/laufstand.js';
 import { newCharacter, niederlage, memorial, migrate } from './game/soul.js';
 import { niederlageKosten, niederlageEndgueltig, seelenStand } from './game/geld.js';
-import { werte } from './game/stats.js';
+import { werte, klasse } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
 import { openService, initServices } from './ui/services.js';
@@ -37,6 +37,9 @@ import { fortschritt, schreibeFortschritt } from './save/progress.js';
 import { sicherungErstellen, sicherungPruefen, MAX_BYTES } from './save/sicherung.js';
 import { saveFile, openFile } from 'truegames-core/files';
 import { tagHeute, tagesInfo, tagesStand, ebenenSeed, versuchEnde, REGEL_WERTE } from './game/tagesriss.js';
+import { merken, dazwischen } from './render/zwischen.js';
+import { wucht, pausiert, beben, wuchtStand, wuchtAus } from './ui/wucht.js';
+import { maleKnopf, PALETTE } from './ui/kampfknoepfe.js';
 import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,19 +50,23 @@ const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false };
+const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, vibration: true, wackeln: !matchMedia('(prefers-reduced-motion: reduce)').matches };
 const debug = __TEST__ && location.hash.includes('debug'); // Kollision zeigen, nur beim Entwickeln
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
-const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps })); } catch { /* ohne Speicher */ } };
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps, vibration: settings.vibration, wackeln: settings.wackeln })); } catch { /* ohne Speicher */ } };
 
 // Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
 const view = $('view');
 const low = canvas(480, 270), lx = low.getContext('2d');
 let LW = 480, LH = 270;
+/** Rand der Anzeige in Bildpunkten: Notch und runde Ecken (safe-area) verdecken sie nicht. */
+const rand = { x: 0, y: 0 };
 function resize() {
   const w = innerWidth, h = innerHeight;
   LH = 270; LW = Math.max(400, Math.min(640, Math.round(270 * w / h)));
   low.width = LW; low.height = LH;
+  const s = getComputedStyle(document.documentElement);
+  rand.x = Math.ceil((parseFloat(s.getPropertyValue('padding-left')) || 0) * LW / w); rand.y = Math.ceil((parseFloat(s.getPropertyValue('padding-top')) || 0) * LH / h);
   const dpr = Math.min(devicePixelRatio || 1, 1440 / h, 3);
   view.width = Math.round(w * dpr); view.height = Math.round(h * dpr);
 }
@@ -352,6 +359,7 @@ const TIEF = {
 };
 /** fort: Stand aus world.lauf, wenn ein unterbrochener Abstieg weitergeht. */
 function enterRift(art = null, ebene = 1, fort = null) {
+  wuchtAus(); game.boss = null; btn.zielt = null;
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
   const T = game.tages;
@@ -557,12 +565,19 @@ function erklaere(e) {
   gelernt.push(id); game.hint = { key: 'hint.' + id, t: 6 };
   return true;
 }
+/** Der Boss tritt mit Namen auf, einmal je Ebene. Er kann auch durch sein Gefolge wach werden. */
+function bossAnsage(m, run) {
+  const b = m?.c.boss ? m : run.mobs.find((o) => o.c.boss && o.wach && o.state !== 'weg');
+  if (!b || run.angesagt) return;
+  run.angesagt = true; game.boss = { t: 2.6, name: b.c.name, stufe: b.c.stufe, col: ELEMENT_FARBE[b.c.element][3] };
+  spiele('boss'); wucht('zerschlagen', settings);
+}
 function onEvents(run) {
   const st = game.stats;
   for (const e of run.events) {
     if (st) {
       if (e.type === 'schlag') { st.schlaege++; if (e.treffer) st.treffer++; spiele(e.treffer ? 'treffer' : 'schlag'); }
-      else if (e.type === 'ausweichen') st.ausweichen++;
+      else if (e.type === 'ausweichen') { st.ausweichen++; spiele('ausweichen'); }
       else if (e.type === 'kristall') { st.kristall[e.art] = (st.kristall[e.art] || 0) + 1; spiele('kristall'); }
       else if (e.type === 'schaden') { st.schaden += e.dmg; st.seele += e.soul || 0; spiele('schaden'); }
       else if (e.type === 'zone_schaden') { st.zone += e.dmg; spiele('schaden'); }
@@ -580,6 +595,10 @@ function onEvents(run) {
       game.hint = { key: TUT[e.type], t: 6 };
     }
     erklaere(e);
+    wucht(e.type === 'schlag' ? (e.treffer ? 'treffer' : '') : e.type, settings);
+    if (e.type === 'erschoepft') spiele('erschoepft');
+    if (e.type === 'niederlage') spiele('niederlage');
+    if (e.type === 'gesehen' || e.type === 'auftauchen') bossAnsage(run.mobs[e.id], run);
     if (e.type === 'zu_wenig') { spiele('fehl'); game.hint = { key: 'hint.zu_wenig', t: 1.5 }; }
     if (e.type === 'heilen' || e.type === 'seelenkristall' || e.type === 'kraftkristall') spiele('gebannt');
     if (e.type === 'gebannt') spiele('gebannt');
@@ -615,7 +634,7 @@ function onEvents(run) {
 }
 
 // ---------- Eingabe im Riss ----------
-const btn = { hitT: 0, hitHeld: false, taste: false, dodge: false, cast: -1, bann: false };
+const btn = { hitT: 0, hitHeld: false, taste: false, dodge: false, cast: -1, bann: false, ziel: null, zielt: null };
 /** Vorrat im Riss: Eingabe, Knopf und Taste. */
 const VORRAT_KNOEPFE = [['heilen', 'btn-heilen', 'KeyR'], ['trank', 'btn-trank', 'KeyH'], ['seelenkristall', 'btn-seelenkristall', 'Digit4'], ['kraftkristall', 'btn-kraftkristall', 'Digit5']];
 const PUFFER = 6; // Ticks, die ein neuer Druck auf den nächsten Schlag wartet
@@ -633,7 +652,8 @@ function riftInput() {
     cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'),
   };
   for (const [n, , taste] of VORRAT_KNOEPFE) { r[n] = !!btn[n] || k.has(taste); btn[n] = false; }
-  btn.dodge = false; btn.cast = -1;
+  if (btn.cast >= 0 && btn.ziel) r.ziel = btn.ziel;
+  btn.dodge = false; btn.cast = -1; btn.ziel = null;
   return r;
 }
 
@@ -742,10 +762,11 @@ function updateRift(dt) {
     return;
   }
   input.take();
-  game.acc += dt;
+  if (game.boss && (game.boss.t -= dt) <= 0) game.boss = null;
+  game.acc += pausiert(dt);
   while (game.acc >= 1 / TICK) {
     game.acc -= 1 / TICK;
-    step(run, riftInput());
+    merken(run); step(run, riftInput());
     if (run.events.some((e) => WICHTIG.has(e.type))) run.wichtig = true;
     onEvents(run);
     if (run.ende) break;
@@ -797,7 +818,7 @@ function pausieren() {
   if (game.mode !== 'riss' || !game.run || game.run.zu || game.pause) return;
   game.pause = true; $('pause').hidden = false;
   $('pause-stand').textContent = game.tages || game.art === 'tutorial' ? '' : standText(game.hero);
-  btn.hitHeld = btn.bannHeld = btn.dodge = false; for (const [n] of VORRAT_KNOEPFE) btn[n] = false; btn.hitT = 0; btn.cast = -1; input.keys.clear();
+  btn.hitHeld = btn.bannHeld = btn.dodge = false; for (const [n] of VORRAT_KNOEPFE) btn[n] = false; btn.hitT = 0; btn.cast = -1; btn.zielt = null; input.keys.clear();
   if (game.run.p.bann) game.run.p.bann = null; // Der Finger ist weg: kein Wurf nach der Pause
   persist();
 }
@@ -813,7 +834,7 @@ addEventListener('keydown', (e) => {
 
 function update(dt) {
   if (angehalten()) { input.take(); return; }
-  game.time += dt;
+  game.time += dt; game.dt = dt;
   wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
@@ -831,7 +852,7 @@ function fill(s, vars) { return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]
 
 function drawUi() {
   const d = game.dialog;
-  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), kraft: t('ui.seelenkraft'), ebene: TIEF[game.art] ? t('ui.ebene').replace(' {n}', '') : '' });
+  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), kraft: t('ui.seelenkraft'), ebene: TIEF[game.art] ? t('ui.ebene').replace(' {n}', '') : '' }, rand);
   if (!d && game.near && game.mode === 'welt') {
     const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
@@ -858,13 +879,26 @@ function drawUi() {
   if (Math.floor(game.time * 2) % 2) { lx.fillStyle = '#7cf0d8'; lx.fillRect(x0 + W - 12, y0 + H - 9, 5, 2); lx.fillRect(x0 + W - 11, y0 + H - 7, 3, 1); }
 }
 
+/** Band in der Bildmitte: Name und Stufe des Bosses. */
+function bossBanner(b) {
+  const k = Math.min(1, (2.6 - b.t) / 0.25, b.t / 0.4), s = b.name, w = measure(s) * 2, y0 = 50, h = Math.round(34 * k); if (h < 2) return;
+  lx.globalAlpha = 0.82 * k; lx.fillStyle = '#0b0812'; lx.fillRect(0, y0 + 17 - (h >> 1), LW, h); lx.globalAlpha = 1;
+  lx.fillStyle = b.col; lx.fillRect(0, y0 + 17 - (h >> 1), LW, 1); lx.fillRect(0, y0 + 16 + (h >> 1), LW, 1);
+  if (k < 0.9) return;
+  const c = canvas(measure(s) + 2, 12); text(c.getContext('2d'), s, 0, 1, '#fff6e0', '#120c1c');
+  lx.imageSmoothingEnabled = false; lx.drawImage(c, Math.round((LW - w) / 2), y0 + 2, c.width * 2, 24);
+  const u = fill(t('ui.boss_stufe'), { n: b.stufe }); text(lx, u, Math.round((LW - measure(u)) / 2), y0 + 24, b.col);
+}
+
 function draw() {
   if (game.mode === 'riss' && game.run) {
     const run = game.run;
-    game.cam = drawScene(lx, game.riftScene, run.p, game.time, LW, LH, {
-      debug, actors: actors(run, game.time, run.begleiter ? (kaja.frames ||= charFrames(kaja.aussehen)) : null), floor: floorFx(run, game.time), drawPlayer: heroDrawer(run, heroFrames),
+    dazwischen(run, Math.min(1, game.acc * TICK), () => { game.cam = drawScene(lx, game.riftScene, run.p, game.time, LW, LH, {
+      beben: beben(game.dt || 0, game.time),
+      debug, actors: actors(run, game.time, run.begleiter ? (kaja.frames ||= charFrames(kaja.aussehen)) : null), floor: floorFx(run, game.time, btn.zielt?.weit ? btn.zielt : null), drawPlayer: heroDrawer(run, heroFrames),
       fx: topFx(run, game.time), glows: glows(run),
-    });
+    }); });
+    if (game.boss) bossBanner(game.boss);
   } else {
     let sp = player;
     if (game.shake) sp = { ...player, x: player.x + Math.sin(game.time * 60) * 3 * game.shake };
@@ -884,7 +918,19 @@ for (const [n, id] of VORRAT_KNOEPFE) $(id).addEventListener('pointerdown', (e) 
 const bannBtn = $('btn-bann');
 bannBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.bannHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bannBtn.addEventListener(ev, () => { btn.bannHeld = false; });
-const kBtns = [0, 1, 2].map((i) => { const b = $('btn-k' + i); b.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.cast = i; }); return b; });
+// Kristall-Knopf: kurz tippen zielt automatisch. Ziehen zeigt die Richtung, Loslassen löst aus, zurück auf den Knopf bricht ab.
+const kBtns = [0, 1, 2].map((i) => {
+  const b = $('btn-k' + i);
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!game.hero.crystals[i]) return; try { b.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ } btn.zielt = { i, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0, weit: false, war: false }; });
+  b.addEventListener('pointermove', (e) => { const z = btn.zielt; if (!z || z.id !== e.pointerId) return; z.x = e.clientX - z.x0; z.y = e.clientY - z.y0; z.weit = Math.hypot(z.x, z.y) > 26; z.war ||= z.weit; });
+  b.addEventListener('pointerup', (e) => { const z = btn.zielt; if (!z || z.id !== e.pointerId) return; btn.zielt = null; if (z.war && !z.weit) return; btn.cast = z.i; btn.ziel = z.weit ? { x: z.x, y: z.y } : null; });
+  b.addEventListener('pointercancel', () => { btn.zielt = null; });
+  return b;
+});
+for (const b of combat.querySelectorAll('button')) {
+  b.addEventListener('pointerdown', () => b.classList.add('druck'));
+  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, () => b.classList.remove('druck'));
+}
 $('btn-gear').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
 $('btn-pause').addEventListener('click', pausieren);
 $('btn-weiter').addEventListener('click', weiter);
@@ -894,6 +940,8 @@ for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('cli
 for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
 initKlang(); setzePegel(settings.musik, settings.ton);
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
+for (const k of ['vibration', 'wackeln']) $('opt-' + k).addEventListener('change', (e) => { settings[k] = e.target.checked; saveSettings(); if (settings[k]) wucht(k === 'vibration' ? 'zerschlagen' : '', settings); });
+$('opt-vibration').closest('label').hidden = !navigator.vibrate;
 $('opt-diag').addEventListener('change', (e) => { setDiag(e.target.checked); if (e.target.checked) startInfo(); syncSettings(); });
 $('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
 for (const id of ['btn-diag-save', 'btn-band-save']) $(id).addEventListener('click', () => { diagExport(); });
@@ -975,6 +1023,7 @@ $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_fra
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
+  $('opt-vibration').checked = settings.vibration; $('opt-wackeln').checked = settings.wackeln;
   $('opt-fps').checked = settings.fps; $('opt-diag').checked = diagOn();
   $('diag-row').hidden = !diagOn();
   $('btn-diag-save').hidden = testfassung; $('sicherung-row').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
@@ -985,6 +1034,7 @@ for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el
 initPixelFenster();
 initServices();
 
+const VORRAT_BILD = { 'btn-heilen': ['heilen', 'rot'], 'btn-trank': ['tee', 'gruen'], 'btn-seelenkristall': ['seelenkristall', 'rot'], 'btn-kraftkristall': ['kraftkristall', 'violett'] };
 /** Zahl unten am Knopf: Kosten oder Vorrat. */
 function knopfZahl(b, n) { const z = b.querySelector('.zahl'), s = n == null ? '' : String(n); if (z.textContent !== s) z.textContent = s; }
 function syncButtons() {
@@ -1008,21 +1058,25 @@ function syncButtons() {
     const b = $(id), weg = zahl == null;
     if (b.hidden !== weg) b.hidden = weg;
     if (weg) return;
-    knopfZahl(b, zahl); b.style.setProperty('--cd', String(cd)); b.classList.toggle('arm', arm);
+    knopfZahl(b, zahl); b.classList.toggle('arm', arm);
+    const [name, P] = VORRAT_BILD[id]; maleKnopf(b, { name, P: PALETTE[P], cd, zahl, kosten: id === 'btn-heilen', arm });
   };
   const hk = heilenKosten(run.w, h), S = W.seele;
   vorrat('btn-heilen', hk, p.cdHeilen / S.heilenTicks, h.seelenkraft < hk);
   vorrat('btn-trank', h.traenke || null, p.cdTrank / (TRANK.abklingen * TICK));
   vorrat('btn-seelenkristall', h.seelenkristalle || null, p.cdKristall / S.kristallTicks);
   vorrat('btn-kraftkristall', h.kraftkristalle || null, p.cdKristall / S.kristallTicks);
+  maleKnopf($('btn-hit'), { name: klasse(h).waffe.art, P: PALETTE.gold, cd: 0, gross: true });
+  maleKnopf($('btn-dodge'), { name: 'ausweichen', P: PALETTE.grau, cd: p.cdDodge / run.w.ausweichen });
+  if (!bannBtn.hidden) maleKnopf(bannBtn, { name: 'bannen', P: PALETTE.tuerkis, cd: 0, gross: true });
   kBtns.forEach((b, i) => {
     const a = game.hero.crystals[i];
     const cd = a ? p.cds[i] / a.abklingen : 1;
-    b.style.setProperty('--cd', String(cd));
-    const col = a ? ELEMENT_FARBE[a.element][3] : '#3a3448';
     const k = a ? faehigkeitKosten(run.w, a) : null;
     knopfZahl(b, k); b.classList.toggle('arm', !!a && h.seelenkraft < k);
-    if (b.dataset.art !== `${col}${a?.art}`) { b.dataset.art = `${col}${a?.art}`; b.style.setProperty('--col', col); b.querySelector('.sym').textContent = a ? t('art.' + a.art).slice(0, 2) : ''; b.title = a ? `${t('art.' + a.art)} · ${t('el.' + a.element)}` : ''; }
+    maleKnopf(b, { name: a?.art || null, P: a ? ELEMENT_FARBE[a.element] : PALETTE.grau, cd: a ? cd : 0, zahl: k, kosten: true, arm: !!a && h.seelenkraft < k });
+    const name = a ? `${t('art.' + a.art)} · ${t('el.' + a.element)}` : t('ui.kristall_leer');
+    if (b.title !== name) { b.title = name; b.setAttribute('aria-label', name); }
   });
 }
 
@@ -1064,7 +1118,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-if (__TEST__) window.__sr = { diagText, askGilde, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+if (__TEST__) window.__sr = { diagText, askGilde, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, wuchtStand, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
