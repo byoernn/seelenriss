@@ -7,7 +7,7 @@ Diese Liste gilt vor dem Merge nach `main` und vor der Aufnahme in den Katalog. 
 - [x] `npm test`: 67 Tests grün (Claude, 23.12.2026).
 - [x] `npm run build` baut `dist/` ohne Fehler (Claude, 23.12.2026).
 - [x] Katalog: `npm run validate` besteht den Eintrag `catalog/seelenriss.json` mit den Bildern aus `catalog/assets/` (Claude, 23.12.2026).
-- [x] Katalog: `npm run check-progress` besteht eine echte Datei aus dem Browser: 29 Erfolge, 8 Werte (Claude, 23.12.2026, M6).
+- [x] Katalog: `npm run check-progress` besteht eine echte Datei aus dem Browser: 32 Erfolge, 8 Werte (Claude, 23.12.2026, M6).
 
 ## 2. Geschichte von Anfang bis Ende
 

@@ -50,3 +50,11 @@ test('Erfolge aus M6: Wagnis, Vertrauen, Enden', () => {
   for (const id of ['bann_wagnis', 'vertrauen', 'ende', 'ende_vergeben', 'ende_allein', 'rian']) assert.ok(an.has(id), id);
   for (const a of p.achievements) assert.ok(a.title.de && a.title.en, a.id);
 });
+
+test('Finale wiederholt: jedes gewählte Ende bleibt als Erfolg', () => {
+  const w = { flags: { prolog: false, ende: 'siegel' }, enden: ['heim', 'hueten', 'siegel'], bestiar: {} };
+  const p = fortschritt(w, { level: 1, xp: 0, klasse: 'klingenwacht' }, 1, '2026-12-23T12:00:00Z');
+  const an = new Set(p.achievements.filter((a) => a.unlockedAt).map((a) => a.id));
+  for (const id of ['ende_heim', 'ende_siegel', 'ende_hueten']) assert.ok(an.has(id), id);
+  assert.ok(!an.has('ende_vergeben'));
+});

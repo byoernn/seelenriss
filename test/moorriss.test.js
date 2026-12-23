@@ -91,6 +91,6 @@ test('Kapitel 3: Texte in beiden Sprachen, Fährmann als Story-Wesen, neue Erfol
   assert.equal(b.c.story, 'faehrmann');
   assert.equal(createRift(99, 'moor', 1, 15).spawns.find((s) => s.c.boss).c.story, undefined);
   const { ERFOLGE } = await import('../src/save/progress.js');
-  assert.equal(ERFOLGE.length, 29);
+  assert.equal(ERFOLGE.length, 32);
   for (const id of ['kapitel3', 'moorriss', 'faehrmann']) assert.ok(ERFOLGE.some(([e]) => e === id) && DE['erfolg.' + id] && EN['erfolg.' + id]);
 });

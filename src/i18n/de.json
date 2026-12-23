@@ -830,7 +830,7 @@
  ],
  "talk.kaja_tief": [
   "Die Risse sind ruhig. Aber der Grund geht tiefer, als wir dachten.",
-  "Willst du hinunter? Jede Ebene wird härter, und es gibt kein Ende."
+  "Willst du hinunter? Jede Ebene wird härter, und es gibt kein Ende. Oder willst du noch einmal zur Sammlerin und neu wählen?"
  ],
  "talk.tamas_finale": [
   "Ich habe eine Schwester. Liese. Sie wohnt in Hollerfurt, zwei Gassen weiter.",
@@ -1128,5 +1128,9 @@
  "erfolg.ende": "Eine Wahl im Grund",
  "erfolg.ende_vergeben": "Eine Stimme aus Altfenn",
  "erfolg.ende_allein": "Ohne Begleitung",
- "erfolg.rian": "Ein Licht sinkt herab"
+ "erfolg.rian": "Ein Licht sinkt herab",
+ "ui.grund_erneut": "Den Grund erneut betreten",
+ "erfolg.ende_heim": "Heimkehren lassen",
+ "erfolg.ende_siegel": "Den Grund versiegeln",
+ "erfolg.ende_hueten": "Hüter des Grunds"
 }

@@ -159,6 +159,7 @@ function say(key, who = null, then = null) {
   log('dialog', { key });
   const lines = t(key);
   game.dialog = { lines: Array.isArray(lines) ? [...lines] : [lines], i: 0, who, then };
+  if (key.startsWith('story.abspann') && game.flags.wiederholt) game.dialog.lines = game.dialog.lines.filter((l) => !/\b50\b/.test(l)); // Lohn der Gilde nur beim ersten Mal
   if (game.flags.allein && key.startsWith('story.abspann')) game.dialog.lines.unshift(t('story.abspann_allein'));
 }
 /** Kapitel 2 beginnt, wenn ein Charakter im Gildenriss den Rastpunkt nach Ebene 10 erreicht hat. */
@@ -263,6 +264,8 @@ function endeWaehlen(run) {
   const enden = ['heim', 'siegel', 'hueten', ...(spricht ? ['vergeben'] : [])];
   choose(enden.map((ende) => ({ label: t('ui.ende_' + ende), fn: () => {
     game.flags.ende = ende;
+    const E = (game.world.enden ||= []); if (!E.includes(ende)) E.push(ende);
+    if (game.flags.allein) game.flags.endeAllein = true;
     if (ende === 'hueten') game.hero.titel = 'hueter';
     const rian = (ende === 'heim' || ende === 'vergeben') && rianKehrtZurueck();
     if (rian) { game.flags.rianZurueck = true; zeigeRian(); log('verborgen', { ende: 'rian' }); }
@@ -359,6 +362,11 @@ function askGilde(art = 'gilde') {
   const gefahr = seeleGefaehrdet(h);
   const warn = art === 'gilde' ? gefahr : h.level < R.cfg.stufeVon && h.seelenanker === 0;
   if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
+  if (art === 'tief' && game.flags.ende) opts.splice(opts.length - 1, 0, { label: t('ui.grund_erneut'), fn: () => { // Finale wiederholen (Wunsch des Inhabers)
+    game.flags.allein = vertrauen(game.world, 'kaja') <= -2; game.flags.abspann = false;
+    log('kapitel', { n: 4, stand: 'wiederholung', allein: game.flags.allein });
+    game.fade = { t: 0, then: () => enterRift('grund', 1) };
+  } });
   if (art === 'tief') { choose(opts); return; }
   const pre = art === 'gilde' ? 'talk.keller' : art === 'moor' ? 'talk.moorriss' : 'talk.waldriss';
   say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
@@ -506,7 +514,7 @@ function onEvents(run) {
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
     if (e.type === 'echo') say(e.name === 'Fährmann' ? 'story.echo_faehrmann' : 'story.echo_hirsch', game.flags.allein ? null : kaja);
-    if (e.type === 'aufgeloest') { game.flags.finale = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; log('kapitel', { n: 4, stand: 'ende' }); say('story.wahl', null, () => endeWaehlen(run)); }
+    if (e.type === 'aufgeloest') { if (!game.flags.lohnGrund && !game.flags.finale) { game.flags.lohnGrund = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; } else game.flags.wiederholt = true; game.flags.finale = true; log('kapitel', { n: 4, stand: 'ende' }); say('story.wahl', null, () => endeWaehlen(run)); }
     if (e.type === 'boss' && e.story === 'faehrmann') { game.flags.faehrmannBesiegt = true; log('kapitel', { n: 3, stand: 'boss' }); }
     if (e.type === 'gesehen' && game.art === 'moor' && !game.tages) {
       const m = run.mobs[e.id];

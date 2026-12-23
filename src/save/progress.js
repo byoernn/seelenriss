@@ -36,9 +36,13 @@ export const ERFOLGE = [
   ['bann_wagnis', (w) => !!w.flags.bannWagnis],
   ['vertrauen', (w) => ['kaja', 'ysolde', 'tamas', 'fenno', 'mara', 'ottlieb'].every((p) => (w.vertrauen?.[p] || 0) >= 2)],
   ['ende', (w) => !!w.flags.ende],
-  ['ende_vergeben', (w) => w.flags.ende === 'vergeben'],
-  ['ende_allein', (w) => !!w.flags.ende && !!w.flags.allein],
+  ['ende_vergeben', (w) => w.flags.ende === 'vergeben' || (w.enden || []).includes('vergeben')],
+  ['ende_allein', (w) => !!w.flags.endeAllein || (!!w.flags.ende && !!w.flags.allein)],
   ['rian', (w) => !!w.flags.rianZurueck],
+  // Finale wiederholbar über Kaja: ein Erfolg pro normalem Ende.
+  ['ende_heim', (w) => w.flags.ende === 'heim' || (w.enden || []).includes('heim')],
+  ['ende_siegel', (w) => w.flags.ende === 'siegel' || (w.enden || []).includes('siegel')],
+  ['ende_hueten', (w) => w.flags.ende === 'hueten' || (w.enden || []).includes('hueten')],
 ];
 
 /**

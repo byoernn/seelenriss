@@ -830,7 +830,7 @@
  ],
  "talk.kaja_tief": [
   "The rifts are calm. But the Ground goes deeper than we thought.",
-  "Do you want to go down? Every level gets harder, and there is no end."
+  "Do you want to go down? Every level gets harder, and there is no end. Or do you want to face the Collector again and choose anew?"
  ],
  "talk.tamas_finale": [
   "I have a sister. Liese. She lives in Hollerfurt, two lanes away.",
@@ -1128,5 +1128,9 @@
  "erfolg.ende": "A choice in the Ground",
  "erfolg.ende_vergeben": "A voice from Altfenn",
  "erfolg.ende_allein": "Without company",
- "erfolg.rian": "A light sinks down"
+ "erfolg.rian": "A light sinks down",
+ "ui.grund_erneut": "Enter the Ground again",
+ "erfolg.ende_heim": "Let them go home",
+ "erfolg.ende_siegel": "Seal the Ground",
+ "erfolg.ende_hueten": "Guardian of the Ground"
 }
