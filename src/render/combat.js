@@ -223,7 +223,7 @@ export function glows(run) {
 
 /** Leisten oben links: Leben, Seele, Level, Bannkristalle, Rohkristalle. */
 export function hud(x, run, labels) {
-  const h = run.hero;
+  const h = run.anzeige || run.hero;
   const bar = (y, v, max, c1, c2, label) => {
     x.fillStyle = '#120c1c'; x.fillRect(6, y, 84, 7);
     x.fillStyle = c2; x.fillRect(7, y + 1, 82, 5);

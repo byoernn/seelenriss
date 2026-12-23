@@ -22,11 +22,10 @@
  "ui.crt.leicht": "Leicht",
  "ui.crt.stark": "Stark",
  "ui.fps": "Bilder pro Sekunde zeigen",
- "ui.debug": "Kollision zeigen",
  "ui.close": "Schließen",
  "ui.rotate": "Bitte das Gerät quer halten.",
- "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F). Das Spiel speichert in der Stadt von selbst.",
- "ui.version": "M4 (in Arbeit)",
+ "ui.help": "Laufen: Stick links oder WASD. Sprechen: Knopf rechts oder E. Im Riss: Schlag (Leertaste/J), Ausweichen (Umschalt/K), Kristalle (1, 2, 3), Bannen halten (F), Pause (Esc/P). Das Spiel speichert von selbst, auch im Riss.",
+ "ui.version": "Version {v}",
  "talk.kaja_prolog": [
   "Der Riss ist noch offen. Ich gehe mit dir hinein.",
   "Lauf einfach in den Spalt neben dem Brunnen. Ich bleibe an deiner Seite."
@@ -88,7 +87,7 @@
  "tut.start": "Lauf mit dem Stick. Der Riss führt durch Kammern bis zum leuchtenden Herz.",
  "tut.waffe": "Ein Wesen! Tippe „Schlag“. Halten schlägt weiter. Die Waffe zielt von selbst.",
  "tut.ausweichen": "Rote Fläche am Boden: Ein Angriff kommt. Tippe „Ausweichen“ oder lauf aus der Fläche.",
- "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, um Kraft zu laden, und lass los, um den Bannkristall zu werfen. Kurz tippen wirft sofort. Die Zahl über dem Wesen ist deine Chance.",
+ "tut.bannen": "Das Wesen ist erschöpft! Halte „Bannen“, um Kraft zu laden, und lass los, um den Bannkristall zu werfen. Kurz tippen wirft sofort. Die Zahl über dem Wesen ist deine Chance. Ein neuer Schlag zerschlägt es.",
  "tut.kristall": "Die Essenz liegt jetzt im Kristall. Tippe den farbigen Knopf, um die Fähigkeit zu nutzen.",
  "tut.zerschlagen": "Zerschlagen gibt Rohkristalle statt einer Essenz. Beides gibt Erfahrung.",
  "hint.riss": "Der Riss neben dem Brunnen ist offen. Lauf hinein.",
@@ -1134,5 +1133,12 @@
  "erfolg.ende_siegel": "Den Grund versiegeln",
  "erfolg.ende_hueten": "Hüter des Grunds",
  "ui.tief_ebene": "Tiefer Grund: Ebene {n}",
- "ui.tief_rast": "Tiefer Grund: ab Ebene {n}"
+ "ui.tief_rast": "Tiefer Grund: ab Ebene {n}",
+ "ui.pause": "Pause",
+ "ui.pause_info": "Der Riss wartet. Dein Stand ist gespeichert.",
+ "ui.weiter": "Weiter",
+ "ui.heimweg": "Zurück in die Stadt",
+ "hint.kein_speicher": "Dieser Browser speichert nichts. Dein Fortschritt geht beim Schließen verloren.",
+ "hint.speicher_fehler": "Speichern fehlgeschlagen. Ist der Speicher des Geräts voll?",
+ "sicherung.fehler_laden": "Die Sicherung konnte nicht geladen werden. Der alte Stand ist noch da."
 }

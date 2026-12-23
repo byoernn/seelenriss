@@ -258,10 +258,10 @@ K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II 
 ```
 
 - **Links:** Virtueller Stick erscheint dort, wo der Daumen aufsetzt (linke Bildhälfte).
-- **Waffe:** Halten greift dauernd an. Die Zielhilfe wählt das nächste Wesen in Blickrichtung.
+- **Waffe:** Halten greift dauernd an. Die Zielhilfe wählt das nächste Wesen in Blickrichtung. Ein gehaltener Schlag trifft kein erschöpftes Wesen. Nur ein neuer Druck zerschlägt es.
 - **Kristall-Knopf:** Ziehen zeigt Richtung, Fläche oder Ziel. Loslassen löst aus. Zurück auf den Knopf ziehen bricht ab. Kurz antippen zielt automatisch.
 - **Ausweichen:** Rolle in Laufrichtung, 0,4 s unverwundbar, 3 s Abklingzeit.
-- **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6).
+- **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6). Er hat einen eigenen Platz und verdeckt keinen anderen Knopf.
 - Knöpfe zeigen die Abklingzeit als Kreis. Größe und Lage sind in den Einstellungen änderbar.
 
 ### In Stadt und Umland
@@ -312,7 +312,13 @@ Wesen haben eine Riss-Resistenz gegen normale Waffen. Kristall-Fähigkeiten wirk
 
 ### Pause
 
-Seelenriss ist ein Einzelspieler-Spiel. Darum darf man jederzeit pausieren. Wenn das Spiel in den Hintergrund geht, pausiert es von selbst.
+Seelenriss ist ein Einzelspieler-Spiel. Darum darf man jederzeit pausieren. Der Riss hält in diesen Fällen an:
+
+- Die Person tippt auf den Knopf „Pause“ oder drückt Esc oder P.
+- Die Einstellungen sind offen.
+- Das Spiel geht in den Hintergrund. Nach der Rückkehr zeigt es das Pausenfenster.
+- Das Gerät steht im Hochformat.
+- Ein unterbrochener Abstieg geht nach dem Neuladen weiter.
 
 ## 5. Seelenwesen
 
@@ -447,7 +453,7 @@ Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen h
 - Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der Einsatz ist auch bei Fehlschlag weg und bringt die Seelenkraft nie auf 0.
 - Im Tutorial gelingt das Bannen immer. Die Sammlerin wird aufgelöst, nicht gebannt.
 
-Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
+Wenn man auf das erschöpfte Wesen neu schlägt, wird es zerschlagen. Ein gehaltener Schlag, Brand, Spuren und springende Funken zerschlagen es nicht. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
 
 ### Kristall-Plätze
 
@@ -673,14 +679,16 @@ Claude zeichnet die Pixelgrafik für Version 1 selbst: Kacheln, Figuren und Teil
 | --- | --- |
 | IndexedDB `seelenriss`, Speicher `characters` | Je Charakter: Werte, Ausrüstung, Kristalle, Talente, Modus, Seelenanker |
 | IndexedDB, Speicher `world` | Bestiarium, Gedenktafel, Truhe, freie Rastpunkte, Story-Fortschritt |
-| IndexedDB, Speicher `run` | Laufender Abstieg: Startwert, Ebene, Beute |
+| IndexedDB, Speicher `world`, Feld `lauf` | Laufender Abstieg: Riss, Ebene, Startwert, Wesen, Beute, Stand des Zufalls. Im Tagesriss auch der Charakter im Riss. |
 | `localStorage` `sr.v1.settings` | Einstellungen |
 | `localStorage` `sr.v1.lang` | Sprache |
 | `localStorage` `truegames.progress` | Fortschritt für die TrueGames-App |
 
-- Das Spiel speichert beim Betreten und Verlassen einer Ebene, in der Stadt nach jeder Aktion und sofort beim Seelenreißen.
-- Ein Abstieg setzt nach dem Neuladen am Anfang der aktuellen Ebene fort. Wesen und Beute der Ebene erzeugt der Startwert neu.
-- Hardcore: Der Tod wird geschrieben, bevor das Spiel ihn zeigt. Wer die Seite während des Seelenreißens schließt, ist trotzdem tot.
+- Das Spiel speichert beim Betreten und Verlassen jeder Ebene, in der Stadt nach jeder Aktion und bei jeder Pause.
+- Im Riss speichert es nach Treffern und Siegen höchstens einmal pro Sekunde, sonst alle 5 Sekunden.
+- Ein Abstieg setzt nach dem Neuladen an derselben Stelle fort. Leben der Wesen, Beute und Zufall bleiben gleich. Geschosse in der Luft verfallen.
+- Das Ergebnis eines Abstiegs steht im Speicher, bevor das Spiel es zeigt. Das gilt auch für Niederlage und Tod. Neu laden ändert daran nichts.
+- Wenn das Speichern fehlschlägt, zeigt das Spiel einen Hinweis.
 - Daten sichern: Unter Info lädt man eine Sicherungsdatei herunter und liest sie wieder ein. Hardcore-Charaktere lassen sich nur als Ganzes sichern, mit Prüfsumme.
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)

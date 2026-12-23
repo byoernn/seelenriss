@@ -118,14 +118,14 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 1. Die Person betritt einen Riss. Das Spiel erzeugt den Startwert des Abstiegs und speichert ihn.
 2. Ein Web Worker erzeugt die Karte der Ebene und die Wesen. Die Oberfläche zeigt einen kurzen Übergang.
-3. Die Simulation läuft. Beim Verlassen der Ebene speichert das Spiel Charakter und Beute.
+3. Die Simulation läuft. Das Spiel speichert den laufenden Abstieg mit `laufSichern()` (`src/sim/laufstand.js`) in `world.lauf`. Beim Neuladen baut es die Karte aus dem Startwert und setzt den Stand mit `laufLaden()` ein. Passt die Prüfsumme der Karte nicht, beginnt die Ebene von vorn.
 4. Am Riss-Anker kehrt die Person in die Stadt zurück. Der Abstieg endet.
 
 ### Seelenreißen
 
-1. Die Simulation meldet `soulTear`.
-2. Der Speicher schreibt sofort das Ergebnis: Anker verbraucht, Seelenkraft verloren oder Tod.
-3. Erst danach zeigt die Oberfläche das Ergebnis.
+1. Die Simulation setzt `run.ende`.
+2. `beenden()` rechnet sofort ab und schreibt Welt und Charakter in einer Transaktion.
+3. Erst danach wird das Bild dunkel, und die Oberfläche zeigt das Ergebnis.
 
 ## 7. Verteilungssicht
 
@@ -174,7 +174,8 @@ hash(state);  // Prüfsumme für Tests und später Koop
 ### 8.5 Speichern
 
 - IndexedDB mit Versionsnummer. Jede neue Version bringt eine Migration mit.
-- Schreiben in einer Transaktion. Wenn das Schreiben fehlschlägt, zeigt das Spiel einen Hinweis und versucht es erneut.
+- Welt und Charakter stehen in einer Transaktion (`saveAll`). Eine geladene Sicherung ersetzt den Stand in einer Transaktion (`ersetzen`). Bricht sie ab, bleibt der alte Stand.
+- Wenn das Schreiben fehlschlägt, zeigt das Spiel einen Hinweis. Das nächste Speichern versucht es erneut.
 - Sicherungsdatei: JSON mit Version und Prüfsumme (SHA-256 über den Inhalt). Die Prüfsumme erkennt beschädigte Dateien, nicht absichtliche Änderungen.
 - `navigator.storage.persist()` bittet den Browser, die Daten nicht zu löschen.
 
@@ -321,6 +322,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Erfolg | Meilenstein im Spiel, zum Beispiel „Kapitel 1 abgeschlossen“. Gilt für das ganze Spiel, nicht pro Charakter. Die TrueGames-App zeigt ihn. |
 | Händlerware | Kleidung, die es nur am Marktstand gibt. Sie ändert nur das Aussehen. |
 | Sicherung | Datei mit allen Charakteren und dem Fortschritt. Laden ersetzt den ganzen Stand auf dem Gerät. |
+| Pausenfenster | Fenster über dem angehaltenen Riss mit „Weiter“ und „Einstellungen“ |
+| Laufender Abstieg | Gesicherter Stand eines Abstiegs, der nach dem Neuladen weitergeht. Im Code `world.lauf`. |
 | Pixel-Fenster | HTML-Fenster mit Rahmen, Knöpfen und Schrift als Pixelgrafik. Ein Schriftpixel ist immer eine ganze Zahl von Gerätepixeln. |
 | Diagnose | Einstellung für Testspiele. Das Spiel protokolliert dann nach dem gemeinsamen Baustein aus truegames-core und sendet an den eigenen Worker. |
 | Lauf-ID | 10 Zeichen, neu bei jedem Einschalten der Diagnose. Sie findet die Einträge eines Laufs. |

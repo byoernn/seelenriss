@@ -23,6 +23,7 @@
   <button id="btn-trank" hidden aria-label="Heiltrank"></button>
 </div>
 <button id="btn-gear" aria-label="Einstellungen">⚙</button>
+<button id="btn-pause" hidden aria-label="Pause"></button>
 <button id="btn-char" hidden aria-label="Charakter">☰</button>
 <div id="fps"></div>
 <div id="choice" hidden></div>
@@ -31,6 +32,14 @@
     <h1 id="service-title"></h1>
     <div id="service-body"></div>
     <button id="service-close" class="primary" data-i18n="ui.close"></button>
+  </div>
+</div>
+<div id="pause" hidden>
+  <div class="panel">
+    <h1 data-i18n="ui.pause"></h1>
+    <p class="hint" data-i18n="ui.pause_info"></p>
+    <button id="btn-weiter" class="primary" data-i18n="ui.weiter"></button>
+    <div class="seg"><button id="btn-pause-einst" data-i18n="ui.settings"></button></div>
   </div>
 </div>
 <div id="diag-band" hidden role="status"><span id="diag-band-text"></span><button id="btn-band-save" data-i18n="ui.diag_save"></button><button id="btn-band-stop" data-i18n="ui.diag_stop"></button></div>
@@ -44,7 +53,6 @@
     <p class="label" data-i18n="ui.ton"></p>
     <div class="seg"><button data-ton="aus" data-i18n="ui.stufe.aus"></button><button data-ton="leise" data-i18n="ui.stufe.leise"></button><button data-ton="laut" data-i18n="ui.stufe.laut"></button></div>
     <label><input type="checkbox" id="opt-fps"> <span data-i18n="ui.fps"></span></label>
-    <label><input type="checkbox" id="opt-debug"> <span data-i18n="ui.debug"></span></label>
     <div id="diag-frage" hidden><p class="hint" data-i18n="ui.diag_frage"></p><div class="seg"><button id="btn-diag-ja" data-i18n="ui.diag_ja"></button><button id="btn-diag-nein" data-i18n="ui.abbrechen"></button></div></div>
     <label><input type="checkbox" id="opt-diag"> <span data-i18n="ui.diag"></span></label>
     <p class="hint" data-i18n="ui.diag_datenschutz"></p>

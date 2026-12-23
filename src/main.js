@@ -9,7 +9,8 @@ import archivJson from './content/karten/archiv.json';
 import hollerfelderJson from './content/karten/hollerfelder.json';
 import graufennJson from './content/karten/graufenn.json';
 import fennhausJson from './content/karten/fennhaus.json';
-import { load, save, wipe, all } from './save/store.js';
+import { load, saveAll, ersetzen, wipe, all, beiFehler } from './save/store.js';
+import { laufSichern, laufLaden } from './sim/laufstand.js';
 import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
 import { seeleGefaehrdet } from './game/geld.js';
 import { werte } from './game/stats.js';
@@ -46,7 +47,8 @@ const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, debug: location.hash.includes('debug') };
+const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false };
+const debug = __TEST__ && location.hash.includes('debug'); // Kollision zeigen, nur beim Entwickeln
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
 const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps })); } catch { /* ohne Speicher */ } };
 
@@ -72,7 +74,7 @@ $('sicherung-row').hidden = testfassung; // im Artifact gibt es keine Downloads
 initDiag({ endpoint: testfassung ? null : '/api/v1/diag', lang });
 const diagState = { sink: false };
 const startInfo = () => log('start', {
-  stand: t('ui.version'), w: innerWidth, h: innerHeight, dpr: devicePixelRatio, low: `${LW}x${LH}`,
+  stand: VERSION, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, low: `${LW}x${LH}`,
   out: `${view.width}x${view.height}`, gl: out.kind, crt: settings.crt, sprache: lang, touch: 'ontouchstart' in window,
 });
 if (testfassung) {
@@ -108,19 +110,34 @@ const game = {
 game.flags = game.world.flags;
 
 // ---------- Speichern ----------
+let andere = 0; // lebende Charaktere außer dem aktiven, für die Fortschrittsdatei
+/** Schreibt Welt, Charakter und den laufenden Abstieg zusammen. Der Stand gilt ab dem Aufruf, nicht erst nach einem await. */
 async function persist() {
-  const p = fortschritt(game.world, game.hero, (await all('characters')).filter((h) => !h.tot && h.id !== game.hero.id).length + 1);
-  await save('world', 'stand', game.world);
+  const h = game.hero, T = game.tages, run = game.run;
+  if (h.name === '…') return; // noch kein Charakter angelegt
+  const p = fortschritt(game.world, h, andere + 1);
+  game.world.lauf = run && !run.zu ? {
+    held: h.id, art: game.art, ebene: game.ebene, ...game.bau, run: laufSichern(run),
+    tages: T ? { info: T.info, snap: T.snap, ebene: T.ebene, ms: performance.now() - T.start, hero: h } : null,
+  } : null;
   // Im Tagesriss gilt der Stand vor dem Abstieg (der Charakter kommt unverändert zurück).
-  await save('characters', game.hero.id, game.tages ? game.tages.snap : game.hero);
+  await saveAll([['world', 'stand', game.world], ['characters', h.id, T ? T.snap : h]]);
   schreibeFortschritt(p);
+  andere = (await all('characters')).filter((c) => !c.tot && c.id !== game.hero.id).length;
 }
+let fehlerZeit = -1e9;
+beiFehler((art) => {
+  log('fehler', { speicher: art });
+  if (performance.now() - fehlerZeit < 60000) return;
+  fehlerZeit = performance.now();
+  game.hint = { key: art === 'kein_speicher' ? 'hint.kein_speicher' : 'hint.speicher_fehler', t: 10 };
+});
 async function restore() {
   const w = await load('world', 'stand');
   if (!w) return false;
   game.world = { ...newWorld(), ...w }; game.flags = game.world.flags;
   const h = await load('characters', w.aktiv);
-  if (h && !h.tot) game.hero = migrate(h);
+  if (h && !h.tot) game.hero = migrate(h); else game.gefallen = true; // Der Tod steht schon im Speicher
   refreshHero();
   return true;
 }
@@ -140,7 +157,8 @@ const api = {
     if (game.hero && !game.hero.tot && game.hero.name !== '…') await persist();
     const id = game.world.naechsteId++;
     game.hero = newCharacter(id, f.name, f.modus, { klasse: f.klasse, aussehen: f.aussehen, pfade: f.pfade, seed: f.seed });
-    game.world.aktiv = id; refreshHero(); await persist();
+    game.world.aktiv = id; game.gefallen = false; refreshHero(); await persist();
+    navigator.storage?.persist?.().catch(() => {}); // Der Browser soll den Stand nicht von selbst löschen
     log('neu', { id, klasse: f.klasse, modus: f.modus, pfade: f.pfade });
   },
 };
@@ -273,7 +291,7 @@ function endeWaehlen(run) {
     log('kapitel', { n: 4, stand: 'ende', ende, allein: !!game.flags.allein });
     persist();
     const weiter = () => {
-      if (run) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; }
+      if (run) beenden('geschafft');
       else { game.flags.abspann = true; say(abspannKey(), null); }
     };
     say(ende === 'heim' ? 'story.finale' : 'story.finale_' + ende, null, rian ? () => say('story.rian_zurueck', null, weiter) : weiter);
@@ -295,7 +313,10 @@ game.fade = { t: 0.25, done: true, to: 'hollerfurt', dir: 0 };
 const prolog = () => setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
 restore().then((had) => {
   if (had && game.flags.rianZurueck) zeigeRian();
-  if (had && !game.flags.prolog) { rissObj.hidden = false; return; }
+  if (had && !game.flags.prolog) rissObj.hidden = false;
+  if (game.gefallen) return newCharacterScreen('ui.neu_tod', game.flags.prolog ? prolog : null);
+  if (had && fortsetzen()) return;
+  if (had && !game.flags.prolog) return;
   if (!had) { game.hero.name = '…'; newCharacterScreen('ui.neu_start', prolog); } else prolog();
 });
 
@@ -329,13 +350,16 @@ const TIEF = {
   grund: { cfg: W.grund, rast: 'rastGrund', tief: 'tiefsteGrund', ort: 'grund' },
   tief: { cfg: W.tiefergrund, rast: 'rastTief', tief: 'tiefsteTief', ort: 'grund' },
 };
-function enterRift(art = null, ebene = 1) {
+/** fort: Stand aus world.lauf, wenn ein unterbrochener Abstieg weitergeht. */
+function enterRift(art = null, ebene = 1, fort = null) {
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
   const T = game.tages;
-  const seed = art === 'tutorial' ? 1337 : art === 'grund' ? 7000 + ebene : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
-  const story = T ? null : art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : art === 'moor' && ebene === 15 && !game.flags.faehrmann ? 'faehrmann' : null;
-  const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene, { story });
+  const seed = fort ? fort.seed : art === 'tutorial' ? 1337 : art === 'grund' ? 7000 + ebene : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
+  const story = fort ? fort.story : T ? null : art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : art === 'moor' && ebene === 15 && !game.flags.faehrmann ? 'faehrmann' : null;
+  const stufe = fort ? fort.stufe : game.hero.level >= 3 ? 2 : 1;
+  game.bau = { seed, story, stufe };
+  const { map, spawns } = createRift(seed, art, stufe, ebene, { story });
   const regel = T ? REGEL_WERTE[T.info.regel] : null;
   if (regel?.mobLeben) for (const sp of spawns) sp.c.hp = Math.round(sp.c.hp * regel.mobLeben);
   refreshHero();
@@ -343,15 +367,40 @@ function enterRift(art = null, ebene = 1) {
   game.run.regel = regel;
   if (art === 'grund' && !game.flags.allein) game.run.begleiter = { x: game.run.p.x - 16, y: game.run.p.y + 4, dir: 0, moving: false, cd: 90 };
   if (T) T.ebene = ebene;
+  if (fort) laufLaden(game.run, fort.run); // Passt der Stand nicht zur Karte, beginnt die Ebene von vorn.
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene; spiele('riss');
   game.stats = runStats();
   log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
+  persist();
+  if (fort) return;
   if (art === 'grund') setTimeout(() => { if (game.mode === 'riss' && game.art === 'grund' && !game.dialog) say('story.grund_' + ebene, game.flags.allein ? null : kaja); }, 600);
   game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'grund' ? null : T ? { key: 'hint.tages_ebene', t: 4, vars: { n: ebene, regel: t('regel.' + T.info.regel) } } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
+/** Setzt einen unterbrochenen Abstieg fort und hält ihn an. */
+function fortsetzen() {
+  const L = game.world.lauf;
+  if (!L || L.held !== game.hero.id) return false;
+  try {
+    if (L.tages) {
+      const { hero, ms, ...T } = L.tages;
+      game.tages = { ...T, start: performance.now() - ms };
+      game.hero = migrate(hero);
+    }
+    enterRift(L.art, L.ebene, L);
+  } catch (e) { // Nie an einem kaputten Stand hängen bleiben
+    log('fehler', { fortsetzen: String(e?.message || e) });
+    if (L.tages) { game.hero = migrate(L.tages.snap); game.tages = null; refreshHero(); }
+    game.run = null; game.mode = 'welt'; game.world.lauf = null; persist();
+    return false;
+  }
+  game.fade = null; pausieren();
+  log('fortsetzen', { art: L.art, ebene: L.ebene, tick: game.run.tick });
+  return true;
+}
 function nextLevel() {
   const h = game.hero, R = TIEF[game.art];
+  if (R && !game.tages) h[R.tief] = Math.max(h[R.tief] || 0, game.ebene);
   bankLoot(game.run);
   // Die Gilde zahlt Seelensplitter für jede Ebene, die der Charakter zum ersten Mal schafft.
   const bez = R && R.tief + 'Bezahlt';
@@ -400,16 +449,18 @@ function leaveTages(how) {
   Object.assign(h, T.snap);
   if (r.belohnung) { h.splitter = (h.splitter || 0) + r.belohnung.splitter; h.material = (h.material || 0) + r.belohnung.material; }
   refreshHero();
-  game.tages = null; game.mode = 'welt'; game.run = null; void run;
-  game.map = 'gildenhaus';
-  const st = getMap('gildenhaus').objects.find((o) => o.type === 'kellertreppe');
-  player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
+  game.tages = null; void run;
   const s = game.world.tagesriss;
   const text = r.gewertet ? t('tages.ende').replace('{n}', T.ebene).replace('{s}', sek).replace('{sp}', r.belohnung.splitter).replace('{m}', r.belohnung.material).replace('{serie}', s.serie)
     : t('tages.ende_uebung').replace('{n}', T.ebene);
-  game.hint = { key: 'hint.tages_ende', t: 9, vars: { text } };
   log('tagesriss', { stand: 'ende', wie: how, ebene: T.ebene, sekunden: sek, gewertet: r.gewertet, serie: s.serie });
   persist(); flushDiag(true);
+  return () => {
+    game.mode = 'welt'; game.run = null; game.map = 'gildenhaus';
+    const st = getMap('gildenhaus').objects.find((o) => o.type === 'kellertreppe');
+    player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
+    game.hint = { key: 'hint.tages_ende', t: 9, vars: { text } };
+  };
 }
 /** Beute des Abstiegs in den Besitz des Charakters. Gegenstände entstehen erst jetzt aus ihrem Startwert. */
 function bankLoot(run) {
@@ -420,6 +471,18 @@ function bankLoot(run) {
   b.roh = 0; b.material = 0; b.items = [];
   return { items };
 }
+/**
+ * Beendet den Abstieg. Das Ergebnis (auch Niederlage und Tod) steht im Speicher, bevor das Bild dunkel wird.
+ * Neu laden ändert daran nichts mehr.
+ */
+function beenden(how) {
+  const run = game.run;
+  if (!run || run.zu) return;
+  run.ende = how; run.zu = true;
+  run.anzeige = { ...game.hero }; // Die Leisten zeigen bis zum Schwarzbild den letzten Stand
+  game.fade = { t: 0, then: leaveRift(how) };
+}
+/** Rechnet den Abstieg ab und speichert. Gibt die Funktion zurück, die danach die Welt und den Text zeigt. */
 function leaveRift(how) {
   if (game.tages) return leaveTages(how);
   const run = game.run, h = game.hero;
@@ -432,17 +495,19 @@ function leaveRift(how) {
   const wasTut = !game.flags.tutorial;
   if (how === 'geschafft' && wasTut) game.flags.tutorial = true;
   let key = how === 'zusammenbruch' ? 'story.zusammenbruch' : how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : how === 'anker' ? 'story.anker' : 'story.raus';
-  let who = how === 'zusammenbruch' ? null : kaja;
+  let who = how === 'zusammenbruch' ? null : kaja, dead = false;
   if (how === 'zusammenbruch' && h.soul <= 0) how = 'seelenreissen';
   if (how === 'seelenreissen') {
     const res = soulTear(h);
     key = 'story.reissen_' + res; who = null;
     if (res === 'tod') {
       game.world.gedenktafel.push(memorial(h, R ? `${game.art}riss:${game.ebene}` : 'riss'));
-      save('characters', h.id, h);
-      game.dead = true;
+      dead = true;
     }
   } else if (how !== 'zusammenbruch') h.soul = Math.max(h.soul, how === 'geschafft' ? werte(h).seeleMax : h.soul);
+  if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = abspannKey(); who = null; }
+  persist();
+  return () => {
   if (loot.items.length) game.hint = { key: 'hint.beute', t: 4, vars: { name: loot.items.map((g) => t('platz.' + g.platz)).join(', ') } };
   game.mode = 'welt'; game.run = null;
   if (game.art === 'gilde') {
@@ -460,9 +525,8 @@ function leaveRift(how) {
   } else if (game.art === 'grund' || game.art === 'tief') {
     game.map = 'hollerfurt';
     player.x = kaja.x + 8; player.y = kaja.y + 26; player.dir = 3;
-    who = game.flags.allein && !game.flags.finale ? null : kaja;
-    if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = abspannKey(); who = null; }
-    else if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = game.art === 'grund' ? 'story.grund_raus' : 'story.tief_raus';
+    if (!key.startsWith('story.abspann')) who = game.flags.allein && !game.flags.finale ? null : kaja;
+    if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = game.art === 'grund' ? 'story.grund_raus' : 'story.tief_raus';
   } else if (game.art === 'moor') {
     game.map = 'graufenn';
     const rs = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
@@ -473,11 +537,10 @@ function leaveRift(how) {
     game.map = 'hollerfurt';
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
   }
-  const dead = game.dead; game.dead = false;
   say(key, who, dead ? () => newCharacterScreen('ui.neu_tod') : null);
   log('riss_ende', { text: key, held: heroInfo() });
-  persist();
   flushDiag(true);
+  };
 }
 
 // Tutorial-Hinweise nach Ereignissen
@@ -536,13 +599,19 @@ function onEvents(run) {
 }
 
 // ---------- Eingabe im Riss ----------
-const btn = { hit: false, dodge: false, cast: -1, bann: false };
+const btn = { hitT: 0, hitHeld: false, taste: false, dodge: false, cast: -1, bann: false };
+const PUFFER = 6; // Ticks, die ein neuer Druck auf den nächsten Schlag wartet
 function riftInput() {
   const k = input.keys;
   const { dx, dy } = input.poll();
   const cast = btn.cast >= 0 ? btn.cast : k.has('Digit1') || k.has('KeyU') ? 0 : k.has('Digit2') || k.has('KeyI') ? 1 : k.has('Digit3') || k.has('KeyO') ? 2 : -1;
+  const taste = k.has('Space') || k.has('KeyJ');
+  if (taste && !btn.taste) btn.hitT = PUFFER;
+  btn.taste = taste;
+  const neu = btn.hitT > 0;
+  if (neu) btn.hitT = game.run.p.cdHit <= 1 ? 0 : btn.hitT - 1;
   const r = {
-    mx: dx, my: dy, hit: btn.hit || k.has('Space') || k.has('KeyJ'), dodge: btn.dodge || k.has('ShiftLeft') || k.has('KeyK'),
+    mx: dx, my: dy, hit: neu || taste || btn.hitHeld, halten: !neu, dodge: btn.dodge || k.has('ShiftLeft') || k.has('KeyK'),
     cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'), trank: btn.trank || k.has('KeyH') || k.has('KeyQ'),
   };
   btn.dodge = false; btn.cast = -1; btn.trank = false;
@@ -632,11 +701,13 @@ function updateWorld(dt) {
   if (act && game.near) openDialog(game.near);
 }
 
+/** Ereignisse, nach denen der Stand bald gesichert wird. */
+const WICHTIG = new Set(['schaden', 'zerschlagen', 'gebannt', 'bann_fehl', 'trank', 'boss', 'aufgeloest']);
 function updateRift(dt) {
   const run = game.run;
   if (game.fade) {
     game.fade.t += dt;
-    if (!game.fade.done && game.fade.t >= 0.25) { game.fade.done = true; if (game.fade.then) game.fade.then(); else leaveRift(game.fade.how); }
+    if (!game.fade.done && game.fade.t >= 0.25) { game.fade.done = true; if (game.fade.then) game.fade.then(); }
     if (game.fade.t >= 0.5) game.fade = null;
     return;
   }
@@ -650,25 +721,28 @@ function updateRift(dt) {
   while (game.acc >= 1 / TICK) {
     game.acc -= 1 / TICK;
     step(run, riftInput());
-    btn.hit = false;
+    if (run.events.some((e) => WICHTIG.has(e.type))) run.wichtig = true;
     onEvents(run);
     if (run.ende) break;
   }
-  if (run.ende) { game.fade = { t: 0, how: run.ende }; return; }
+  if (run.ende) { beenden(run.ende); return; }
+  // Laufend sichern: nach Treffern und Siegen höchstens einmal pro Sekunde, sonst alle 5 s
+  run.seitStand = (run.seitStand || 0) + dt;
+  if (run.seitStand > (run.wichtig ? 1 : 5)) { run.seitStand = 0; run.wichtig = false; persist(); }
   const p = run.p;
   // Ausgang am Start
   const ex = run.map.rifts[0];
-  if (ex && p.x > ex.x && p.x < ex.x + ex.w && p.y - 6 < ex.y + ex.h && p.y > ex.y && p.moving) game.fade = { t: 0, how: 'raus' };
+  if (ex && p.x > ex.x && p.x < ex.x + ex.w && p.y - 6 < ex.y + ex.h && p.y > ex.y && p.moving) return beenden('raus');
   // Rissherz
   const herz = run.map.objects.find((o) => o.type === 'herz');
   if (Math.hypot(herz.x - p.x, herz.y + 4 - p.y) < 22) {
     const core = run.map.dungeon.core.index;
-    if (roomClear(run, core) && TIEF[game.art]) { heartChoice(); } else if (roomClear(run, core)) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; } else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
+    if (roomClear(run, core) && TIEF[game.art]) { heartChoice(); } else if (roomClear(run, core)) beenden('geschafft'); else if (!game.hint || game.hint.key !== 'hint.herz') game.hint = { key: 'hint.herz', t: 2 };
   }
 }
 
 function heartChoice() {
-  const run = game.run, h = game.hero, p = run.p;
+  const h = game.hero, p = game.run.p;
   p.y += 14;
   const R = TIEF[game.art];
   if (isBossLevel(game.ebene) && (h[R.rast] || 0) < game.ebene) { h[R.rast] = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
@@ -684,11 +758,32 @@ function heartChoice() {
     return;
   }
   if (game.ebene < R.cfg.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
-  opts.push({ label: t('ui.anker'), fn: () => { run.ende = 'anker'; game.fade = { t: 0, how: 'anker' }; } });
+  opts.push({ label: t('ui.heimweg'), fn: () => beenden('anker') });
   choose(opts);
 }
 
+// ---------- Pause ----------
+const hochkant = matchMedia('(orientation: portrait)');
+/** Hält den Abstieg an und zeigt das Pausenfenster. In der Stadt gibt es nichts anzuhalten. */
+function pausieren() {
+  if (game.mode !== 'riss' || !game.run || game.run.zu || game.pause) return;
+  game.pause = true; $('pause').hidden = false;
+  btn.hitHeld = btn.bannHeld = btn.dodge = btn.trank = false; btn.hitT = 0; btn.cast = -1; input.keys.clear();
+  if (game.run.p.bann) game.run.p.bann = null; // Der Finger ist weg: kein Wurf nach der Pause
+  persist();
+}
+function weiter() { game.pause = false; $('pause').hidden = true; input.take(); game.acc = 0; }
+const angehalten = () => game.pause || !$('settings').hidden;
+hochkant.addEventListener('change', () => { if (hochkant.matches) pausieren(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); if (!game.run) persist(); } });
+addEventListener('pagehide', () => { if (game.run) persist(); });
+addEventListener('keydown', (e) => {
+  if (e.repeat || (e.code !== 'Escape' && e.code !== 'KeyP') || e.target?.tagName === 'INPUT') return;
+  if (!$('settings').hidden) $('settings').hidden = true; else if (game.pause) weiter(); else pausieren();
+});
+
 function update(dt) {
+  if (angehalten()) { input.take(); return; }
   game.time += dt;
   wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
@@ -738,13 +833,13 @@ function draw() {
   if (game.mode === 'riss' && game.run) {
     const run = game.run;
     game.cam = drawScene(lx, game.riftScene, run.p, game.time, LW, LH, {
-      debug: settings.debug, actors: actors(run, game.time, run.begleiter ? (kaja.frames ||= charFrames(kaja.aussehen)) : null), floor: floorFx(run, game.time), drawPlayer: heroDrawer(run, heroFrames),
+      debug, actors: actors(run, game.time, run.begleiter ? (kaja.frames ||= charFrames(kaja.aussehen)) : null), floor: floorFx(run, game.time), drawPlayer: heroDrawer(run, heroFrames),
       fx: topFx(run, game.time), glows: glows(run),
     });
   } else {
     let sp = player;
     if (game.shake) sp = { ...player, x: player.x + Math.sin(game.time * 60) * 3 * game.shake };
-    game.cam = drawScene(lx, getScene(game.map), player, game.time, LW, LH, { debug: settings.debug, camFor: sp, nebel: game.flags.kapitel2 ? 1 : 0 });
+    game.cam = drawScene(lx, getScene(game.map), player, game.time, LW, LH, { debug, camFor: sp, nebel: game.flags.kapitel2 ? 1 : 0 });
   }
   drawUi();
   if (game.fade) { lx.fillStyle = `rgba(0,0,0,${1 - Math.abs(game.fade.t - 0.25) / 0.25})`; lx.fillRect(0, 0, LW, LH); }
@@ -753,7 +848,7 @@ function draw() {
 // ---------- Bedienelemente ----------
 const actBtn = $('btn-act'), combat = $('combat'), charBtn = $('btn-char');
 actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.st.action = true; });
-$('btn-hit').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.hit = true; btn.hitHeld = true; });
+$('btn-hit').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.hitT = PUFFER; btn.hitHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-hit').addEventListener(ev, () => { btn.hitHeld = false; });
 $('btn-dodge').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.dodge = true; });
 const trankBtn = $('btn-trank');
@@ -763,12 +858,14 @@ bannBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.bannHel
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bannBtn.addEventListener(ev, () => { btn.bannHeld = false; });
 const kBtns = [0, 1, 2].map((i) => { const b = $('btn-k' + i); b.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.cast = i; }); return b; });
 $('btn-gear').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
+$('btn-pause').addEventListener('click', pausieren);
+$('btn-weiter').addEventListener('click', weiter);
+$('btn-pause-einst').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
 $('btn-close').addEventListener('click', () => { $('settings').hidden = true; });
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
 initKlang(); setzePegel(settings.musik, settings.ton);
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
-$('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; });
 $('opt-diag').addEventListener('change', (e) => { setDiag(e.target.checked); if (e.target.checked) startInfo(); syncSettings(); });
 $('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
 for (const id of ['btn-diag-save', 'btn-band-save']) $(id).addEventListener('click', () => { diagExport(); });
@@ -815,8 +912,9 @@ function syncDiagBand() {
 }
 syncDiagBand();
 // ?diag=1 in der Adresse: einmal nachfragen
-if (/[?&]diag=1\b/.test(location.search) && !diagOn()) {
-  $('settings').hidden = false; $('diag-frage').hidden = false;
+if (/[?&]diag=1\b/.test(location.search)) {
+  if (!diagOn()) { $('settings').hidden = false; $('diag-frage').hidden = false; }
+  history.replaceState(null, '', location.pathname + location.hash); // sonst fragt jedes Neuladen wieder
 }
 $('btn-diag-ja').addEventListener('click', () => { $('diag-frage').hidden = true; setDiag(true); startInfo(); syncSettings(); });
 $('btn-diag-nein').addEventListener('click', () => { $('diag-frage').hidden = true; });
@@ -841,9 +939,7 @@ $('btn-sicherung-laden').addEventListener('click', async () => {
   const err = sicherungPruefen(o);
   if (err) return sicherungInfo(err);
   if (!confirm(t('ui.sicherung_frage'))) return;
-  await wipe();
-  await save('world', 'stand', o.world);
-  for (const h of o.characters) await save('characters', h.id, h);
+  if (!await ersetzen([['world', 'stand', o.world], ...o.characters.map((h) => ['characters', h.id, h])])) return sicherungInfo('fehler_laden');
   log('sicherung', { aktion: 'laden', charaktere: o.characters.length });
   sicherungInfo('ok'); location.reload();
 });
@@ -851,18 +947,20 @@ $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_fra
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
-  $('opt-fps').checked = settings.fps; $('opt-debug').checked = settings.debug; $('opt-diag').checked = diagOn();
+  $('opt-fps').checked = settings.fps; $('opt-diag').checked = diagOn();
   $('diag-row').hidden = !diagOn();
   $('btn-diag-save').hidden = testfassung; $('sicherung-row').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
   $('diag-info').textContent = diagOn() ? t('ui.diag_info').replace('{n}', diagCount()).replace('{run}', diagRun()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '') : '';
 }
-for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n).replace('{v}', VERSION);
 initPixelFenster();
 initServices();
 
 function syncButtons() {
   const inRift = game.mode === 'riss' && game.run && !game.dialog && !game.choice;
   if (combat.hidden === !!inRift) combat.hidden = !inRift;
+  const imRiss = game.mode === 'riss' && !!game.run;
+  if ($('btn-gear').hidden !== imRiss) { $('btn-gear').hidden = imRiss; $('btn-pause').hidden = !imRiss; }
   const showAct = !inRift && !game.choice && !game.service && !!(game.dialog || game.near);
   if (actBtn.hidden === showAct) actBtn.hidden = !showAct;
   const showChar = game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.flags.prolog;
@@ -872,8 +970,6 @@ function syncButtons() {
   actBtn.textContent = game.dialog ? t('ui.next') : t('ui.talk');
   if (!inRift) return;
   const run = game.run, p = run.p;
-  // Gedrückt halten schlägt weiter
-  if (btn.hitHeld && p.cdHit === 0) btn.hit = true;
   const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && kannBannen(game.hero, m));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
   const tr = game.hero.traenke || 0;
@@ -890,15 +986,25 @@ function syncButtons() {
 
 // ---------- Schleife ----------
 let last = performance.now(), frames = 0, fpsT = 0, fps = 0, drawMs = 0;
+/** Ein Fehler in einem Bild hält das Spiel nicht an. Jede Meldung steht einmal im Protokoll. */
+const gemeldet = new Set();
+function bildFehler(e) {
+  const k = String(e?.message || e);
+  if (gemeldet.has(k)) return;
+  gemeldet.add(k); console.error(e); log('fehler', { bild: k, ort: String(e?.stack || '').split('\n')[1]?.trim() });
+}
 function frame(now) {
+  requestAnimationFrame(frame);
   const raw = now - last;
   const dt = Math.min(0.05, raw / 1000); last = now;
   const t0 = performance.now();
-  update(dt);
-  draw();
-  out.draw(low, settings.crt);
+  try {
+    update(dt);
+    draw();
+    out.draw(low, settings.crt);
+    syncButtons();
+  } catch (e) { bildFehler(e); }
   drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
-  syncButtons();
   const fms = performance.now() - t0;
   perf.frames++; perf.ms += fms; if (dt > 0.05 - 1e-4) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += dt;
   if (perf.t >= 10) {
@@ -909,15 +1015,14 @@ function frame(now) {
   flushDiag();
   frames++; fpsT += dt;
   if (fpsT >= 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; $('fps').textContent = settings.fps ? `${fps} fps · ${out.kind} · ${LW}×${LH} → ${view.width}×${view.height}` : ''; }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-// Pause, wenn das Spiel in den Hintergrund geht
+// Nach dem Hintergrund zählt die verpasste Zeit nicht
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { diagText, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+if (__TEST__) window.__sr = { diagText, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

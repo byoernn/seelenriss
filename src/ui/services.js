@@ -20,8 +20,9 @@ import { G, reissVerlust, seeleGefaehrdet, bindePreis, binden, rohZuSplitter, we
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const button = (text, fn, { disabled = false, cls = null, title = null } = {}) => {
+const button = (text, fn, { disabled = false, cls = null, title = null, an = null } = {}) => {
   const b = el('button', cls, text); b.disabled = disabled; if (title) b.title = title;
+  if (an != null) b.setAttribute('aria-pressed', String(an)); // gewählt: sichtbar und für Vorleseprogramme
   b.addEventListener('click', fn); return b;
 };
 const row = (...kids) => { const r = el('div', 'row'); r.append(...kids); return r; };
@@ -287,7 +288,7 @@ function charakter(box, h) {
   ctx.tab ||= 'werte';
   const frei = punkte(h) - h.talente.length;
   box.append(el('p', 'stock', `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}${h.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}${h.titel ? ' · ' + t('titel.' + h.titel) : ''}`));
-  box.append(row(...tabs.map((x) => button(t('tab.' + x) + (x === 'talente' && frei > 0 ? ` (${frei})` : ''), () => { ctx.tab = x; ctx.sel = null; rerender(); }, { cls: ctx.tab === x ? 'on' : null }))));
+  box.append(row(...tabs.map((x) => button(t('tab.' + x) + (x === 'talente' && frei > 0 ? ` (${frei})` : ''), () => { ctx.tab = x; ctx.sel = null; rerender(); }, { an: ctx.tab === x }))));
   if (ctx.tab === 'werte') {
     const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
     const lines = [
@@ -488,10 +489,10 @@ function neu(box) {
   const err = el('p', 'hint');
   box.append(inp, err);
   box.append(el('p', 'label', t('ui.klasse')));
-  box.append(row(...KLASSEN.map((k) => button(t('klasse.' + k), () => { f.klasse = k; f.pfade = wuerfelPfade(k, f.seed); rerender(); }, { cls: f.klasse === k ? 'on' : null }))));
+  box.append(row(...KLASSEN.map((k) => button(t('klasse.' + k), () => { f.klasse = k; f.pfade = wuerfelPfade(k, f.seed); rerender(); }, { an: f.klasse === k }))));
   box.append(el('p', 'hint', t('klasse.' + f.klasse + '_text')));
   box.append(el('p', 'label', t('ui.modus')));
-  box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { cls: f.modus === m ? 'on' : null }))));
+  box.append(row(...MODI.map((m) => button(t('modus.' + m), () => { f.modus = m; rerender(); }, { an: f.modus === m }))));
   box.append(el('p', 'hint', t('modus.' + f.modus + '_text')));
   box.append(el('p', 'label', t('ui.aussehen')));
   aussehenWahl(box, f.aussehen, f.klasse, ['haut', 'frisur', 'haar', 'form', 'bart', 'kleidung', 'brille']);

@@ -462,7 +462,7 @@ Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzei
 - [ ] Katalog: Entscheidung vom 22.12.2026: Der Eintrag kommt erst in den Katalog, wenn die Story fertig ist. Bis dahin bleibt er in `catalog/` und wird gepflegt. Das Repo muss vorher öffentlich sein, weil der Eintrag `sourceUrl` nennt.
 - [ ] Story (Vorschlag oben): Passt, dass Tamas lebt und nur seine Erinnerungen verliert?
 - [ ] Stadt als Menü (Vorschlag oben): Reicht das für Version 1, oder muss die begehbare Stadt vorher kommen?
-- [ ] Neu laden setzt am Anfang der Ebene fort. Wer kurz vor dem Zusammenbruch oder dem Seelenreißen neu lädt, spielt die Ebene noch einmal. Im Hardcore-Modus umgeht man so den Tod. Vorschlag: Im Hardcore-Modus speichert das Spiel Leben und Seele alle 5 s, und neu laden zählt als Zusammenbruch.
+- [x] Neu laden im Riss (23.12.2026): Der Abstieg geht an derselben Stelle weiter. Niederlage und Tod stehen im Speicher, bevor das Spiel sie zeigt.
 - [ ] Rastpunkte: pro Charakter (so gebaut) oder für die ganze Welt (Tabelle in spiel.md, Kapitel 12)?
 - [ ] Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
 - [ ] Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.

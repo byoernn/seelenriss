@@ -47,11 +47,19 @@ export function createRun(seed, map, hero, spawns, ebene = 1, ort = 'gilde') {
 
 const ev = (run, type, data = {}) => run.events.push({ type, tick: run.tick, ...data });
 
+/** Ticks nach der Erschöpfung, in denen ein Druck noch als alter Schlag zählt. */
+const SCHONFRIST = 6;
+/** Nur ein neuer Druck nach der Erschöpfung zerschlägt. Gehaltener Schlag, Brand, Spuren und Funken tun es nicht. */
+const absicht = (m, druck) => druck != null && druck > (m.seit ?? -1) + SCHONFRIST;
+
 /** Schaden an einem Wesen. Bei ≤ 25 % wird es erschöpft, Schaden kann es dann nicht töten, nur zerschlagen. */
-function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
+function hurtMob(run, m, dmg, { element = null, weapon = false, druck = null } = {}) {
   if (m.state === 'weg') return;
   m.wach = true;
-  if (m.state === 'erschoepft') { if (m.c.story !== 'sammlerin' && (weapon || dmg > 0)) smash(run, m); return; } // Die Sammlerin zerbricht nicht, sie muss aufgelöst werden
+  if (m.state === 'erschoepft') { // Die Sammlerin zerbricht nicht, sie muss aufgelöst werden
+    if (m.c.story !== 'sammlerin' && absicht(m, druck)) smash(run, m);
+    return;
+  }
   let d = dmg * elementFactor(element, m.c.element) * (m.st.geschwaecht ? 1.2 : 1);
   if (weapon) d *= weaponShare(run.hero.level, m.c.stufe) * (m.c.huelle === 'glas' ? M.glasWaffe : 1);
   if (run.w.jaeger && m.hp < m.hpMax * 0.5) d *= 1 + run.w.jaeger / 100;
@@ -61,7 +69,7 @@ function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
   if (element) applyStatus(run, m, element, d);
   if (m.c.story === 'sammlerin') sammlerinPhase(run, m);
   if (m.hp <= m.hpMax * 0.25) {
-    m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.t = Math.round(run.w.bannfenster * TICK); m.dash = null;
+    m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.seit = run.tick; m.t = Math.round(run.w.bannfenster * TICK); m.dash = null;
     ev(run, 'erschoepft', { id: m.id });
   } else if (m.state === 'ruhe') { m.state = 'jagt'; wakeRoom(run, m); }
 }
@@ -150,26 +158,29 @@ function collapse(run) {
 }
 
 /** Fläche: trifft Wesen (seite 'held') oder den Helden (seite 'gegner'). */
-function area(run, x, y, r, dmg, seite, element, soul = 0) {
+function area(run, x, y, r, dmg, seite, element, soul = 0, druck = null) {
   run.fx.push({ k: 'ring', x, y, r, t: 10, el: element });
-  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && len(m.x - x, m.y - y) <= r + m.c.r) hurtMob(run, m, dmg, { element }); }
+  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && len(m.x - x, m.y - y) <= r + m.c.r) hurtMob(run, m, dmg, { element, druck }); }
   else if (len(run.p.x - x, run.p.y - y) <= r + 4) hurtHero(run, dmg, soul, element);
 }
 
-function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
+function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0, druck = null) {
   run.fx.push({ k: 'strahl', x, y, dx: dir.x, dy: dir.y, l, w, t: 8, el: element });
   const test = (px, py, r) => {
     const rx = px - x, ry = py - y, along = rx * dir.x + ry * dir.y, side = Math.abs(rx * dir.y - ry * dir.x);
     return along >= -r && along <= l + r && side <= w / 2 + r;
   };
-  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && test(m.x, m.y - 4, m.c.r)) hurtMob(run, m, dmg, { element }); }
+  if (seite === 'held') { for (const m of run.mobs) if (m.state !== 'weg' && test(m.x, m.y - 4, m.c.r)) hurtMob(run, m, dmg, { element, druck }); }
   else if (test(run.p.x, run.p.y - 4, 4)) hurtHero(run, dmg, soul, element);
 }
 
-/** Ein Tick. inp: { mx, my, hit, dodge, cast (0..2 oder -1), bann (gehalten) } */
 /** Heiltrank aus der Kräuterstube. */
 export const TRANK = { heilung: 0.4, heilungStark: 0.55, abklingen: 10, kraeuter: 3 };
 
+/**
+ * Ein Tick. inp: { mx, my, hit, halten, dodge, cast (0..2 oder -1), bann (gehalten), trank }.
+ * halten: Der Schlag kommt vom gehaltenen Knopf. Er trifft kein erschöpftes Wesen.
+ */
 export function step(run, inp) {
   if (run.ende) return;
   run.tick++;
@@ -198,7 +209,7 @@ export function step(run, inp) {
   if (p.leap) {
     const L = p.leap; L.t++;
     move(map, p, L.dx / L.n, L.dy / L.n);
-    if (L.t >= L.n) { p.leap = null; area(run, p.x, p.y, L.radius, L.dmg, 'held', L.el); }
+    if (L.t >= L.n) { p.leap = null; area(run, p.x, p.y, L.radius, L.dmg, 'held', L.el, 0, L.druck); }
   } else if (p.dodge) {
     move(map, p, p.dodge.dx, p.dodge.dy);
     if (--p.dodge.t <= 0) p.dodge = null;
@@ -221,7 +232,8 @@ export function step(run, inp) {
   // Waffe: Ziel automatisch, wenn ein Wesen nah ist
   if (inp.hit && p.cdHit === 0 && !p.dodge && !p.leap) {
     const fern = !!w.waffe.geschoss, reach = w.reichweite;
-    const tgt = nearest(run, p.x, p.y, fern ? reach : 44);
+    const druck = inp.halten ? null : run.tick, trifft = (m) => m.state !== 'erschoepft' || absicht(m, druck);
+    const tgt = nearest(run, p.x, p.y, fern ? reach : 44, trifft);
     if (tgt) p.face = norm(tgt.x - p.x, tgt.y - p.y);
     p.cdHit = w.waffeAbklingen; p.swing = fern ? 0 : 8; p.shot = fern ? 6 : 0; p.bann = null;
     let dmg = w.waffeSchaden;
@@ -234,14 +246,14 @@ export function step(run, inp) {
     if (fern) {
       const v = w.waffe.geschoss;
       const nebel = !!w.waffe.nebel; // Nebelweber: langsame Nebelkugel, etwas größer
-      run.shots.push({ seite: 'held', x: p.x + p.face.x * 6, y: p.y - 10 + p.face.y * 4, vx: p.face.x * v, vy: p.face.y * v, r: nebel ? 4 : 2, rest: reach, dmg, el: null, hit: new Set(), waffe: true, bolzen: !nebel, nebelkugel: nebel });
+      run.shots.push({ seite: 'held', x: p.x + p.face.x * 6, y: p.y - 10 + p.face.y * 4, vx: p.face.x * v, vy: p.face.y * v, r: nebel ? 4 : 2, rest: reach, dmg, el: null, hit: new Set(), druck, waffe: true, bolzen: !nebel, nebelkugel: nebel });
     }
     if (!fern) for (const m of run.mobs) {
-      if (m.state === 'weg') continue;
+      if (m.state === 'weg' || !trifft(m)) continue;
       const dx = m.x - p.x, dy = (m.y - 4) - (p.y - 4), d = len(dx, dy);
       if (d > reach + m.c.r + 4) continue;
       if (d > 6 && (dx * p.face.x + dy * p.face.y) / d < 0.1) continue;
-      hurtMob(run, m, dmg, { weapon: true });
+      hurtMob(run, m, dmg, { weapon: true, druck });
       any = true;
     }
     if (any) charge(run);
@@ -444,15 +456,15 @@ function cast(run, a) {
         run.shots.push({
           seite: 'held', x: p.x + d.x * 6, y: p.y - 6 + d.y * 6, vx: d.x * A.tempo, vy: d.y * A.tempo, r: A.r, rest: A.reichweite,
           dmg: a.schaden * (dirs.length > 1 ? 0.5 : 1), el, art: a.art, pierce: a.art === 'welle' || E.includes('durchdringt'), prall: E.includes('prallt') ? 2 : 0,
-          platzt: E.includes('platzt'), spur: E.includes('hinterlaesst'), heal, hit: new Set(),
+          platzt: E.includes('platzt'), spur: E.includes('hinterlaesst'), heal, hit: new Set(), druck: run.tick,
         });
       }
       break;
     }
-    case 'strahl': line(run, p.x, p.y - 6, f, A.reichweite, A.breite + (E.includes('durchdringt') ? 3 : 0), a.schaden, 'held', el); break;
-    case 'wirbel': area(run, p.x, p.y - 4, A.reichweite, a.schaden, 'held', el); if (E.includes('zieht')) pull(run, p.x, p.y, 60); break;
-    case 'sprung': p.leap = { dx: f.x * A.reichweite, dy: f.y * A.reichweite, n: A.dauer, t: 0, radius: A.radius, dmg: a.schaden, el }; break;
-    case 'schild': p.shield = Math.round(a.schaden * 1.5); p.shieldT = A.dauer; area(run, p.x, p.y, A.radius, a.schaden * 0.5, 'held', el); break;
+    case 'strahl': line(run, p.x, p.y - 6, f, A.reichweite, A.breite + (E.includes('durchdringt') ? 3 : 0), a.schaden, 'held', el, 0, run.tick); break;
+    case 'wirbel': area(run, p.x, p.y - 4, A.reichweite, a.schaden, 'held', el, 0, run.tick); if (E.includes('zieht')) pull(run, p.x, p.y, 60); break;
+    case 'sprung': p.leap = { dx: f.x * A.reichweite, dy: f.y * A.reichweite, n: A.dauer, t: 0, radius: A.radius, dmg: a.schaden, el, druck: run.tick }; break;
+    case 'schild': p.shield = Math.round(a.schaden * 1.5); p.shieldT = A.dauer; area(run, p.x, p.y, A.radius, a.schaden * 0.5, 'held', el, 0, run.tick); break;
   }
 }
 
@@ -607,9 +619,9 @@ function stepShots(run) {
     }
     if (s.seite === 'held') {
       for (const m of run.mobs) {
-        if (m.state === 'weg' || s.hit.has(m.id)) continue;
+        if (m.state === 'weg' || s.hit.has(m.id) || (m.state === 'erschoepft' && !absicht(m, s.druck ?? null))) continue;
         if (len(m.x - s.x, m.y - 6 - s.y) <= s.r + m.c.r + 2) {
-          s.hit.add(m.id); hurtMob(run, m, s.dmg, { element: s.el, weapon: !!s.waffe }); s.heal?.(s.dmg);
+          s.hit.add(m.id); hurtMob(run, m, s.dmg, { element: s.el, weapon: !!s.waffe, druck: s.druck ?? null }); s.heal?.(s.dmg);
           if (s.waffe) { charge(run); ev(run, 'schlag', { treffer: true }); }
           if (!s.pierce) { s.rest = 0; break; }
         }
@@ -618,7 +630,7 @@ function stepShots(run) {
       s.hit.add('p'); if (run.p.iframes <= 0) { run.quelle = run.mobs[s.quelle]; hurtHero(run, s.dmg, s.soul, s.el); if (!s.pierce) s.rest = 0; }
     }
     if (s.rest <= 0 && s.waffe && !s.hit.size) { s.waffe = false; ev(run, 'schlag', { treffer: false }); }
-    if (s.rest <= 0 && s.platzt) area(run, s.x, s.y + 6, 22, s.dmg * 0.6, 'held', s.el);
+    if (s.rest <= 0 && s.platzt) area(run, s.x, s.y + 6, 22, s.dmg * 0.6, 'held', s.el, 0, s.druck ?? null);
   }
   run.shots = run.shots.filter((s) => s.rest > 0);
   // Spuren am Boden

@@ -22,11 +22,10 @@
  "ui.crt.leicht": "Light",
  "ui.crt.stark": "Strong",
  "ui.fps": "Show frames per second",
- "ui.debug": "Show collision",
  "ui.close": "Close",
  "ui.rotate": "Please hold the device in landscape.",
- "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F). The game saves in town by itself.",
- "ui.version": "M4 (in progress)",
+ "ui.help": "Move: left stick or WASD. Talk: right button or E. In the rift: strike (Space/J), dodge (Shift/K), crystals (1, 2, 3), hold bind (F), pause (Esc/P). The game saves by itself, also in the rift.",
+ "ui.version": "Version {v}",
  "talk.kaja_prolog": [
   "The rift is still open. I'll go in with you.",
   "Just walk into the tear next to the well. I'll stay by your side."
@@ -88,7 +87,7 @@
  "tut.start": "Move with the stick. The rift leads through chambers to the glowing heart.",
  "tut.waffe": "A creature! Tap “Strike”. Hold to keep striking. The weapon aims by itself.",
  "tut.ausweichen": "Red area on the ground: an attack is coming. Tap “Dodge” or step out of it.",
- "tut.bannen": "The creature is exhausted! Hold “Bind” to charge, release to throw the binding crystal. A quick tap throws at once. The number above the creature is your chance.",
+ "tut.bannen": "The creature is exhausted! Hold “Bind” to charge, release to throw the binding crystal. A quick tap throws at once. The number above the creature is your chance. A new strike shatters it.",
  "tut.kristall": "The essence now rests in your crystal. Tap the coloured button to use its ability.",
  "tut.zerschlagen": "Shattering gives raw crystals instead of an essence. Both give experience.",
  "hint.riss": "The rift next to the well is open. Walk into it.",
@@ -1134,5 +1133,12 @@
  "erfolg.ende_siegel": "Seal the Ground",
  "erfolg.ende_hueten": "Guardian of the Ground",
  "ui.tief_ebene": "Deep Ground: level {n}",
- "ui.tief_rast": "Deep Ground: from level {n}"
+ "ui.tief_rast": "Deep Ground: from level {n}",
+ "ui.pause": "Paused",
+ "ui.pause_info": "The rift is waiting. Your progress is saved.",
+ "ui.weiter": "Continue",
+ "ui.heimweg": "Back to town",
+ "hint.kein_speicher": "This browser cannot save. Your progress is lost when you close it.",
+ "hint.speicher_fehler": "Saving failed. Is the storage of the device full?",
+ "sicherung.fehler_laden": "The backup could not be loaded. The old progress is still there."
 }
