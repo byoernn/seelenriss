@@ -287,6 +287,7 @@ interior('archiv', 16, 11, [
   o.push({ type: 'fass', x: 30 * 16, y: 26 * 16 }, { type: 'kiste', x: 8 * 16, y: 38 * 16 }, { type: 'zaun', x: 6 * 16, y: 40 * 16, laenge: 12 });
   o.push({ type: 'person', name: 'mara', x: 28 * 16, y: 31 * 16, aussehen: 'mara', text: 'mara' });
   o.push({ type: 'person', name: 'linn', x: 34 * 16, y: 42 * 16, aussehen: 'linn', text: 'linn' });
+  o.push({ type: 'fund', name: 'pfeife', text: 'pfeife', x: 1032, y: 676, ohne: 'pfeife' }); // Linns Weidenpfeife im Schilf
   o.push({ type: 'schild', x: 23 * 16, y: 45 * 16, text: 'schild_fennhaus' });
   o.push({ type: 'rand', x: 19 * 16, y: H * 16 - 14, breite: 64, hoehe: 14, seite: 'sued', ziel: 'hollerfelder', zx: 21 * 16, zy: 2 * 16 + 12 });
   // Moorriss: erscheint mit Kapitel 3 auf der Insel im Nordosten.

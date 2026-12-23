@@ -57,6 +57,11 @@ export function creatureFrames(c) {
       if (c.story === 'tamas') { // Geweih
         const g = '#d8d0c0', gy = ty - tr - 1;
         for (const sx of [-1, 1]) { for (let k = 0; k < 5; k++) P2(tx + sx * (2 + (k >> 1)), gy - k, g); P2(tx + sx * 5, gy - 3, g); P2(tx + sx * 6, gy - 4, g); P2(tx + sx * 2, gy - 5, g); }
+      } else if (c.story === 'faehrmann') { // Kapuze und Laterne
+        for (let i = -trx; i <= trx; i++) P2(tx + i, ty - tr - 1, '#2a2430');
+        for (let i = -trx + 1; i < trx; i++) P2(tx + i, ty - tr - 2, '#3a3440');
+        const lx = tx + trx + 3, ly = ty + 1;
+        P2(lx, ly - 3, '#4a4450'); P2(lx - 1, ly - 2, '#4a4450'); P2(lx + 1, ly - 2, '#4a4450'); P2(lx, ly - 2, '#c8fff0'); P2(lx, ly - 1, '#7cf0d8'); P2(lx - 1, ly - 1, '#4a4450'); P2(lx + 1, ly - 1, '#4a4450');
       } else if (c.huelle === 'pilz') {
         for (let j = -2; j <= 0; j++) for (let i = -trx - 1 + (j === -2 ? 2 : 0); i <= trx + 1 - (j === -2 ? 2 : 0); i++) P2(tx + i, ty - tr - 1 + j, j === -2 ? pal[4] : j === -1 ? pal[3] : pal[2]);
         for (const i of [-trx + 1, 0, trx - 1]) P2(tx + i, ty - tr - 2, '#f4ecdc');

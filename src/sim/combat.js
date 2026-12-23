@@ -329,7 +329,7 @@ function banish(run, m) {
   const a = abilityOf(m.c);
   a.id = `${run.seed}-${m.id}`;
   if (m.c.boss) a.kern = true;
-  if (m.c.story) { a.story = m.c.story; a.passiv = { art: 'jaeger', wert: 15 }; a.schaden = Math.round(a.schaden * 1.2); }
+  if (m.c.story) { a.story = m.c.story; a.passiv = m.c.story === 'faehrmann' ? { art: 'seelenschutz', wert: 15 } : { art: 'jaeger', wert: 15 }; a.schaden = Math.round(a.schaden * 1.2); }
   const slot = h.crystals.indexOf(null);
   if (slot >= 0) h.crystals[slot] = a; else (h.kasten ||= []).push(a);
   run.w = werte(h, run.ort);

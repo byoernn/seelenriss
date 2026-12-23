@@ -648,7 +648,7 @@
  "talk.linn": [
   "Ich bin Linn! Opa Ottlieb wohnt im großen Haus.",
   "Auf den Inseln wachsen Moosbeeren. Wilma in der Stadt macht daraus etwas Gutes, sagt Opa.",
-  "Die Stege sind alt, aber sie halten. Meistens."
+  "Ich habe meine Weidenpfeife verloren. Irgendwo auf einer Insel im Osten, im Schilf. Siehst du sie?"
  ],
  "talk.ottlieb": [
   "Setz dich. Hier im Fenn kommt selten Besuch.",
@@ -681,6 +681,99 @@
  "huelle.irrlicht": "Irrlicht",
  "huelle.schuppe": "Schuppe",
  "ui.test": "Test",
- "ui.test_info": "Nur in der Testfassung. Der Charakter bekommt Level 45, Kapitel 3 und 10 Bannkristalle V und steht vor dem Moorriss.",
- "ui.test_moor": "Zum Moorriss"
+ "ui.test_info": "Nur in der Testfassung. Der Charakter bekommt Level 45 und 10 Bannkristalle V. „Kapitel 3 von vorn“ beginnt bei Ysolde. „Zum Moorriss“ springt direkt vor den Riss.",
+ "ui.test_moor": "Zum Moorriss",
+ "talk.ysolde_k3": [
+  "Fenno hat nach dir gefragt. Er sitzt seit Tagen über alten Berichten.",
+  "Geh ins Archiv. Es klang wichtig."
+ ],
+ "talk.ysolde_k3_danach": [
+  "Kaja hat mir alles erzählt. Auch das von Rian.",
+  "Ein Spalt, tiefer als jeder Riss … Ich lasse die Gilde Wache halten. Ruh dich aus, solange du kannst."
+ ],
+ "talk.fenno_k3": [
+  "Gut, dass du kommst. Sieh dir das an.",
+  "Berichte, 200 Jahre alt. Im Moor nördlich der Stadt lag ein Dorf: Altfenn.",
+  "In einer Nacht war es fort. Häuser, Stege, Menschen. Nur das Wasser blieb, und ein Leuchten darüber.",
+  "Das war ein Riss. Und jetzt vergessen die Leute in Fennhaus Dinge. Sprich mit ihnen. Der Weg führt über die Hollerfelder nach Norden."
+ ],
+ "hint.altfenn": "Neues Ziel: Fennhaus im Graufenn, nördlich der Hollerfelder.",
+ "talk.mara_k3": [
+  "Du kommst wegen Altfenn? Dann hör zu, solange ich es noch weiß.",
+  "Heute früh stand ich am Wasser. Ich wusste nicht mehr, wie ich heiße. Erst als Linn mich rief.",
+  "Und dort draußen, bei der Insel im Nordosten, singt es. Gerade hat sich dort etwas geöffnet. Das Wasser leuchtet.",
+  "Bitte. Finde heraus, was uns die Namen nimmt."
+ ],
+ "hint.kapitel3": "Kapitel 3: Im Graufenn ist der Moorriss aufgegangen, auf der Insel im Nordosten.",
+ "talk.mara_riss": [
+  "Der Riss draußen auf der Insel. Er singt jede Nacht lauter.",
+  "Pass auf dich auf. Und vergiss nicht, wie du heißt."
+ ],
+ "talk.mara_danach": [
+  "Das Singen hat aufgehört. Meine Kuh heißt Berta. Das weiß ich wieder, jeden Morgen.",
+  "Was du da unten gesehen hast … erzähl es mir lieber nicht."
+ ],
+ "talk.ottlieb_k3": [
+  "Du warst bei Mara? Dann weißt du es schon.",
+  "Das Lied vom Fährmann geht so: „Er fährt bei Nacht, er fragt nicht, wer du bist. Er nimmt dich mit, nach unten, nicht nach Haus.“",
+  "Mein Großvater sagte: Wer den Fährmann sieht, soll ihm nicht folgen. Er soll ihn anhalten."
+ ],
+ "talk.ottlieb_danach": [
+  "Du hast den Fährmann angehalten. Ich höre es: Das Wasser ist still.",
+  "Altfenn kommt nicht zurück. Aber vielleicht ruhen sie jetzt."
+ ],
+ "talk.pfeife": [
+  "Im Schilf liegt eine kleine Pfeife aus Weidenholz. Jemand hat Kerben hineingeschnitzt: L-I-N-N."
+ ],
+ "hint.pfeife": "Linns Weidenpfeife gefunden. Bring sie ihr.",
+ "talk.linn_danke": [
+  "Meine Pfeife! Du hast sie gefunden!",
+  "Hier, das habe ich gespart. Und zwei Moosbeeren, die sind die besten."
+ ],
+ "hint.linn_dank": "Von Linn: 25 Heller und 2 Moosbeeren.",
+ "talk.linn_danach": [
+  "Hörst du? So pfeift ein Teichhuhn. Opa sagt, ich kann das schon fast."
+ ],
+ "story.altfenn_fetzen": [
+  "Ein Wesen hebt sich aus dem Wasser. Etwas an ihm sieht alt aus, wie aus einer anderen Zeit.",
+  "Eine Stimme, sehr leise: „…die Stege flicken, bevor der Winter kommt… Altfenn hält zusammen…“",
+  "Diese Seelen sind 200 Jahre alt. Sie stammen aus Altfenn."
+ ],
+ "story.rian_fetzen": [
+  "Die Glocke schlägt, und zwischen den Schlägen spricht eine junge Stimme.",
+  "„Kaja, lauf! Ich halte das Licht auf. Lauf und dreh dich nicht um!“",
+  "Kaja. Der Name der Riftmancerin vom Markt. Du musst ihr davon erzählen."
+ ],
+ "story.faehrmann": [
+  "Eine lange Gestalt steht auf dem Wasser. In der Hand eine Laterne mit kaltem Licht.",
+  "Viele Stimmen sprechen aus ihr, alle zugleich: „Wir fahren. Nicht nach draußen. Nach unten.“",
+  "Das ist der Fährmann aus Ottliebs Lied. Halte ihn an."
+ ],
+ "story.grund_spalt": [
+  "Hinter dem Rissherz bewegt sich das Wasser nicht. Es fällt.",
+  "Ein Spalt führt in die Tiefe, dunkler als jeder Riss. Von unten kommen Stimmen: aus dem Wald, aus Altfenn, aus der Stadt.",
+  "Hierher hat der Fährmann die Seelen gebracht. Kaja muss das sehen."
+ ],
+ "talk.kaja_rian": [
+  "Du hast eine Stimme gehört? Was hat sie gesagt?",
+  "…„Kaja, lauf.“ Das hat er gesagt. Genau so.",
+  "Rian. Mein Bruder. Vor zehn Jahren ging ein Riss auf, mitten im Hof unserer Eltern. Er hat mich weggestoßen und ist hineingegangen.",
+  "Ich habe es nie jemandem erzählt. Ich dachte, er ist einfach fort. Aber wenn seine Stimme noch da ist … dann ist ein Teil von ihm noch irgendwo."
+ ],
+ "talk.kaja_k3": [
+  "Ich bin froh, dass du es mir gesagt hast.",
+  "Wenn du tiefer in den Moorriss gehst: Hör auf die Stimmen. Vielleicht sagen sie uns, wohin die Seelen gehen."
+ ],
+ "talk.kaja_grund": [
+  "Ein Spalt hinter dem Rissherz, und alle Stimmen kommen von dort?",
+  "Dann führen die Risse nicht nur von dort zu uns. Sie führen alle an denselben Ort. Nach unten.",
+  "Ich nenne ihn den Grund. Dort sind Tamas’ Erinnerungen. Dort ist Altfenn. Und dort ist Rian.",
+  "Ruh dich aus. Wenn wir hinuntergehen, gehe ich mit dir. Wie damals auf dem Markt."
+ ],
+ "hint.kapitel3_ende": "Kapitel 3 abgeschlossen. Seelenanker erhalten.",
+ "erfolg.kapitel3": "Kapitel 3: Das Graufenn",
+ "erfolg.moorriss": "Im Moorriss",
+ "erfolg.faehrmann": "Den Fährmann angehalten",
+ "stat.moorriss": "Tiefste Ebene im Moorriss",
+ "ui.test_k3": "Kapitel 3 von vorn"
 }

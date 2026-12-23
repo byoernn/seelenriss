@@ -82,3 +82,19 @@ test('Moorriss: Glas, Schlick, Abtauchen, Geschosse über Wasser, Bannkristall V
   step(run, {});
   assert.ok(s.rest > 0, 'Geschoss über Wasser gestoppt');
 });
+
+test('Kapitel 3: Texte in beiden Sprachen, Fährmann als Story-Wesen, neue Erfolge', async () => {
+  const DE = (await import('../src/i18n/de.json', { with: { type: 'json' } })).default;
+  const EN = (await import('../src/i18n/en.json', { with: { type: 'json' } })).default;
+  for (const k of ['talk.fenno_k3', 'talk.mara_k3', 'talk.kaja_rian', 'talk.kaja_grund', 'story.altfenn_fetzen', 'story.rian_fetzen', 'story.faehrmann', 'story.grund_spalt', 'talk.pfeife', 'talk.linn_danke']) {
+    assert.ok(DE[k] && EN[k], k);
+    assert.equal(DE[k].length, EN[k].length, `${k}: gleich viele Zeilen`);
+  }
+  const { spawns } = createRift(99, 'moor', 1, 15, { story: 'faehrmann' });
+  const b = spawns.find((s) => s.c.boss);
+  assert.equal(b.c.story, 'faehrmann');
+  assert.equal(createRift(99, 'moor', 1, 15).spawns.find((s) => s.c.boss).c.story, undefined);
+  const { ERFOLGE } = await import('../src/save/progress.js');
+  assert.equal(ERFOLGE.length, 20);
+  for (const id of ['kapitel3', 'moorriss', 'faehrmann']) assert.ok(ERFOLGE.some(([e]) => e === id) && DE['erfolg.' + id] && EN['erfolg.' + id]);
+});

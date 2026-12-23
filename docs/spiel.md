@@ -137,7 +137,7 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 | Fenno Lautwein, Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
 | Olm Brakel, Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
 | Wilma Tann, Kräuterkundige | Braut Heiltränke aus Kräutern, kauft Leder und Fleisch |
-| Kaja Wendt, Riftmancerin | Rettet die Person im Prolog, führt durch das Tutorial |
+| Kaja Wendt, Riftmancerin | Rettet die Person im Prolog, führt durch das Tutorial. In Kapitel 3 erzählt sie von ihrem Bruder Rian. |
 | Tamas Rell, Gildenjäger | Verschwindet im Waldriss (Kapitel 2) |
 
 ## 3. Charakter

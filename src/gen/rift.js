@@ -131,7 +131,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
     if (boss && room === core) list = [{ boss: true, selten: true, stufe: stufe + 2 }, {}];
     // Story-Wesen: Der Grauhirsch trägt einen Erinnerungsfetzen des Gildenjägers Tamas Rell.
     if (boss && room === core && opts.story === 'tamas') list = [{ boss: true, selten: true, stufe: stufe + 2, form: 'springer', element: 'moder', eigenschaft: 'zehrt', huelle: 'pelz', story: 'tamas' }, { huelle: 'pelz' }, { huelle: 'pelz' }];
-    if (boss && room === core && moor) { const B = MOORBOSSE[ebene % 15 || 15] || MOORBOSSE[5]; list = [{ boss: true, selten: true, stufe: stufe + 2, form: B.form, element: B.element, eigenschaft: B.eigenschaft, huelle: B.huelle, titel: B.name }, { ...B.gefolge }, { ...B.gefolge }]; }
+    if (boss && room === core && moor) { const B = MOORBOSSE[ebene % 15 || 15] || MOORBOSSE[5]; list = [{ boss: true, selten: true, stufe: stufe + 2, form: B.form, element: B.element, eigenschaft: B.eigenschaft, huelle: B.huelle, titel: B.name, story: opts.story === 'faehrmann' && ebene === 15 ? 'faehrmann' : undefined }, { ...B.gefolge }, { ...B.gefolge }]; }
     const rudelId = rund && list.length >= 2 && !list.some((x) => x.boss) && r.chance(0.45) ? ++rudel : 0;
     list.forEach((spec, k) => {
       const opt = { stufe: tut ? 1 : stufe + (r.chance(0.3) ? 1 : 0), huellen, selten: tut ? false : undefined, ...spec };
@@ -139,7 +139,8 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       if (rudelId && moor) opt.form = 'flatterer';
       const c = createCreature(mix(seed, 100 + i * 10 + k), opt);
       if (spec.titel) c.name = spec.titel;
-      if (spec.story) { c.story = spec.story; c.name = 'Grauhirsch'; c.eigenschaften = ['zehrt', 'teilt']; }
+      if (spec.story === 'tamas') { c.story = spec.story; c.name = 'Grauhirsch'; c.eigenschaften = ['zehrt', 'teilt']; }
+      if (spec.story === 'faehrmann') { c.story = spec.story; c.eigenschaften = ['zehrt', 'zieht']; }
       if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
       const { x, y } = spot(room);
       if (moor && c.huelle === 'schuppe') c.hp = Math.round(c.hp * W.moorriss.schuppeLeben);

@@ -114,6 +114,11 @@ Teil 4: Moorriss.
 - 4 neue Hüllen (Glas, Schlick, Irrlicht, Schuppe), Abtauchen, 3 Bosse.
 - Bannkristall V, Höchstlevel 65.
 
+Teil 5: Kapitel 3.
+- Fenno findet Berichte über Altfenn, Mara öffnet den Moorriss, Rians Stimme auf Ebene 10, Kaja erzählt von ihrem Bruder.
+- Der Fährmann auf Ebene 15, danach der Spalt zum Grund. Kaja schließt das Kapitel ab.
+- Linns Weidenpfeife als kleiner Auftrag. 3 neue Erfolge, 1 neuer Wert.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.

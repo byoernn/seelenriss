@@ -360,6 +360,9 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Moorriss | Dritter Riss, im Graufenn. Inseln und Stege, Stufe 40 bis 65 |
 | Abtauchen | Verhalten im Moorriss: Ein Wesen verschwindet im Wasser und taucht nahe beim Charakter wieder auf |
 | Grund | Ort, an dem alle Risse enden. Finale der Story (Entwurf M5) |
+| Altfenn | Dorf im Moor, vor 200 Jahren in einem Riss verschwunden. Seine Seelen leben im Moorriss |
+| Fährmann | Story-Wesen auf Ebene 15 des Moorrisses. Bringt Seelen in den Grund |
+| Fund | Gegenstand auf einer Karte, den man durch Ansprechen aufnimmt, zum Beispiel Linns Weidenpfeife |
 | Tiefer Grund | Endloser Riss nach dem Finale (Entwurf M5) |
 | Build-Code | Kurzer Text, der Klasse, Talente und Kristalle eines Charakters beschreibt, ohne Name und Aussehen (Entwurf M5) |
 | Koop | Gemeinsamer Abstieg mehrerer Personen (ab M6) |

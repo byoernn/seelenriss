@@ -49,6 +49,7 @@ export function addGeometry(map, o) {
     case 'zaun': s.push(box(o.x, o.y - 4, o.laenge * 7 - 5, 4)); o.sortY = o.y; break;
     case 'steg': map.walk.push(box(o.x, o.y, o.breite, o.hoehe)); o.sortY = -1; o.floor = true; break;
     case 'schilf': o.sortY = o.y; break;
+    case 'fund': o.sortY = o.y; map.talk.push({ ...box(o.x - 12, o.y - 12, 24, 24), text: o.text, obj: o }); break;
     case 'stamm': o.sortY = o.y; break;
     case 'bruecke': map.walk.push(box(o.x + 4, o.y - 60, o.breite - 8, 56)); o.sortY = -1; o.floor = true; break;
     case 'person':

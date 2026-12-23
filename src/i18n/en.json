@@ -646,9 +646,9 @@
   "Sometimes someone sings in the mist over the water. I'd rather not listen."
  ],
  "talk.linn": [
-  "I'm Linn! Grandpa Ottlieb lives in the big house.",
-  "Moss berries grow on the islands. Wilma in town makes something good from them, Grandpa says.",
-  "The jetties are old, but they hold. Mostly."
+  "I am Linn! Grandpa Ottlieb lives in the big house.",
+  "Bog berries grow on the islands. Wilma in town makes something good from them, Grandpa says.",
+  "I lost my willow whistle. Somewhere on an island in the east, in the reeds. Can you see it?"
  ],
  "talk.ottlieb": [
   "Sit down. We rarely get visitors here in the fen.",
@@ -681,6 +681,99 @@
  "huelle.irrlicht": "Wisp",
  "huelle.schuppe": "Scale",
  "ui.test": "Test",
- "ui.test_info": "Test build only. The character gets level 45, chapter 3 and 10 binding crystals V and stands in front of the bog rift.",
- "ui.test_moor": "To the bog rift"
+ "ui.test_info": "Test build only. The character gets level 45 and 10 binding crystals V. “Chapter 3 from the start” begins with Ysolde. “To the bog rift” jumps straight to the rift.",
+ "ui.test_moor": "To the bog rift",
+ "talk.ysolde_k3": [
+  "Fenno has been asking for you. He has been sitting over old reports for days.",
+  "Go to the archive. It sounded important."
+ ],
+ "talk.ysolde_k3_danach": [
+  "Kaja told me everything. About Rian, too.",
+  "A crack deeper than any rift … I will have the guild keep watch. Rest while you can."
+ ],
+ "talk.fenno_k3": [
+  "Good, you are here. Look at this.",
+  "Reports, 200 years old. In the bog north of the town there was a village: Altfenn.",
+  "In one night it was gone. Houses, walkways, people. Only the water stayed, and a glow above it.",
+  "That was a rift. And now the people in Fennhaus forget things. Talk to them. The way leads north across the Hollerfelder."
+ ],
+ "hint.altfenn": "New goal: Fennhaus in the Graufenn, north of the Hollerfelder.",
+ "talk.mara_k3": [
+  "You are here about Altfenn? Then listen while I still know it.",
+  "This morning I stood by the water. I did not know my own name. Not until Linn called me.",
+  "And out there, by the island in the north-east, something sings. Something just opened there. The water is glowing.",
+  "Please. Find out what takes our names."
+ ],
+ "hint.kapitel3": "Chapter 3: The bog rift has opened in the Graufenn, on the island in the north-east.",
+ "talk.mara_riss": [
+  "The rift out on the island. It sings louder every night.",
+  "Take care. And do not forget your name."
+ ],
+ "talk.mara_danach": [
+  "The singing has stopped. My cow is called Berta. I know it again, every morning.",
+  "What you saw down there … I would rather not hear it."
+ ],
+ "talk.ottlieb_k3": [
+  "You were with Mara? Then you know already.",
+  "The song of the ferryman goes like this: “He sails by night, he does not ask who you are. He takes you along, down below, not home.”",
+  "My grandfather said: whoever sees the ferryman must not follow him. They must stop him."
+ ],
+ "talk.ottlieb_danach": [
+  "You stopped the ferryman. I can hear it: the water is still.",
+  "Altfenn will not come back. But maybe they rest now."
+ ],
+ "talk.pfeife": [
+  "A small willow whistle lies in the reeds. Someone carved notches into it: L-I-N-N."
+ ],
+ "hint.pfeife": "Found Linn's willow whistle. Bring it to her.",
+ "talk.linn_danke": [
+  "My whistle! You found it!",
+  "Here, I saved this. And two bog berries, they are the best ones."
+ ],
+ "hint.linn_dank": "From Linn: 25 heller and 2 bog berries.",
+ "talk.linn_danach": [
+  "Can you hear it? That is how a moorhen whistles. Grandpa says I almost have it."
+ ],
+ "story.altfenn_fetzen": [
+  "A creature rises out of the water. Something about it looks old, as if from another time.",
+  "A voice, very quiet: “…mend the walkways before winter comes… Altfenn holds together…”",
+  "These souls are 200 years old. They come from Altfenn."
+ ],
+ "story.rian_fetzen": [
+  "The bell strikes, and between the strokes a young voice speaks.",
+  "“Kaja, run! I will hold back the light. Run and do not look back!”",
+  "Kaja. The name of the riftmancer from the market. You must tell her."
+ ],
+ "story.faehrmann": [
+  "A tall figure stands on the water. In its hand a lantern with a cold light.",
+  "Many voices speak from it, all at once: “We sail. Not outside. Down below.”",
+  "This is the ferryman from Ottlieb's song. Stop him."
+ ],
+ "story.grund_spalt": [
+  "Behind the rift heart the water does not move. It falls.",
+  "A crack leads into the depths, darker than any rift. Voices come from below: from the forest, from Altfenn, from the town.",
+  "This is where the ferryman took the souls. Kaja must see this."
+ ],
+ "talk.kaja_rian": [
+  "You heard a voice? What did it say?",
+  "…“Kaja, run.” That is what he said. Exactly like that.",
+  "Rian. My brother. Ten years ago a rift opened in the middle of our parents' yard. He pushed me away and went in.",
+  "I never told anyone. I thought he was simply gone. But if his voice is still there … then part of him is still somewhere."
+ ],
+ "talk.kaja_k3": [
+  "I am glad you told me.",
+  "When you go deeper into the bog rift: listen to the voices. Maybe they tell us where the souls go."
+ ],
+ "talk.kaja_grund": [
+  "A crack behind the rift heart, and all the voices come from there?",
+  "Then the rifts do not only lead from there to us. They all lead to the same place. Down below.",
+  "I call it the Ground. Tamas's memories are there. Altfenn is there. And Rian is there.",
+  "Rest now. When we go down, I will go with you. Like back then at the market."
+ ],
+ "hint.kapitel3_ende": "Chapter 3 complete. Soul anchor received.",
+ "erfolg.kapitel3": "Chapter 3: The Graufenn",
+ "erfolg.moorriss": "In the bog rift",
+ "erfolg.faehrmann": "Stopped the ferryman",
+ "stat.moorriss": "Deepest level in the bog rift",
+ "ui.test_k3": "Chapter 3 from the start"
 }

@@ -18,7 +18,7 @@ test('Graufenn: Moosbeeren, Moorriss und Häuser sind über Wege und Stege errei
     }
   }
   const nah = (x, y) => { for (let j = -16; j <= 16; j += S) for (let i = -16; i <= 16; i += S) if (seen.has(key(x + i, y + j))) return true; return false; };
-  const ziele = m.objects.filter((o) => o.type === 'kraut' || o.type === 'riss' || o.type === 'person');
+  const ziele = m.objects.filter((o) => o.type === 'kraut' || o.type === 'riss' || o.type === 'person' || o.type === 'fund');
   assert.ok(ziele.length >= 10);
   for (const o of ziele) assert.ok(nah(o.x, o.y + 4), `${o.type} ${o.name || o.art || ''} bei ${o.x},${o.y} nicht erreichbar`);
   assert.ok(m.doors.some((d) => d.ziel === 'hollerfelder') && m.doors.some((d) => d.ziel === 'fennhaus'));

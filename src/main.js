@@ -161,13 +161,25 @@ function say(key, who = null, then = null) {
 const KAPITEL2_RAST = 10;
 function talkKey(target) {
   const n = target.text;
-  if (n === 'kaja') return game.flags.tutorial ? 'talk.kaja_nach' : 'talk.kaja_prolog';
+  const F = game.flags;
+  if (n === 'kaja') {
+    if (F.faehrmann && !F.kapitel3_ende) return 'talk.kaja_grund';
+    if (F.rianFetzen && !F.rian) return 'talk.kaja_rian';
+    if (F.rian) return 'talk.kaja_k3';
+    return F.tutorial ? 'talk.kaja_nach' : 'talk.kaja_prolog';
+  }
+  if (n === 'fenno' && F.kapitel2_ende && !F.altfenn) return 'talk.fenno_k3';
+  if (n === 'mara') return F.faehrmann ? 'talk.mara_danach' : F.altfenn && !F.kapitel3 ? 'talk.mara_k3' : F.kapitel3 ? 'talk.mara_riss' : 'talk.mara';
+  if (n === 'ottlieb' && F.altfenn) return F.faehrmann ? 'talk.ottlieb_danach' : 'talk.ottlieb_k3';
+  if (n === 'linn') return F.pfeifeZurueck ? 'talk.linn_danach' : F.pfeife ? 'talk.linn_danke' : 'talk.linn';
   if (n === 'ysolde') {
     const F = game.flags;
     if (!F.kapitel1) return 'talk.ysolde_k1';
     if (F.tamas && !F.kapitel2_ende) return 'talk.ysolde_k2_ende';
     if (F.kapitel2 && !F.kapitel2_ende) return 'talk.ysolde_k2_nach';
     if (!F.kapitel2 && game.hero.rast >= KAPITEL2_RAST) return 'talk.ysolde_k2';
+    if (F.kapitel3_ende) return 'talk.ysolde_k3_danach';
+    if (F.kapitel2_ende && !F.altfenn) return 'talk.ysolde_k3';
     if (F.kapitel2_ende) return 'talk.ysolde_k2_danach';
     return game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach';
   }
@@ -183,6 +195,15 @@ function openDialog(target) {
   let then = null;
   if (key === 'talk.ysolde_k1') then = () => { game.flags.kapitel1 = true; game.hero.fassungFrei = Math.max(game.hero.fassungFrei, 1); game.hint = { key: 'hint.fassung', t: 5 }; persist(); };
   if (target.obj.dienst) then = () => openService(target.obj.dienst, game, api);
+  // Kapitel 3: Altfenn, der Moorriss, Rians Stimme, der Grund
+  const F = game.flags, h = game.hero;
+  const kap3 = (stand, f) => () => { f(); log('kapitel', { n: 3, stand }); persist(); };
+  if (key === 'talk.fenno_k3') then = kap3('altfenn', () => { F.altfenn = true; game.hint = { key: 'hint.altfenn', t: 6 }; });
+  if (key === 'talk.mara_k3') then = kap3('start', () => { F.kapitel3 = true; game.shake = 0.6; getMap('graufenn').objects.find((o) => o.name === 'moorriss').hidden = false; game.hint = { key: 'hint.kapitel3', t: 6 }; });
+  if (key === 'talk.kaja_rian') then = kap3('rian', () => { F.rian = true; });
+  if (key === 'talk.kaja_grund') then = kap3('ende', () => { F.kapitel3_ende = true; if (h.seelenanker < 1) h.seelenanker = 1; game.hint = { key: 'hint.kapitel3_ende', t: 6 }; });
+  if (key === 'talk.pfeife') then = () => { F.pfeife = true; target.obj.hidden = true; game.hint = { key: 'hint.pfeife', t: 5 }; persist(); };
+  if (key === 'talk.linn_danke') then = () => { F.pfeifeZurueck = true; h.heller = (h.heller || 0) + 25; h.moosbeeren = (h.moosbeeren || 0) + 2; game.hint = { key: 'hint.linn_dank', t: 5 }; log('auftrag', { was: 'pfeife' }); persist(); };
   if (key === 'talk.ysolde_k2') then = () => { game.flags.kapitel2 = true; game.hint = { key: 'hint.kapitel2', t: 6 }; log('kapitel', { n: 2, stand: 'start' }); persist(); };
   if (key === 'talk.ysolde_k2_ende') then = () => { game.flags.kapitel2_ende = true; if (game.hero.seelenanker < 1) game.hero.seelenanker = 1; game.hint = { key: 'hint.kapitel2_ende', t: 6 }; log('kapitel', { n: 2, stand: 'ende' }); persist(); };
   if (target.text === 'ysolde') {
@@ -234,7 +255,7 @@ function enterRift(art = null, ebene = 1) {
   art ||= tut ? 'tutorial' : 'uebung';
   const T = game.tages;
   const seed = art === 'tutorial' ? 1337 : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
-  const story = art === 'wald' && ebene === 5 && !game.flags.tamas && !T ? 'tamas' : null;
+  const story = T ? null : art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : art === 'moor' && ebene === 15 && !game.flags.faehrmann ? 'faehrmann' : null;
   const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene, { story });
   const regel = T ? REGEL_WERTE[T.info.regel] : null;
   if (regel?.mobLeben) for (const sp of spawns) sp.c.hp = Math.round(sp.c.hp * regel.mobLeben);
@@ -401,6 +422,13 @@ function onEvents(run) {
     }
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
+    if (e.type === 'boss' && e.story === 'faehrmann') { game.flags.faehrmannBesiegt = true; log('kapitel', { n: 3, stand: 'boss' }); }
+    if (e.type === 'gesehen' && game.art === 'moor' && !game.tages) {
+      const m = run.mobs[e.id];
+      if (!game.flags.altfennFetzen) { game.flags.altfennFetzen = true; say('story.altfenn_fetzen'); }
+      else if (game.ebene === 10 && m?.c.boss && !game.flags.rianFetzen) { game.flags.rianFetzen = true; say('story.rian_fetzen'); }
+      else if (m?.c.story === 'faehrmann' && !game.flags.faehrmannGesehen) { game.flags.faehrmannGesehen = true; say('story.faehrmann'); }
+    }
     if (e.type === 'gebannt' && run.mobs[e.id]?.c.story) game.hint = { key: 'hint.kern', t: 6 };
     if (e.type === 'boss') { game.hero.fassungFrei = 2; game.hero.bossBesiegt = true; game.hint = { key: 'hint.boss_splitter', t: 4, vars: { n: e.splitter } }; if (run.r.chance((TIEF[game.art] || TIEF.gilde).cfg.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
@@ -550,6 +578,11 @@ function heartChoice() {
     say('story.tamas_fund', null, () => heartChoice());
     return;
   }
+  if (game.art === 'moor' && game.ebene === 15 && game.flags.faehrmannBesiegt && !game.flags.faehrmann && !game.tages) {
+    game.flags.faehrmann = true;
+    say('story.grund_spalt', null, () => heartChoice());
+    return;
+  }
   if (game.ebene < R.cfg.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
   opts.push({ label: t('ui.anker'), fn: () => { run.ende = 'anker'; game.fade = { t: 0, how: 'anker' }; } });
   choose(opts);
@@ -641,17 +674,29 @@ $('btn-diag-copy').addEventListener('click', async () => { try { await navigator
 for (const id of ['btn-diag-save', 'btn-band-save']) $(id).addEventListener('click', () => { diagExport(); });
 // Nur in der Testfassung: Abkürzung zum Moorriss. Setzt Level 45, Kapitel 3 und Bannkristalle V.
 $('test-row').hidden = !testfassung;
-$('btn-test-moor').addEventListener('click', () => {
-  if (!testfassung || game.mode !== 'welt') return;
+function testStand(k3) {
+  if (!testfassung || game.mode !== 'welt') return false;
   const h = game.hero;
-  Object.assign(game.flags, { prolog: false, tutorial: true, kapitel1: true, kapitel2: true, kapitel2_ende: true, kapitel3: true });
+  Object.assign(game.flags, { prolog: false, tutorial: true, kapitel1: true, kapitel2: true, tamas: true, kapitel2_ende: true }, k3 ? { altfenn: true, kapitel3: true } : {});
   h.xp = Math.max(h.xp, W.xp[44]); h.seelenkraft = Math.max(h.seelenkraft || 0, W.xp[44]); h.level = Math.max(h.level, 45); h.bannkristalle5 = Math.max(bannVorrat(h, 5), 10);
   refreshHero(); h.hp = h.hpMax;
-  game.dialog = null; game.map = 'graufenn';
+  game.dialog = null; $('settings').hidden = true;
+  return true;
+}
+$('btn-test-moor').addEventListener('click', () => {
+  if (!testStand(true)) return;
+  game.map = 'graufenn';
   const r = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
   player.x = r.x; player.y = r.y + 40; player.dir = 3;
   log('test', { was: 'moor' }); persist();
-  $('settings').hidden = true;
+});
+// Kapitel 2 ist fertig, Kapitel 3 beginnt bei Ysolde im Gildenhaus.
+$('btn-test-k3').addEventListener('click', () => {
+  if (!testStand(false)) return;
+  game.map = 'gildenhaus';
+  const y = getMap('gildenhaus').objects.find((o) => o.name === 'ysolde');
+  player.x = y.x + 8; player.y = y.y + 30; player.dir = 3;
+  log('test', { was: 'kapitel3' }); persist();
 });
 for (const id of ['btn-diag-clear', 'btn-band-stop']) $(id).addEventListener('click', () => { setDiag(false); syncSettings(); });
 /** Band oben, solange die Diagnose läuft (docs/diagnose.md 5.2). */

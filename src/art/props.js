@@ -218,6 +218,10 @@ export const crate = () => make(16, 15, 1, 13, (x, { f, p, shadow }, a, b) => {
 export const lamp = () => make(10, 32, 4, 30, (x, { f, p, shadow }, a, b) => {
   shadow(a - 2, b - 2, 7, 3); f('#2a2a34', a, b - 24, 2, 24); f('#3c3640', a - 2, b - 28, 6, 4); f('#ffd27a', a - 1, b - 27, 4, 2); p('#fff4cc', a, b - 27);
 });
+/** Kleiner Fund am Boden: eine Weidenpfeife mit Glanzpunkt. */
+export const find = () => make(14, 10, 7, 8, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 5, b - 1, 11, 3); f('#6b4a32', a - 5, b - 4, 9, 2); f('#a07a4e', a - 5, b - 4, 9, 1); f('#5a3b26', a + 3, b - 5, 2, 3); p('#3a2818', a - 2, b - 3); p('#3a2818', a, b - 3); p('#fff4cc', a - 4, b - 5);
+});
 export const sign = () => make(20, 24, 9, 22, (x, { f, shadow }, a, b) => {
   shadow(a - 4, b - 2, 10, 3); f('#4a3222', a, b - 16, 2, 16); f('#5a3b26', a - 8, b - 20, 18, 9); f('#a07a4e', a - 7, b - 19, 16, 7); f('#5a3b26', a - 4, b - 16, 9, 1); f('#5a3b26', a + 6, b - 17, 2, 3);
 });
@@ -393,6 +397,7 @@ export function spriteFor(o) {
     case 'kiste': return crate(o);
     case 'laterne': { const s = lamp(o); s.lights = [[o.x + 1, o.y - 26, 26, 'warm']]; return s; }
     case 'schild': return sign(o);
+    case 'fund': return find(o);
     case 'zaun': return fence(o);
     case 'bruecke': return bridge(o);
     case 'steg': return jetty(o);
