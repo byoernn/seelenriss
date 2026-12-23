@@ -456,9 +456,9 @@ function neu(box) {
   f.pfade ||= wuerfelPfade(f.klasse, f.seed);
   if (ctx.opts.pflicht) box.append(el('p', 'hint', t(ctx.opts.grund || 'ui.neu_start')));
   // Neues Gerät oder Stand gelöscht: Eine Sicherung lässt sich auch hier laden (Einstellungen sind verdeckt).
-  const datei = document.getElementById('sicherung-datei');
-  if (ctx.opts.pflicht && datei && !document.getElementById('sicherung-row')?.hidden) {
-    box.append(row(button(t('ui.neu_sicherung'), () => datei.click())));
+  const laden = document.getElementById('btn-sicherung-laden');
+  if (ctx.opts.pflicht && laden && !document.getElementById('sicherung-row')?.hidden) {
+    box.append(row(button(t('ui.neu_sicherung'), () => laden.click())));
   }
   box.append(el('p', 'label', t('ui.name')));
   const inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = f.name; inp.autocomplete = 'off'; inp.id = 'neu-name';

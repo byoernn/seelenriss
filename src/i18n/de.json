@@ -596,5 +596,8 @@
  "ui.laden_ankauf": "Ankauf",
  "ui.laden_ankauf_info": "Der Händler kauft Material aus den Rissen für {p} Heller pro Stück. Heute nimmt er noch {r} Stück.",
  "ui.laden_verkaufen": "{n} Material verkaufen (+{h} Heller)",
- "erfolg.haendler": "Neue Kleidung vom Markt"
+ "erfolg.haendler": "Neue Kleidung vom Markt",
+ "sicherung.gespeichert": "Sicherung gespeichert.",
+ "sicherung.uebergeben": "Sicherung an die App übergeben.",
+ "sicherung.fehler": "Die Sicherung konnte nicht gespeichert werden."
 }

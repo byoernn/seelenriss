@@ -596,5 +596,8 @@
  "ui.laden_ankauf": "Buying",
  "ui.laden_ankauf_info": "The merchant buys material from the rifts for {p} Heller each. Today he takes {r} more.",
  "ui.laden_verkaufen": "Sell {n} material (+{h} Heller)",
- "erfolg.haendler": "New clothes from the market"
+ "erfolg.haendler": "New clothes from the market",
+ "sicherung.gespeichert": "Backup saved.",
+ "sicherung.uebergeben": "Backup handed to the app.",
+ "sicherung.fehler": "The backup could not be saved."
 }

@@ -78,7 +78,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole, Webschrift aus der Pixelschrift (`schrift.mjs`) | – |
 | Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
-| Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world`. Fortschritt für die App (`progress.js`, `localStorage['truegames.progress']`), Sicherung als Datei (`sicherung.js`) | `game` |
+| Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world`. Fortschritt für die App (`progress.js`, `localStorage['truegames.progress']`), Sicherung als Datei (`sicherung.js`, Speichern und Öffnen über `truegames-core/files`) | `game`, `truegames-core` |
 | Diagnose | `src/diag/` | Hülle um `createDiag()` aus truegames-core: Ereignisse des Spiels als OTLP-LogRecords, Band, Datei-Export. Aus als Standard. | `truegames-core/client` |
 | Worker | `src/worker.js` | Route `POST /api/v1/diag` mit `handleDiag()` aus dem Kern: leitet per Service Binding `DIAG` an `truegames-diag` weiter. Sonst statische Dateien. | `truegames-core/server` |
 | Fenster | `src/ui/` | Dienste in der Stadt (Kristallschleiferei, Schmiede, Herberge, Archiv, Kräuterstube, Barbierstube), Charakter, Charakter anlegen. Pixel-Fenster: Rahmen und Knöpfe als Pixelgrafik (`pixelrahmen.js`) | `game`, `content`, `art` |
@@ -353,6 +353,12 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Prüfsumme | Hash über den Zustand der Simulation |
 | Festkomma | Zahlen als Ganzzahl mit festem Teiler, hier 256 |
 | Tagesriss | Abstieg mit festem Startwert für alle (ab M5) |
+| Anderwelt | Die andere Dimension hinter den Rissen (Entwurf M5, `m5.md`) |
+| Graufenn | Moor nördlich der Hollerfelder mit dem Weiler Fennhaus (Entwurf M5) |
+| Moorriss | Dritter Riss, im Graufenn (Entwurf M5) |
+| Grund | Ort, an dem alle Risse enden. Finale der Story (Entwurf M5) |
+| Tiefer Grund | Endloser Riss nach dem Finale (Entwurf M5) |
+| Build-Code | Kurzer Text, der Klasse, Talente und Kristalle eines Charakters beschreibt, ohne Name und Aussehen (Entwurf M5) |
 | Koop | Gemeinsamer Abstieg mehrerer Personen (ab M6) |
 
 ### Englische Begriffe

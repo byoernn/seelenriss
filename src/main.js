@@ -31,6 +31,7 @@ import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
 import { initPixelFenster } from './ui/pixelrahmen.js';
 import { fortschritt, schreibeFortschritt } from './save/progress.js';
 import { sicherungErstellen, sicherungPruefen, MAX_BYTES } from './save/sicherung.js';
+import { saveFile, openFile } from 'truegames-core/files';
 import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
@@ -590,32 +591,31 @@ if (/[?&]diag=1\b/.test(location.search) && !diagOn()) {
 $('btn-diag-ja').addEventListener('click', () => { $('diag-frage').hidden = true; setDiag(true); startInfo(); syncSettings(); });
 $('btn-diag-nein').addEventListener('click', () => { $('diag-frage').hidden = true; });
 $('btn-char').addEventListener('click', () => { if (game.mode === 'welt' && !game.dialog && !game.choice && !game.service && !game.fade) { game.talentHint = false; openService('charakter', game, api); } });
-// Sicherung als Datei (docs/spiel.md: „Sicherung als Datei unter Info“)
+// Sicherung als Datei. Speichern und Öffnen über truegames-core/files (v0.8.0): im Browser als Download,
+// in der TrueGames-App über window.TrueGames (Android-WebView lädt keine Blob-Links).
+// Aus dem Fenster „Neuer Charakter“ sind die Einstellungen verdeckt: Meldungen dann als alert.
+const sicherungInfo = (k) => { $('sicherung-info').textContent = t('sicherung.' + k); if ($('settings').hidden && k !== 'ok') alert(t('sicherung.' + k)); };
 $('btn-sicherung-speichern').addEventListener('click', async () => {
   await persist();
   const s = sicherungErstellen(await load('world', 'stand'), await all('characters'));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' }));
-  a.download = `seelenriss-sicherung-${s.datum.slice(0, 10)}.json`; a.click();
-  log('sicherung', { aktion: 'speichern', charaktere: s.characters.length });
+  const r = await saveFile({ name: `seelenriss-sicherung-${s.datum.slice(0, 10)}.json`, mime: 'application/json', data: JSON.stringify(s) });
+  log('sicherung', { aktion: 'speichern', ergebnis: r, charaktere: s.characters.length });
+  if (r !== 'cancelled') sicherungInfo(({ saved: 'gespeichert', download: 'gespeichert', sent: 'uebergeben', too_large: 'gross' })[r] || 'fehler');
 });
-$('btn-sicherung-laden').addEventListener('click', () => $('sicherung-datei').click());
-$('sicherung-datei').addEventListener('change', async (e) => {
-  const f = e.target.files?.[0]; e.target.value = '';
+$('btn-sicherung-laden').addEventListener('click', async () => {
+  const f = await openFile({ accept: 'application/json,.json', as: 'text' });
   if (!f) return;
-  // Aus dem Fenster „Neuer Charakter“ sind die Einstellungen verdeckt: Fehler dann als Meldung.
-  const info = (k) => { $('sicherung-info').textContent = t('sicherung.' + k); if ($('settings').hidden && k !== 'ok') alert(t('sicherung.' + k)); };
-  if (f.size > MAX_BYTES) return info('gross');
+  if (f.size > MAX_BYTES) return sicherungInfo('gross');
   let o = null;
-  try { o = JSON.parse(await f.text()); } catch { return info('kaputt'); }
+  try { o = JSON.parse(f.data); } catch { return sicherungInfo('kaputt'); }
   const err = sicherungPruefen(o);
-  if (err) return info(err);
+  if (err) return sicherungInfo(err);
   if (!confirm(t('ui.sicherung_frage'))) return;
   await wipe();
   await save('world', 'stand', o.world);
   for (const h of o.characters) await save('characters', h.id, h);
   log('sicherung', { aktion: 'laden', charaktere: o.characters.length });
-  info('ok'); location.reload();
+  sicherungInfo('ok'); location.reload();
 });
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); try { localStorage.removeItem('truegames.progress'); } catch { /* ohne Speicher */ } location.reload(); } });
 function syncSettings() {

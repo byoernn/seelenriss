@@ -5,6 +5,7 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 | Datei | Inhalt |
 | --- | --- |
 | [spiel.md](spiel.md) | Lore, Charakter, Kampf, Wesen, Kristalle, Risse, Seele und Tod, Bildschirme, Daten, Tests, Meilensteine |
+| [m5.md](m5.md) | Entwurf M5: Kapitel 3, Finale, Klassen, Tagesriss, Build-Codes (wartet auf Abnahme) |
 | [architektur.md](architektur.md) | Architektur des Spiels nach arc42, Glossar |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
 
@@ -77,7 +78,7 @@ Teil 7: Fortschritt für die App und Sicherung als Datei (aus dem Plan in `spiel
   - Eine echte Datei aus dem Browser besteht `tools/check-progress.mjs` des Katalogs. Darum ist `truegamesProgress: true` im Eintrag richtig.
   - „Spielstand löschen“ löscht auch diese Datei.
 - Sicherung in den Einstellungen: „Speichern“ lädt `seelenriss-sicherung-<Datum>.json` herunter, „Laden“ ersetzt nach Rückfrage den ganzen Stand. Das Fenster „Neuer Charakter“ bietet „Sicherung laden“ auch an, für ein neues Gerät.
-- Bekannte Grenze: In der Android-WebView der TrueGames-App funktioniert der Download nicht. Vorschlag: später über die Schnittstelle der App lösen.
+- Ab truegames-core v0.8.0 laufen Speichern und Laden über `truegames-core/files` (`saveFile`, `openFile`). In der TrueGames-App ab Version 0.7.0 geht die Datei an `window.TrueGames`, im Browser kommt sie als Download (Antwort des Inhabers vom 23.12.2026: „Sicherung umstellen“).
 - `saveInfo` im Katalog-Eintrag korrigiert: Die Sicherung steht in den Einstellungen, nicht unter Info.
 
 Teil 8: Marktstand des Händlers (Antwort des Inhabers vom 22.12.2026: „Laden wie vorgeschlagen“):

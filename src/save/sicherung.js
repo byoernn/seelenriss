@@ -1,5 +1,5 @@
 // Sicherung als Datei: Welt und alle Charaktere als JSON. Laden ersetzt den ganzen Stand auf diesem Gerät.
-export const FORMAT = 1, MAX_BYTES = 5 * 1024 * 1024;
+export const FORMAT = 1, MAX_BYTES = 5 * 1000 * 1000; // wie FILE_LIMIT in truegames-core/files
 
 export function sicherungErstellen(world, characters, jetzt = new Date().toISOString()) {
   return { spiel: 'seelenriss', format: FORMAT, datum: jetzt, world, characters };
