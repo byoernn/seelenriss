@@ -32,6 +32,13 @@ export const ERFOLGE = [
   ['finale', (w) => !!w.flags.finale],
   ['nebelweber', (w, h) => h.klasse === 'nebelweber' && (h.level || 0) >= 10],
   ['klingenlaeufer', (w, h) => h.klasse === 'klingenlaeufer' && (h.level || 0) >= 10],
+  // M6: Bannchance, Vertrauen, Wahl am Schluss, verborgene Enden. Titel verraten die verborgenen Enden nicht.
+  ['bann_wagnis', (w) => !!w.flags.bannWagnis],
+  ['vertrauen', (w) => ['kaja', 'ysolde', 'tamas', 'fenno', 'mara', 'ottlieb'].every((p) => (w.vertrauen?.[p] || 0) >= 2)],
+  ['ende', (w) => !!w.flags.ende],
+  ['ende_vergeben', (w) => w.flags.ende === 'vergeben'],
+  ['ende_allein', (w) => !!w.flags.ende && !!w.flags.allein],
+  ['rian', (w) => !!w.flags.rianZurueck],
 ];
 
 /**

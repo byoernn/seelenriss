@@ -1122,5 +1122,11 @@
   "The Collector opens like a hand. Lights rise: to the forest, to the moor, to the town.",
   "Last, one small light rises, all alone. “Thank you. Now I may go home too.”",
   "The Ground grows quiet. You are the only person who saw it."
- ]
+ ],
+ "erfolg.bann_wagnis": "Against all odds: a binding at 5 % or less",
+ "erfolg.vertrauen": "Friend of Hollerfurt",
+ "erfolg.ende": "A choice in the Ground",
+ "erfolg.ende_vergeben": "A voice from Altfenn",
+ "erfolg.ende_allein": "Without company",
+ "erfolg.rian": "A light sinks down"
 }

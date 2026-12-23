@@ -492,6 +492,7 @@ function onEvents(run) {
       game.hint = { key: TUT[e.type], t: 6 };
     }
     if (e.type === 'gebannt') spiele('gebannt');
+    if (e.type === 'gebannt' && e.chance <= 0.05) game.flags.bannWagnis = true;
     if (e.type === 'level') spiele('level');
     if (e.type === 'gebannt') game.hint = { key: 'hint.gebannt', t: 4, vars: { art: t('art.' + e.art), el: t('el.' + e.element), p: prozent(e.chance) } };
     if (e.type === 'bann_fehl') { spiele('fehl'); game.hint = { key: 'hint.bann_fehl', t: 3, vars: { p: prozent(e.chance) } }; }

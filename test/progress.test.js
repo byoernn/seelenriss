@@ -42,3 +42,11 @@ test('Sicherung: eigene Datei gültig, fremde oder kaputte Dateien abgelehnt', (
   const ohneAktiv = { ...s, world: { ...s.world, aktiv: 9 } };
   assert.equal(sicherungPruefen(ohneAktiv), null); assert.equal(ohneAktiv.world.aktiv, 1);
 });
+
+test('Erfolge aus M6: Wagnis, Vertrauen, Enden', () => {
+  const w = { flags: { prolog: false, bannWagnis: true, ende: 'vergeben', allein: true, rianZurueck: true }, bestiar: {}, vertrauen: { kaja: 2, ysolde: 3, tamas: 2, fenno: 2, mara: 2, ottlieb: 2 } };
+  const p = fortschritt(w, { level: 1, xp: 0, klasse: 'klingenwacht' }, 1, '2026-12-23T12:00:00Z');
+  const an = new Set(p.achievements.filter((a) => a.unlockedAt).map((a) => a.id));
+  for (const id of ['bann_wagnis', 'vertrauen', 'ende', 'ende_vergeben', 'ende_allein', 'rian']) assert.ok(an.has(id), id);
+  for (const a of p.achievements) assert.ok(a.title.de && a.title.en, a.id);
+});

@@ -1122,5 +1122,11 @@
   "Die Sammlerin öffnet sich wie eine Hand. Lichter steigen auf: zum Wald, zum Moor, zur Stadt.",
   "Zuletzt steigt ein kleines Licht auf, ganz allein. „Danke. Jetzt darf ich auch heim.“",
   "Der Grund wird still. Du bist der einzige Mensch, der das gesehen hat."
- ]
+ ],
+ "erfolg.bann_wagnis": "Gegen jede Chance: ein Bann mit höchstens 5 %",
+ "erfolg.vertrauen": "Freund von Hollerfurt",
+ "erfolg.ende": "Eine Wahl im Grund",
+ "erfolg.ende_vergeben": "Eine Stimme aus Altfenn",
+ "erfolg.ende_allein": "Ohne Begleitung",
+ "erfolg.rian": "Ein Licht sinkt herab"
 }
