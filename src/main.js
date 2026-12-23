@@ -32,6 +32,7 @@ import { initPixelFenster } from './ui/pixelrahmen.js';
 import { fortschritt, schreibeFortschritt } from './save/progress.js';
 import { sicherungErstellen, sicherungPruefen, MAX_BYTES } from './save/sicherung.js';
 import { saveFile, openFile } from 'truegames-core/files';
+import { tagHeute, tagesInfo, tagesStand, ebenenSeed, versuchEnde, REGEL_WERTE } from './game/tagesriss.js';
 import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, diagRun, onDiag, diagText, diagExport, VERSION } from './diag/log.js';
 
 const $ = (id) => document.getElementById(id);
@@ -107,7 +108,8 @@ game.flags = game.world.flags;
 async function persist() {
   const p = fortschritt(game.world, game.hero, (await all('characters')).filter((h) => !h.tot && h.id !== game.hero.id).length + 1);
   await save('world', 'stand', game.world);
-  await save('characters', game.hero.id, game.hero);
+  // Im Tagesriss gilt der Stand vor dem Abstieg (der Charakter kommt unverändert zurück).
+  await save('characters', game.hero.id, game.tages ? game.tages.snap : game.hero);
   schreibeFortschritt(p);
 }
 async function restore() {
@@ -227,34 +229,76 @@ const TIEF = {
 function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
-  const seed = art === 'tutorial' ? 1337 : (Date.now() & 0x7fffffff);
-  const story = art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : null;
+  const T = game.tages;
+  const seed = art === 'tutorial' ? 1337 : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
+  const story = art === 'wald' && ebene === 5 && !game.flags.tamas && !T ? 'tamas' : null;
   const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene, { story });
+  const regel = T ? REGEL_WERTE[T.info.regel] : null;
+  if (regel?.mobLeben) for (const sp of spawns) sp.c.hp = Math.round(sp.c.hp * regel.mobLeben);
   refreshHero();
   game.run = createRun(seed, map, game.hero, spawns, TIEF[art] ? ebene : 1, TIEF[art]?.ort || 'gilde');
+  game.run.regel = regel;
+  if (T) T.ebene = ebene;
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene; spiele('riss');
   game.stats = runStats();
   log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
-  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
+  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : T ? { key: 'hint.tages_ebene', t: 4, vars: { n: ebene, regel: t('regel.' + T.info.regel) } } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
 function nextLevel() {
   const h = game.hero, R = TIEF[game.art];
   bankLoot(game.run);
   // Die Gilde zahlt Seelensplitter für jede Ebene, die der Charakter zum ersten Mal schafft.
   const bez = R && R.tief + 'Bezahlt';
-  if (R && game.ebene > (h[bez] ?? h[R.tief] ?? 0)) { h[bez] = game.ebene; h.splitter = (h.splitter || 0) + W.waehrung.ebene; log('splitter', { grund: 'ebene', n: W.waehrung.ebene }); }
+  if (R && !game.tages && game.ebene > (h[bez] ?? h[R.tief] ?? 0)) { h[bez] = game.ebene; h.splitter = (h.splitter || 0) + W.waehrung.ebene; log('splitter', { grund: 'ebene', n: W.waehrung.ebene }); }
   game.fade = { t: 0, then: () => enterRift(game.art, game.ebene + 1) };
 }
 function askGilde(art = 'gilde') {
   const h = game.hero, R = TIEF[art], opts = [{ label: t('ui.ebene').replace('{n}', 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, 1) }; } }];
   for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t('ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
+  if (art === 'gilde' && game.flags.kapitel1) opts.push({ label: t('ui.tagesriss'), fn: tagesrissFrage });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
   const gefahr = seeleGefaehrdet(h);
   const warn = art === 'gilde' ? gefahr : h.level < 15 && h.seelenanker === 0;
   if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
   const pre = art === 'gilde' ? 'talk.keller' : 'talk.waldriss';
   say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
+}
+/** Tagesriss: Info zum Tag, dann Start. Der Charakter geht als Kopie hinein und kommt unverändert zurück. */
+function tagesrissFrage() {
+  const tag = tagHeute(), info = tagesInfo(tag, !!game.flags.kapitel2), s = tagesStand(game.world, tag);
+  const vars = { riss: t('biom.' + info.art), regel: t('regel.' + info.regel), serie: s.serie };
+  const text = s.gewertet ? t('tages.uebung').replace('{n}', s.ebene) : t('tages.info');
+  game.hint = { key: 'hint.tages_info', t: 8, vars: { ...vars, text: text.replace('{riss}', vars.riss).replace('{regel}', vars.regel) } };
+  choose([
+    { label: t(s.gewertet ? 'ui.tages_ueben' : 'ui.tages_start'), fn: () => {
+      game.tages = { info, snap: JSON.parse(JSON.stringify(game.hero)), start: performance.now(), ebene: 1 };
+      log('tagesriss', { stand: 'start', tag, art: info.art, regel: info.regel, gewertet: !s.gewertet });
+      game.fade = { t: 0, then: () => enterRift(info.art, 1) };
+    } },
+    { label: t('ui.abbrechen'), fn: () => {} },
+  ]);
+}
+function leaveTages(how) {
+  const T = game.tages, run = game.run, h = game.hero;
+  const sek = Math.round((performance.now() - T.start) / 1000);
+  log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, tagesriss: true, sekunden: sek });
+  const r = versuchEnde(game.world, T.info.tag, T.ebene, sek);
+  // Zurück zum Stand vor dem Abstieg: Kein Seelenreißen, kein Tod, keine Beute aus dem Riss.
+  for (const k of Object.keys(h)) delete h[k];
+  Object.assign(h, T.snap);
+  if (r.belohnung) { h.splitter = (h.splitter || 0) + r.belohnung.splitter; h.material = (h.material || 0) + r.belohnung.material; }
+  refreshHero();
+  game.tages = null; game.mode = 'welt'; game.run = null; void run;
+  game.map = 'gildenhaus';
+  const st = getMap('gildenhaus').objects.find((o) => o.type === 'kellertreppe');
+  player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
+  const s = game.world.tagesriss;
+  const text = r.gewertet ? t('tages.ende').replace('{n}', T.ebene).replace('{s}', sek).replace('{sp}', r.belohnung.splitter).replace('{m}', r.belohnung.material).replace('{serie}', s.serie)
+    : t('tages.ende_uebung').replace('{n}', T.ebene);
+  game.hint = { key: 'hint.tages_ende', t: 9, vars: { text } };
+  log('tagesriss', { stand: 'ende', wie: how, ebene: T.ebene, sekunden: sek, gewertet: r.gewertet, serie: s.serie });
+  persist(); flushDiag(true);
 }
 /** Beute des Abstiegs in den Besitz des Charakters. Gegenstände entstehen erst jetzt aus ihrem Startwert. */
 function bankLoot(run) {
@@ -266,6 +310,7 @@ function bankLoot(run) {
   return { items };
 }
 function leaveRift(how) {
+  if (game.tages) return leaveTages(how);
   const run = game.run, h = game.hero;
   const st = game.stats || runStats();
   log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, sekunden: Math.round((performance.now() - st.start) / 1000), ticks: run.tick, beute: run.beute.roh, uebrig: run.mobs.filter((m) => m.state !== 'weg').length, stat: { ...st, start: undefined }, held: heroInfo() });
@@ -482,7 +527,7 @@ function heartChoice() {
   const R = TIEF[game.art];
   if (isBossLevel(game.ebene) && (h[R.rast] || 0) < game.ebene) { h[R.rast] = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
   const opts = [];
-  if (game.art === 'wald' && game.ebene === 5 && game.flags.tamas && !game.flags.tamasGesehen) {
+  if (game.art === 'wald' && game.ebene === 5 && game.flags.tamas && !game.flags.tamasGesehen && !game.tages) {
     game.flags.tamasGesehen = true;
     say('story.tamas_fund', null, () => heartChoice());
     return;
@@ -687,7 +732,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-window.__sr = { diagText, api, openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+window.__sr = { diagText, api, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

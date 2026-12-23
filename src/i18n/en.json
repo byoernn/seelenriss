@@ -615,5 +615,21 @@
  "ui.vorlage_klasse": "The code belongs to another class. It works as a template only for the same class.",
  "ui.vorlage_setzen": "Mark as template",
  "ui.vorlage_weg": "Remove template",
- "ui.vorlage_ziel": "Goal"
+ "ui.vorlage_ziel": "Goal",
+ "ui.tagesriss": "Daily rift",
+ "ui.tages_start": "Start daily rift",
+ "ui.tages_ueben": "Practice (no score)",
+ "tages.info": "Daily rift: today in the {riss}. Rule: {regel}. The first attempt counts. There is no soul tearing and no death in the daily rift.",
+ "tages.uebung": "Scored today: depth {n}. More attempts are practice without reward.",
+ "tages.ende": "Daily rift scored: depth {n} in {s} s. Reward: {sp} soul shards, {m} material. Days in a row: {serie}.",
+ "tages.ende_uebung": "Practice over: depth {n}. Your character is unchanged.",
+ "hint.tages_info": "{text}",
+ "hint.tages_ende": "{text}",
+ "hint.tages_ebene": "Daily rift, depth {n} · {regel}",
+ "regel.zaeh": "Creatures have 30% more life",
+ "regel.flink": "Creatures are 25% faster",
+ "regel.ladung": "Crystals charge twice as fast",
+ "erfolg.tagesriss": "First daily rift scored",
+ "erfolg.tagesriss_7": "7 daily rifts in a row",
+ "stat.tagesserie": "Daily rifts in a row"
 }

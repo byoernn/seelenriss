@@ -615,5 +615,21 @@
  "ui.vorlage_klasse": "Der Code gehört zu einer anderen Klasse. Als Vorlage geht er nur für die gleiche Klasse.",
  "ui.vorlage_setzen": "Als Vorlage markieren",
  "ui.vorlage_weg": "Vorlage entfernen",
- "ui.vorlage_ziel": "Ziel"
+ "ui.vorlage_ziel": "Ziel",
+ "ui.tagesriss": "Tagesriss",
+ "ui.tages_start": "Tagesriss starten",
+ "ui.tages_ueben": "Üben (ohne Wertung)",
+ "tages.info": "Tagesriss: heute im {riss}. Regel: {regel}. Der erste Versuch zählt. Im Tagesriss gibt es kein Seelenreißen und keinen Tod.",
+ "tages.uebung": "Heute gewertet: Ebene {n}. Weitere Versuche sind Übung ohne Belohnung.",
+ "tages.ende": "Tagesriss gewertet: Ebene {n} in {s} s. Belohnung: {sp} Seelensplitter, {m} Material. Tage in Folge: {serie}.",
+ "tages.ende_uebung": "Übung beendet: Ebene {n}. Dein Charakter ist unverändert.",
+ "hint.tages_info": "{text}",
+ "hint.tages_ende": "{text}",
+ "hint.tages_ebene": "Tagesriss, Ebene {n} · {regel}",
+ "regel.zaeh": "Wesen haben 30 % mehr Leben",
+ "regel.flink": "Wesen sind 25 % schneller",
+ "regel.ladung": "Kristalle laden doppelt so schnell",
+ "erfolg.tagesriss": "Ersten Tagesriss gewertet",
+ "erfolg.tagesriss_7": "7 Tagesrisse in Folge",
+ "stat.tagesserie": "Tagesrisse in Folge"
 }

@@ -99,6 +99,11 @@ Teil 1: Build-Codes.
 - Archiv bei Fenno: „Build-Code lesen“ zeigt Klasse, Level, Pfade, Gabelungen und Kristalle. Ein falsch abgetippter Code meldet einen Fehler.
 - „Als Vorlage markieren“ geht nur für die gleiche Klasse und nur für eigene Pfade. Ein Code gibt nie Talente, Kristalle oder Level.
 
+Teil 2: Tagesriss.
+- Kellertreppe im Gildenhaus, ab Kapitel 1: „Tagesriss“. Ein Abstieg pro Tag mit festem Startwert aus dem Datum, ohne Netz.
+- Kein Seelenreißen, kein Tod: Der Charakter kommt so zurück, wie er hineinging. Nur der erste Versuch des Tages zählt und gibt Seelensplitter und Material.
+- Serie von Tagen in Folge, 2 neue Erfolge, neuer Wert für die App. Keine Rangliste mit anderen Personen.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.

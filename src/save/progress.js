@@ -24,6 +24,8 @@ export const ERFOLGE = [
   ['gildenriss20', (w, h) => (h.tiefste || 0) >= 20],
   ['bestiarium50', (w) => bestiarAnteil(w.bestiar) >= 50],
   ['haendler', (w, h) => (h.kleider || []).length > 0],
+  ['tagesriss', (w) => (w.tagesriss?.anzahl || 0) > 0],
+  ['tagesriss_7', (w) => (w.tagesriss?.besteSerie || 0) >= 7],
 ];
 
 /**
@@ -48,6 +50,7 @@ export function fortschritt(w, h, anzahl, jetzt = new Date().toISOString()) {
       bestiarium: { label: text('stat.bestiarium'), value: bestiarAnteil(w.bestiar) },
       charaktere: { label: text('stat.charaktere'), value: ganz(anzahl) },
       gefallen: { label: text('stat.gefallen'), value: (w.gedenktafel || []).length },
+      tagesserie: { label: text('stat.tagesserie'), value: w.tagesriss?.serie || 0 },
     },
   };
 }

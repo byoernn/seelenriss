@@ -265,7 +265,7 @@ export function step(run, inp) {
 }
 
 /** Waffentreffer laden die Kristalle. */
-function charge(run) { for (let i = 0; i < 3; i++) run.p.cds[i] = Math.max(0, run.p.cds[i] - run.w.ladung); }
+function charge(run) { const l = run.w.ladung * (run.regel?.ladung || 1); for (let i = 0; i < 3; i++) run.p.cds[i] = Math.max(0, run.p.cds[i] - l); }
 
 /** Wegsuche: Breitensuche über die Kacheln vom Helden aus. Jede Kachel kennt ihren Abstand. */
 export function flowField(map, x, y) {
@@ -364,7 +364,7 @@ function stepMob(run, m) {
   if (m.st.brennt) { if (--m.st.brennt.t % 15 === 0 && m.state !== 'erschoepft') hurtMob(run, m, m.st.brennt.dmg); if (m.st.brennt && m.st.brennt.t <= 0) m.st.brennt = null; }
   if (m.state === 'weg') return;
   const dx = p.x - m.x, dy = p.y - m.y, d = len(dx, dy);
-  const sp = F.tempo * (m.st.verlangsamt ? 0.5 : 1) * (m.c.boss ? 1.1 : 1);
+  const sp = F.tempo * (m.st.verlangsamt ? 0.5 : 1) * (m.c.boss ? 1.1 : 1) * (run.regel?.mobTempo || 1);
   m.t--;
   switch (m.state) {
     case 'ruhe': {
