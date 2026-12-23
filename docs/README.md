@@ -127,6 +127,8 @@ Teil 7: Klassen Nebelweber (Stab) und Klingenläufer (Doppelklingen) mit je 6 Pf
 
 Teil 8: Musik für Graufenn, Moorriss und Grund, neuer Katalog-Eintrag mit 6 Bildern, [Prüfliste für Version 1](pruefliste.md).
 
+Entwurf M6 ([m6.md](m6.md)): Bannen nach Seelenkraft mit Chance in Prozent, Wahl am Schluss mit Vertrauen pro Person, verborgene Enden. Wartet auf die Antworten des Inhabers.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.
