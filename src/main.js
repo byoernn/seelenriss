@@ -34,7 +34,7 @@ import { t, lang } from './i18n/index.js';
 import { drawTitel } from './art/titel.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
 import { initPixelFenster } from './ui/pixelrahmen.js';
-import { fortschritt, schreibeFortschritt } from './save/progress.js';
+import { ERFOLGE, fortschritt, schreibeFortschritt } from './save/progress.js';
 import { sicherungErstellen, sicherungPruefen, MAX_BYTES } from './save/sicherung.js';
 import { saveFile, openFile } from 'truegames-core/files';
 import { tagHeute, tagesInfo, tagesStand, ebenenSeed, versuchEnde, REGEL_WERTE } from './game/tagesriss.js';
@@ -51,10 +51,10 @@ const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
 
 // Einstellungen (nur auf diesem Gerät)
-const settings = { crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, vibration: true, wackeln: !matchMedia('(prefers-reduced-motion: reduce)').matches };
+const settings = { sprache: null, crt: 'leicht', musik: 'laut', ton: 'laut', fps: false, vibration: true, wackeln: !matchMedia('(prefers-reduced-motion: reduce)').matches };
 const debug = __TEST__ && location.hash.includes('debug'); // Kollision zeigen, nur beim Entwickeln
 try { Object.assign(settings, JSON.parse(localStorage.getItem('seelenriss.einstellungen') || '{}')); } catch { /* ohne Speicher */ }
-const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify({ crt: settings.crt, musik: settings.musik, ton: settings.ton, fps: settings.fps, vibration: settings.vibration, wackeln: settings.wackeln })); } catch { /* ohne Speicher */ } };
+const saveSettings = () => { try { localStorage.setItem('seelenriss.einstellungen', JSON.stringify(settings)); } catch { /* ohne Speicher */ } };
 
 // Bildgrößen: kleines Bild mit 270 Zeilen, Ausgabe in Geräte-Auflösung
 const view = $('view');
@@ -123,7 +123,9 @@ let andere = 0; // lebende Charaktere außer dem aktiven, für die Fortschrittsd
 async function persist() {
   const h = game.hero, T = game.tages, run = game.run;
   if (h.name === '…') return; // noch kein Charakter angelegt
-  const p = fortschritt(game.world, h, andere + 1);
+  if (game.titel) return; // Vor dem Start ist nichts verändert. Sonst ginge der gemerkte Lauf im Riss verloren.
+  const vorher = { ...game.world.erfolge }, p = fortschritt(game.world, h, andere + 1);
+  for (const [id] of ERFOLGE) if (game.world.erfolge[id] && !vorher[id]) { (game.erfolge ||= []).push({ id, t: 4 }); log('erfolg', { id }); }
   game.world.lauf = run && !run.zu ? {
     held: h.id, art: game.art, ebene: game.ebene, ...game.bau, run: laufSichern(run),
     tages: T ? { info: T.info, snap: T.snap, ebene: T.ebene, ms: performance.now() - T.start, hero: h } : null,
@@ -849,6 +851,7 @@ function update(dt) {
   game.time += dt; game.dt = dt;
   wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
+  if (game.erfolge?.length && !game.hint && !game.dialog && !game.boss && (game.erfolge[0].t -= dt) <= 0) game.erfolge.shift();
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);
 }
@@ -869,6 +872,10 @@ function drawUi() {
     const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 3, by, 2, 2); lx.fillRect(bx, by, 2, 2); lx.fillRect(bx + 3, by, 2, 2); lx.fillRect(bx - 1, by + 5, 3, 2);
+  }
+  if (game.erfolge?.length && !game.boss && !game.hint && !d) { // wartet auf Hinweise und Gespräche. Neuer Erfolg: Band oben in der Mitte
+    const s = t('erfolg.' + game.erfolge[0].id), kopf = t('ui.erfolg_neu'), w = Math.max(measure(s), measure(kopf)) + 18, x0 = Math.round((LW - w) / 2), y0 = 6 + rand.y;
+    panel(x0, y0, w, 29); text(lx, kopf, x0 + 9, y0 + 5, '#7cf0d8'); text(lx, s, x0 + 9, y0 + 16, '#f0d8a0');
   }
   if (game.hint && !d) {
     const s = fill(t(game.hint.key), game.hint.vars), lines = wrap(s, Math.min(LW - 60, 300));
@@ -952,6 +959,10 @@ $('btn-close').addEventListener('click', () => { $('settings').hidden = true; })
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
 initKlang(); setzePegel(settings.musik, settings.ton);
+for (const b of document.querySelectorAll('[data-sprache]')) b.addEventListener('click', async () => {
+  if (b.dataset.sprache === lang) return;
+  settings.sprache = b.dataset.sprache; saveSettings(); await persist(); location.reload(); // Der Stand im Riss bleibt erhalten
+});
 $('opt-fps').addEventListener('change', (e) => { settings.fps = e.target.checked; saveSettings(); });
 for (const k of ['vibration', 'wackeln']) $('opt-' + k).addEventListener('change', (e) => { settings[k] = e.target.checked; saveSettings(); if (settings[k]) wucht(k === 'vibration' ? 'zerschlagen' : '', settings); });
 $('opt-vibration').closest('label').hidden = !navigator.vibrate;
@@ -1034,6 +1045,7 @@ $('btn-sicherung-laden').addEventListener('click', async () => {
 });
 $('btn-wipe').addEventListener('click', async () => { if (confirm(t('ui.wipe_frage'))) { await wipe(); try { localStorage.removeItem('truegames.progress'); } catch { /* ohne Speicher */ } location.reload(); } });
 function syncSettings() {
+  for (const b of document.querySelectorAll('[data-sprache]')) b.setAttribute('aria-pressed', String(b.dataset.sprache === lang));
   for (const b of document.querySelectorAll('[data-crt]')) b.setAttribute('aria-pressed', String(b.dataset.crt === settings.crt));
   for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', String(b.dataset[k] === settings[k]));
   $('opt-vibration').checked = settings.vibration; $('opt-wackeln').checked = settings.wackeln;
@@ -1118,14 +1130,14 @@ function frame(now) {
   } catch (e) { bildFehler(e); }
   drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
   const fms = performance.now() - t0;
-  perf.frames++; perf.ms += fms; if (dt > 0.05 - 1e-4) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += dt;
+  perf.frames++; perf.ms += fms; if (raw >= 50) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += raw / 1000; // echte Zeit, nicht das begrenzte dt
   if (perf.t >= 10) {
     metric('perf.fps', Math.round(perf.frames / perf.t), '1/s');
     log('leistung', { fps: Math.round(perf.frames / perf.t), zeichnenMs: +(perf.ms / perf.frames).toFixed(1), langsam: perf.slow, schlimmsteMs: Math.round(perf.worst), modus: game.mode, karte: game.mode === 'riss' ? `${game.art}:${game.ebene}` : game.map, ...(game.mode === 'riss' && game.run ? { wesen: game.run.mobs.filter((m) => m.state !== 'weg').length, hp: game.hero.hp, seele: game.hero.soul } : {}) });
     Object.assign(perf, { frames: 0, slow: 0, worst: 0, t: 0, ms: 0 });
   }
   flushDiag();
-  frames++; fpsT += dt;
+  frames++; fpsT += raw / 1000;
   if (fpsT >= 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; $('fps').textContent = settings.fps ? `${fps} fps · ${out.kind} · ${LW}×${LH} → ${view.width}×${view.height}` : ''; }
 }
 requestAnimationFrame(frame);

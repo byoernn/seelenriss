@@ -7,6 +7,8 @@ import { KLEIDUNG_START } from '../art/chars.js';
 import { buildVon, buildCode, buildLesen, vorlageFuer } from '../game/buildcode.js';
 import { ankaufRest, materialVerkaufen, besitztKleid, kleidNehmen } from '../game/laden.js';
 import { ladenPreis } from '../game/vertrauen.js';
+import { ERFOLGE } from '../save/progress.js';
+import { lang } from '../i18n/index.js';
 import { HAUT, HAAR, KLEIDUNG, FRISUREN, FORMEN, BAERTE, zufallsAussehen, heldLook, charFrames } from '../art/chars.js';
 import { log } from '../diag/log.js';
 import { werte, resonanz } from '../game/stats.js';
@@ -287,8 +289,20 @@ function ausruestungBlock(box, h, schmiedeAn) {
 }
 
 // ---------- Charakter ----------
+/** Erfolge: dieselbe Liste wie für die TrueGames-App. Offene Erfolge sind blass. */
+function erfolge(box) {
+  const E = ctx.game.world.erfolge || {}, da = ERFOLGE.filter(([id]) => E[id]).length;
+  box.append(el('p', 'stock', `${t('tab.erfolge')}: ${da} / ${ERFOLGE.length}`));
+  const g = el('div', 'karten');
+  for (const [id] of [...ERFOLGE].sort((a, b) => !!E[b[0]] - !!E[a[0]])) {
+    const c = el('div', 'karte' + (E[id] ? '' : ' leer'));
+    c.append(el('b', null, t('erfolg.' + id)), el('small', null, E[id] ? new Date(E[id]).toLocaleDateString(lang) : t('ui.erfolg_offen')));
+    g.append(c);
+  }
+  box.append(g);
+}
 function charakter(box, h) {
-  const tabs = ['werte', 'talente', 'ausruestung'];
+  const tabs = ['werte', 'talente', 'ausruestung', 'erfolge'];
   ctx.tab ||= 'werte';
   const frei = punkte(h) - h.talente.length;
   box.append(el('p', 'stock', `${h.name} · ${t('klasse.' + h.klasse)} · ${t('ui.level')} ${h.level}${h.modus === 'hardcore' ? ' · ' + t('modus.hardcore') : ''}${h.titel ? ' · ' + t('titel.' + h.titel) : ''}`));
@@ -322,6 +336,8 @@ function charakter(box, h) {
       log('build', { aktion: 'kopieren', ok: ctx.kopiert }); rerender();
     })));
     box.append(el('p', 'hint', t('ui.build_info')));
+  } else if (ctx.tab === 'erfolge') {
+    erfolge(box);
   } else if (ctx.tab === 'talente') {
     box.append(el('p', 'hint', t('ui.talente_info').replace('{n}', Math.max(0, frei)) + (ruhend(h) ? ' ' + t('ui.talente_ruhen').replace('{n}', ruhend(h)) : '')));
     for (const pfad of h.pfade) {

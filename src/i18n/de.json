@@ -1192,5 +1192,9 @@
  "klasse.klingenwacht_kurz": "Schwert, robust",
  "klasse.splitterschuetze_kurz": "Armbrust, fern",
  "klasse.nebelweber_kurz": "Stab, Kristalle",
- "klasse.klingenlaeufer_kurz": "Klingen, schnell"
+ "klasse.klingenlaeufer_kurz": "Klingen, schnell",
+ "ui.sprache": "Sprache",
+ "tab.erfolge": "Erfolge",
+ "ui.erfolg_neu": "Neuer Erfolg",
+ "ui.erfolg_offen": "noch offen"
 }

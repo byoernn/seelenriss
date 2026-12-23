@@ -13,6 +13,8 @@ if (!serve) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync('public', out, { recursive: true });
 schreibeSchrift(out);
+// Eine Quelle für die Version: package.json. Diagnose, Einstellungen und version.txt lesen sie dort.
+writeFileSync(join(out, 'version.txt'), JSON.parse(readFileSync('package.json', 'utf8')).version + '\n');
 
 const options = {
   entryPoints: ['src/main.js'],
@@ -44,7 +46,7 @@ function writeServiceWorker() {
     for (const f of readdirSync(dir)) {
       const p = join(dir, f);
       if (statSync(p).isDirectory()) walk(p);
-      else if (!f.endsWith('.map') && f !== 'sw.js') files.push(relative(out, p).split('\\').join('/'));
+      else if (!f.endsWith('.map') && f !== 'sw.js' && f !== '_headers' && f !== 'version.txt') files.push(relative(out, p).split('\\').join('/'));
     }
   };
   walk(out);

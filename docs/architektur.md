@@ -134,6 +134,8 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
 - `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
+- Version: Sie steht nur in `package.json`. Diagnose und Einstellungen lesen sie dort, der Build schreibt `version.txt`. Jede Änderung für Spielende bekommt einen Eintrag in `CHANGELOG.md`. Ein Test vergleicht beide.
+- Header: `public/_headers` setzt die Content-Security-Policy (nur eigener Host, keine Einbettung in fremde Seiten), `nosniff` und `no-referrer`. Die Browser-Tests laufen mit denselben Headern.
 - Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
@@ -181,7 +183,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 ### 8.6 Sprachen
 
-Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.PluralRules`, Sprache aus Einstellung, sonst `navigator.languages`, sonst Deutsch. Wesen-Namen entstehen pro Sprache aus eigenen Silbenlisten.
+Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.PluralRules`, Sprache aus der Einstellung, sonst die erste passende aus `navigator.languages`, sonst Englisch, ohne Angabe Deutsch. Ein Wechsel speichert den Stand und lädt neu, auch im Riss. Wesen-Namen entstehen pro Sprache aus eigenen Silbenlisten.
 
 ### 8.7 Ab 13 und Datenschutz
 
@@ -492,3 +494,7 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Klingenläufer | Bladerunner |
 | Bestiarium | bestiary |
 | Seelenangriff | soul strike |
+| Erfolg | achievement |
+| Trefferpause | hit stop |
+| Rückstoß | knockback |
+| Titelbild | title screen |

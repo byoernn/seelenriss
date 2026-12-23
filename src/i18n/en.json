@@ -1192,5 +1192,9 @@
  "klasse.klingenwacht_kurz": "Sword, sturdy",
  "klasse.splitterschuetze_kurz": "Crossbow, far",
  "klasse.nebelweber_kurz": "Staff, crystals",
- "klasse.klingenlaeufer_kurz": "Blades, fast"
+ "klasse.klingenlaeufer_kurz": "Blades, fast",
+ "ui.sprache": "Language",
+ "tab.erfolge": "Achievements",
+ "ui.erfolg_neu": "New achievement",
+ "ui.erfolg_offen": "still open"
 }

@@ -9,7 +9,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const DIR = new URL('../dist-test/', import.meta.url).pathname;
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.otf': 'font/otf', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
+/** Header aus dist-test/_headers für alle Dateien, wie auf Cloudflare. */
+export const headerLesen = (s) => { const o = {}; let an = false; for (const z of s.split('\n')) { if (/^\S/.test(z)) an = z.trim() === '/*'; else if (an && z.includes(':')) { const i = z.indexOf(':'); o[z.slice(0, i).trim()] = z.slice(i + 1).trim(); } } return o; };
 export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {}, titel = false } = {}) {
+  kopf = { ...headerLesen(readFileSync(join(DIR, '_headers'), 'utf8')), ...kopf };
   const server = http.createServer((q, a) => {
     let p = q.url.split('?')[0];
     if (p.endsWith('/')) p += 'index.html';

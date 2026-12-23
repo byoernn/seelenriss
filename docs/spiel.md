@@ -691,21 +691,21 @@ Für Koop braucht der Kern eine Echtzeit-Schnittstelle. Sie ist in `truegames-co
 
 ## 10. Bildschirme
 
-Das Spiel ist eine Seite mit Hash-Routen. Das Spielfeld zeichnet ein Canvas. Fenster und Menüs sind ebenfalls Pixelgrafik im Canvas, damit sie zum Bild passen. Nur Texteingaben (Name des Charakters) nutzen ein DOM-Feld.
+Das Spiel ist eine Seite ohne Routen. Das Spielfeld zeichnet ein Canvas. Fenster und Menüs sind HTML mit Pixelrahmen und Pixelschrift, damit sie zum Bild passen.
 
-| Bildschirm | Route | Inhalt |
+| Bildschirm | Weg | Inhalt |
 | --- | --- | --- |
-| Titel | `#/` | Weiter, Charaktere, Einstellungen, Info |
-| Charaktere | `#/charaktere` | Bis zu 6 Charaktere, Neu, Gedenktafel |
-| Charakter anlegen | `#/neu` | Klasse, Modus, Aussehen, Name, Pfade |
-| Welt | `#/welt` | Begehbare Stadt, Innenräume und Umland als Kachelkarten. Dienste öffnen sich als Fenster über der Karte. |
-| Riss | `#/riss` | Prozeduraler Dungeon mit Kampf-Steuerung |
-| Charakter | Menü im Spiel | Werte, Ausrüstung, Talentbaum, Kristall-Satz, Resonanz |
+| Titel | bei jedem Start | Spielen oder Weiterspielen mit Name und Level, Einstellungen, Altershinweis |
+| Charaktere | Herberge in der Stadt | Bis zu 6 Charaktere, Neu, Gedenktafel |
+| Charakter anlegen | Fenster nach dem Titelbild und in der Herberge | Klasse, Name, Modus, Aussehen, Pfade |
+| Welt | nach dem Titelbild | Begehbare Stadt, Innenräume und Umland als Kachelkarten. Dienste öffnen sich als Fenster über der Karte. |
+| Riss | Riss-Eingang in der Welt | Prozeduraler Dungeon mit Kampf-Steuerung |
+| Charakter | Menü im Spiel | Werte, Talente, Ausrüstung, Erfolge, Resonanz. Ein neuer Erfolg erscheint als Band oben. |
 | Kristallschleiferei | in der Stadt | Veredeln, Einsetzen, Verschmelzen, Schleifen, Auflösen |
 | Schmiede | in der Stadt | Fertigen, Verbessern |
 | Archiv | in der Stadt | Bestiarium, Erinnerungsfetzen |
-| Einstellungen | `#/einstellungen` | Sprache, Ton, Vibration, Knöpfe, Zielhilfe, Schadenszahlen, Bildschirmwackeln, Bewegungen reduzieren |
-| Info | `#/info` | Altersangabe, Inhaltshinweis, Datenschutzhinweis, Lizenzen, Daten sichern, Daten löschen |
+| Einstellungen | Zahnrad, Pause oder Titelbild | Sprache, Röhren-Effekt, Musik, Ton, Vibration, Bildschirmwackeln, Bildrate, Diagnose, Sicherung, Daten löschen |
+| Info | Abschnitt in den Einstellungen | Altersangabe, Datenschutz, Version |
 
 Das Spiel beginnt immer mit dem Titelbild: Hollerfurt bei Nacht, darüber der Riss, davor der eigene Charakter. Das Titelbild und der Abschnitt „Info“ in den Einstellungen zeigen einen Hinweis: „Ab 12 Jahren. Fantasy-Kämpfe ohne Blut. Ein Charakter kann für immer sterben.“ Das verlangt `truegames-catalog`, `CONTRIBUTING.md`, ab `usk: 6`.
 
