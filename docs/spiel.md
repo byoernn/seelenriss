@@ -652,7 +652,7 @@ Claude zeichnet die Pixelgrafik für Version 1 selbst: Kacheln, Figuren und Teil
 ### Ton
 
 - Effekte mit der Web Audio API, zum Teil erzeugt, zum Teil eigene Aufnahmen oder CC0.
-- Musik: eine ruhige Stadtmusik und je Riss eine Spur, als Notendaten im Spiel und mit der Web Audio API gespielt.
+- Musik: eine ruhige Stadtmusik, je eine Spur für Hollerfelder und Graufenn und je Riss eine Spur (Gilde, Wald, Moor, Grund). Alles als Notendaten im Spiel und mit der Web Audio API gespielt.
 - Ton und Musik sind getrennt regelbar. Standard: an, aber erst nach der ersten Berührung.
 
 ## 12. Daten und Fortschritt

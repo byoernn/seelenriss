@@ -38,6 +38,24 @@ export const STUECKE = {
     takte: ['E5 . . G5 . . B4 .', '. . E5 . D5 . . .', 'F#5 . . A5 . G5 . F#5', 'E5 . . . . . B4 .', 'G5 . . . E5 . . D5', 'B4 . . . . . A4 .', 'D5 . E5 . G5 . . F#5', 'E5 . . . . . . .'],
     akkorde: ['E2 B2 E3', 'C3 G3 C4', 'D3 A3 D4', 'E2 B2 E3', 'E2 B2 E3', 'G2 D3 G3', 'D3 A3 D4', 'B2 F#3 B3'],
   },
+  // Graufenn: dorisch auf D, ruhig, wie Nebel über Wasser
+  fenn: {
+    bpm: 76, mel: 'triangle', lp: 1600, vol: 0.85,
+    takte: ['D5 . . F5 E5 . D5 .', 'C5 . A4 . . . G4 .', 'A4 . C5 . D5 . E5 F5', 'E5 . . . C5 . . .', 'D5 . A5 . G5 . F5 E5', 'D5 . C5 . A4 . . .', 'G4 . A4 . C5 . B4 G4', 'A4 . . . . . . .'],
+    akkorde: ['D2 A2 D3', 'C2 G2 C3', 'F2 C3 F3', 'A2 E3 A3', 'D2 A2 D3', 'G2 D3 G3', 'C3 G3 C4', 'A2 E3 A3'],
+  },
+  // Moorriss: langsam, viel Pause, Blasen aus der Tiefe
+  moor: {
+    bpm: 58, mel: 'sine', lp: 1100, vol: 1, schweben: true, blasen: true,
+    takte: ['G4 . . . Eb5 . . D5', '. . C5 . . . . .', 'Bb4 . . C5 . . G4 .', '. . . . . . . .', 'Ab4 . . . C5 . Eb5 .', 'D5 . . . . . Bb4 .', 'C5 . . Bb4 . G4 . .', 'G4 . . . . . . .'],
+    akkorde: ['C2 G2 C3', 'Ab2 Eb3 Ab3', 'Bb2 F3 Bb3', 'C2 G2 C3', 'F2 C3 F3', 'G2 D3 G3', 'Ab2 Eb3 Ab3', 'G2 D3 G3'],
+  },
+  // Grund: phrygisch auf A, tief, mit Herzschlag
+  grund: {
+    bpm: 54, mel: 'triangle', lp: 1000, vol: 0.95, schweben: true, puls: true,
+    takte: ['A4 . . . Bb4 . A4 .', 'E5 . . . . . D5 .', 'C5 . . D5 . . Bb4 .', 'A4 . . . . . . .', 'F5 . . E5 . . D5 .', 'E5 . . . Bb4 . . .', 'C5 . D5 . E5 . F5 .', 'E5 . . . . . . .'],
+    akkorde: ['A1 E2 A2', 'Bb1 F2 Bb2', 'F2 C3 F3', 'A1 E2 A2', 'D2 A2 D3', 'Bb1 F2 Bb2', 'C2 G2 C3', 'E2 B2 E3'],
+  },
 };
 for (const s of Object.values(STUECKE)) { s.noten = s.takte.map(takt); s.akk = s.akkorde.map(akk); }
 
@@ -75,7 +93,7 @@ export function setzePegel(musik, ton) {
   tonBus.gain.setTargetAtTime(pegel.ton * 0.8, ctx.currentTime, 0.05);
 }
 
-/** Wechselt das Stück mit kurzer Blende. name: 'stadt', 'umland', 'gilde', 'wald' oder null. */
+/** Wechselt das Stück mit kurzer Blende. name: ein Schlüssel aus STUECKE oder null. */
 export function wechsle(name, sofort = false) {
   if (name === aktuell && !sofort) return;
   stueck = name;
@@ -120,6 +138,11 @@ function plane() {
     }
     if (k === 4) ton(gainNow, 'triangle', hz(A[0] + (S.bpm > 80 ? 7 : 0)), naechste, achtel * 3.5, 0.16, { a: 0.02 });
     if (S.tropfen && k === 6 && (schritt >> 3) % 3 === 1) ton(gainNow, 'sine', hz(N('E6') + (schritt % 5)), naechste, 0.5, 0.05, { a: 0.003 });
+    if (S.blasen && k % 2 === 1 && (schritt * 7) % 11 === 3) { // zwei kurze, tiefe Töne wie aufsteigende Blasen
+      const b = N('C4') + ((schritt * 5) % 7);
+      ton(gainNow, 'sine', hz(b), naechste, 0.12, 0.05, { a: 0.004 }); ton(gainNow, 'sine', hz(b + 5), naechste + 0.09, 0.1, 0.04, { a: 0.004 });
+    }
+    if (S.puls && (k === 0 || k === 1)) ton(gainNow, 'sine', hz(A[0]), naechste, k === 0 ? 0.4 : 0.3, k === 0 ? 0.2 : 0.12, { a: 0.008, lp: 300 }); // Herzschlag
     naechste += achtel; schritt++;
   }
 }

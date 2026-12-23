@@ -611,7 +611,7 @@ function heartChoice() {
 
 function update(dt) {
   game.time += dt;
-  wechsle(game.mode === 'riss' ? (game.art === 'wald' || game.art === 'moor' ? 'wald' : 'gilde') : game.map === 'hollerfelder' || game.map === 'graufenn' ? 'umland' : 'stadt');
+  wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);

@@ -125,6 +125,8 @@ Teil 6: Finale und Tiefer Grund.
 
 Teil 7: Klassen Nebelweber (Stab) und Klingenläufer (Doppelklingen) mit je 6 Pfaden.
 
+Teil 8: Musik für Graufenn, Moorriss und Grund, neuer Katalog-Eintrag mit 6 Bildern, [Prüfliste für Version 1](pruefliste.md).
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.
@@ -275,7 +277,7 @@ Von Claude in M1 festgelegt:
 
 Offen:
 - [x] Test auf dem Handy durch den Inhaber: abgenommen am 22.12.2026 („Sieht gut aus“).
-- [ ] Katalog-Bilder in `catalog/assets/` zeigen noch den ersten Anlauf. Neue Bilder kommen mit M4.
+- [x] Katalog-Bilder in `catalog/assets/` zeigen das aktuelle Spiel (seit M5 Teil 8).
 
 ## Namensprüfung (22.12.2026)
 
