@@ -18,9 +18,12 @@
 <div id="combat" hidden>
   <button id="btn-hit" data-i18n="ui.hit"></button>
   <button id="btn-dodge" data-i18n="ui.dodge"></button>
-  <button id="btn-k0" class="k"></button><button id="btn-k1" class="k"></button><button id="btn-k2" class="k"></button>
+  <button id="btn-k0" class="k"><i class="sym"></i><b class="zahl"></b></button><button id="btn-k1" class="k"><i class="sym"></i><b class="zahl"></b></button><button id="btn-k2" class="k"><i class="sym"></i><b class="zahl"></b></button>
   <button id="btn-bann" hidden data-i18n="ui.bann"></button>
-  <button id="btn-trank" hidden aria-label="Heiltrank"></button>
+  <button id="btn-heilen" class="v" data-i18n-label="ui.heilen"><i class="sym">+</i><b class="zahl"></b></button>
+  <button id="btn-trank" class="v" hidden data-i18n-label="ui.tee"><i class="sym">T</i><b class="zahl"></b></button>
+  <button id="btn-seelenkristall" class="v" hidden data-i18n-label="ui.seelenkristall"><i class="sym">S</i><b class="zahl"></b></button>
+  <button id="btn-kraftkristall" class="v" hidden data-i18n-label="ui.kraftkristall"><i class="sym">K</i><b class="zahl"></b></button>
 </div>
 <button id="btn-gear" aria-label="Einstellungen">⚙</button>
 <button id="btn-pause" hidden aria-label="Pause"></button>
@@ -38,6 +41,7 @@
   <div class="panel">
     <h1 data-i18n="ui.pause"></h1>
     <p class="hint" data-i18n="ui.pause_info"></p>
+    <p class="hint" id="pause-stand"></p>
     <button id="btn-weiter" class="primary" data-i18n="ui.weiter"></button>
     <div class="seg"><button id="btn-pause-einst" data-i18n="ui.settings"></button></div>
   </div>

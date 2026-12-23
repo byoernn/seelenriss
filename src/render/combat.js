@@ -5,12 +5,13 @@ import { text } from '../art/font.js';
 import W from '../content/wesen.json' with { type: 'json' };
 import { bush } from '../art/props.js';
 import { bannChance, bannGrade, maxKraft, einsatzKosten } from '../sim/combat.js';
+import { niederlageEndgueltig } from '../game/geld.js';
 
 const tarnCache = new Map();
 /** Ein lauerndes Wesen sieht aus wie ein Busch. Nur ein kurzes Glimmen der Augen verrät es. */
 const tarnung = (m) => { const k = (m.id * 37) % 11; if (!tarnCache.has(k)) tarnCache.set(k, bush({ x: k * 13, y: k * 7 })); return tarnCache.get(k); };
 
-const EL = (el) => (el ? ELEMENT_FARBE[el] : ['#20182c', '#6a6080', '#b0a8c8', '#e0d8f0', '#ffffff']);
+const EL = (el) => (el === 'zone' ? ['#5a1420', '#a82a24', '#ff7a3a', '#ff9a5a', '#ffb080'] : el ? ELEMENT_FARBE[el] : ['#20182c', '#6a6080', '#b0a8c8', '#e0d8f0', '#ffffff']);
 const frameCache = new WeakMap();
 const framesOf = (c) => { if (!frameCache.has(c)) frameCache.set(c, creatureFrames(c)); return frameCache.get(c); };
 
@@ -44,6 +45,12 @@ function drawMob(x, m, cam, t, run) {
   if (m.flash > 0) { x.globalCompositeOperation = 'source-over'; x.filter = 'brightness(3)'; }
   x.drawImage(fr.cv, sx, sy);
   x.filter = 'none';
+  // Dieb: Er trägt geraubte Seele (rot) oder Seelenkraft (violett).
+  if (m.dieb) {
+    const bx = Math.round(m.x) - cam.x - 2, by = sy - 11 + Math.round(Math.sin(t * 5));
+    x.fillStyle = '#120c1c'; x.fillRect(bx - 1, by, 6, 5); x.fillRect(bx, by - 1, 4, 7);
+    x.fillStyle = m.dieb.kraft ? '#c090ff' : '#ff6a5a'; x.fillRect(bx, by, 4, 5); x.fillStyle = '#ffffff'; x.fillRect(bx + 1, by + 1, 1, 1);
+  }
   // Lebensleiste, sobald wach
   if (m.wach && m.state !== 'erschoepft') {
     const w = m.c.boss ? 30 : 16, bx = Math.round(m.x) - (w >> 1) - cam.x, by = sy - 3;
@@ -67,9 +74,39 @@ function drawMob(x, m, cam, t, run) {
   }
 }
 
+const ZONE_FARBE = { boden: ['#241006', '#8a4410', '#ffa838', '#fff0a0'], nebel: ['#24401c', '#4a7a2c', '#8ac840', '#d0f080'], atem: ['#3c3820', '#7a7038', '#c8b858', '#f8f0b0'] };
+/** Gefahrenzonen: eigene Farbe, eigene Bewegung, klarer Rand. */
+function zonen(x, run, cam, t) {
+  for (const z of run.map.zonen || []) {
+    const cx = Math.round(z.x - cam.x), cy = Math.round(z.y - cam.y), rx = z.r, ry = z.r * 0.7;
+    if (cx < -60 || cy < -60 || cx > x.canvas.width + 60 || cy > x.canvas.height + 60) continue;
+    const P = ZONE_FARBE[z.art];
+    for (let j = -Math.floor(ry); j <= ry; j++) {
+      const w = Math.floor(Math.sqrt(Math.max(0, 1 - (j / ry) ** 2)) * rx);
+      x.globalAlpha = z.art === 'boden' ? 0.6 : 0.5; x.fillStyle = P[0]; x.fillRect(cx - w, cy + j, w * 2 + 1, 1);
+    }
+    x.globalAlpha = 1;
+    // Rand: helle Striche, die langsam wandern
+    for (let i = 0; i < 48; i++) {
+      const a = i / 48 * Math.PI * 2; if ((i + Math.floor(t * 4)) % 4 === 0) continue;
+      x.fillStyle = i % 2 ? P[2] : P[1]; x.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 2, 1);
+    }
+    for (let i = 0; i < 26; i++) { // Glut steigt, Nebel treibt, Gasblasen platzen
+      const u = ((i * 0.618) % 1) * 2 - 1, v = ((i * 0.377 + 0.13) % 1) * 2 - 1;
+      if (u * u + v * v > 0.8) continue;
+      const k = (t * (z.art === 'boden' ? 0.7 : 0.35) + i * 0.29) % 1, px = cx + u * rx, py = cy + v * ry;
+      if (z.art === 'boden') { x.fillStyle = P[1]; x.fillRect(Math.round(px) - 3, Math.round(py), 7, 1); x.fillStyle = P[2]; x.fillRect(Math.round(px) - 1, Math.round(py), 3, 1); x.fillStyle = P[3]; x.globalAlpha = 1 - k; x.fillRect(Math.round(px + Math.sin(k * 6 + i) * 2), Math.round(py - k * 14), 1, 2); }
+      else if (z.art === 'nebel') { x.globalAlpha = 0.35 * Math.sin(k * Math.PI); x.fillStyle = P[2]; const dx = Math.sin(t * 0.6 + i) * 8; x.fillRect(Math.round(px + dx) - 6, Math.round(py - 5), 12, 3); x.fillRect(Math.round(px + dx) - 4, Math.round(py - 7), 8, 7); x.fillStyle = P[3]; x.fillRect(Math.round(px + dx) - 2, Math.round(py - 6), 3, 1); }
+      else { const r = Math.round(1 + k * 3); x.globalAlpha = 0.9 - k * 0.6; x.fillStyle = P[2]; x.fillRect(Math.round(px) - r, Math.round(py - k * 8), 1, r); x.fillRect(Math.round(px) + r, Math.round(py - k * 8), 1, r); x.fillRect(Math.round(px) - r + 1, Math.round(py - k * 8) - 1, r * 2 - 1, 1); x.fillStyle = P[3]; x.fillRect(Math.round(px) - r + 1, Math.round(py - k * 8), 1, 1); }
+      x.globalAlpha = 1;
+    }
+  }
+}
+
 /** Ankündigungen starker Angriffe am Boden: Linie, Kreis oder Kegel. */
 export function floorFx(run, t) {
   return (x, cam) => {
+    zonen(x, run, cam, t);
     for (const m of run.mobs) {
       if (m.state !== 'anlauf') continue;
       const F = W.formen[m.c.form], col = m.c.seelenangriff ? '#c070f0' : '#ff4a3a';
@@ -141,6 +178,11 @@ export function heroDrawer(run, frames) {
       x.globalAlpha = 0.5 + 0.2 * Math.sin(t * 8); x.fillStyle = '#c8e8f0';
       for (let a = 0; a < Math.PI * 2; a += 0.15) x.fillRect(Math.round(p.x - cam.x + Math.cos(a) * 12), Math.round(p.y - 9 - cam.y + Math.sin(a) * 13), 1, 1);
       x.globalAlpha = 1;
+    }
+    if (p.zone) { // In einer Gefahrenzone: Zeichen über dem Kopf, bei Atemnot der restliche Atem
+      const zx = Math.round(p.x - cam.x), zy = Math.round(p.y - cam.y) - 34, Z = W.zonen[p.zone], P = ZONE_FARBE[p.zone];
+      if (p.zone === 'atem' && p.zoneT < Z.frei) { x.fillStyle = '#120c1c'; x.fillRect(zx - 11, zy + 2, 22, 4); x.fillStyle = '#c8e8f0'; x.fillRect(zx - 10, zy + 3, Math.round(20 * (1 - p.zoneT / Z.frei)), 2); }
+      else if (Math.floor(t * 6) % 2) { x.fillStyle = '#120c1c'; x.fillRect(zx - 2, zy - 2, 4, 9); x.fillStyle = P[3]; x.fillRect(zx - 1, zy - 1, 2, 5); x.fillRect(zx - 1, zy + 5, 2, 1); }
     }
     if (p.bann) { // Kraftbalken über der Figur, Zielfaden zum Wesen. Der Teil über der möglichen Kraft bleibt dunkel.
       const m = run.mobs[p.bann.id], mk = Math.max(0, maxKraft(run.hero, m)), k = Math.min(p.bann.t / run.w.bannTicks, mk);
@@ -221,7 +263,7 @@ export function glows(run) {
   return g;
 }
 
-/** Leisten oben links: Leben, Seele, Level, Bannkristalle, Rohkristalle. */
+/** Anzeige oben links: Seele, Seelenkraft, Level, Bannkristalle, Rohkristalle. */
 export function hud(x, run, labels) {
   const h = run.anzeige || run.hero;
   const bar = (y, v, max, c1, c2, label) => {
@@ -231,8 +273,11 @@ export function hud(x, run, labels) {
     x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(7, y + 1, Math.round(82 * v / max), 1);
     text(x, label, 94, y - 1, '#efe6d4', '#120c1c');
   };
-  bar(6, h.hp, h.hpMax, '#d84a4a', '#4a2030', `${h.hp}`);
-  bar(16, h.soul, 100, '#a070e0', '#2a2040', `${h.soul}`);
+  bar(6, h.hp, h.hpMax, h.hp < h.hpMax * 0.3 && Math.floor(performance.now() / 200) % 2 ? '#ffb0a0' : '#e8604e', '#4a2030', `${h.hp}`);
+  // Seelenkraft als Zahl. Rot: Die nächste Niederlage wäre endgültig.
+  const rot = !run.sicher && niederlageEndgueltig(h);
+  x.fillStyle = rot ? '#ff7a6a' : '#c090ff'; for (const [a, b, c] of [[2, 0, 1], [1, 1, 3], [0, 2, 5], [1, 3, 3], [2, 4, 1]]) x.fillRect(7 + a, 17 + b, c, 1);
+  text(x, `${labels.kraft} ${h.seelenkraft}`, 15, 15, rot ? '#ff9a8a' : '#e0ccff', '#120c1c');
   text(x, `${labels.level} ${h.level}`, 7, 26, '#efe6d4', '#120c1c');
   const bx = 48;
   x.fillStyle = '#7cf0d8'; x.fillRect(bx, 28, 3, 5); x.fillStyle = '#e8fff8'; x.fillRect(bx, 28, 1, 2);

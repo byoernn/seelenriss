@@ -456,6 +456,16 @@ Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzei
 
 ## Offene Punkte
 
+Neues Seelensystem (23.12.2026), von Claude festgelegt und leicht zu ändern:
+
+- [ ] **Vorschlag:** Im Tutorial-Riss kostet die erste Niederlage nichts, Kaja zieht den Charakter heraus.
+- [ ] **Vorschlag:** Der Seelenanker bezahlt eine ganze Niederlage. Im Hardcore-Modus ist jede Niederlage endgültig, der Anker hilft dort nicht.
+- [ ] **Vorschlag:** Boni auf die alte Seelenleiste heißen jetzt „Sparsamkeit“ (2 Punkte = 1 % weniger Kosten). Seelenschutz wirkt gegen Seelenangriffe, Raub und Gefahrenzonen.
+- [ ] **Vorschlag:** Regeneration wirkt nur im Kampf. Sonst füllt Warten die Seele kostenlos.
+- [ ] Andere Riftmancer als Gegner und Wildtiere sind noch nicht gebaut.
+
+Weitere Punkte:
+
 - [ ] M4 auf dem Handy testen. Die Testfassung liegt als Artifact vor, mit Testcharakter für den Waldriss. Der Speicher im Artifact kann fehlen, dann zeigt der Titel einen Hinweis.
 - [x] Deploy am 22.12.2026 auf https://seelenriss.byoernn.workers.dev/ über Cloudflare Workers Builds. Cloudflare baut bei jedem Push auf `main` neu. Geprüft: Die Dateien sind gleich dem lokalen Build. Neu laden ohne Netz startet das Spiel, ein Charakter lässt sich anlegen.
 - [ ] Start ohne Netz auf dem Handy prüfen: Seite einmal öffnen, zum Startbildschirm hinzufügen, im Flugmodus starten.
@@ -464,8 +474,8 @@ Der Wald zeichnet 2 Reihen Bäume hinter dem Rand der Lichtungen. Die Zeichenzei
 - [ ] Stadt als Menü (Vorschlag oben): Reicht das für Version 1, oder muss die begehbare Stadt vorher kommen?
 - [x] Neu laden im Riss (23.12.2026): Der Abstieg geht an derselben Stelle weiter. Niederlage und Tod stehen im Speicher, bevor das Spiel sie zeigt.
 - [ ] Rastpunkte: pro Charakter (so gebaut) oder für die ganze Welt (Tabelle in spiel.md, Kapitel 12)?
-- [ ] Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
-- [ ] Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.
-- [ ] Seelenreißen ist bei kleinen Leveln fast immer tödlich. Beispiel: Level 3 mit 50 XP hat 433 XP Seelenkraft, der Riss nimmt 520. Ist das gewollt?
+- [x] (23.12.2026: Heilen kostet Seelenkraft, dazu Tee und Kristalle) Heilen im Riss: Das Design nennt nur Regeneration und „zehrt“. Braucht es Heiltränke, Heilquellen oder nur die Heilung am Ende einer Ebene?
+- [x] (überholt am 23.12.2026, neues Seelensystem) Seele in der Stadt: sofort ganz voll, langsam füllen oder nur in der Herberge? Nach dem Seelenreißen steht sie laut Design auf 50.
+- [x] (23.12.2026: gewollt, auch auf Level 1) Seelenreißen ist bei kleinen Leveln fast immer tödlich. Beispiel: Level 3 mit 50 XP hat 433 XP Seelenkraft, der Riss nimmt 520. Ist das gewollt?
 - [ ] M1 auf einem echten Handy messen: https://seelenriss.byoernn.workers.dev/ öffnen, Belastungsprobe unter `#stress`.
 - [ ] Marke: „Seelenriss“ im DPMAregister und bei EUIPO prüfen (Klassen 9, 28, 41). Google Play nach gleichnamigen Apps durchsuchen. Das macht der Inhaber.

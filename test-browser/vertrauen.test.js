@@ -102,7 +102,7 @@ for (const [w, h] of [[844, 390], [640, 360]]) test(`Bannen verdeckt keinen ande
 test('Tod steht im Speicher, bevor das Bild dunkel wird', async () => {
   await S.held('hardcore'); await S.riss();
   const id = await S.ev(() => window.__sr.game.hero.id);
-  await S.ev(() => { const g = window.__sr.game; g.hero.soul = 1; g.hero.hp = 0; g.run.ende = 'seelenreissen'; });
+  await S.ev(() => { const g = window.__sr.game; g.hero.hp = 0; g.run.ende = 'niederlage'; });
   await S.page.waitForFunction(() => window.__sr.game.run?.zu);
   await S.neuLaden();
   await S.page.waitForFunction(() => window.__sr.game.service === 'neu');

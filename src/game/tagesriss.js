@@ -1,5 +1,5 @@
 // Tagesriss (M5 Teil 2, docs/m5.md Abschnitt 5): ein Abstieg pro Tag mit festem Startwert aus dem Datum (UTC).
-// Sicher: kein Seelenreißen, kein Tod. Der Charakter kommt so zurück, wie er hineinging.
+// Sicher: keine Kosten einer Niederlage, kein Tod. Der Charakter kommt so zurück, wie er hineinging.
 // Wertung: der erste Versuch des Tages. Belohnung nur Seelensplitter und Material.
 import { mix } from '../sim/rng.js';
 

@@ -40,7 +40,7 @@ export function werte(h, ort = null) {
   return {
     b,
     hpMax: Math.round((K.leben + K.lebenProLevel * L + g('leben')) * (1 + g('lebenProzent') / 100)),
-    seeleMax: 100 + Math.round(g('seele')),
+    sparsamkeit: Math.min(40, Math.round(g('seele') / 2)),
     waffe: K.waffe,
     waffeSchaden: (K.waffe.schaden + K.waffe.schadenProLevel * L + g('waffe')) * (1 + g('kraft') / 100),
     waffeAbklingen: Math.max(6, Math.round(K.waffe.abklingen * 100 / (100 + g('angriffstempo')))),
@@ -64,4 +64,4 @@ export function werte(h, ort = null) {
 }
 
 /** Werte, die die Anzeige im Charakter-Fenster zeigt. */
-export const ANZEIGE = ['hpMax', 'seeleMax', 'waffeSchaden', 'waffeAbklingen', 'tempo', 'fokus', 'kristallkraft', 'ruestung', 'seelenschutz', 'regeneration', 'ladung', 'bannfenster', 'jaeger'];
+export const ANZEIGE = ['hpMax', 'sparsamkeit', 'waffeSchaden', 'waffeAbklingen', 'tempo', 'fokus', 'kristallkraft', 'ruestung', 'seelenschutz', 'regeneration', 'ladung', 'bannfenster', 'jaeger'];

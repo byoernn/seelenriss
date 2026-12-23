@@ -54,7 +54,7 @@ test('Nebelweber: Waffe lädt keine Kristalle, Kristalle laden 30 % schneller, N
   assert.ok(m.hp < m.hpMax, 'Nebelkugel trifft');
   assert.equal(run.p.cds[0], 100 - 31);
   h.crystals[0] = { art: 'geschoss', element: 'glut', eigenschaften: [], schaden: 10, abklingen: 100, ziel: 'gegner', stufe: 1 };
-  run.p.cds[0] = 0;
+  run.p.cds[0] = 0; h.seelenkraft = 100;
   step(run, { cast: 0 });
   assert.equal(run.p.cds[0], 70);
 });

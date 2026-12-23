@@ -4,6 +4,7 @@ import { createWald } from './wald.js';
 import { createMoor } from './moor.js';
 import W from '../content/wesen.json' with { type: 'json' };
 import { createCreature } from './creature.js';
+import { createZonen } from './zonen.js';
 import { rng, mix } from '../sim/rng.js';
 import { T, RISSBODEN, WALDBODEN, GRAS, ERDE, WASSER } from '../world/tiles.js';
 import { addGeometry, free } from '../world/world.js';
@@ -155,7 +156,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       if (spec.story === 'tamas') { c.story = spec.story; c.name = 'Grauhirsch'; c.eigenschaften = ['zehrt', 'teilt']; }
       if (spec.story === 'faehrmann') { c.story = spec.story; c.eigenschaften = ['zehrt', 'zieht']; }
       if (spec.story === 'sammlerin') { c.story = spec.story; c.eigenschaften = ['sammelt', 'zehrt']; c.hp = Math.round(c.hp * W.grund.sammlerinLeben); }
-      if (tut) c.tutorial = true;
+      if (tut) { c.tutorial = true; c.schaden = Math.round(c.schaden * W.seele.tutorialSchaden); }
       if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (grund ? W.grund.leben : tief ? W.tiefergrund.leben : gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
       const { x, y } = spot(room);
       if (moor && c.huelle === 'schuppe') c.hp = Math.round(c.hp * W.moorriss.schuppeLeben);
@@ -172,6 +173,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       spawns.push(sp);
     });
   });
+  map.zonen = tut ? [] : createZonen(mix(seed, 0x20e), map, d, moor ? 'atem' : wald ? 'nebel' : 'boden', ebene, rund);
   map.light = grund || tief ? 'grund' : moor ? (ebene <= 5 ? 'schilfrand' : ebene <= 10 ? 'altfenn' : 'tiefwasser') : wald ? (ebene <= 5 ? 'waldrand' : ebene <= 10 ? 'dickicht' : 'waldherz') : gilde ? (ebene <= 5 ? 'riss' : ebene <= 10 ? 'gewoelbe' : 'kanal') : 'riss';
   return { map, spawns, core, stufe, boss };
 }

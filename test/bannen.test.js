@@ -57,7 +57,7 @@ test('Fehlschlag: Kristall weg, Wesen reißt sich los, Erfolg zeigt die Chance',
   assert.equal(m.state, 'weg');
   assert.ok(fehl > 0, 'bei Abstand +11 schlägt der Bann meist fehl');
   const e = run.events.find((x) => x.type === 'gebannt');
-  assert.ok(e.chance > 0 && e.chance < 0.2);
+  assert.ok(e.chance > 0 && e.chance <= 0.9);
 });
 
 test('Wahl des Bannkristalls bei kleiner Chance: der bessere Grad lohnt sich', () => {
@@ -65,7 +65,7 @@ test('Wahl des Bannkristalls bei kleiner Chance: der bessere Grad lohnt sich', (
   assert.equal(bannGrade(h, wesen(10)), 3);
 });
 
-test('Einsatz an Seelenkraft: tippen = kleinster Einsatz, halten = mehr, nie bis 0', async () => {
+test('Einsatz an Seelenkraft: tippen = kleinster Einsatz, halten = mehr, nie mehr als da ist', async () => {
   const { einsatzKosten, maxKraft, kannBannen } = await import('../src/sim/combat.js');
   const m = wesen(20);
   assert.equal(einsatzKosten(m, 0), 40, '10 % von 400');
@@ -75,9 +75,11 @@ test('Einsatz an Seelenkraft: tippen = kleinster Einsatz, halten = mehr, nie bis
   assert.ok(Math.abs(bannChance(h, m, 1, 0, 1) - 1.5 * bannChance(h, m, 1)) < 1e-9);
   assert.equal(maxKraft(h, m), 1);
   const k = maxKraft({ ...h, seelenkraft: 300 }, m);
-  assert.ok(k > 0 && k < 1 && einsatzKosten(m, k) < 300);
-  assert.equal(maxKraft({ ...h, seelenkraft: 40 }, m), -1, 'nie bis 0');
-  assert.equal(kannBannen({ ...h, seelenkraft: 40 }, m), false);
+  assert.ok(k > 0 && k < 1 && einsatzKosten(m, k) <= 300);
+  assert.ok(maxKraft({ ...h, seelenkraft: 40 }, m) >= 0, 'der letzte Einsatz ist erlaubt');
+  assert.equal(maxKraft({ ...h, seelenkraft: 39 }, m), -1);
+  assert.equal(kannBannen({ ...h, seelenkraft: 39 }, m), false);
+  assert.ok(Math.abs(bannChance(h, { ...m, fehl: 2 }, 1) - 2 * bannChance(h, m, 1)) < 1e-9, 'Fehlschläge erhöhen die Chance');
 
   const lauf = (halten) => {
     const c = newCharacter(1, 'T', 'normal', { seed: 4 });

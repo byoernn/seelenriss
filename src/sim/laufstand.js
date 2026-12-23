@@ -16,7 +16,7 @@ export function laufSichern(run) {
   return JSON.parse(JSON.stringify({
     v: LAUF_FORMAT, karte: kartenSumme(run.map), tick: run.tick, zufall: run.r.stand(),
     p: { ...run.p, dodge: null, leap: null, bann: null, swing: 0, shot: 0 },
-    mobs: run.mobs, beute: run.beute, begleiter: run.begleiter || null,
+    mobs: run.mobs, beute: run.beute, bilanz: run.bilanz, begleiter: run.begleiter || null,
   }));
 }
 
@@ -26,6 +26,7 @@ export function laufLaden(run, s) {
   const c = JSON.parse(JSON.stringify(s));
   run.tick = c.tick; run.r = rng(run.seed, c.zufall);
   Object.assign(run.p, c.p); run.mobs = c.mobs; run.beute = c.beute;
+  if (c.bilanz) run.bilanz = c.bilanz;
   if (c.begleiter) run.begleiter = c.begleiter;
   if (!free(run.map, run.p.x, run.p.y)) { run.p.x = run.map.start.x; run.p.y = run.map.start.y; }
   return true;

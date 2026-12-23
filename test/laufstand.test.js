@@ -16,9 +16,10 @@ for (const art of ['gilde', 'wald', 'moor']) test(`Gesicherter Abstieg läuft ge
   const m = a.mobs[0]; a.p.x = m.x - 30; a.p.y = m.y;
   let i = 0;
   // Sichern, wenn keine Geschosse und Bewegungen laufen, denn die verfallen
-  while (i < 400 || a.shots.length || a.fx.length || a.p.dodge || a.p.swing || a.p.shot) { a.hero.hp = a.hero.hpMax; step(a, i < 400 ? eingabe(i) : idle); if (++i > 3000) break; }
+  while (i < 400 || a.shots.length || a.fx.length || a.p.dodge || a.p.swing || a.p.shot) { a.hero.hp = 1e6; step(a, i < 400 ? eingabe(i) : idle); if (++i > 3000) break; }
   // Die Wegsuche entsteht alle 10 Ticks neu
-  while (a.tick % 10 !== 0) step(a, idle);
+  while (a.tick % 10 !== 0) { a.hero.hp = 1e6; step(a, idle); }
+  assert.equal(a.ende, null);
   a.shots = []; a.fx = [];
   const s = JSON.parse(JSON.stringify(laufSichern(a)));
   const b = bauen(JSON.parse(JSON.stringify(a.hero)), 77, 3, art);
@@ -40,7 +41,7 @@ test('Gehaltener Schlag lässt ein erschöpftes Wesen stehen, ein neuer Druck ze
   const m = run.mobs[0];
   for (const o of run.mobs) if (o !== m) o.state = 'weg';
   run.p.x = m.x; run.p.y = m.y + 14; m.hp = Math.ceil(m.hpMax * 0.3);
-  const tick = (o) => { run.hero.hp = run.hero.hpMax; step(run, { ...idle, ...o }); };
+  const tick = (o) => { run.hero.hp = 1e6; step(run, { ...idle, ...o }); };
   let n = 0;
   while (m.state !== 'erschoepft' && n++ < 1000) tick({ hit: true, halten: true });
   assert.equal(m.state, 'erschoepft');

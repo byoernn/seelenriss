@@ -14,9 +14,9 @@ import { PFADE, punkte, fortschritt, kannLernen, lernen, ruhend, wuerfelPfade, s
 import { PLAETZE, MAX_STUFE, gegenstandWerte, anlegen, passt, fertigen, fertigenKosten, verbessern, verbessernKosten, zerlegen, zerlegenWert } from '../game/items.js';
 import { schleifen, schliffKosten, schliffSplitter, aufloesenWert, passtZusammen, verschmelzen, MAX_SCHLIFF, ergaenze } from '../game/crystals.js';
 import { pruefeName, KLASSEN, MODI, MAX_CHARAKTERE } from '../game/soul.js';
-import { bannVorrat, BANN_KEY, TRANK, seelenstufe } from '../sim/combat.js';
+import { bannVorrat, BANN_KEY, TRANK, seelenstufe, faehigkeitKosten } from '../sim/combat.js';
 import { KATEGORIEN, bestiarAnteil } from '../game/bestiar.js';
-import { G, reissVerlust, seeleGefaehrdet, bindePreis, binden, rohZuSplitter, wechseln } from '../game/geld.js';
+import { G, niederlageKosten, seelenStand, VORRAT, kannKristall, kristallSchleifen, bindePreis, binden, rohZuSplitter, wechseln } from '../game/geld.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -67,7 +67,7 @@ function splitterBlock(box, h) {
   box.append(el('p', 'label', t('ui.splitter_titel')));
   box.append(el('p', 'stock', `${t('ui.seelenkraft')}: ${h.seelenkraft} · ${t('ui.splitter')}: ${h.splitter} · ${fmtHeller(h.heller)}`));
   box.append(el('p', 'hint', t('ui.splitter_info')));
-  const danachGefahr = h.modus !== 'hardcore' && h.seelenanker === 0 && h.seelenkraft - p <= reissVerlust(h);
+  const danachGefahr = h.modus !== 'hardcore' && h.seelenanker === 0 && h.seelenkraft - p < niederlageKosten(h);
   box.append(row(
     button(t('ui.binden').replace('{n}', p), () => { binden(h); log('splitter', { grund: 'binden', sk: p }); rerender(); }, { disabled: h.seelenkraft < p, cls: danachGefahr ? 'riskant' : null }),
     button(t('ui.roh_splitter').replace('{n}', G.rohProSplitter), () => { rohZuSplitter(h); log('splitter', { grund: 'roh' }); rerender(); }, { disabled: h.roh < G.rohProSplitter }),
@@ -76,7 +76,7 @@ function splitterBlock(box, h) {
   if (danachGefahr) box.append(el('p', 'warn', t('ui.binden_gefahr')));
 }
 
-// ---------- Kräuterstube: Heiltränke aus Hollerkraut ----------
+// ---------- Kräuterstube: Hollertee aus Hollerkraut ----------
 const MAX_TRAENKE = 5, MOORREZEPT = 5;
 function kraeuterstube(box, h) {
   box.append(el('p', 'stock', `${t('ui.kraeuter')}: ${h.kraeuter || 0} · ${t('ui.traenke')}: ${h.traenke || 0} / ${MAX_TRAENKE}`));
@@ -90,7 +90,7 @@ function kraeuterstube(box, h) {
   if ((h.moosbeeren || 0) > 0 || h.moorrezept) {
     box.append(el('p', 'label', t('ui.moosbeeren').replace('{n}', h.moosbeeren || 0)));
     if (h.moorrezept) box.append(el('p', 'hint', t('ui.moorrezept_hat').replace('{p}', Math.round(TRANK.heilungStark * 100))));
-    else box.append(el('p', 'hint', t('ui.moorrezept_info').replace('{n}', MOORREZEPT).replace('{p}', Math.round(TRANK.heilungStark * 100))),
+    else box.append(el('p', 'hint', t('ui.moorrezept_info').replace('{n}', MOORREZEPT).replace('{p}', Math.round(TRANK.heilungStark * 100)).replace('{q}', Math.round(TRANK.heilung * 100))),
       row(button(t('ui.moorrezept').replace('{n}', MOORREZEPT), () => { h.moosbeeren -= MOORREZEPT; h.moorrezept = true; log('trank', { rezept: 'moor' }); rerender(); }, { cls: 'primary', disabled: (h.moosbeeren || 0) < MOORREZEPT })));
     if (h.moorrezept) box.append(row(button(t('ui.beere_verkaufen').replace('{n}', G.beereHeller), () => { h.moosbeeren--; h.heller += G.beereHeller; log('heller', { grund: 'moosbeere' }); rerender(); }, { disabled: (h.moosbeeren || 0) < 1 })));
   }
@@ -101,9 +101,9 @@ function kraeuterstube(box, h) {
 }
 
 // ---------- Formatierung ----------
-const PUNKTE = new Set(['leben', 'seele', 'regeneration', 'ladung', 'waffe']);
+const PUNKTE = new Set(['leben', 'regeneration', 'ladung', 'waffe']);
 export function fmtWert(k, v) {
-  const n = Math.round(v * 10) / 10;
+  const n = Math.round((k === 'seele' ? v / 2 : v) * 10) / 10; // Bonus `seele`: 2 Punkte = 1 % Sparsamkeit
   if (k === 'bannfenster') return `${t('wert.' + k)} +${n} s`;
   if (k === 'fokus' || k === 'ausweichen') return `${t('wert.' + k)} −${n} %`;
   if (k.startsWith('form_')) return `${t('art.' + k.slice(5))} +${n} %`;
@@ -116,7 +116,7 @@ function crystalInfo(a) {
   const eig = a.eigenschaften.map((e) => t('eig.' + e)).join(', ');
   const parts = [`${t('ui.stufe')} ${a.stufe}`, `${t('ui.schaden')} ${Math.round(a.schaden * (1 + 0.1 * (a.schliff || 0)))}`, `${(a.abklingen / 30).toFixed(1)} s`];
   if (eig) parts.push(eig);
-  parts.push(fmtWert(a.passiv.art === 'leben' ? 'lebenProzent' : a.passiv.art, a.passiv.wert));
+  parts.push(fmtWert(a.passiv.art, a.passiv.wert), t('ui.kosten').replace('{n}', faehigkeitKosten(werte(ctx.game.hero), a)));
   if (a.schliff) parts.push(`${t('ui.schliff')} ${a.schliff}/${MAX_SCHLIFF}`);
   if (a.verschmolzen) parts.push(`${t('ui.verschmolzen')} ${a.verschmolzen}×`);
   if (a.kern) parts.push(t('ui.kern'));
@@ -152,6 +152,10 @@ function schleiferei(box, h) {
   box.append(el('p', 'hint', t('ui.guete_info')));
   box.append(el('p', 'hint', t('ui.einsatz_info')));
   box.append(row(...[1, 2, 3, 4, 5].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
+  // Seelenkristall und Kraftkristall für den Riss
+  const S = W.seele, M = S.kristallMax;
+  box.append(el('p', 'label', t('ui.vorrat_titel')), el('p', 'hint', t('ui.vorrat_info').replace('{s}', Math.round(S.seelenkristall * 100)).replace('{k}', Math.round(S.kraftkristall * 20 * h.level)).replace('{m}', M)));
+  box.append(row(...Object.keys(VORRAT).map((art) => button(t('ui.vorrat_schleifen').replace('{name}', t(art === 'seele' ? 'ui.seelenkristall' : 'ui.kraftkristall')).replace('{n}', S.kristallRoh).replace('{da}', h[VORRAT[art]] || 0).replace('{m}', M), () => { kristallSchleifen(h, art); log('vorrat', { art }); rerender(); }, { disabled: !kannKristall(h, art) }))));
   splitterBlock(box, h);
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
   box.append(el('p', 'label', t('ui.satz')));
@@ -293,8 +297,8 @@ function charakter(box, h) {
     const w = werte(h), xpNext = W.xp[Math.min(h.level, W.xp.length - 1)];
     const lines = [
       [t('ui.seelenkraft'), `${h.seelenkraft}`], [t('ui.gesamt'), `${h.xp} / ${xpNext}`], [t('ui.seelenstufe'), seelenstufe(h.xp).toFixed(1).replace('.', ',')],
-      [t('ui.reissverlust'), `${reissVerlust(h)}`], [t('ui.splitter'), `${h.splitter}`], [t('ui.heller'), fmtHeller(h.heller)],
-      [t('wert.leben'), `${h.hp} / ${w.hpMax}`], [t('wert.seele'), `${h.soul} / ${w.seeleMax}`],
+      [t('ui.reissverlust'), `${niederlageKosten(h)}`], [t('ui.splitter'), `${h.splitter}`], [t('ui.heller'), fmtHeller(h.heller)],
+      [t('wert.leben'), `${h.hp} / ${w.hpMax}`], [t('wert.seele'), `${w.sparsamkeit} %`],
       [t('wert.waffe'), `${Math.round(w.waffeSchaden)} · ${(30 / w.waffeAbklingen).toFixed(1)} ${t('ui.proSekunde')}`],
       [t('wert.tempo'), `${Math.round((w.tempo - 1) * 100)} %`], [t('wert.ruestung'), `${Math.round(w.ruestung)} %`],
       [t('wert.kristallkraft'), `${Math.round(w.kristallkraft)} %`], [t('wert.fokus'), `−${Math.round(w.fokus)} %`],
@@ -306,7 +310,8 @@ function charakter(box, h) {
     const tb = el('div', 'werte');
     for (const [k, v] of lines) tb.append(el('span', null, k), el('b', null, v));
     box.append(tb);
-    if (seeleGefaehrdet(h)) box.append(el('p', 'warn', t('ui.seele_gefahr')));
+    const stand = seelenStand(h);
+    box.append(el('p', stand.endgueltig ? 'warn' : 'hint', Object.entries(stand.vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), t(stand.key))));
     resonanzBlock(box, h);
     // Build-Code zum Teilen (ohne Name und Aussehen)
     const code = buildCode(buildVon(h));

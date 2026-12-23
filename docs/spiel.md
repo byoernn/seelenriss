@@ -40,7 +40,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 | Wesen | Prozedural aus Bausteinen. Geschwächte Wesen bannt man mit veredelten Kristallen, dann bleibt nur ihre Essenz. Getötete Wesen geben Rohkristalle und Material. |
 | Begleiter | Keine |
 | Kraft | Ohne die Kraft der Wesen besteht man im Riss nicht. Ein sehr hohes Level besiegt kleine Wesen auch so. |
-| Tod | Normaler Modus: Zuerst verbraucht der Riss einen Seelenanker, sonst Seelenkraft. Bei 0 Seelenkraft stirbt der Charakter für immer. Hardcore: sofort tot. |
+| Seele und Tod | Entscheidung vom 23.12.2026: Die Seele ist die einzige Leiste. Seelenkraft ist Vorrat und Einsatz zugleich. Eine Niederlage kostet Seelenkraft. Reicht sie nicht, stirbt der Charakter für immer, auch auf Level 1 (Kapitel 8). Hardcore: Jede Niederlage ist endgültig. |
 | Welt zum Start | Begehbare Anfängerstadt mit Tutorial-Riss, verwalteter Riss unter der Gilde, begehbares Umland mit dem Waldriss |
 | Mehrspieler | Einzelspieler zuerst. Koop bleibt offen und kommt später über den CoreService. |
 | Rahmen | Web-Spiel, offline, ohne Werbung, ohne Käufe, ohne Demo, ohne Tracking, ohne Fremd-Hosts. Ab 13, voraussichtlich USK 12. Unabhängig von der TrueGames-App. |
@@ -50,7 +50,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (C. Seelenriss, F. Gemeinsame
 
 1. **Was dich bedroht, wird deine Kraft.** Jedes Wesen zeigt im Kampf, welche Fähigkeit es als Essenz gibt. Wer ein Wesen kennt, weiß, was er bannt.
 2. **Bannen oder Zerschlagen.** Bei jedem geschwächten Wesen entscheidet man: Essenz für die Kristalle oder Rohkristalle und Material.
-3. **Die Seele steht auf dem Spiel.** Level sind Kraft und Polster zugleich. Wer tief geht, riskiert seinen Fortschritt.
+3. **Seelenkraft ist Einsatz.** Je stärker die Gegner werden, desto mehr Seelenkraft muss man einsetzen, um mehr zu erhalten. Wer haushaltet, kommt durch. Wer verschwendet, verliert seinen Charakter.
 4. **Kurz spielbar, lange motivierend.** Ein Abstieg dauert 10 bis 20 Minuten. Bestiarium, tiefste Ebene und Kristall-Satz tragen über Wochen.
 
 ### Spielablauf
@@ -72,7 +72,7 @@ Stadt ◀──▶ Umland ──▶ Riss-Eingang ──▶ Ebene 1 ──▶ …
 
 Risse sind Wunden in der Welt. Durch sie sickert eine andere Dimension ein. Ein Riss verändert den Ort, an dem er aufbricht, und bringt Seelenwesen hervor. Je tiefer man in einen Riss steigt, desto fremder und gefährlicher wird er.
 
-Im Riss kann einem die eigene Seele herausgerissen werden. Das ist die Gefahr, die dem Spiel den Namen gibt.
+Im Riss kann einem die eigene Seele herausgerissen werden. Das ist die Gefahr, die dem Spiel den Namen gibt. Pflanzen und Tiere, die nah an einem Riss leben, nehmen etwas Seelenkraft auf.
 
 ### Riftmancer
 
@@ -100,7 +100,7 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 | Ort | Inhalt |
 | --- | --- |
 | Hollerfurt (Anfängerstadt) | Kompakte, begehbare Stadt mit Mauer, etwa 2 × 2 Bildschirme (60 × 34 Kacheln). Von Tor zu Tor läuft man etwa 15 Sekunden. Orte: siehe „Stadtplan“. |
-| Hollerfelder (Umland) | Begehbares Umland vor dem Stadttor, etwa 3 × 3 Bildschirme: Felder, ein Bach mit Brücke, ein Gehöft, Wege und der Hollerwald. Zu Beginn ist die Person noch ein normaler Mensch: Sie jagt Wildtiere und sammelt Kräuter. Wildtiere geben Leder und Fleisch, Kräuter werden zu Heiltränken. |
+| Hollerfelder (Umland) | Begehbares Umland vor dem Stadttor, etwa 3 × 3 Bildschirme: Felder, ein Bach mit Brücke, ein Gehöft, Wege und der Hollerwald. Zu Beginn ist die Person noch ein normaler Mensch: Sie jagt Wildtiere und sammelt Kräuter. Wildtiere geben Leder und Fleisch, Kräuter werden zu Hollertee. |
 | Hollerwald | Zu Beginn ein echter Wald mit Wildtieren und Kräutern. In Kapitel 2 sammelt sich dort Seelenkraft als Seelennebel. Der Wald wird Schritt für Schritt zum Waldriss. Die Wildtiere fliehen, danach kämpft man nur noch im Riss. |
 | Graufenn (ab M5) | Moor nördlich der Hollerfelder, etwa 3 × 3 Bildschirme. Stege verbinden Inseln im dunklen Wasser. Weiler Fennhaus mit 3 Personen, Moosbeeren. Offen nach dem Ende von Kapitel 2. Details: [m5.md](m5.md). |
 | Tutorial-Riss | Bricht im Prolog auf dem Marktplatz auf. Eine kurze Ebene mit festen Wesen. Lehrt Laufen, Waffe, Ausweichen, Kristall und das erste Bannen. |
@@ -113,9 +113,9 @@ Die Darstellung bleibt ab 12: Seelen und Wesen sind Licht, Nebel und Splitter. E
 | --- | --- | --- |
 | Marktplatz | Mitte der Stadt, Tutorial-Riss im Prolog, Brunnen, Händler | Kaja Wendt |
 | Gildenhaus | Story-Aufträge; im Keller der Eingang zum Gildenriss | Ysolde Marr |
-| Kristallschleiferei | Kristalle veredeln, einsetzen, verschmelzen | Ansgar Kiel |
+| Kristallschleiferei | Kristalle veredeln, einsetzen, verschmelzen; Seelenkristalle und Kraftkristalle schleifen | Ansgar Kiel |
 | Schmiede | Ausrüstung fertigen und verbessern | Berit Esse |
-| Kräuterstube | Heiltränke aus Kräutern, Leder und Fleisch verkaufen | Wilma Tann (neu) |
+| Kräuterstube | Hollertee aus Kräutern, Leder und Fleisch verkaufen | Wilma Tann (neu) |
 | Barbierstube | Frisur, Haarfarbe, Bart und Brille ändern, für 10 Heller | Jorek Kammer (neu) |
 | Marktstand | Kleidung (6 neue Farben zu je 40 Heller, nur Aussehen), Ankauf von Material (2 Heller pro Stück, 20 pro Tag) | Händler |
 | Herberge | Speichern, Charakter wechseln, Truhe | Olm Brakel |
@@ -136,7 +136,7 @@ Weitere Risse kommen später als eigene Biome dazu. Ein Biom bringt neue Baustei
 | Berit Esse, Schmiedin | Fertigt und verbessert Waffen und Ausrüstung aus Material |
 | Fenno Lautwein, Archivar | Führt das Bestiarium, liest Erinnerungsfetzen vor |
 | Olm Brakel, Wirt der Herberge | Speichern, Charakter wechseln, Truhe |
-| Wilma Tann, Kräuterkundige | Braut Heiltränke aus Kräutern, kauft Leder und Fleisch |
+| Wilma Tann, Kräuterkundige | Kocht Hollertee aus Kräutern, kauft Leder und Fleisch |
 | Kaja Wendt, Riftmancerin | Rettet die Person im Prolog, führt durch das Tutorial. In Kapitel 3 erzählt sie von ihrem Bruder Rian. |
 | Tamas Rell, Gildenjäger | Verschwindet im Waldriss (Kapitel 2) |
 
@@ -178,8 +178,9 @@ Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade
 
 | Wert | Wirkung |
 | --- | --- |
-| Leben | Lebenspunkte. Bei 0 bricht der Charakter zusammen (Kapitel 8). |
-| Seele | Höhe der Seelenleiste, Standard 100 |
+| Seele | Die einzige Leiste. Bei 0 ist der Kampf verloren (Kapitel 8). |
+| Sparsamkeit | Senkt die Kosten der Kristall-Fähigkeiten und des Heilens, höchstens 40 % |
+| Seelenschutz | Senkt den Verlust durch Seelenangriffe, Raub und Gefahrenzonen, höchstens 60 % |
 | Kraft | Schaden der Waffe |
 | Fokus | Schaden und Abklingzeit der Kristall-Fähigkeiten |
 | Rüstung | Senkt erlittenen Schaden |
@@ -191,10 +192,11 @@ Werte wachsen mit dem Level, mit Talenten, Ausrüstung und Kristall-Boni.
 
 Entscheidung vom 22.12.2026: Es gibt keine XP. Der Charakter sammelt Seelenkraft.
 
-- Seelenkraft gibt es für jedes besiegte Wesen, ob gebannt oder zerschlagen, und für Aufträge.
+- Nur Seelenwesen und andere Riftmancer geben Seelenkraft, ob gebannt oder zerschlagen. Normale Gegner wie Wildtiere (noch nicht gebaut) geben keine.
 - Das Spiel zeigt 2 Werte: die vorhandene Seelenkraft und die gesamte Seelenkraft.
-- Das Level ist ein Erfolg: Ab einer Menge gesamter Seelenkraft stärkt sich die Seele. Das erklärt Talentpunkte und Grundwerte. Das Level sinkt nie.
-- Die vorhandene Seelenkraft kann man binden (Seelensplitter) und im Seelenreißen verlieren. Fällt sie auf 0, stirbt der Charakter für immer (Kapitel 8).
+- Das Level ist ein Erfolg: Ab einer Menge gesamter Seelenkraft stärkt sich die Seele. Das erklärt Talentpunkte und Grundwerte. Das Level sinkt nie, und man kann es nicht kaufen.
+- Nur neue Seelenkraft zählt für das Level. Seelenkraft aus Kraftkristallen, Essen und zurückgeholtem Raub zählt nicht.
+- Die vorhandene Seelenkraft setzt man ein: für Kristall-Fähigkeiten, Heilen, Bannen und Seelensplitter (Kapitel 8).
 - Höchstlevel zum Start: 40, ab M5: 65. Startwert für das Balancing: Seelenkraft für Level L → L+1 = 100 · L^1,5, gerundet.
 - Jedes Level gibt 1 Talentpunkt und Grundwerte.
 
@@ -204,11 +206,11 @@ Entscheidung vom 22.12.2026 (Variante B, mit Seelenkraft):
 
 | Währung | Herkunft | Wofür |
 | --- | --- | --- |
-| Heller (100 Heller = 1 Münzschnur) | Startgeld 50 Heller, Hollerkraut verkaufen (3 Heller), Seelensplitter tauschen | Alltagsgüter, zum Beispiel Heiltrank (25 Heller) |
+| Heller (100 Heller = 1 Münzschnur) | Startgeld 50 Heller, Hollerkraut verkaufen (3 Heller), Seelensplitter tauschen | Alltagsgüter, zum Beispiel Hollertee (10 Heller) |
 | Seelensplitter | Gilde: 2 je neue Ebene, 15 je Boss. Kristallschleiferei: Seelenkraft binden (20 · Level je Splitter) oder 5 Rohkristalle | Schleifen ab Schliff 3 (1, 2, 3 Splitter), Tausch in 20 Heller |
 
 - Getauscht wird nur Splitter → Heller. So bringt Farmen im Umland keine Kraft für den Riss.
-- Wer Seelenkraft bindet, hat weniger im Seelenreißen. Das Fenster warnt, wenn danach ein Seelenreißen den Tod bedeutet.
+- Wer Seelenkraft bindet, hat weniger für Fähigkeiten und für eine Niederlage. Das Fenster warnt, wenn danach eine Niederlage den Tod bedeutet.
 - Lore: Am Ende von Kapitel 1 prägt die Gilde die ersten Splitter-Münzen. Die Händler trauen ihnen erst nicht.
 
 ### Talentbaum
@@ -217,7 +219,7 @@ Der Talentbaum ist passiv. Er gibt nur Werte und passive Effekte, keine aktiven 
 
 - Jede Klasse hat 6 Pfade. Ein Pfad hat 10 Talente in einer Reihe mit 2 Gabelungen.
 - Jeder Charakter bekommt beim Anlegen zufällig 3 Pfade. Die Auswahl gilt für immer. So spielt sich jeder Charakter anders.
-- Beispiel Klingenwacht: Bollwerk (Rüstung, Blocken), Klingentanz (Angriffstempo), Kristallschliff (Abklingzeit), Seelenhüter (Seelenleiste), Glutblut (Feuer-Essenzen), Jäger (Schaden gegen erschöpfte Wesen).
+- Beispiel Klingenwacht: Bollwerk (Rüstung, Blocken), Klingentanz (Angriffstempo), Kristallschliff (Abklingzeit), Seelenhüter (Sparsamkeit, Seelenschutz), Glutblut (Feuer-Essenzen), Jäger (Schaden gegen erschöpfte Wesen).
 - Talente bringen auch Bann-Effekte, zum Beispiel ein längeres Bannfenster.
 
 Beim Anlegen darf man die 3 Pfade einmal neu würfeln. Danach gilt die Auswahl.
@@ -229,8 +231,8 @@ Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, 
 | Platz | Beispiele |
 | --- | --- |
 | Waffe | Bestimmt den normalen Angriff: Reichweite, Tempo, Schaden |
-| Kopf, Körper, Hände, Füße | Leben, Rüstung, Tempo |
-| Amulett | Seele, Fokus |
+| Kopf, Körper, Hände, Füße | Seele, Rüstung, Tempo |
+| Amulett | Sparsamkeit, Fokus |
 | 2 Ringe | Kleine Effekte, zum Beispiel „+10 % Frostschaden“ |
 
 - Ausrüstung findet man im Riss oder lässt sie in der Schmiede aus Material fertigen.
@@ -244,17 +246,18 @@ Ausrüstung ist zweitrangig, aber wichtig. Sie bringt Werte und kleine Effekte, 
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [Leben ███████░░] [Seele ██████░░░]           Ebene 3   [II] │
+│ [Seele ███████░░ 112]  ◆ Seelenkraft 240      Ebene 3   [II] │
 │                                                              │
 │                                                              │
 │                         Spielfeld                            │
 │                                                   (K2)  (K3) │
-│    ╭───╮                                    (K1)             │
-│    │ ● │  Stick                                  ╭─────╮     │
-│    ╰───╯                               [Bannen]  │ Waffe│ (A) │
-│                                                  ╰─────╯     │
+│    ╭───╮                      [Bannen]     (K1)              │
+│    │ ● │  Stick              (T) (S)            ╭─────╮     │
+│    ╰───╯                     (H) (R)      (A)   │ Waffe│    │
+│                                                 ╰─────╯     │
 └──────────────────────────────────────────────────────────────┘
 K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II = Pause
+H = Heilen · T = Hollertee · S = Seelenkristall · R = Kraftkristall
 ```
 
 - **Links:** Virtueller Stick erscheint dort, wo der Daumen aufsetzt (linke Bildhälfte).
@@ -262,6 +265,8 @@ K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II 
 - **Kristall-Knopf:** Ziehen zeigt Richtung, Fläche oder Ziel. Loslassen löst aus. Zurück auf den Knopf ziehen bricht ab. Kurz antippen zielt automatisch.
 - **Ausweichen:** Rolle in Laufrichtung, 0,4 s unverwundbar, 3 s Abklingzeit.
 - **Bannen:** Der Knopf erscheint nur, wenn ein erschöpftes Wesen in Reichweite ist (Kapitel 6). Er hat einen eigenen Platz und verdeckt keinen anderen Knopf.
+- **Heilen:** Wandelt Seelenkraft in Seele um (Kapitel 8). Tee und Kristalle erscheinen nur, wenn der Charakter welche trägt.
+- **Kosten:** Jeder Kristall-Knopf und der Knopf „Heilen“ zeigen ihre Kosten in Seelenkraft. Reicht die Seelenkraft nicht, ist der Knopf dunkel.
 - Knöpfe zeigen die Abklingzeit als Kreis. Größe und Lage sind in den Einstellungen änderbar.
 
 ### In Stadt und Umland
@@ -280,6 +285,7 @@ K1–K3 = Kristall-Knöpfe der aktiven Plätze im Bogen · A = Ausweichen · II 
 | Kristall 1–3 | 1–3 oder Q, E, R | L1, R1, Y |
 | Ausweichen | Leertaste | A |
 | Bannen | G | L2 |
+| Heilen, Tee, Seelenkristall, Kraftkristall | R, H, 4, 5 | – |
 | Pause, Menü | Esc | Start |
 
 Tastatur und Gamepad kommen mit dem ersten spielbaren Stand.
@@ -354,8 +360,8 @@ Zum Prototyp: 6 Körperformen × 4 Elemente × 8 Eigenschaften = 192 Grundarten,
 | prallt ab | Geschosse prallen von Wänden ab | Prallt bis zu 2-mal ab |
 | durchdringt | Angriffe gehen durch Hindernisse | Durchdringt Ziele |
 | platzt | Explodiert beim Erschöpfen | Platzt am Ende in einer Fläche |
-| zehrt | Heilt sich durch Treffer | Heilt um 10 % des Schadens |
-| sammelt | Lädt einen starken Angriff auf | Halten lädt bis zu 2-fachen Schaden |
+| zehrt | Raubt mit jedem Treffer Seele und heilt sich damit | Raubt dem Wesen Seele: 10 % des Schadens |
+| sammelt | Raubt mit jedem Treffer Seelenkraft | Stärkerer Treffer. Raubt dem Wesen Seelenkraft |
 | zieht | Zieht das Ziel zu sich | Zieht Wesen zusammen |
 | hinterlässt | Lässt eine Spur aus seinem Element | Lässt eine Fläche für 3 s zurück |
 
@@ -367,13 +373,13 @@ Die Hülle ist der Biom-Baustein. Sie bestimmt Aussehen, Namen und den passiven 
 
 | Biom | Hülle | Passiver Bonus |
 | --- | --- | --- |
-| Gildenriss | Schleim | Leben regeneriert |
+| Gildenriss | Schleim | Seele regeneriert im Kampf |
 | Gildenriss | Ratte | Tempo |
 | Gildenriss | Knochen | Rüstung |
 | Gildenriss | Wachs | Fokus |
-| Waldriss | Ranke | Leben |
+| Waldriss | Ranke | Seele |
 | Waldriss | Pelz | Kraft |
-| Waldriss | Pilz | Seele |
+| Waldriss | Pilz | Sparsamkeit |
 | Waldriss | Rinde | Rüstung gegen Elemente |
 
 ### Stufe und Seltenheit
@@ -433,6 +439,8 @@ Wesen erschöpfen ──▶ bannen (Bannkristall) ──▶ Essenzkristall ─�
 | Bannkristall | In der Stadt aus Rohkristallen veredelt | Bannt ein erschöpftes Wesen |
 | Essenzkristall | Bannkristall nach dem Bannen | Fähigkeit und passive Boni in einem Kristall-Platz |
 | Kernkristall | Story-Wesen | Wie Essenzkristall, dazu ein Erinnerungsfetzen |
+| Seelenkristall | In der Kristallschleiferei aus Rohkristallen, dazu von Riss-Bossen | Füllt im Riss die Seele um 50 %. Höchstens 2 tragbar |
+| Kraftkristall | In der Kristallschleiferei aus Rohkristallen, dazu von Riss-Bossen | Gibt im Riss Seelenkraft: 20 · Level. Höchstens 2 tragbar |
 
 ### Bannen
 
@@ -447,13 +455,13 @@ Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen h
 - Gleich stark: 24 % mit Bannkristall I. 10 Stufen schwächer: 66 %. 10 Stufen stärker: 4 %. Immer mindestens 1 %, höchstens 90 %.
 - Der Grad des Bannkristalls ist eine **Güte**: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Jeder Bannkristall passt auf jedes Wesen.
 - Wenig Restleben erhöht die Chance bis ×1,5. Seltene Wesen ×0,8, Bosse ×0,6, Story-Wesen ×0,5. Das Talent „Bannkraft“ erhöht die Chance.
-- Fehlschlag: Das Wesen reißt sich los, bekommt 10 % Leben zurück, und das Bannfenster verliert 1 s.
+- Fehlschlag: Das Wesen reißt sich los, bekommt 10 % Leben zurück, und das Bannfenster verliert 1 s. Jeder Fehlschlag erhöht die Chance beim selben Wesen um die Hälfte des Grundwerts (Startwert vom 23.12.2026).
 - Das Spiel zeigt die Chance über dem erschöpften Wesen. Es nimmt den kleinsten Bannkristall, der fast so gut ist wie der beste vorhandene.
 - Ein gebanntes Wesen gibt mehr Seelenkraft, wenn es stärker ist: ×2 bei 10 Stufen über der Seelenstufe, ×0,5 bei 10 Stufen darunter.
-- Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der Einsatz ist auch bei Fehlschlag weg und bringt die Seelenkraft nie auf 0.
+- Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der Einsatz ist auch bei Fehlschlag weg. Er ist nie höher als die vorhandene Seelenkraft.
 - Im Tutorial gelingt das Bannen immer. Die Sammlerin wird aufgelöst, nicht gebannt.
 
-Wenn man auf das erschöpfte Wesen neu schlägt, wird es zerschlagen. Ein gehaltener Schlag, Brand, Spuren und springende Funken zerschlagen es nicht. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
+Wenn man auf das erschöpfte Wesen neu schlägt, wird es zerschlagen. Ein gehaltener Schlag, Brand, Spuren und springende Funken zerschlagen es nicht. Es gibt dann Rohkristalle und Material. Beides gibt Seelenkraft.
 
 ### Kristall-Plätze
 
@@ -535,52 +543,97 @@ Entscheidung vom 22.12.2026: Den Zufall bringt die prozedurale Erzeugung von Kar
 
 ### Belohnung
 
-- Wesen geben XP, Rohkristalle, Material und manchmal Ausrüstung.
+- Wesen geben Seelenkraft, Rohkristalle, Material und manchmal Ausrüstung.
+- Am Rissherz zeigt das Spiel die Bilanz der Ebene: gesammelt, eingesetzt, verloren, übrig.
 - Tiefere Ebenen geben mehr und seltenere Beute.
 - Riss-Bosse geben Kernkristalle, rissgezeichnete Ausrüstung und mit kleiner Chance einen Seelenanker.
 
-## 8. Seele, Zusammenbruch und Tod
+## 8. Seele, Seelenkraft und Tod
 
-### Zwei Leisten
+Entscheidung des Inhabers vom 23.12.2026: „Desto stärker die Gegner werden desto mehr Seelenkraft muss man einsetzen um mehr zu erhalten. Mit einem guten balancing sollte diese Mechanik gerade den Reiz des Spiels ausmachen und sich von klassischen adventure RPG abheben.“ Diese Regeln ersetzen die 2 Leisten Leben und Seele vom 22.12.2026.
 
-| Leiste | Sinkt durch | Bei 0 |
+### Drei Größen
+
+| Größe | Bedeutung | Anzeige |
 | --- | --- | --- |
-| Leben | Jeden Treffer | Zusammenbruch |
-| Seele | Zeit im Riss, Seelenangriffe, Zusammenbruch | Seelenreißen |
+| Seele | Die einzige Leiste. Treffer und Gefahrenzonen senken sie. Bei 0 ist der Kampf verloren. | Leiste |
+| Seelenkraft | Vorrat. Wer Fähigkeiten nutzt, heilt, bannt oder Splitter bindet, setzt ihn ein. | Zahl neben der Leiste |
+| Level | Erfolg für die gesamte gesammelte Seelenkraft. Sinkt nie. | Zahl |
 
-- Zeit im Riss: Die Seelenleiste sinkt um 1 Punkt pro Minute auf Ebene 1. Je 5 Ebenen tiefer kommt 1 Punkt pro Minute dazu.
-- Seelenangriffe: Manche Wesen und alle Bosse haben Angriffe, die an der Seele zehren. Sie leuchten violett. Ein Treffer kostet 5 bis 20 Punkte.
-- Rastpunkte füllen die Seelenleiste um 30 Punkte. Die Stadt füllt sie ganz.
+Seelenkraft 0 allein tötet nicht. Sie macht aber die nächste Niederlage endgültig.
 
-### Zusammenbruch
+### Einsatz von Seelenkraft
 
-Entscheidung vom 22.12.2026: Wenn das Leben auf 0 fällt, bricht der Charakter zusammen. Der Riss wirft ihn hinaus in die Stadt. Die Seelenleiste verliert 40 Punkte. Die Hälfte der Rohkristalle und des Materials aus diesem Abstieg bleibt im Riss. Essenzkristalle, Ausrüstung und XP bleiben erhalten. Wenn die Seelenleiste dabei auf 0 fällt, folgt das Seelenreißen.
+Alle Zahlen sind Startwerte für das Balancing. Sie stehen in `src/content/wesen.json`, Abschnitt `seele`.
 
-### Seelenreißen
+| Einsatz | Kosten |
+| --- | --- |
+| Schlag mit der Waffe | Kostenlos |
+| Kristall-Fähigkeit | 20 % von (20 · Stufe des Kristalls). Ein normales Wesen derselben Stufe bringt also 5 Fähigkeiten. |
+| Heilen: 40 % der Seele | 50 % von (20 · Level), jederzeit |
+| Bannen | Einsatz nach Kraftbalken (Kapitel 6) |
+| 1 Seelensplitter | 20 · Level |
+| Niederlage | 40 % von (100 · Level^1,5) |
 
-Das Seelenreißen tritt ein, wenn die Seelenleiste auf 0 fällt. Der Riss reißt dann an der Seele.
+„Sparsamkeit“ aus Talenten, Ausrüstung und Kristallen senkt die Kosten für Fähigkeiten und Heilen.
 
-**Normaler Modus:**
+### Niederlage
 
-1. Wenn der Charakter einen Seelenanker trägt, zerbricht der Seelenanker. Sonst verliert der Charakter nichts.
-2. Ohne Seelenanker nimmt der Riss Seelenkraft: so viel, wie das aktuelle Level zum Aufstieg braucht (100 · L^1,5). Das Level bleibt.
-3. Wenn die Seelenkraft dabei auf 0 fällt, stirbt der Charakter für immer.
-4. Danach wirft der Riss den Charakter in die Stadt. Die Seelenleiste steht auf 50.
+Wenn die Seele auf 0 fällt, wirft der Riss den Charakter hinaus. Die Hälfte der Rohkristalle und des Materials aus dieser Ebene bleibt im Riss. Essenzkristalle, Ausrüstung und Level bleiben. Dann gilt:
 
-**Hardcore-Modus:** Das Seelenreißen bedeutet sofort den endgültigen Tod. Ein Seelenanker hilft nicht.
+1. **Hardcore-Modus:** Der Charakter ist für immer tot.
+2. **Seelenanker:** Er zerbricht und bezahlt die Niederlage. Der Charakter verliert keine Seelenkraft.
+3. **Genug Seelenkraft:** Der Riss nimmt die Kosten der Niederlage. Der Charakter erwacht mit voller Seele am Eingang.
+4. **Zu wenig Seelenkraft:** Der Charakter ist für immer tot. Das gilt auch auf Level 1.
 
-**Level:** Das Seelenreißen nimmt kein Level. Talente bleiben wirksam.
-
-**Warnung:** Wenn ein Seelenreißen im normalen Modus den Tod bedeuten würde (kein Seelenanker, Seelenkraft höchstens so groß wie der Verlust), zeigen Riss-Eingang und Charakter-Fenster eine deutliche Warnung. Hardcore-Charaktere sehen die Warnung immer.
+**Tutorial-Riss (Vorschlag):** Beim ersten Mal zieht Kaja den Charakter heraus. Er verliert nichts. Grund: Niemand soll sterben, bevor das Spiel die Regel erklärt hat.
 
 **Endgültiger Tod:** Der Charakter kommt auf die Gedenktafel in der Herberge, mit Name, Klasse, Level, tiefster Ebene und Ursache. Seine Kristalle und Ausrüstung sind verloren. Das Bestiarium gilt für das ganze Spiel und bleibt.
 
+**Ehrliche Ansage:** Vor jedem Riss, im Pausenfenster und im Charakter-Fenster steht, ob der Charakter die nächste Niederlage übersteht. Ist sie endgültig, ist die Zahl der Seelenkraft im Kampf rot.
+
+### Seelenangriffe und Raub
+
+- **Seelenangriffe:** Seltene Wesen und alle Bosse greifen violett an. Ein Treffer nimmt zusätzlich Seelenkraft: 10 % von (20 · Stufe), Bosse 20 %. Diese Seelenkraft ist verloren.
+- **Raub durch Wesen:** Wesen mit „zehrt“ rauben Seele. Wesen mit „sammelt“ rauben Seelenkraft. Ein Zeichen über dem Wesen zeigt die Beute. Wer den Dieb besiegt, bekommt alles zurück.
+- **Raub durch den Charakter:** Kristalle mit „zehrt“ rauben Seele. Kristalle mit „sammelt“ rauben Seelenkraft aus dem Lohn des Wesens. Der Lohn beim Besiegen sinkt um diesen Teil.
+- Geraubt wird nie mehr, als das Ziel hat.
+
+### Quellen im Riss
+
+| Quelle | Wirkung | Vorrat |
+| --- | --- | --- |
+| Seelenkristall | Seele +50 % | höchstens 2 |
+| Kraftkristall | Seelenkraft +20 · Level | höchstens 2 |
+| Hollertee aus 3 Hollerkraut (früher Heiltrank) | Seele +15 %, mit Moor-Rezept +22 %, danach 10 s warten | höchstens 5 |
+| Moosbeere essen, am Rissherz, 1-mal je Ebene | Seelenkraft +4 · Level | – |
+| Rastpunkt, beim ersten Erreichen | Seele +50 % | – |
+| Aufstieg um ein Level | Seele voll | – |
+
+Die Stadt füllt die Seele ganz. Seelenkraft kommt nur aus besiegten Wesen.
+
+### Gefahrenzonen
+
+Zeit im Riss kostet nichts. Dafür gibt es Zonen, die Seele abziehen, solange man darin steht. Sie töten auch. Jede Zone hat eine eigene Farbe und Bewegung und einen klaren Rand. Beim ersten Mal erklärt sie ein Hinweis.
+
+| Zone | Riss | Wirkung |
+| --- | --- | --- |
+| Schädlicher Boden | Gildenriss | 4 % der Seele pro Sekunde, sofort |
+| Giftnebel | Waldriss | 3 % pro Sekunde, wirkt 2 s nach |
+| Atemnot (Sumpfgas) | Moorriss | Die ersten 2 s sind frei, dann 7 % pro Sekunde |
+
+Der Grund und der Tiefe Grund nutzen die Zone ihrer Bauart. Zonen liegen nie am Start, am Rissherz oder in ganzer Breite auf einem Weg. Wesen spüren sie nicht.
+
 ### Seelenanker
 
-- Der Seelenanker fängt ein Seelenreißen im normalen Modus ab.
+- Der Seelenanker bezahlt im normalen Modus eine Niederlage.
 - Er ist selten, wird nur erspielt und ist nie käuflich.
 - Quellen: Riss-Bosse mit kleiner Chance, Story-Aufträge, tiefe Ebenen.
 - Ein Charakter trägt höchstens 1 Seelenanker. Weitere liegen in der Truhe seines Modus.
+
+### Alte Spielstände
+
+Charaktere aus der Zeit davor behalten Seelenkraft, Level, Kristalle und Ausrüstung. Das Feld der Seelenleiste entfällt. Heiltränke werden zu Hollertee. Als Ausgleich bekommt jeder Charakter einmal 1 Seelenkristall und 1 Kraftkristall. Boni auf die alte Seelenleiste wirken jetzt als Sparsamkeit: 2 Punkte sind 1 % weniger Kosten.
 
 ## 9. Mehrspieler offen halten
 
@@ -762,8 +815,8 @@ tools/        Balancing-Simulator, Inhalts-Prüfung
 | Simulation | Gleiche Befehle und Startwerte ergeben gleiche Prüfsumme nach 10.000 Ticks | `node --test` |
 | Determinismus | Prüfsumme gleich in Chromium, Firefox und WebKit | Playwright |
 | Erzeugung | 10.000 Karten: Ausgang erreichbar, keine eingeschlossenen Wesen; alle Bausteine ergeben gültige Wesen und Fähigkeiten | `node --test` |
-| Balancing | Simulierte Abstiege mit Bot: Zeit pro Ebene, Seelenleiste, XP-Kurve in Zielbereichen | `tools/`, Node |
-| Seele | Seelenreißen in allen Fällen: mit Anker, XP, Level, Level 1 ohne XP, Hardcore | `node --test` |
+| Balancing | Simulierte Abstiege mit Bot: Zeit pro Ebene, Boss-Dauer, Anteil toter Charaktere in Zielbereichen | `tools/`, Node |
+| Seele | Niederlage in allen Fällen: mit Anker, genug und zu wenig Seelenkraft, Level 1, Hardcore, Tutorial; Kosten, Raub, Gefahrenzonen | `node --test` |
 | Speichern | Neuladen in jeder Phase; Hardcore-Tod überlebt Schließen der Seite | Playwright |
 | Leistung | 60 Bilder pro Sekunde mit 40 Wesen und 200 Geschossen auf dem Referenzgerät | Playwright, Messung auf Gerät |
 | Sprachen | Gleiche Schlüssel in `de.json` und `en.json`, kein fest eingebauter Text | `node --test` |

@@ -49,7 +49,7 @@ test('Lauernde Wesen bleiben versteckt, bis man nah kommt', () => {
   assert.equal(m.versteckt, false);
 });
 
-test('Heiltrank heilt 40 % und wartet dann 10 s', async () => {
+test('Hollertee gibt 15 % Seele und wartet dann 10 s', async () => {
   const { TRANK, TICK } = await import('../src/sim/combat.js');
   const h = newCharacter(2, 'Test', 'normal', { seed: 4 });
   h.traenke = 2;

@@ -1,5 +1,5 @@
 // Seelenriss, M2 Prototyp: Stadt mit Personen, Prolog, Tutorial-Riss als Dungeon,
-// Kampf mit Waffe und Kristallen, Bannen oder Zerschlagen, Seelenleiste.
+// Kampf mit Waffe und Kristallen, Bannen oder Zerschlagen, Seele und Seelenkraft.
 import hollerfurtJson from './content/karten/hollerfurt.json';
 import herbergeJson from './content/karten/herberge.json';
 import gildenhausJson from './content/karten/gildenhaus.json';
@@ -11,8 +11,8 @@ import graufennJson from './content/karten/graufenn.json';
 import fennhausJson from './content/karten/fennhaus.json';
 import { load, saveAll, ersetzen, wipe, all, beiFehler } from './save/store.js';
 import { laufSichern, laufLaden } from './sim/laufstand.js';
-import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
-import { seeleGefaehrdet } from './game/geld.js';
+import { newCharacter, niederlage, memorial, migrate } from './game/soul.js';
+import { niederlageKosten, niederlageEndgueltig, seelenStand } from './game/geld.js';
 import { werte } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
@@ -28,7 +28,7 @@ import { ELEMENT_FARBE } from './art/creatures.js';
 import { createRift, isBossLevel } from './gen/rift.js';
 import W from './content/wesen.json' with { type: 'json' };
 import { FRAGEN, frageOffen, antworten, tat, gruss, geschenk, geschenkNehmen, vertrauen } from './game/vertrauen.js';
-import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK, kannBannen } from './sim/combat.js';
+import { createRun, step, roomClear, TICK, bannGrade, bannVorrat, TRANK, kannBannen, faehigkeitKosten, heilenKosten } from './sim/combat.js';
 import { actors, floorFx, heroDrawer, topFx, glows, hud } from './render/combat.js';
 import { t, lang } from './i18n/index.js';
 import { initKlang, setzePegel, wechsle, spiele } from './audio/klang.js';
@@ -171,12 +171,12 @@ const kaja = getMap('hollerfurt').objects.find((o) => o.name === 'kaja');
 const rissObj = getMap('hollerfurt').objects.find((o) => o.type === 'riss');
 
 // ---------- Gespräche ----------
-function say(key, who = null, then = null) {
+function say(key, who = null, then = null, vars = null) {
   // Verborgenes Ende „Allein“: Kaja ist nicht dabei, darum gibt es eigene Zeilen.
   if (game.flags.allein && !game.flags.abspann && t(key + '_allein') !== key + '_allein') key += '_allein';
   log('dialog', { key });
   const lines = t(key);
-  game.dialog = { lines: Array.isArray(lines) ? [...lines] : [lines], i: 0, who, then };
+  game.dialog = { lines: (Array.isArray(lines) ? [...lines] : [lines]).map((l) => fill(l, vars)), i: 0, who, then };
   if (key.startsWith('story.abspann') && game.flags.wiederholt) game.dialog.lines = game.dialog.lines.filter((l) => !/\b50\b/.test(l)); // Lohn der Gilde nur beim ersten Mal
   if (game.flags.allein && key.startsWith('story.abspann')) game.dialog.lines.unshift(t('story.abspann_allein'));
 }
@@ -339,8 +339,8 @@ function choose(options, frage = null) {
 // ---------- Riss ----------
 /** Bannchance als Text, z. B. 24 oder 4,3. */
 const prozent = (p) => (p == null ? '100' : p < 0.1 ? (Math.floor(p * 1000) / 10).toString().replace('.', ',') : String(Math.round(p * 100)));
-const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4, 5].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
-const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
+const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, roh: h.roh, bann: [1, 2, 3, 4, 5].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
+const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, heilen: 0, seelenkristall: 0, kraftkristall: 0, raub: 0, zone: 0, start: performance.now() });
 
 /** Risse mit Ebenen: Gildenriss, Waldriss und Moorriss. */
 const TIEF = {
@@ -364,7 +364,7 @@ function enterRift(art = null, ebene = 1, fort = null) {
   if (regel?.mobLeben) for (const sp of spawns) sp.c.hp = Math.round(sp.c.hp * regel.mobLeben);
   refreshHero();
   game.run = createRun(seed, map, game.hero, spawns, TIEF[art] ? ebene : 1, TIEF[art]?.ort || 'gilde');
-  game.run.regel = regel;
+  game.run.regel = regel; game.run.sicher = !!T || art === 'tutorial'; // Hier kostet eine Niederlage nichts
   if (art === 'grund' && !game.flags.allein) game.run.begleiter = { x: game.run.p.x - 16, y: game.run.p.y + 4, dir: 0, moving: false, cd: 90 };
   if (T) T.ebene = ebene;
   if (fort) laufLaden(game.run, fort.run); // Passt der Stand nicht zur Karte, beginnt die Ebene von vorn.
@@ -412,18 +412,18 @@ function askGilde(art = 'gilde') {
   for (let r = 5; r <= Math.min(h[R.rast] || 0, R.cfg.ebenen - 5); r += 5) opts.push({ label: t(art === 'tief' ? 'ui.tief_rast' : 'ui.rast').replace('{n}', r + 1), fn: () => { game.fade = { t: 0, then: () => enterRift(art, r + 1) }; } });
   if (art === 'gilde' && game.flags.kapitel1) opts.push({ label: t('ui.tagesriss'), fn: tagesrissFrage });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
-  const gefahr = seeleGefaehrdet(h);
-  const warn = art === 'gilde' ? gefahr : h.level < R.cfg.stufeVon && h.seelenanker === 0;
-  if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
+  const stand = standText(h), warn = art === 'gilde' ? niederlageEndgueltig(h) : h.level < R.cfg.stufeVon && h.seelenanker === 0;
   if (art === 'tief' && game.flags.ende) opts.splice(opts.length - 1, 0, { label: t('ui.grund_erneut'), fn: () => { // Finale wiederholen (Wunsch des Inhabers)
     game.flags.allein = vertrauen(game.world, 'kaja') <= -2; game.flags.abspann = false;
     log('kapitel', { n: 4, stand: 'wiederholung', allein: game.flags.allein });
     game.fade = { t: 0, then: () => enterRift('grund', 1) };
   } });
-  if (art === 'tief') { choose(opts); return; }
+  if (art === 'tief') { choose(opts, stand); return; }
   const pre = art === 'gilde' ? 'talk.keller' : art === 'moor' ? 'talk.moorriss' : 'talk.waldriss';
-  say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
+  say(warn ? pre + '_warnung' : pre, null, () => choose(opts, stand));
 }
+/** Vor dem Riss: Übersteht man eine Niederlage, oder ist die nächste endgültig? */
+const standText = (h) => { const s = seelenStand(h); return fill(t(s.key), s.vars); };
 /** Tagesriss: Info zum Tag, dann Start. Der Charakter geht als Kopie hinein und kommt unverändert zurück. */
 function tagesrissFrage() {
   const tag = tagHeute(), info = tagesInfo(tag, !!game.flags.kapitel2), s = tagesStand(game.world, tag);
@@ -444,7 +444,7 @@ function leaveTages(how) {
   const sek = Math.round((performance.now() - T.start) / 1000);
   log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, tagesriss: true, sekunden: sek });
   const r = versuchEnde(game.world, T.info.tag, T.ebene, sek);
-  // Zurück zum Stand vor dem Abstieg: Kein Seelenreißen, kein Tod, keine Beute aus dem Riss.
+  // Zurück zum Stand vor dem Abstieg: Eine Niederlage kostet nichts, keine Beute aus dem Riss.
   for (const k of Object.keys(h)) delete h[k];
   Object.assign(h, T.snap);
   if (r.belohnung) { h.splitter = (h.splitter || 0) + r.belohnung.splitter; h.material = (h.material || 0) + r.belohnung.material; }
@@ -489,22 +489,25 @@ function leaveRift(how) {
   const st = game.stats || runStats();
   log('riss_raus', { art: game.art, ebene: game.ebene, wie: how, sekunden: Math.round((performance.now() - st.start) / 1000), ticks: run.tick, beute: run.beute.roh, uebrig: run.mobs.filter((m) => m.state !== 'weg').length, stat: { ...st, start: undefined }, held: heroInfo() });
   const loot = bankLoot(run);
-  h.hp = h.hpMax;
+  if (how !== 'niederlage') h.hp = h.hpMax;
   const R = TIEF[game.art];
   if (R) h[R.tief] = Math.max(h[R.tief] || 0, game.ebene);
   const wasTut = !game.flags.tutorial;
   if (how === 'geschafft' && wasTut) game.flags.tutorial = true;
-  let key = how === 'zusammenbruch' ? 'story.zusammenbruch' : how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : how === 'anker' ? 'story.anker' : 'story.raus';
-  let who = how === 'zusammenbruch' ? null : kaja, dead = false;
-  if (how === 'zusammenbruch' && h.soul <= 0) how = 'seelenreissen';
-  if (how === 'seelenreissen') {
-    const res = soulTear(h);
-    key = 'story.reissen_' + res; who = null;
+  let vars = null;
+  let key = how === 'geschafft' ? (wasTut ? 'story.tutorial_ende' : 'story.uebung_ende') : how === 'anker' ? 'story.anker' : 'story.raus';
+  let who = kaja, dead = false;
+  if (how === 'niederlage') {
+    vars = { n: niederlageKosten(h), rest: h.seelenkraft };
+    const res = niederlage(h, game.art === 'tutorial'); // Tutorial: Kaja zieht den Charakter heraus
+    key = 'story.niederlage_' + (res === 'tod' && h.modus === 'hardcore' ? 'hardcore' : res);
+    if (res === 'seelenkraft') vars.rest = h.seelenkraft;
+    if (res !== 'geschont') who = null;
     if (res === 'tod') {
       game.world.gedenktafel.push(memorial(h, R ? `${game.art}riss:${game.ebene}` : 'riss'));
       dead = true;
     }
-  } else if (how !== 'zusammenbruch') h.soul = Math.max(h.soul, how === 'geschafft' ? werte(h).seeleMax : h.soul);
+  }
   if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = abspannKey(); who = null; }
   persist();
   return () => {
@@ -514,7 +517,7 @@ function leaveRift(how) {
     game.map = 'gildenhaus';
     const st = getMap('gildenhaus').objects.find((o) => o.type === 'kellertreppe');
     player.x = st.x - 26; player.y = st.y + 8; player.dir = 0;
-    who = getMap('gildenhaus').objects.find((o) => o.name === 'ysolde');
+    if (how !== 'niederlage') who = getMap('gildenhaus').objects.find((o) => o.name === 'ysolde');
     if (key === 'story.uebung_ende' || key === 'story.raus') key = 'story.gilde_raus';
   } else if (game.art === 'wald') {
     game.map = 'hollerfelder';
@@ -537,14 +540,23 @@ function leaveRift(how) {
     game.map = 'hollerfurt';
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
   }
-  say(key, who, dead ? () => newCharacterScreen('ui.neu_tod') : null);
+  say(key, who, dead ? () => newCharacterScreen('ui.neu_tod') : null, vars);
   log('riss_ende', { text: key, held: heroInfo() });
   flushDiag(true);
   };
 }
 
 // Tutorial-Hinweise nach Ereignissen
-const TUT = { gesehen: 'tut.waffe', anlauf: 'tut.ausweichen', erschoepft: 'tut.bannen', gebannt: 'tut.kristall', zerschlagen: 'tut.zerschlagen' };
+const TUT = { gesehen: 'tut.waffe', anlauf: 'tut.ausweichen', erschoepft: 'tut.bannen', gebannt: 'tut.kristall', zerschlagen: 'tut.zerschlagen', schaden: 'tut.schaden' };
+/** Erster Kontakt mit einer Regel des Seelensystems: einmal erklären. */
+function erklaere(e) {
+  const id = e.type === 'zone' ? 'zone_' + e.art : e.type === 'raub' ? (e.kraft ? 'raub_kraft' : 'raub_seele') : e.type === 'schaden' && e.soul ? 'seelenangriff' : null;
+  if (!id) return false;
+  const gelernt = (game.world.gelernt ||= []);
+  if (gelernt.includes(id)) return false;
+  gelernt.push(id); game.hint = { key: 'hint.' + id, t: 6 };
+  return true;
+}
 function onEvents(run) {
   const st = game.stats;
   for (const e of run.events) {
@@ -553,12 +565,13 @@ function onEvents(run) {
       else if (e.type === 'ausweichen') st.ausweichen++;
       else if (e.type === 'kristall') { st.kristall[e.art] = (st.kristall[e.art] || 0) + 1; spiele('kristall'); }
       else if (e.type === 'schaden') { st.schaden += e.dmg; st.seele += e.soul || 0; spiele('schaden'); }
+      else if (e.type === 'zone_schaden') { st.zone += e.dmg; spiele('schaden'); }
       else if (e.type === 'bann_abbruch') st.bannAbbruch++;
       else if (e.type === 'erholt') st.erholt++;
       else if (e.type === 'trank') { st.traenke = (st.traenke || 0) + 1; spiele('kraut'); }
       else if (st[e.type] !== undefined) st[e.type]++;
     }
-    if (!['schlag', 'ausweichen', 'kristall', 'anlauf', 'bann_start'].includes(e.type)) {
+    if (!['schlag', 'ausweichen', 'kristall', 'anlauf', 'bann_start', 'zone_schaden'].includes(e.type)) {
       const m = e.id != null ? run.mobs[e.id] : null;
       log('kampf', { e: e.type, tick: e.tick, ...(e.dmg ? { dmg: e.dmg, hp: e.hp, seele: e.soul || 0 } : {}), ...(m ? { wesen: `${m.c.form}/${m.c.element}/S${m.c.stufe}` } : {}), ...(e.level ? { level: e.level } : {}), ...(e.chance != null ? { chance: +e.chance.toFixed(3), grad: e.grad } : {}) });
     }
@@ -566,6 +579,9 @@ function onEvents(run) {
       game.seen.add(e.type);
       game.hint = { key: TUT[e.type], t: 6 };
     }
+    erklaere(e);
+    if (e.type === 'zu_wenig') { spiele('fehl'); game.hint = { key: 'hint.zu_wenig', t: 1.5 }; }
+    if (e.type === 'heilen' || e.type === 'seelenkristall' || e.type === 'kraftkristall') spiele('gebannt');
     if (e.type === 'gebannt') spiele('gebannt');
     if (e.type === 'gebannt' && e.chance <= 0.05) game.flags.bannWagnis = true;
     if (e.type === 'level') spiele('level');
@@ -600,6 +616,8 @@ function onEvents(run) {
 
 // ---------- Eingabe im Riss ----------
 const btn = { hitT: 0, hitHeld: false, taste: false, dodge: false, cast: -1, bann: false };
+/** Vorrat im Riss: Eingabe, Knopf und Taste. */
+const VORRAT_KNOEPFE = [['heilen', 'btn-heilen', 'KeyR'], ['trank', 'btn-trank', 'KeyH'], ['seelenkristall', 'btn-seelenkristall', 'Digit4'], ['kraftkristall', 'btn-kraftkristall', 'Digit5']];
 const PUFFER = 6; // Ticks, die ein neuer Druck auf den nächsten Schlag wartet
 function riftInput() {
   const k = input.keys;
@@ -612,9 +630,10 @@ function riftInput() {
   if (neu) btn.hitT = game.run.p.cdHit <= 1 ? 0 : btn.hitT - 1;
   const r = {
     mx: dx, my: dy, hit: neu || taste || btn.hitHeld, halten: !neu, dodge: btn.dodge || k.has('ShiftLeft') || k.has('KeyK'),
-    cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'), trank: btn.trank || k.has('KeyH') || k.has('KeyQ'),
+    cast, bann: btn.bannHeld || k.has('KeyF') || k.has('KeyE'),
   };
-  btn.dodge = false; btn.cast = -1; btn.trank = false;
+  for (const [n, , taste] of VORRAT_KNOEPFE) { r[n] = !!btn[n] || k.has(taste); btn[n] = false; }
+  btn.dodge = false; btn.cast = -1;
   return r;
 }
 
@@ -695,14 +714,20 @@ function updateWorld(dt) {
     if (rift && rift.obj.type === 'kellertreppe' && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 8; player.dir = 0; askGilde(); }
     else if (rift && rift.obj.name === 'waldriss' && !rift.obj.hidden && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 10; player.dir = 0; askGilde('wald'); }
     else if (rift && rift.obj.name === 'moorriss' && !rift.obj.hidden && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 10; player.dir = 0; askGilde('moor'); }
-    else if (rift && !rift.obj.hidden && !game.flags.prolog) game.fade = { t: 0, rift: true };
+    else if (rift && !rift.obj.hidden && !game.flags.prolog) {
+      if (!game.flags.tutorial) game.fade = { t: 0, rift: true };
+      else if (!game.choice && !game.dialog) {
+        player.y = rift.y + rift.h + 10; player.dir = 0;
+        choose([{ label: t('ui.betreten'), fn: () => { game.fade = { t: 0, rift: true }; } }, { label: t('ui.abbrechen'), fn: () => {} }], `${t('ui.frage_uebung')} ${standText(game.hero)}`);
+      }
+    }
   }
   game.near = talkAt(map, player);
   if (act && game.near) openDialog(game.near);
 }
 
 /** Ereignisse, nach denen der Stand bald gesichert wird. */
-const WICHTIG = new Set(['schaden', 'zerschlagen', 'gebannt', 'bann_fehl', 'trank', 'boss', 'aufgeloest']);
+const WICHTIG = new Set(['schaden', 'zerschlagen', 'gebannt', 'bann_fehl', 'trank', 'heilen', 'seelenkristall', 'kraftkristall', 'zone_schaden', 'raub', 'boss', 'aufgeloest']);
 function updateRift(dt) {
   const run = game.run;
   if (game.fade) {
@@ -745,7 +770,7 @@ function heartChoice() {
   const h = game.hero, p = game.run.p;
   p.y += 14;
   const R = TIEF[game.art];
-  if (isBossLevel(game.ebene) && (h[R.rast] || 0) < game.ebene) { h[R.rast] = game.ebene; h.soul = Math.min(werte(h).seeleMax, h.soul + 30); game.hint = { key: 'hint.rast', t: 4 }; }
+  if (isBossLevel(game.ebene) && (h[R.rast] || 0) < game.ebene) { h[R.rast] = game.ebene; h.hp = Math.min(h.hpMax, h.hp + Math.round(h.hpMax * W.seele.rast)); game.hint = { key: 'hint.rast', t: 4 }; }
   const opts = [];
   if (game.art === 'wald' && game.ebene === 5 && game.flags.tamas && !game.flags.tamasGesehen && !game.tages) {
     game.flags.tamasGesehen = true;
@@ -759,7 +784,10 @@ function heartChoice() {
   }
   if (game.ebene < R.cfg.ebenen) opts.push({ label: t('ui.tiefer').replace('{n}', game.ebene + 1), fn: nextLevel });
   opts.push({ label: t('ui.heimweg'), fn: () => beenden('anker') });
-  choose(opts);
+  const run = game.run, beere = Math.round(W.seele.beere * 20 * h.level);
+  if ((h.moosbeeren || 0) > 0 && !run.gegessen) opts.push({ label: t('ui.beere_essen').replace('{n}', beere), fn: () => { h.moosbeeren--; h.seelenkraft += beere; run.gegessen = true; spiele('kraut'); log('beere', { sk: beere }); persist(); heartChoice(); } });
+  const b = run.bilanz;
+  choose(opts, fill(t('ui.bilanz'), { e: game.ebene, g: b.gesammelt, i: b.eingesetzt, v: Math.max(0, b.verloren), u: h.seelenkraft }));
 }
 
 // ---------- Pause ----------
@@ -768,7 +796,8 @@ const hochkant = matchMedia('(orientation: portrait)');
 function pausieren() {
   if (game.mode !== 'riss' || !game.run || game.run.zu || game.pause) return;
   game.pause = true; $('pause').hidden = false;
-  btn.hitHeld = btn.bannHeld = btn.dodge = btn.trank = false; btn.hitT = 0; btn.cast = -1; input.keys.clear();
+  $('pause-stand').textContent = game.tages || game.art === 'tutorial' ? '' : standText(game.hero);
+  btn.hitHeld = btn.bannHeld = btn.dodge = false; for (const [n] of VORRAT_KNOEPFE) btn[n] = false; btn.hitT = 0; btn.cast = -1; input.keys.clear();
   if (game.run.p.bann) game.run.p.bann = null; // Der Finger ist weg: kein Wurf nach der Pause
   persist();
 }
@@ -802,7 +831,7 @@ function fill(s, vars) { return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]
 
 function drawUi() {
   const d = game.dialog;
-  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), ebene: TIEF[game.art] ? t('ui.ebene').replace(' {n}', '') : '' });
+  if (game.mode === 'riss' && game.run) hud(lx, game.run, { level: t('ui.level'), kraft: t('ui.seelenkraft'), ebene: TIEF[game.art] ? t('ui.ebene').replace(' {n}', '') : '' });
   if (!d && game.near && game.mode === 'welt') {
     const o = game.near.obj, cam = game.cam, bx = Math.round(o.x + (o.type === 'person' ? 8 : 0) - cam.x), by = Math.round(o.y - (o.type === 'person' ? 34 : 30) - cam.y + Math.sin(game.time * 4) * 1.5);
     lx.fillStyle = '#1e1622'; lx.fillRect(bx - 6, by - 5, 13, 10); lx.fillStyle = '#efe6d4'; lx.fillRect(bx - 5, by - 4, 11, 8);
@@ -851,8 +880,7 @@ actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.st.act
 $('btn-hit').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.hitT = PUFFER; btn.hitHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-hit').addEventListener(ev, () => { btn.hitHeld = false; });
 $('btn-dodge').addEventListener('pointerdown', (e) => { e.preventDefault(); btn.dodge = true; });
-const trankBtn = $('btn-trank');
-trankBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.trank = true; });
+for (const [n, id] of VORRAT_KNOEPFE) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); btn[n] = true; });
 const bannBtn = $('btn-bann');
 bannBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.bannHeld = true; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bannBtn.addEventListener(ev, () => { btn.bannHeld = false; });
@@ -952,10 +980,13 @@ function syncSettings() {
   $('btn-diag-save').hidden = testfassung; $('sicherung-row').hidden = testfassung; $('btn-band-save').hidden = testfassung; // im Artifact gibt es keine Downloads
   $('diag-info').textContent = diagOn() ? t('ui.diag_info').replace('{n}', diagCount()).replace('{run}', diagRun()) + (diagState.sink ? ' ' + t('ui.diag_claude') : '') : '';
 }
+for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n).replace('{v}', VERSION);
 initPixelFenster();
 initServices();
 
+/** Zahl unten am Knopf: Kosten oder Vorrat. */
+function knopfZahl(b, n) { const z = b.querySelector('.zahl'), s = n == null ? '' : String(n); if (z.textContent !== s) z.textContent = s; }
 function syncButtons() {
   const inRift = game.mode === 'riss' && game.run && !game.dialog && !game.choice;
   if (combat.hidden === !!inRift) combat.hidden = !inRift;
@@ -972,15 +1003,26 @@ function syncButtons() {
   const run = game.run, p = run.p;
   const canBann = run.mobs.some((m) => m.state === 'erschoepft' && Math.hypot(m.x - p.x, m.y - p.y) < 48 && kannBannen(game.hero, m));
   if (bannBtn.hidden === canBann) bannBtn.hidden = !canBann;
-  const tr = game.hero.traenke || 0;
-  if (trankBtn.hidden === tr > 0) trankBtn.hidden = !(tr > 0);
-  if (tr > 0) { const lbl = '⚗' + tr; if (trankBtn.textContent !== lbl) trankBtn.textContent = lbl; trankBtn.style.setProperty('--cd', String((p.cdTrank || 0) / (TRANK.abklingen * TICK))); }
+  const h = game.hero;
+  const vorrat = (id, zahl, cd, arm = false) => {
+    const b = $(id), weg = zahl == null;
+    if (b.hidden !== weg) b.hidden = weg;
+    if (weg) return;
+    knopfZahl(b, zahl); b.style.setProperty('--cd', String(cd)); b.classList.toggle('arm', arm);
+  };
+  const hk = heilenKosten(run.w, h), S = W.seele;
+  vorrat('btn-heilen', hk, p.cdHeilen / S.heilenTicks, h.seelenkraft < hk);
+  vorrat('btn-trank', h.traenke || null, p.cdTrank / (TRANK.abklingen * TICK));
+  vorrat('btn-seelenkristall', h.seelenkristalle || null, p.cdKristall / S.kristallTicks);
+  vorrat('btn-kraftkristall', h.kraftkristalle || null, p.cdKristall / S.kristallTicks);
   kBtns.forEach((b, i) => {
     const a = game.hero.crystals[i];
     const cd = a ? p.cds[i] / a.abklingen : 1;
     b.style.setProperty('--cd', String(cd));
     const col = a ? ELEMENT_FARBE[a.element][3] : '#3a3448';
-    if (b.dataset.col !== col) { b.dataset.col = col; b.style.setProperty('--col', col); b.textContent = a ? t('art.' + a.art).slice(0, 2) : ''; b.title = a ? `${t('art.' + a.art)} · ${t('el.' + a.element)}` : ''; }
+    const k = a ? faehigkeitKosten(run.w, a) : null;
+    knopfZahl(b, k); b.classList.toggle('arm', !!a && h.seelenkraft < k);
+    if (b.dataset.art !== `${col}${a?.art}`) { b.dataset.art = `${col}${a?.art}`; b.style.setProperty('--col', col); b.querySelector('.sym').textContent = a ? t('art.' + a.art).slice(0, 2) : ''; b.title = a ? `${t('art.' + a.art)} · ${t('el.' + a.element)}` : ''; }
   });
 }
 
@@ -1022,7 +1064,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-if (__TEST__) window.__sr = { diagText, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+if (__TEST__) window.__sr = { diagText, askGilde, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

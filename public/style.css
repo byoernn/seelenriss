@@ -88,8 +88,21 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service-body .vorschau { display: flex; gap: 12px; justify-content: center; padding: 6px 0; }
 #service-body .vorschau canvas { image-rendering: pixelated; width: 80px; height: 128px; background: #2a2236; border-radius: 6px; }
 #service-body .row button.farbe { width: 44px; min-height: 44px; }
-#btn-trank { right: 214px; bottom: 82px; width: 46px; height: 46px; border: 2px solid #7db852; --cd: 0; font-size: 12px !important;
-  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), rgba(40,70,40,.85) 0); }
+/* Heilen, Hollertee, Seelenkristall, Kraftkristall: links neben „Ausweichen“ */
+#combat .v { width: 48px; height: 48px; padding: 0; border: 2px solid var(--col); --cd: 0;
+  background: conic-gradient(rgba(10,8,16,.82) calc(var(--cd) * 360deg), color-mix(in srgb, var(--col) 30%, rgba(30,22,34,.85)) 0); }
+#combat .v[hidden] { display: none; }
+#btn-heilen { right: 212px; bottom: 20px; --col: #ff8a78; }
+#btn-trank { right: 212px; bottom: 80px; --col: #7db852; }
+#btn-seelenkristall { right: 270px; bottom: 20px; --col: #ff5a5a; }
+#btn-kraftkristall { right: 270px; bottom: 80px; --col: #b080f0; }
+#combat .sym { display: block; font-style: normal; }
+/* Kosten in Seelenkraft oder Vorrat, am unteren Rand des Knopfs */
+#combat .zahl { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); min-width: 20px; padding: 0 4px; background: #120c1c; color: #d8c0ff; font: 700 12px/15px system-ui, sans-serif; border-radius: 3px; pointer-events: none; }
+#combat .zahl:empty { display: none; }
+#combat :is(#btn-trank, #btn-seelenkristall, #btn-kraftkristall) .zahl { color: #efe6d4; }
+#combat .arm { filter: saturate(.35) brightness(.65); }
+#combat .arm .zahl { color: #ff9a8a; }
 #service-body .warn { color: #ffb0a0; border-left: 3px solid #e06050; padding: 4px 8px; background: rgba(90,24,30,.35); font-size: 14px; }
 #service-body button.riskant { border-color: #e06050; color: #ffc8b8; }
 /* Diagnose aktiv: Band oben (truegames-core, docs/diagnose.md 5.2) */

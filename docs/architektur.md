@@ -68,7 +68,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Baustein | Ordner | Aufgabe | Darf nutzen |
 | --- | --- | --- | --- |
 | Simulation | `src/sim/` | Kampf im Riss mit 30 Ticks pro Sekunde, Zufall mit Startwert. Reine Funktionen. | `world`, `gen`, `content` |
-| Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
+| Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Gefahrenzonen (`zonen.js`), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
 | Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
 | Grafik | `src/art/` | Erzeugte Pixelgrafik: Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
 | Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation, Seelennebel), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
@@ -77,7 +77,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Texte | `src/i18n/` | `de.json`, `en.json` | – |
 | Spielschleife | `src/main.js` | Zustand, Übergänge, Textfenster, Einstellungen | alle |
 | Werkzeuge | `tools/` | Build mit Service Worker, erste Fassung der Karten (`karten.mjs`), App-Symbole, Webschrift aus der Pixelschrift (`schrift.mjs`) | – |
-| Spielstand | `src/game/` | Charakter, Seelenreißen, Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern. Reine Funktionen. | `sim`, `content` |
+| Spielstand | `src/game/` | Charakter, Niederlage (`soul.js`), Gedenktafel, Werte (`stats.js`), Talente, Ausrüstung (`items.js`), Kristalle verbessern, Kosten und Vorrat (`geld.js`). Reine Funktionen. | `sim`, `content` |
 | Speicher | `src/save/` | IndexedDB `seelenriss` mit den Speichern `characters` und `world`. Fortschritt für die App (`progress.js`, `localStorage['truegames.progress']`), Sicherung als Datei (`sicherung.js`, Speichern und Öffnen über `truegames-core/files`) | `game`, `truegames-core` |
 | Diagnose | `src/diag/` | Hülle um `createDiag()` aus truegames-core: Ereignisse des Spiels als OTLP-LogRecords, Band, Datei-Export. Aus als Standard. | `truegames-core/client` |
 | Worker | `src/worker.js` | Route `POST /api/v1/diag` mit `handleDiag()` aus dem Kern: leitet per Service Binding `DIAG` an `truegames-diag` weiter. Sonst statische Dateien. | `truegames-core/server` |
@@ -121,7 +121,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 3. Die Simulation läuft. Das Spiel speichert den laufenden Abstieg mit `laufSichern()` (`src/sim/laufstand.js`) in `world.lauf`. Beim Neuladen baut es die Karte aus dem Startwert und setzt den Stand mit `laufLaden()` ein. Passt die Prüfsumme der Karte nicht, beginnt die Ebene von vorn.
 4. Am Riss-Anker kehrt die Person in die Stadt zurück. Der Abstieg endet.
 
-### Seelenreißen
+### Niederlage
 
 1. Die Simulation setzt `run.ende`.
 2. `beenden()` rechnet sofort ab und schreibt Welt und Charakter in einer Transaktion.
@@ -214,6 +214,8 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S11 | 22.12.2026 | Neustart: Code neu, Ideen und Regeln bleiben | Begehbare Welt und Pixelgrafik ändern Darstellung, Eingabe und Bildschirme von Grund auf | Umbau des ersten Anlaufs |
 | S12 | 22.12.2026 | Feste Karten für Stadt und Umland im Format von Tiled, Risse prozedural | Handgebaute Orte für Story und Wiedererkennen, Zufall nur im Riss | Prozedurale Oberwelt |
 | S13 | 22.12.2026 | Gespräche und Story als Daten mit Bedingungen, gezeigt als Textfenster in der Welt | Kein Story-Code in der Simulation, Texte in `de.json` und `en.json` | Gespräche im Code |
+| S14 | 23.12.2026 | Eine Leiste (Seele), Seelenkraft als Vorrat und Einsatz (spiel.md, Kapitel 8) | Entscheidung des Inhabers: eigener Reiz statt klassischem Rollenspiel | 2 Leisten Leben und Seele |
+| S15 | 23.12.2026 | Gefahrenzonen entstehen in `src/gen/zonen.js` mit eigenem Zufallsstrom | Karten und Wesen alter Startwerte bleiben gleich | Zonen im Strom der Karte |
 
 Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
 
@@ -223,7 +225,7 @@ Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übert
 | --- | --- | --- |
 | Gleicher Abstieg auf zwei Browsern | Gleiche Prüfsumme nach 10.000 Ticks | Playwright mit Chromium, Firefox, WebKit |
 | Volle Ebene auf dem Referenzgerät | Mindestens 55 Bilder pro Sekunde im Mittel mit 40 Wesen und 200 Geschossen | Messung auf Gerät |
-| Seite schließt beim Seelenreißen | Ergebnis ist gespeichert | Playwright |
+| Seite schließt bei einer Niederlage | Ergebnis ist gespeichert | Playwright |
 | Neues Biom | Nur Daten und Grafik, kein Code in `sim` | Durchsicht |
 | Ohne Netz | Start und Spiel nach dem ersten Besuch | Playwright |
 | Fremd-Host | Keiner | Playwright-Netzwerkprüfung |
@@ -260,24 +262,33 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Talent | Passiver Bonus im Talentbaum, kostet 1 Talentpunkt |
 | Ausrüstung | Waffe, Rüstungsteile, Amulett und Ringe |
 | Level | Stufe des Charakters. Folgt der gesamten Seelenkraft und sinkt nie. Jedes Level gibt 1 Talentpunkt. |
-| Seelenkraft | Vorhandene Kraft der Seele. Wächst mit jedem besiegten Wesen. Man kann sie binden und im Seelenreißen verlieren. Bei 0 stirbt der Charakter für immer. Ersetzt den Begriff XP. |
-| Gesamte Seelenkraft | Alle jemals gewonnene Seelenkraft. Bestimmt das Level. Im Code heißt das Feld noch `xp`. |
+| Seelenkraft | Vorrat des Charakters. Wächst mit jedem besiegten Seelenwesen. Fähigkeiten, Heilen, Bannen und Binden setzen sie ein, eine Niederlage kostet sie. 0 allein tötet nicht. Ersetzt den Begriff XP. |
+| Gesamte Seelenkraft | Alle jemals neu gewonnene Seelenkraft. Bestimmt das Level. Kraftkristalle, Essen und zurückgeholter Raub zählen nicht. Im Code heißt das Feld noch `xp`. |
 | Binden | Seelenkraft in Seelensplitter umwandeln (Kristallschleiferei) |
 | Seelensplitter | Währung der Gilde aus gebundener Seelenkraft oder aus 5 Rohkristallen. Lässt sich in Heller tauschen, nicht zurück. |
 | Heller | Alte Münze für Alltagsgüter. 100 Heller sind 1 Münzschnur. |
 | Münzschnur | Schnur mit 100 Hellern |
-| Leben | Lebenspunkte. Bei 0 folgt der Zusammenbruch. |
-| Seelenleiste | Zweite Leiste neben dem Leben. Bei 0 folgt das Seelenreißen. |
-| Zusammenbruch | Leben auf 0: Der Riss wirft den Charakter hinaus |
-| Seelenreißen | Seelenleiste auf 0: Der Riss reißt an der Seele |
-| Seelenanker | Seltener Gegenstand, fängt ein Seelenreißen im normalen Modus ab |
+| Seele | Die einzige Leiste des Charakters. Bei 0 folgt die Niederlage. Im Code heißen die Felder noch `hp` und `hpMax`. |
+| Leben | Lebenspunkte eines Wesens. Der Charakter hat eine Seele. |
+| Niederlage | Seele auf 0: Der Riss wirft den Charakter hinaus und nimmt Seelenkraft. Reicht sie nicht, folgt der endgültige Tod. |
+| Einsetzen | Seelenkraft ausgeben, zum Beispiel für eine Fähigkeit |
+| Heilen | Seelenkraft in Seele umwandeln |
+| Bilanz | Übersicht nach jeder Ebene: Seelenkraft gesammelt, eingesetzt, verloren, übrig |
+| Raub | Ein Treffer nimmt Seele oder Seelenkraft und gibt sie dem Angreifer. Wer den Dieb besiegt, bekommt sie zurück. |
+| Dieb | Wesen, das geraubte Seele oder Seelenkraft trägt |
+| Gefahrenzone | Fläche im Riss, die Seele abzieht, solange man darin steht: schädlicher Boden, Giftnebel oder Atemnot |
+| Seelenkristall | Verbrauchbarer Kristall. Füllt im Riss die Seele. |
+| Kraftkristall | Verbrauchbarer Kristall. Gibt im Riss Seelenkraft. |
+| Sparsamkeit | Bonus, der die Kosten von Fähigkeiten und Heilen senkt. Im Code der Bonus `seele`. |
+| Seelenschutz | Bonus gegen Seelenangriffe, Raub und Gefahrenzonen |
+| Seelenanker | Seltener Gegenstand, bezahlt im normalen Modus eine Niederlage |
 | Seelenspiegel | Gegenstand von Ysolde. Setzt einmal alle Talente zurück, erst nach dem ersten besiegten Riss-Boss. |
 | Seelennebel | Sichtbarer Nebel aus Seelenkraft im Hollerwald ab Kapitel 2. Er macht den Wald zum Waldriss. |
 | Hollerkraut | Kraut am Wegrand der Hollerfelder. Wächst nach 5 Minuten nach. |
-| Heiltrank | Trank aus 3 Hollerkraut. Heilt im Riss 40 % des Lebens. |
+| Hollertee | Schwacher Tee aus 3 Hollerkraut. Gibt im Riss 15 % der Seele zurück. Früher „Heiltrank“. Im Code weiter `traenke`. |
 | Lauern | Verhalten im Waldriss: Das Wesen sieht aus wie ein Busch, bis man nah herankommt. |
-| Normaler Modus | Modus, in dem das Seelenreißen erst Seelenanker, dann Seelenkraft kostet |
-| Hardcore-Modus | Modus, in dem das Seelenreißen sofort den endgültigen Tod bedeutet |
+| Normaler Modus | Modus, in dem eine Niederlage erst den Seelenanker, dann Seelenkraft kostet |
+| Hardcore-Modus | Modus, in dem jede Niederlage den endgültigen Tod bedeutet |
 | Endgültiger Tod | Der Charakter ist für immer verloren |
 | Gedenktafel | Liste der endgültig gestorbenen Charaktere |
 | Seelenwesen, Wesen | Gegner im Riss, aus Bausteinen erzeugt |
@@ -344,7 +355,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Testfassung | Build mit Testcharakter für den Waldriss. Nur zum Testen, nie veröffentlicht. |
 | Truhe | Ablage für Gegenstände, Kristalle und Seelenanker, je eine pro Modus |
 | Riss-Boss | Fest vorgegebenes starkes Wesen vor einem Rastpunkt |
-| Seelenangriff | Angriff, der die Seelenleiste senkt |
+| Seelenangriff | Violetter Angriff, der zusätzlich Seelenkraft nimmt |
 | Tutorial-Riss | Riss auf dem Marktplatz im Prolog |
 | Gildenriss | Verwalteter Riss unter der Stadt, Standard-Dungeon |
 | Waldriss | Wald vor der Stadt, der zum Riss geworden ist |
@@ -359,7 +370,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Anderwelt | Die andere Dimension hinter den Rissen (Entwurf M5, `m5.md`) |
 | Graufenn | Moor nördlich der Hollerfelder mit dem Weiler Fennhaus. Offen nach dem Ende von Kapitel 2 |
 | Steg | Begehbarer Weg aus Brettern über Moorwasser |
-| Moosbeere | Pflanze im Graufenn. 5 Moosbeeren geben das Moor-Rezept für stärkere Heiltränke |
+| Moosbeere | Pflanze im Graufenn. Am Rissherz gegessen gibt sie etwas Seelenkraft. 5 Moosbeeren geben das Moor-Rezept für stärkeren Hollertee |
 | Moorriss | Dritter Riss, im Graufenn. Inseln und Stege, Stufe 40 bis 65 |
 | Abtauchen | Verhalten im Moorriss: Ein Wesen verschwindet im Wasser und taucht nahe beim Charakter wieder auf |
 | Grund | Ort, an dem alle Risse enden. Finale der Story mit 5 festen Ebenen |
@@ -431,10 +442,18 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Gepäck | pack |
 | Schliff | cut |
 | Talentpunkt | talent point |
-| Leben | health |
-| Seelenleiste | soul gauge |
-| Zusammenbruch | collapse |
-| Seelenreißen | soul tear |
+| Seele | soul |
+| Leben (Wesen) | health |
+| Niederlage | defeat |
+| Heilen | mend |
+| Raub, Dieb | theft, thief |
+| Gefahrenzone | hazard |
+| Schädlicher Boden, Giftnebel, Atemnot | burning ground, poison mist, choking gas |
+| Seelenkristall | soul crystal |
+| Kraftkristall | power crystal |
+| Sparsamkeit | thrift |
+| Seelenschutz | soul guard |
+| Hollertee | elder tea |
 | Seelenanker | soul anchor |
 | Seelenkraft | soul power |
 | Seelensplitter | soul shard |
@@ -454,7 +473,6 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Seelenspiegel | soul mirror |
 | Seelennebel | soul mist |
 | Hollerkraut | elderherb |
-| Heiltrank | healing potion |
 | Lauern | lurk |
 | Streuner | roamer |
 | Lauerer | lurker |

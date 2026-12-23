@@ -19,10 +19,10 @@ export function createCreature(seed, opt = {}) {
   if (selten) { let e2 = r.pick(EIGENSCHAFTEN); while (e2 === eig[0]) e2 = r.pick(EIGENSCHAFTEN); eig.push(e2); }
   const name = (r.pick(SILBEN) + r.pick(SILBEN) + (r.chance(0.5) ? r.pick(SILBEN) : '')).replace(/^./, (c) => c.toUpperCase());
   const stufe = opt.stufe || 1, F = W.formen[form];
-  const hpMul = (1 + 0.12 * (stufe - 1)) * (selten ? 1.3 : 1) * (opt.boss ? 3.2 : 1);
+  const S = W.seele, hpMul = (1 + 0.12 * (stufe - 1)) * (selten ? 1.3 : 1) * (opt.boss ? 3.2 * S.bossLeben : 1) * S.gegnerLeben;
   return {
     seed, name, form, element, huelle, eigenschaften: eig, selten, stufe, boss: !!opt.boss,
-    hp: Math.round(F.hp * hpMul), schaden: Math.round(F.schaden * (1 + 0.08 * (stufe - 1)) * (opt.boss ? 1.3 : 1)),
+    hp: Math.round(F.hp * hpMul), schaden: Math.round(F.schaden * (1 + 0.08 * (stufe - 1)) * (opt.boss ? 1.3 : 1) * S.gegnerSchaden),
     r: F.r + (opt.boss ? 3 : 0) + (selten ? 1 : 0), seelenangriff: selten || !!opt.boss,
   };
 }
