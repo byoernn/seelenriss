@@ -9,7 +9,7 @@ const M = W.moorriss, G = W.grund;
 /** Geschosse fliegen im Moor über das Wasser, nur Wände und Hindernisse halten sie auf. */
 const flugFrei = (map, x, y) => free(map, x, y) || (map.biom === 'moor' && x >= 0 && y >= 0 && x < map.pw && y < map.ph && map.tiles[Math.floor(y / T) * map.w + Math.floor(x / T)] === WASSER);
 import { abilityOf, createCreature } from '../gen/creature.js';
-import { werte } from '../game/stats.js';
+import { werte, klasse } from '../game/stats.js';
 import { beuteChance } from '../game/items.js';
 
 export const TICK = 30;
@@ -189,6 +189,7 @@ export function step(run, inp) {
   if (p.iframes > 0) p.iframes--;
   if (p.hurt > 0) p.hurt--;
   if (p.swing > 0) p.swing--;
+  if (p.serieVoll > 0) p.serieVoll--;
   if (p.shieldT > 0 && --p.shieldT === 0) p.shield = 0;
 
   // Bewegung, Ausweichen, Sprung
@@ -223,11 +224,17 @@ export function step(run, inp) {
     const tgt = nearest(run, p.x, p.y, fern ? reach : 44);
     if (tgt) p.face = norm(tgt.x - p.x, tgt.y - p.y);
     p.cdHit = w.waffeAbklingen; p.swing = fern ? 0 : 8; p.shot = fern ? 6 : 0; p.bann = null;
-    const dmg = w.waffeSchaden;
+    let dmg = w.waffeSchaden;
+    const K = klasse(h);
+    if (K.serie && !fern) { // Klingenläufer: jeder 3. Treffer in Folge trifft doppelt
+      if (!p.serie || run.tick - p.serie.t > K.serieTicks) p.serie = { n: 0, t: 0 };
+      if (p.serie.n === K.serie - 1) { dmg *= 2; p.serieVoll = 8; }
+    }
     let any = false;
     if (fern) {
       const v = w.waffe.geschoss;
-      run.shots.push({ seite: 'held', x: p.x + p.face.x * 6, y: p.y - 10 + p.face.y * 4, vx: p.face.x * v, vy: p.face.y * v, r: 2, rest: reach, dmg, el: null, hit: new Set(), waffe: true, bolzen: true });
+      const nebel = !!w.waffe.nebel; // Nebelweber: langsame Nebelkugel, etwas größer
+      run.shots.push({ seite: 'held', x: p.x + p.face.x * 6, y: p.y - 10 + p.face.y * 4, vx: p.face.x * v, vy: p.face.y * v, r: nebel ? 4 : 2, rest: reach, dmg, el: null, hit: new Set(), waffe: true, bolzen: !nebel, nebelkugel: nebel });
     }
     if (!fern) for (const m of run.mobs) {
       if (m.state === 'weg') continue;
@@ -238,6 +245,7 @@ export function step(run, inp) {
       any = true;
     }
     if (any) charge(run);
+    if (K.serie && !fern) { if (any) { p.serie.n = (p.serie.n + 1) % K.serie; p.serie.t = run.tick; if (p.serieVoll === 8) ev(run, 'serie'); } else p.serie = null; }
     if (!fern) ev(run, 'schlag', { treffer: any });
   }
 
@@ -248,7 +256,7 @@ export function step(run, inp) {
     if (tgt && a.ziel !== 'selbst') p.face = norm(tgt.x - p.x, tgt.y - p.y);
     const mul = (1 + (w.kristallkraft + (w.b['el_' + a.element] || 0) + (w.b['form_' + a.art] || 0)) / 100) * (1 + 0.1 * (a.schliff || 0));
     cast(run, { ...a, schaden: Math.round(a.schaden * mul) });
-    p.cds[inp.cast] = Math.round(a.abklingen * (1 - w.fokus / 100));
+    p.cds[inp.cast] = Math.round(a.abklingen * (1 - w.fokus / 100) * (1 - w.kristallRabatt / 100));
     p.bann = null;
     ev(run, 'kristall', { art: a.art });
   }

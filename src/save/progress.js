@@ -30,6 +30,8 @@ export const ERFOLGE = [
   ['moorriss', (w, h) => (h.tiefsteMoor || 0) > 0],
   ['faehrmann', (w) => !!w.flags.faehrmann],
   ['finale', (w) => !!w.flags.finale],
+  ['nebelweber', (w, h) => h.klasse === 'nebelweber' && (h.level || 0) >= 10],
+  ['klingenlaeufer', (w, h) => h.klasse === 'klingenlaeufer' && (h.level || 0) >= 10],
 ];
 
 /**

@@ -844,5 +844,35 @@
  "biom.tief": "Tiefer Grund",
  "erfolg.finale": "Den Grund aufgelöst",
  "stat.tiefergrund": "Tiefste Ebene im Tiefen Grund",
- "ui.test_finale": "Zum Finale"
+ "ui.test_finale": "Zum Finale",
+ "klasse.nebelweber": "Nebelweber",
+ "klasse.klingenlaeufer": "Klingenläufer",
+ "klasse.nebelweber_text": "Stab, Nebelkugeln auf kurze Distanz. Wenig Leben. Waffentreffer laden keine Kristalle, dafür laden Kristalle 30 % schneller.",
+ "klasse.klingenlaeufer_text": "Zwei Klingen, Nahkampf. Sehr schnell, wenig Rüstung. Jeder 3. Treffer in Folge trifft doppelt, Ausweichen ist schneller bereit.",
+ "pfad.nebelschleier": "Nebelschleier",
+ "pfad.sternfaden": "Sternfaden",
+ "pfad.frostweben": "Frostweben",
+ "pfad.moderhauch": "Moderhauch",
+ "pfad.seelenwacht": "Seelenwacht",
+ "pfad.sammlerblick": "Sammlerblick",
+ "pfad.wirbelschnitt": "Wirbelschnitt",
+ "pfad.schattenschritt": "Schattenschritt",
+ "pfad.funkenklinge": "Funkenklinge",
+ "pfad.glutfaden": "Glutfaden",
+ "pfad.flinkhand": "Flinkhand",
+ "pfad.spurlauf": "Spurlauf",
+ "name.stab": [
+  "Wanderstab",
+  "Nebelstab",
+  "Weberstab",
+  "Sternstab"
+ ],
+ "name.doppelklingen": [
+  "Klingenpaar",
+  "Zwillingsdolche",
+  "Läuferklingen",
+  "Sichelpaar"
+ ],
+ "erfolg.nebelweber": "Level 10 als Nebelweber",
+ "erfolg.klingenlaeufer": "Level 10 als Klingenläufer"
 }

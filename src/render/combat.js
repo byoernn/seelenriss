@@ -120,11 +120,12 @@ export function heroDrawer(run, frames) {
     x.filter = 'none'; x.globalAlpha = 1;
     if (p.swing > 0) {
       const k = 1 - p.swing / 8, base = Math.atan2(p.face.y, p.face.x), cx = p.x - cam.x, cy = p.y - 8 - cam.y;
-      x.fillStyle = '#e8fff8';
-      for (let a = -1.1; a <= 1.1; a += 0.12) {
+      x.fillStyle = p.serieVoll > 0 ? '#ffe8a0' : '#e8fff8';
+      const doppelt = run.hero.klasse === 'klingenlaeufer', r1 = doppelt ? 16 : 20; // Doppelklingen: zwei kurze Bögen gegeneinander
+      for (const dir of doppelt ? [1, -1] : [1]) for (let a = -1.1; a <= 1.1; a += 0.12) {
         if (a > -1.1 + 2.2 * k + 0.3 || a < -1.1 + 2.2 * k - 0.9) continue;
-        const ang = base + a;
-        for (let r = 9; r <= 20; r += 1) x.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r * 0.8), 1, 1);
+        const ang = base + a * dir;
+        for (let r = 8; r <= r1; r += 1) x.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r * 0.8), 1, 1);
       }
     }
     if (p.shot > 0) { x.fillStyle = '#fffbd0'; x.globalAlpha = p.shot / 6; x.fillRect(Math.round(p.x - cam.x + p.face.x * 9) - 1, Math.round(p.y - 10 - cam.y + p.face.y * 6) - 1, 3, 3); x.globalAlpha = 1; }
@@ -150,6 +151,7 @@ export function topFx(run, t) {
   return (x, cam) => {
     for (const s of run.shots) {
       const P = EL(s.el), sx = Math.round(s.x - cam.x), sy = Math.round(s.y - cam.y);
+      if (s.nebelkugel) { const r = 2 + Math.sin(t * 20 + s.x) * 0.5; x.globalAlpha = 0.45; x.fillStyle = '#9a80d0'; x.fillRect(Math.round(sx - r - 1), Math.round(sy - r - 1), Math.round(2 * r + 2), Math.round(2 * r + 2)); x.globalAlpha = 1; x.fillStyle = '#d8c8ff'; x.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 3, 3); x.fillStyle = '#ffffff'; x.fillRect(Math.round(sx), Math.round(sy) - 1, 1, 1); continue; }
       if (s.bolzen) { const l = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / l, dy = s.vy / l; for (let i = 0; i < 6; i++) { x.fillStyle = i < 2 ? '#e8fff8' : '#8a6a4a'; x.fillRect(Math.round(sx - dx * i), Math.round(sy - dy * i), 1, 1); } continue; }
       if (s.art === 'welle') { x.fillStyle = P[2]; x.fillRect(sx - 5, sy + 1, 10, 3); x.fillStyle = P[4]; x.fillRect(sx - 3, sy, 6, 2); continue; }
       x.fillStyle = s.seite === 'gegner' && s.soul ? '#c070f0' : P[3]; x.fillRect(sx - 2, sy - 2, 4, 4);

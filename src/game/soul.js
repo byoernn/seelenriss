@@ -6,7 +6,7 @@ import { PLAETZE } from './items.js';
 import { reissVerlust } from './geld.js';
 
 export const MAX_CHARAKTERE = 6;
-export const KLASSEN = ['klingenwacht', 'splitterschuetze'];
+export const KLASSEN = ['klingenwacht', 'splitterschuetze', 'nebelweber', 'klingenlaeufer'];
 export const MODI = ['normal', 'hardcore'];
 
 // Kleine Sperrliste grober Wörter (Deutsch und Englisch), Regel aus truegames-core, Kapitel 8.6.

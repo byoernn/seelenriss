@@ -844,5 +844,35 @@
  "biom.tief": "Deep Ground",
  "erfolg.finale": "Dissolved the Ground",
  "stat.tiefergrund": "Deepest level in the Deep Ground",
- "ui.test_finale": "To the finale"
+ "ui.test_finale": "To the finale",
+ "klasse.nebelweber": "Mistweaver",
+ "klasse.klingenlaeufer": "Bladerunner",
+ "klasse.nebelweber_text": "Staff, mist orbs at short range. Little life. Weapon hits do not charge crystals, but crystals recharge 30 % faster.",
+ "klasse.klingenlaeufer_text": "Two blades, close combat. Very fast, little armour. Every 3rd hit in a row hits twice, dodge is ready sooner.",
+ "pfad.nebelschleier": "Mist Veil",
+ "pfad.sternfaden": "Star Thread",
+ "pfad.frostweben": "Frost Weaving",
+ "pfad.moderhauch": "Rot Breath",
+ "pfad.seelenwacht": "Soul Watch",
+ "pfad.sammlerblick": "Gatherer's Eye",
+ "pfad.wirbelschnitt": "Whirl Cut",
+ "pfad.schattenschritt": "Shadow Step",
+ "pfad.funkenklinge": "Spark Blade",
+ "pfad.glutfaden": "Ember Thread",
+ "pfad.flinkhand": "Quick Hand",
+ "pfad.spurlauf": "Trail Run",
+ "name.stab": [
+  "Walking staff",
+  "Mist staff",
+  "Weaver's staff",
+  "Star staff"
+ ],
+ "name.doppelklingen": [
+  "Blade pair",
+  "Twin daggers",
+  "Runner's blades",
+  "Sickle pair"
+ ],
+ "erfolg.nebelweber": "Level 10 as Mistweaver",
+ "erfolg.klingenlaeufer": "Level 10 as Bladerunner"
 }

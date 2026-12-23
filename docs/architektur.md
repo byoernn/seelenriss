@@ -362,6 +362,10 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Grund | Ort, an dem alle Risse enden. Finale der Story mit 5 festen Ebenen |
 | Altfenn | Dorf im Moor, vor 200 Jahren in einem Riss verschwunden. Seine Seelen leben im Moorriss |
 | Fährmann | Story-Wesen auf Ebene 15 des Moorrisses. Bringt Seelen in den Grund |
+| Nebelweber | Klasse mit Stab. Nebelkugeln auf kurze Distanz, Kristalle laden schneller |
+| Klingenläufer | Klasse mit Doppelklingen. Sehr schnell, Serie aus 3 Treffern |
+| Nebelkugel | Langsames Geschoss aus dem Stab des Nebelwebers |
+| Serie | Treffer des Klingenläufers in Folge. Der 3. Treffer trifft doppelt |
 | Sammlerin | Endgegnerin im Grund. Sie wird aufgelöst, nicht gebannt |
 | Begleiterin | Figur, die im Riss mitgeht und hilft (Kaja im Grund) |
 | Echo | Abbild eines früheren Story-Wesens, das die Sammlerin ruft |
@@ -453,5 +457,7 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Talentbaum, Pfad, Talent | talent tree, path, talent |
 | Klingenwacht | Bladeward |
 | Splitterschütze | Shardshot |
+| Nebelweber | Mistweaver |
+| Klingenläufer | Bladerunner |
 | Bestiarium | bestiary |
 | Seelenangriff | soul strike |

@@ -77,11 +77,12 @@ export function heldLook(aussehen = 0, klasse = 'klingenwacht') {
   return {
     ...KLEIDUNG[a.kleidung % KLEIDUNG.length], skin, skinD, hair, hairL, leg: '#3a2e4a',
     frisur: FRISUREN[a.frisur % FRISUREN.length], kraeftig: a.form === 1, beard: a.bart, brille: !!a.brille,
-    sword: klasse !== 'splitterschuetze', bow: klasse === 'splitterschuetze',
+    sword: klasse === 'klingenwacht' || !klasse, bow: klasse === 'splitterschuetze', stab: klasse === 'nebelweber', klingen: klasse === 'klingenlaeufer',
   };
 }
 
 const O = '#1e1622', GLAS = '#c8c4d4', LINSE = '#a8d0e8';
+const ST = '#6a4a2a', STL = '#8a6a3a', KR = '#7cf0d8', KRL = '#d8fff4', KL = '#d8d8e8', KG = '#3c3640';
 
 function hairFront(f, p, L, a, top) {
   const H = L.hair, HL = L.hairL;
@@ -187,6 +188,8 @@ function drawChar(x, a, b, L, dir, frame) {
     if (L.brille) { p(GLAS, a - 4, top + 4); p(LINSE, a - 3, top + 4); f(GLAS, a - 1, top + 4, 2, 1); }
     if (L.sword) { f('#3c3640', a + 3 + k, top + 6, 2, 2); f('#d8d8e8', a + 4 + k, top + 4, 1, 3); f('#8a8aa0', a + 3 + k, top + 8, 1, 8); }
     if (L.bow) { f('#6a4a2a', a - 6, top + 13, 7, 2); f('#3c3640', a - 6, top + 11, 1, 6); p('#d8d8e8', a - 7, top + 13); }
+    if (L.stab) { const sx = a - 7; f(O, sx - 1, top - 1, 3, 21); f(ST, sx, top + 1, 1, 19); p(STL, sx, top + 3); f(O, sx - 2, top - 4, 5, 5); f(KR, sx - 1, top - 3, 3, 3); p(KRL, sx, top - 3); }
+    if (L.klingen) { f(KG, a + 3 + k, top + 12, 2, 1); f(KL, a + 4 + k, top + 9, 1, 3); const hx = a - 1 + stepA / 2; f(KG, hx, top + 16, 1, 1); f(KL, hx - 4, top + 16, 4, 1); p('#ffffff', hx - 4, top + 16); }
     return;
   }
   // Beine
@@ -200,6 +203,8 @@ function drawChar(x, a, b, L, dir, frame) {
     f(O, a - 7 - k, top + 9, 2, 7); f(O, a + 5 + k, top + 9, 2, 7); f(L.skin, a - 7 - k, top + 15, 1, 1); f(L.skin, a + 6 + k, top + 15, 1, 1);
     if (L.sword) { f('#d8d8e8', a + 2, top + 2, 1, 6); f('#3c3640', a + 1, top + 8, 3, 1); f('#8a8aa0', a + 2, top + 9, 1, 7); }
     if (L.bow) { f('#6a4a2a', a - 1, top + 9, 2, 9); f('#3c3640', a - 4, top + 10, 8, 1); }
+    if (L.stab) { f(ST, a + 6 + k, top - 1, 1, 18); f(KR, a + 5 + k, top - 3, 3, 2); }
+    if (L.klingen) { for (let i = 0; i < 9; i++) { const c = i < 2 ? KG : i === 2 ? '#e0c070' : KL; p(c, a - 7 + i, top + 7 + i); p(c, a + 6 - i, top + 7 + i); } }
     f(O, a - 5, top, 10, 9);
     hairBack(f, p, L, a, top);
     return;
@@ -213,6 +218,8 @@ function drawChar(x, a, b, L, dir, frame) {
   f(O, a - 7 - k, top + 9 + sw, 2, 7); f(O, a + 5 + k, top + 9 - sw, 2, 7); f(L.skin, a - 7 - k, top + 15 + sw, 1, 1); f(L.skin, a + 6 + k, top + 15 - sw, 1, 1);
   if (L.sword) { f('#d8d8e8', a + 5 + k, top + 1, 1, 6); p('#ffffff', a + 5 + k, top + 1); }
   if (L.bow) { f('#6a4a2a', a + 5 + k, top + 12, 2, 6); f('#3c3640', a + 3 + k, top + 12, 6, 1); }
+  if (L.stab) { const sx = a + 6 + k; f(O, sx - 1, top - 1, 3, 20 - sw); f(ST, sx, top, 1, 18 - sw); p(STL, sx, top + 4); f(O, sx - 2, top - 4, 5, 5); f(KR, sx - 1, top - 3, 3, 3); p(KRL, sx - 1, top - 3); }
+  if (L.klingen) { for (const [bx, by] of [[a - 7 - k, top + 16 + sw], [a + 6 + k, top + 16 - sw]]) { f(KG, bx, by, 1, 1); f(KL, bx, by + 1, 1, 5); p('#ffffff', bx, by + 1); } }
   f(O, a - 5, top, 10, 9); f(L.skin, a - 4, top + 1, 8, 7); f(skinD, a + 2, top + 4, 2, 4);
   hairFront(f, p, L, a, top);
   f(O, a - 2, top + 4, 1, 2); f(O, a + 1, top + 4, 1, 2); p('#ffffff', a - 2, top + 4); p('#ffffff', a + 1, top + 4);

@@ -170,6 +170,8 @@ Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade
 | --- | --- | --- |
 | Klingenwacht | Schwert und Schild, Nahkampf | Robust, Waffentreffer laden Kristalle schneller |
 | Splitterschütze | Armbrust, Fernkampf | Beweglich, trifft aus Abstand, weniger Leben |
+| Nebelweber (M5) | Stab, Nebelkugeln auf kurze Distanz | Wenig Leben. Waffentreffer laden keine Kristalle, Kristalle laden 30 % schneller |
+| Klingenläufer (M5) | Doppelklingen, Nahkampf | Sehr schnell, wenig Rüstung (60 %). Jeder 3. Treffer in Folge trifft doppelt, Ausweichen nach 2 s statt 3 s bereit |
 | Später | Stab, Doppelklingen, Wurfscheiben | |
 
 ### Werte

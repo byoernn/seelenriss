@@ -123,6 +123,8 @@ Teil 6: Finale und Tiefer Grund.
 - 5 feste Ebenen im Grund mit Kaja als Begleiterin. Die Sammlerin ruft Echos und wird aufgelöst, nicht gebannt.
 - Festes Ende mit Abspann. Danach der Tiefe Grund ohne Ende.
 
+Teil 7: Klassen Nebelweber (Stab) und Klingenläufer (Doppelklingen) mit je 6 Pfaden.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.
