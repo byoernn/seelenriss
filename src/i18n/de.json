@@ -660,5 +660,27 @@
  "ui.moorrezept_info": "Wilma kennt ein Moor-Rezept. Für {n} Moosbeeren heilen deine Heiltränke danach {p} % statt 40 %.",
  "ui.moorrezept_hat": "Moor-Rezept gelernt: Deine Heiltränke heilen {p} %.",
  "ui.beere_verkaufen": "Moosbeere verkaufen (+{n} Heller)",
- "biom.graufenn": "Graufenn"
+ "biom.graufenn": "Graufenn",
+ "ui.bann5": "Bannkristalle V",
+ "ui.veredeln5": "Bannkristall V veredeln",
+ "talk.moorriss": [
+  "Der Riss im Graufenn. Das Wasser darin steht still und spiegelt nichts.",
+  "Wie tief willst du gehen?"
+ ],
+ "talk.moorriss_warnung": [
+  "Der Riss im Graufenn. Das Wasser darin steht still und spiegelt nichts.",
+  "Die Wesen hier sind sehr stark. Erst ab Level 40 hast du eine Chance. Für sie brauchst du Bannkristalle vom Grad V.",
+  "Wie tief willst du gehen?"
+ ],
+ "story.moor_raus": [
+  "Du steigst aus dem dunklen Wasser zurück auf die Insel. Von Fennhaus her riecht es nach Torffeuer."
+ ],
+ "biom.moor": "Moorriss",
+ "huelle.glas": "Glas",
+ "huelle.schlick": "Schlick",
+ "huelle.irrlicht": "Irrlicht",
+ "huelle.schuppe": "Schuppe",
+ "ui.test": "Test",
+ "ui.test_info": "Nur in der Testfassung. Der Charakter bekommt Level 45, Kapitel 3 und 10 Bannkristalle V und steht vor dem Moorriss.",
+ "ui.test_moor": "Zum Moorriss"
 }

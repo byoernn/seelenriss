@@ -220,13 +220,14 @@ function choose(options) {
 }
 
 // ---------- Riss ----------
-const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
+const heroInfo = () => { const h = game.hero; return { lv: h.level, xp: h.xp, sk: h.seelenkraft, heller: h.heller, splitter: h.splitter, hp: h.hp, hpMax: h.hpMax, seele: h.soul, roh: h.roh, bann: [1, 2, 3, 4, 5].map((g) => bannVorrat(h, g)), kristalle: h.crystals.map((c) => c && `${c.art}/${c.element}`), fass: (h.fassungen || []).map((c) => c && `${c.art}/${c.element}`), kasten: (h.kasten || []).length, anker: h.seelenanker }; };
 const runStats = () => ({ schlaege: 0, treffer: 0, ausweichen: 0, kristall: {}, schaden: 0, seele: 0, gebannt: 0, zerschlagen: 0, erschoepft: 0, bannAbbruch: 0, erholt: 0, start: performance.now() });
 
-/** Risse mit Ebenen: Gildenriss und Waldriss. */
+/** Risse mit Ebenen: Gildenriss, Waldriss und Moorriss. */
 const TIEF = {
   gilde: { cfg: W.gildenriss, rast: 'rast', tief: 'tiefste', ort: 'gilde' },
   wald: { cfg: W.waldriss, rast: 'rastWald', tief: 'tiefsteWald', ort: 'wald' },
+  moor: { cfg: W.moorriss, rast: 'rastMoor', tief: 'tiefsteMoor', ort: 'moor' },
 };
 function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
@@ -261,9 +262,9 @@ function askGilde(art = 'gilde') {
   if (art === 'gilde' && game.flags.kapitel1) opts.push({ label: t('ui.tagesriss'), fn: tagesrissFrage });
   opts.push({ label: t('ui.abbrechen'), fn: () => {} });
   const gefahr = seeleGefaehrdet(h);
-  const warn = art === 'gilde' ? gefahr : h.level < 15 && h.seelenanker === 0;
+  const warn = art === 'gilde' ? gefahr : h.level < R.cfg.stufeVon && h.seelenanker === 0;
   if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
-  const pre = art === 'gilde' ? 'talk.keller' : 'talk.waldriss';
+  const pre = art === 'gilde' ? 'talk.keller' : art === 'moor' ? 'talk.moorriss' : 'talk.waldriss';
   say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
 }
 /** Tagesriss: Info zum Tag, dann Start. Der Charakter geht als Kopie hinein und kommt unverändert zurück. */
@@ -348,6 +349,12 @@ function leaveRift(how) {
     player.x = rs.x; player.y = rs.y + 26; player.dir = 0;
     who = null;
     if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = 'story.wald_raus';
+  } else if (game.art === 'moor') {
+    game.map = 'graufenn';
+    const rs = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
+    player.x = rs.x; player.y = rs.y + 26; player.dir = 0;
+    who = null;
+    if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = 'story.moor_raus';
   } else {
     game.map = 'hollerfurt';
     player.x = rissObj.x; player.y = rissObj.y + 26; player.dir = 0;
@@ -490,6 +497,7 @@ function updateWorld(dt) {
     const rift = riftAt(map, player);
     if (rift && rift.obj.type === 'kellertreppe' && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 8; player.dir = 0; askGilde(); }
     else if (rift && rift.obj.name === 'waldriss' && !rift.obj.hidden && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 10; player.dir = 0; askGilde('wald'); }
+    else if (rift && rift.obj.name === 'moorriss' && !rift.obj.hidden && !game.choice && !game.dialog) { player.y = rift.y + rift.h + 10; player.dir = 0; askGilde('moor'); }
     else if (rift && !rift.obj.hidden && !game.flags.prolog) game.fade = { t: 0, rift: true };
   }
   game.near = talkAt(map, player);
@@ -549,7 +557,7 @@ function heartChoice() {
 
 function update(dt) {
   game.time += dt;
-  wechsle(game.mode === 'riss' ? (game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'hollerfelder' || game.map === 'graufenn' ? 'umland' : 'stadt');
+  wechsle(game.mode === 'riss' ? (game.art === 'wald' || game.art === 'moor' ? 'wald' : 'gilde') : game.map === 'hollerfelder' || game.map === 'graufenn' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);
@@ -631,6 +639,20 @@ $('opt-debug').addEventListener('change', (e) => { settings.debug = e.target.che
 $('opt-diag').addEventListener('change', (e) => { setDiag(e.target.checked); if (e.target.checked) startInfo(); syncSettings(); });
 $('btn-diag-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(diagText()); $('diag-info').textContent = t('ui.diag_kopiert'); } catch { $('diag-info').textContent = t('ui.diag_fehler'); } });
 for (const id of ['btn-diag-save', 'btn-band-save']) $(id).addEventListener('click', () => { diagExport(); });
+// Nur in der Testfassung: Abkürzung zum Moorriss. Setzt Level 45, Kapitel 3 und Bannkristalle V.
+$('test-row').hidden = !testfassung;
+$('btn-test-moor').addEventListener('click', () => {
+  if (!testfassung || game.mode !== 'welt') return;
+  const h = game.hero;
+  Object.assign(game.flags, { prolog: false, tutorial: true, kapitel1: true, kapitel2: true, kapitel2_ende: true, kapitel3: true });
+  h.xp = Math.max(h.xp, W.xp[44]); h.seelenkraft = Math.max(h.seelenkraft || 0, W.xp[44]); h.level = Math.max(h.level, 45); h.bannkristalle5 = Math.max(bannVorrat(h, 5), 10);
+  refreshHero(); h.hp = h.hpMax;
+  game.dialog = null; game.map = 'graufenn';
+  const r = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
+  player.x = r.x; player.y = r.y + 40; player.dir = 3;
+  log('test', { was: 'moor' }); persist();
+  $('settings').hidden = true;
+});
 for (const id of ['btn-diag-clear', 'btn-band-stop']) $(id).addEventListener('click', () => { setDiag(false); syncSettings(); });
 /** Band oben, solange die Diagnose läuft (docs/diagnose.md 5.2). */
 function syncDiagBand() {

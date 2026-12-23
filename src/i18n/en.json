@@ -660,5 +660,27 @@
  "ui.moorrezept_info": "Wilma knows a fen recipe. For {n} moss berries your healing potions then heal {p}% instead of 40%.",
  "ui.moorrezept_hat": "Fen recipe learned: your healing potions heal {p}%.",
  "ui.beere_verkaufen": "Sell moss berry (+{n} Heller)",
- "biom.graufenn": "Graufenn"
+ "biom.graufenn": "Graufenn",
+ "ui.bann5": "binding crystals V",
+ "ui.veredeln5": "Refine binding crystal V",
+ "talk.moorriss": [
+  "The rift in the Graufenn. The water inside lies still and reflects nothing.",
+  "How deep do you want to go?"
+ ],
+ "talk.moorriss_warnung": [
+  "The rift in the Graufenn. The water inside lies still and reflects nothing.",
+  "The creatures here are very strong. You stand a chance from level 40. You need binding crystals of grade V for them.",
+  "How deep do you want to go?"
+ ],
+ "story.moor_raus": [
+  "You climb out of the dark water and back onto the island. The smell of peat fires drifts over from Fennhaus."
+ ],
+ "biom.moor": "Bog rift",
+ "huelle.glas": "Glass",
+ "huelle.schlick": "Silt",
+ "huelle.irrlicht": "Wisp",
+ "huelle.schuppe": "Scale",
+ "ui.test": "Test",
+ "ui.test_info": "Test build only. The character gets level 45, chapter 3 and 10 binding crystals V and stands in front of the bog rift.",
+ "ui.test_moor": "To the bog rift"
 }

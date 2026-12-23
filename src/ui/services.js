@@ -140,14 +140,14 @@ function resonanzBlock(box, h) {
 // ---------- Kristallschleiferei ----------
 function schleiferei(box, h) {
   for (const a of [...h.crystals, ...h.fassungen, ...h.kasten]) if (a) ergaenze(a);
-  box.append(el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${[1, 2, 3, 4].map((g) => `${t('ui.bann' + g)}: ${bannVorrat(h, g)}`).join(' · ')}`));
+  box.append(el('p', 'stock', `${t('ui.roh')}: ${h.roh} · ${[1, 2, 3, 4, 5].map((g) => `${t('ui.bann' + g)}: ${bannVorrat(h, g)}`).join(' · ')}`));
   const refine = (g) => {
     const [cost, minLevel] = W.schleiferei.grade[g - 1];
     return button(`${t('ui.veredeln' + g)} (${cost} ${t('ui.roh')})`, () => {
       h.roh -= cost; h[BANN_KEY(g)] = bannVorrat(h, g) + 1; log('veredeln', { grad: g }); rerender();
     }, { disabled: h.roh < cost || h.level < minLevel, title: h.level < minLevel ? t('ui.abLevel').replace('{n}', minLevel) : null });
   };
-  box.append(row(...[1, 2, 3, 4].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
+  box.append(row(...[1, 2, 3, 4, 5].filter((g) => g <= 2 || h.level >= W.schleiferei.grade[g - 1][1] - 4).map(refine)));
   splitterBlock(box, h);
   // Satz: 3 aktive Plätze, 2 Fassungen, Kristallkasten
   box.append(el('p', 'label', t('ui.satz')));

@@ -12,6 +12,7 @@ const HUELLE = {
   schleim: { glanz: 0.5, flecken: 0 }, ratte: { glanz: 0.1, flecken: 0.4 },
   knochen: { glanz: 0.05, flecken: 0.15, hell: true }, wachs: { glanz: 0.35, flecken: 0.1, hell: true },
   ranke: { glanz: 0, flecken: 0.3 }, pelz: { glanz: 0, flecken: 0.5 }, pilz: { glanz: 0.2, flecken: 0.3 }, rinde: { glanz: 0, flecken: 0.6 },
+  glas: { glanz: 0.9, flecken: 0, hell: true }, schlick: { glanz: 0.6, flecken: 0.45 }, irrlicht: { glanz: 0.7, flecken: 0, hell: true }, schuppe: { glanz: 0.4, flecken: 0 },
 };
 
 // Grundformen als Ellipsen-Teile: [cx, cy, rx, ry, Ton]
@@ -64,6 +65,17 @@ export function creatureFrames(c) {
       } else if (c.huelle === 'pelz') {
         for (let i = -trx + 1; i < trx; i += 2) P2(tx + i, ty - tr - 1, pal[1]);
         for (const q of parts) { P2(q[0] - q[2] - 1, q[1], pal[1]); P2(q[0] + q[2] + 1, q[1] - 1, pal[1]); }
+      } else if (c.huelle === 'glas') { // Kanten wie Scherben, helle Lichtpunkte
+        for (const q of parts) { P2(q[0] - 1, q[1] - q[3], '#f4fbff'); P2(q[0] + q[2] - 2, q[1] - 1, '#d8f0ff'); P2(q[0] - q[2] + 1, q[1] + 1, pal[4]); }
+        for (let i = -trx; i <= trx; i += 3) P2(tx + i, ty - tr - 1 - (Math.abs(i) % 2), '#c8e4f4');
+      } else if (c.huelle === 'schlick') { // Tropfen am Rand, dunkle Nässe
+        for (const q of parts) { P2(q[0] - q[2] + 1, q[1] + q[3] + 1, '#2a3024'); P2(q[0] + q[2] - 1, q[1] + q[3], '#2a3024'); P2(q[0] + 2, q[1] + q[3] + 2, '#3a4434'); }
+        P2(tx - 2, ty - tr + 1, '#a8b898');
+      } else if (c.huelle === 'irrlicht') { // Lichtkern und Funken darum
+        P2(tx, ty - 1, '#fffbe0'); P2(tx - 1, ty - 1, '#e8fff8'); P2(tx, ty - 2, '#e8fff8');
+        for (const [i, j] of [[-trx - 2, -2], [trx + 2, -1], [-1, -tr - 3], [2, tr + 1]]) P2(tx + i, ty + j, '#c8fff0');
+      } else if (c.huelle === 'schuppe') { // Schuppenmuster in Reihen
+        for (const q of parts) for (let j = -q[3] + 1; j < q[3]; j += 2) for (let i = -q[2] + 1 + (j & 2 ? 1 : 0); i < q[2]; i += 3) if ((i * i) / (q[2] * q[2]) + (j * j) / (q[3] * q[3]) < 0.75) P2(q[0] + i, q[1] + j, pal[3]);
       } else if (c.huelle === 'rinde') {
         for (const q of parts) for (let i = -q[2] + 2; i < q[2]; i += 3) for (let j = -q[3] + 1; j < q[3]; j++) if ((i * i) / (q[2] * q[2]) + (j * j) / (q[3] * q[3]) < 0.7) P2(q[0] + i, q[1] + j, j % 3 === 0 ? '#4f7a3a' : pal[0]);
       }

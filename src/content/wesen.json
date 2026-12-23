@@ -142,6 +142,26 @@
    "biom": "wald",
    "passiv": "elementwehr",
    "wert": 8
+  },
+  "glas": {
+   "biom": "moor",
+   "passiv": "ruestung",
+   "wert": 9
+  },
+  "schlick": {
+   "biom": "moor",
+   "passiv": "regeneration",
+   "wert": 4
+  },
+  "irrlicht": {
+   "biom": "moor",
+   "passiv": "seele",
+   "wert": 16
+  },
+  "schuppe": {
+   "biom": "moor",
+   "passiv": "leben",
+   "wert": 70
   }
  },
  "faehigkeiten": {
@@ -248,7 +268,32 @@
   344417,
   367842,
   392197,
-  417495
+  417495,
+  442793,
+  469046,
+  496265,
+  524462,
+  553648,
+  583835,
+  615034,
+  647256,
+  680511,
+  714811,
+  750166,
+  786587,
+  824085,
+  862670,
+  902352,
+  943141,
+  985048,
+  1028082,
+  1072253,
+  1117572,
+  1164048,
+  1211691,
+  1260510,
+  1310515,
+  1361715
  ],
  "gildenriss": {
   "ebenen": 15,
@@ -282,6 +327,10 @@
    [
     50,
     28
+   ],
+   [
+    80,
+    36
    ]
   ]
  },
@@ -313,5 +362,26 @@
   "materialHeller": 2,
   "ankaufProTag": 20,
   "beereHeller": 3
+ },
+ "moorriss": {
+  "ebenen": 15,
+  "stufeVon": 40,
+  "stufeBis": 65,
+  "leben": 0.85,
+  "rast": 5,
+  "ankerChance": 0.14,
+  "abschnitte": [
+   "schilfrand",
+   "altfenn",
+   "tiefwasser"
+  ],
+  "glasWaffe": 0.75,
+  "schlickTicks": 90,
+  "schlickTempo": 0.7,
+  "schuppeLeben": 1.3,
+  "tauchenTicks": [
+   150,
+   260
+  ]
  }
 }

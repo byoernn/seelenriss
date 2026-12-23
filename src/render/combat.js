@@ -175,6 +175,14 @@ export function topFx(run, t) {
         }
         continue;
       }
+      if (f.k === 'blasen') { // Abtauchen im Moor: Ringe und Blasen
+        const k = 1 - f.t / 24, cx = Math.round(f.x - cam.x), cy = Math.round(f.y - cam.y - 2);
+        x.fillStyle = '#9ab8a0';
+        for (let i = 0; i < 10; i++) { const a = i * 0.628; x.fillRect(Math.round(cx + Math.cos(a) * (4 + k * 10)), Math.round(cy + Math.sin(a) * (2 + k * 5)), 1, 1); }
+        x.fillStyle = '#d8e8d0';
+        for (let i = 0; i < 4; i++) x.fillRect(cx - 4 + i * 3, Math.round(cy - 2 - k * (6 + i * 2)), 1, 1);
+        continue;
+      }
       if (f.k === 'seele') { x.fillStyle = '#c070f0'; for (let i = 0; i < 5; i++) x.fillRect(Math.round(f.x - cam.x + Math.sin(i * 2 + f.t) * 6), Math.round(f.y - cam.y - (20 - f.t) - i * 2), 1, 2); }
     }
   };

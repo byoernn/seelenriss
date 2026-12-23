@@ -296,7 +296,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Zerschlagen | Wesen besiegen, ohne es zu bannen. Gibt Rohkristalle und Material. |
 | Essenz | Was von einem gebannten Wesen bleibt. Gibt Fähigkeit und Boni. |
 | Rohkristall | Rohstoff aus zerschlagenen Wesen |
-| Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis IV |
+| Bannkristall | Veredelter leerer Kristall zum Bannen, mit Grad I bis V |
 | Essenzkristall | Bannkristall mit Essenz |
 | Kernkristall | Essenzkristall eines Story-Wesens mit Erinnerungsfetzen |
 | Erinnerungsfetzen | Story-Text aus einer Seele dieser Welt. Der erste steckt im Kernkristall des Grauhirschs (Kapitel 2). |
@@ -357,7 +357,8 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Graufenn | Moor nördlich der Hollerfelder mit dem Weiler Fennhaus. Offen nach dem Ende von Kapitel 2 |
 | Steg | Begehbarer Weg aus Brettern über Moorwasser |
 | Moosbeere | Pflanze im Graufenn. 5 Moosbeeren geben das Moor-Rezept für stärkere Heiltränke |
-| Moorriss | Dritter Riss, im Graufenn (Entwurf M5) |
+| Moorriss | Dritter Riss, im Graufenn. Inseln und Stege, Stufe 40 bis 65 |
+| Abtauchen | Verhalten im Moorriss: Ein Wesen verschwindet im Wasser und taucht nahe beim Charakter wieder auf |
 | Grund | Ort, an dem alle Risse enden. Finale der Story (Entwurf M5) |
 | Tiefer Grund | Endloser Riss nach dem Finale (Entwurf M5) |
 | Build-Code | Kurzer Text, der Klasse, Talente und Kristalle eines Charakters beschreibt, ohne Name und Aussehen (Entwurf M5) |

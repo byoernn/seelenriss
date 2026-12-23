@@ -3,6 +3,11 @@
 import W from '../content/wesen.json' with { type: 'json' };
 import { rng } from './rng.js';
 import { move, free } from '../world/world.js';
+import { T, WASSER } from '../world/tiles.js';
+
+const M = W.moorriss;
+/** Geschosse fliegen im Moor über das Wasser, nur Wände und Hindernisse halten sie auf. */
+const flugFrei = (map, x, y) => free(map, x, y) || (map.biom === 'moor' && x >= 0 && y >= 0 && x < map.pw && y < map.ph && map.tiles[Math.floor(y / T) * map.w + Math.floor(x / T)] === WASSER);
 import { abilityOf } from '../gen/creature.js';
 import { werte } from '../game/stats.js';
 import { beuteChance } from '../game/items.js';
@@ -48,7 +53,7 @@ function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
   m.wach = true;
   if (m.state === 'erschoepft') { if (weapon || dmg > 0) smash(run, m); return; }
   let d = dmg * elementFactor(element, m.c.element) * (m.st.geschwaecht ? 1.2 : 1);
-  if (weapon) d *= weaponShare(run.hero.level, m.c.stufe);
+  if (weapon) d *= weaponShare(run.hero.level, m.c.stufe) * (m.c.huelle === 'glas' ? M.glasWaffe : 1);
   if (run.w.jaeger && m.hp < m.hpMax * 0.5) d *= 1 + run.w.jaeger / 100;
   d = Math.max(1, Math.round(d));
   m.hp -= d; m.flash = 4;
@@ -117,8 +122,10 @@ function nearest(run, x, y, r, filter = () => true) {
 
 /** Schaden am Helden. */
 function hurtHero(run, dmg, soul = 0, element = null) {
-  const p = run.p, h = run.hero, w = run.w;
+  const p = run.p, h = run.hero, w = run.w, q = run.quelle;
+  run.quelle = null;
   if (p.iframes > 0 || p.leap) return;
+  if (q?.c.huelle === 'schlick') p.schlick = M.schlickTicks; // Schlick bremst
   dmg *= (1 - w.ruestung / 100) * (element ? 1 - w.elementwehr / 100 : 1);
   soul = Math.round(soul * (1 - w.seelenschutz / 100));
   if (p.shield > 0) { const a = Math.min(p.shield, dmg); p.shield -= a; dmg -= a; }
@@ -184,7 +191,8 @@ export function step(run, inp) {
   if (p.shieldT > 0 && --p.shieldT === 0) p.shield = 0;
 
   // Bewegung, Ausweichen, Sprung
-  const w = run.w, speed = 2.4 * w.tempo;
+  const w = run.w, speed = 2.4 * w.tempo * (p.schlick > 0 ? M.schlickTempo : 1);
+  if (p.schlick > 0) p.schlick--;
   if (p.leap) {
     const L = p.leap; L.t++;
     move(map, p, L.dx / L.n, L.dy / L.n);
@@ -301,12 +309,15 @@ function flowDir(run, m) {
 }
 
 /** Vorrat an Bannkristallen eines Grades (1 bis 4). */
+/** Anzahl der Grade. Grad I bis IV bannen bis Stufe 10, 20, 30, 40. Grad V bannt bis Stufe 70, also auch die Bosse im Moorriss. */
+export const BANN_GRADE = 5;
+export const bannBis = (g) => (g < 5 ? g * 10 : 70);
 export const BANN_KEY = (g) => (g === 1 ? 'bannkristalle' : 'bannkristalle' + g);
 export const bannVorrat = (h, g) => h[BANN_KEY(g)] || 0;
 
 /** Welcher Bannkristall passt? Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40. Der kleinste passende Grad zuerst. */
 export function bannGrade(h, stufe) {
-  for (let g = 1; g <= 4; g++) if (stufe <= g * 10 && bannVorrat(h, g) > 0) return g;
+  for (let g = 1; g <= BANN_GRADE; g++) if (stufe <= bannBis(g) && bannVorrat(h, g) > 0) return g;
   return 0;
 }
 
@@ -389,6 +400,7 @@ function stepMob(run, m) {
       break;
     }
     case 'jagt': {
+      if (m.verh === 'tauchen' && tauchen(run, m, d)) break;
       const reach = F.reichweite + (m.c.boss ? 8 : 0);
       if (d <= reach && m.t <= 0) {
         m.state = 'anlauf'; m.t = F.anlauf; m.aim = norm(dx, dy); ev(run, 'anlauf', { id: m.id });
@@ -412,7 +424,7 @@ function stepMob(run, m) {
       if (m.t <= 0) { attack(run, m, F); m.state = 'erholung'; m.t = F.erholung; }
       break;
     case 'erholung':
-      if (m.dash) { move(run.map, m, m.dash.x, m.dash.y); if (len(p.x - m.x, p.y - m.y) < 10 && !m.dash.hit) { m.dash.hit = true; hurtHero(run, m.c.schaden, m.c.seelenangriff ? 6 : 0, m.c.element); } if (--m.dash.t <= 0) m.dash = null; }
+      if (m.dash) { move(run.map, m, m.dash.x, m.dash.y); if (len(p.x - m.x, p.y - m.y) < 10 && !m.dash.hit) { m.dash.hit = true; run.quelle = m; hurtHero(run, m.c.schaden, m.c.seelenangriff ? 6 : 0, m.c.element); } if (--m.dash.t <= 0) m.dash = null; }
       if (m.t <= 0) { m.state = 'jagt'; m.t = 10; }
       break;
     case 'erschoepft':
@@ -421,15 +433,35 @@ function stepMob(run, m) {
   }
 }
 
+/** Moor: Das Wesen taucht ab und kommt nahe beim Helden wieder hoch. Liefert true, wenn es getaucht ist. */
+function tauchen(run, m, d) {
+  const [a, b] = M.tauchenTicks;
+  if (m.tauch == null) m.tauch = a + run.r.int(b - a);
+  if (--m.tauch > 0 || d > 220) return false;
+  m.tauch = a + run.r.int(b - a);
+  const p = run.p;
+  for (let k = 0; k < 16; k++) {
+    const v = norm(run.r.next() * 2 - 1, run.r.next() * 2 - 1), rr = 48 + run.r.next() * 36;
+    const x = p.x + v.x * rr, y = p.y + v.y * rr;
+    if (!free(run.map, x, y)) continue;
+    run.fx.push({ k: 'blasen', x: m.x, y: m.y, t: 24 }, { k: 'blasen', x, y, t: 24 });
+    m.x = x; m.y = y; m.state = 'erholung'; m.t = 26; m.dash = null;
+    ev(run, 'abtauchen', { id: m.id });
+    return true;
+  }
+  return false;
+}
+
 function attack(run, m, F) {
+  run.quelle = m;
   const soul = m.c.seelenangriff ? 6 + (m.c.boss ? 6 : 0) : 0, dmg = m.c.schaden, el = m.c.element;
   switch (F.angriff) {
     case 'schuss': {
       const n = m.c.eigenschaften.includes('teilt') ? [-0.2, 0, 0.2] : [0];
-      for (const da of n) { const d = norm(m.aim.x - m.aim.y * da, m.aim.y + m.aim.x * da); run.shots.push({ seite: 'gegner', x: m.x, y: m.y - 14, vx: d.x * 3.2, vy: d.y * 3.2, r: 3, rest: 150, dmg, el, soul, hit: new Set(), prall: m.c.eigenschaften.includes('prallt') ? 2 : 0 }); }
+      for (const da of n) { const d = norm(m.aim.x - m.aim.y * da, m.aim.y + m.aim.x * da); run.shots.push({ seite: 'gegner', quelle: m.id, x: m.x, y: m.y - 14, vx: d.x * 3.2, vy: d.y * 3.2, r: 3, rest: 150, dmg, el, soul, hit: new Set(), prall: m.c.eigenschaften.includes('prallt') ? 2 : 0 }); }
       break;
     }
-    case 'welle': run.shots.push({ seite: 'gegner', x: m.x, y: m.y - 3, vx: m.aim.x * 2.6, vy: m.aim.y * 2.6, r: 6, rest: F.reichweite + 24, dmg, el, soul, art: 'welle', pierce: true, hit: new Set() }); break;
+    case 'welle': run.shots.push({ seite: 'gegner', quelle: m.id, x: m.x, y: m.y - 3, vx: m.aim.x * 2.6, vy: m.aim.y * 2.6, r: 6, rest: F.reichweite + 24, dmg, el, soul, art: 'welle', pierce: true, hit: new Set() }); break;
     case 'satz': m.dash = { x: m.aim.x * 4.5, y: m.aim.y * 4.5, t: 9 }; break;
     case 'stampfer': area(run, m.x + m.aim.x * 10, m.y + m.aim.y * 10, 22 + (m.c.boss ? 10 : 0), dmg, 'gegner', el, soul); break;
     case 'peitsche': line(run, m.x, m.y - 6, m.aim, F.reichweite + 8, 7, dmg, 'gegner', el, soul); break;
@@ -441,8 +473,8 @@ function stepShots(run) {
   for (const s of run.shots) {
     s.x += s.vx; s.y += s.vy; s.rest -= len(s.vx, s.vy);
     if (s.spur && run.tick % 6 === 0) run.fx.push({ k: 'spur', x: s.x, y: s.y + 4, t: 90, el: s.el, dmg: Math.round(s.dmg * 0.1) });
-    if (!free(run.map, s.x, s.y + 6) && s.art !== 'welle') {
-      if (s.prall > 0) { s.prall--; if (!free(run.map, s.x - s.vx, s.y + 6)) s.vy = -s.vy; else s.vx = -s.vx; s.x += s.vx; s.y += s.vy; } else s.rest = 0;
+    if (!flugFrei(run.map, s.x, s.y + 6) && s.art !== 'welle') {
+      if (s.prall > 0) { s.prall--; if (!flugFrei(run.map, s.x - s.vx, s.y + 6)) s.vy = -s.vy; else s.vx = -s.vx; s.x += s.vx; s.y += s.vy; } else s.rest = 0;
     }
     if (s.seite === 'held') {
       for (const m of run.mobs) {
@@ -454,7 +486,7 @@ function stepShots(run) {
         }
       }
     } else if (len(run.p.x - s.x, run.p.y - 6 - s.y) <= s.r + 4 && !s.hit.has('p')) {
-      s.hit.add('p'); if (run.p.iframes <= 0) { hurtHero(run, s.dmg, s.soul, s.el); if (!s.pierce) s.rest = 0; }
+      s.hit.add('p'); if (run.p.iframes <= 0) { run.quelle = run.mobs[s.quelle]; hurtHero(run, s.dmg, s.soul, s.el); if (!s.pierce) s.rest = 0; }
     }
     if (s.rest <= 0 && s.waffe && !s.hit.size) { s.waffe = false; ev(run, 'schlag', { treffer: false }); }
     if (s.rest <= 0 && s.platzt) area(run, s.x, s.y + 6, 22, s.dmg * 0.6, 'held', s.el);

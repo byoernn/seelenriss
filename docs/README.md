@@ -109,6 +109,11 @@ Teil 3: Graufenn.
 - Weiler Fennhaus mit Mara, Linn und Ottlieb (Haus mit Innenraum). Ihre Gespräche deuten auf Kapitel 3 hin.
 - Moosbeeren und das Moor-Rezept bei Wilma (Heiltränke heilen 55 %).
 
+Teil 4: Moorriss.
+- Dritter Riss im Graufenn mit 15 Ebenen: Inseln im Wasser und Stege, Stufe 40 bis 65.
+- 4 neue Hüllen (Glas, Schlick, Irrlicht, Schuppe), Abtauchen, 3 Bosse.
+- Bannkristall V, Höchstlevel 65.
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.

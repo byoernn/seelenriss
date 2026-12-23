@@ -193,7 +193,7 @@ Entscheidung vom 22.12.2026: Es gibt keine XP. Der Charakter sammelt Seelenkraft
 - Das Spiel zeigt 2 Werte: die vorhandene Seelenkraft und die gesamte Seelenkraft.
 - Das Level ist ein Erfolg: Ab einer Menge gesamter Seelenkraft stärkt sich die Seele. Das erklärt Talentpunkte und Grundwerte. Das Level sinkt nie.
 - Die vorhandene Seelenkraft kann man binden (Seelensplitter) und im Seelenreißen verlieren. Fällt sie auf 0, stirbt der Charakter für immer (Kapitel 8).
-- Höchstlevel zum Start: 40. Startwert für das Balancing: Seelenkraft für Level L → L+1 = 100 · L^1,5, gerundet.
+- Höchstlevel zum Start: 40, ab M5: 65. Startwert für das Balancing: Seelenkraft für Level L → L+1 = 100 · L^1,5, gerundet.
 - Jedes Level gibt 1 Talentpunkt und Grundwerte.
 
 ### Währung
@@ -433,7 +433,7 @@ Wesen erschöpfen ──▶ bannen (Bannkristall) ──▶ Essenzkristall ─�
 3. Wenn die Person während des Bannens Schaden nimmt, bricht das Bannen ab.
 4. Nach dem Bannen löst sich das Wesen auf. Der Bannkristall wird zum Essenzkristall.
 
-Das Bannen hat keinen Zufall. Es gelingt immer, wenn der Kanal vollständig läuft. Der Grad des Bannkristalls begrenzt die Stufe: Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40.
+Das Bannen hat keinen Zufall. Es gelingt immer, wenn der Kanal vollständig läuft. Der Grad des Bannkristalls begrenzt die Stufe: Grad I bannt bis Stufe 10, Grad II bis 20, Grad III bis 30, Grad IV bis 40, Grad V bis 70 (ab M5).
 
 Wenn man das erschöpfte Wesen weiter schlägt, wird es zerschlagen. Es gibt dann Rohkristalle und Material. Beides gibt dieselben XP.
 
@@ -502,11 +502,13 @@ Bestimmte Kombinationen im Satz aus 5 Kristallen geben Zusatzboni. Aktive Plätz
 | Tutorial-Riss | 1 | 1 bis 2 | Fest |
 | Gildenriss | 15 (Keller, Gewölbe, Kanalisation) | 1 bis 20 | Räume und Gänge mit Türen |
 | Waldriss | 15 (Waldrand, Dickicht, Herz des Waldes) | 15 bis 40 | Lichtungen und Pfade, offene Flächen |
+| Moorriss (ab M5) | 15 (Schilfrand, Altfenn, Tiefes Wasser) | 40 bis 65 | Inseln im Wasser, Stege dazwischen |
 
 ### Kartenerzeugung
 
 - Gildenriss: Räume auf einem Raster, verbunden durch Gänge. Ein Baum aus Räumen garantiert, dass jeder Raum erreichbar ist. Schleifen kommen dazu.
 - Waldriss: Lichtungen als Kreise, Pfade dazwischen, Bäume und Felsen füllen den Rest. Zellulärer Automat glättet die Ränder.
+- Moorriss: Inseln als Kreise im Wasser. Die Wege laufen als L-Form von Insel zu Insel, auf Land als Erde, über Wasser als Steg. Von 2 möglichen L-Formen gewinnt die mit weniger Wasser und mehr Abstand zu anderen Stegen.
 - Jede Karte prüft beim Erzeugen: Ausgang erreichbar, Mindestgröße, keine eingeschlossenen Wesen.
 
 ### Zufall im Riss
