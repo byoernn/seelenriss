@@ -1019,5 +1019,108 @@
   "Meine Erinnerungen kommen nicht zurück. Kaja hat es mir erklärt.",
   "Aber eine Frau namens Liese bringt mir jeden Tag Brot. Ich glaube, ich mag sie."
  ],
- "titel.hueter": "Hüter des Grunds"
+ "titel.hueter": "Hüter des Grunds",
+ "story.sammlerin_spricht": [
+  "Die Sammlerin hält inne. Zum ersten Mal spricht eine einzelne Stimme aus ihr, leise und alt.",
+  "„Du hast keine von ihnen zerschlagen. Nicht den Hirsch, nicht den Fährmann. Du hast sie alle behalten.“",
+  "„Ich war die Erste. Altfenn, vor zweihundert Jahren. Der Riss nahm alle, nur mich nicht ganz.“",
+  "„Ich hörte sie rufen. Ich sammelte jede Stimme, damit keine verloren geht. Dann konnte ich nicht mehr aufhören.“",
+  "„Ich weiß nicht mehr, wie ich heiße.“"
+ ],
+ "ui.ende_vergeben": "Ihr verzeihen",
+ "story.finale_vergeben": [
+  "„Du hast genug gesammelt“, sagst du. „Du darfst sie gehen lassen. Und dich auch.“",
+  "Die Sammlerin öffnet sich wie eine Hand. Lichter steigen auf: zum Wald, zum Moor, zur Stadt.",
+  "Zuletzt steigt ein kleines Licht auf, ganz allein. „Danke. Jetzt darf ich auch heim.“",
+  "Der Grund wird still. Nicht leer, nur still. Wie ein Haus, in dem alle schlafen."
+ ],
+ "story.abspann_vergeben": [
+  "Die Risse schließen sich, langsam, einer nach dem anderen.",
+  "Tamas erinnert sich an seine Schwester. In Fennhaus singt Ottlieb wieder das alte Lied, und diesmal kennt er alle Strophen.",
+  "Fenno trägt eine neue Seite ins Archiv ein: Altfenn. Ganz oben steht ein Name, den niemand mehr kannte.",
+  "Die Gilde zahlt dir 50 Seelensplitter. Ysolde sagt, das sei zu wenig.",
+  "Danke fürs Spielen. Seelenriss geht weiter."
+ ],
+ "talk.ysolde_finale_vergeben": [
+  "Fenno sagt, die Risse werden kleiner. Alle. Das hat es noch nie gegeben.",
+  "Ich weiß nicht, was du da unten getan hast. Aber ich glaube, es war gut."
+ ],
+ "story.rian_zurueck": [
+  "Ein Licht steigt nicht auf. Es sinkt herab, wird schwer, bekommt Hände.",
+  "Ein junger Mann steht vor Kaja. Helles Haar, zu dünne Jacke. Er sieht sich um, als wäre er gerade aufgewacht.",
+  "„Kaja? Du bist so groß geworden.“",
+  "Kaja sagt nichts. Sie hält ihn nur fest und lässt nicht mehr los."
+ ],
+ "talk.rian": [
+  "Rian. Kajas Bruder. Für mich war es ein Augenblick, für sie zehn Jahre.",
+  "Sie hat mir alles erzählt. Auch von dir. Danke, dass du sie nicht allein gelassen hast."
+ ],
+ "talk.kaja_rian_da": [
+  "Er ist wirklich hier. Manchmal schaue ich nach, ob er noch da ist.",
+  "Der Tiefe Grund ist noch offen. Willst du hinunter? Rian passt auf den Markt auf."
+ ],
+ "story.abspann_allein": "Kaja hat dich nicht begleitet. Sie hat am Markt gewartet und dich nur kurz angesehen, als du zurückkamst.",
+ "talk.kaja_finale_allein": [
+  "Du willst in den Grund. Ich öffne dir den Weg vom Markt aus, genau hier.",
+  "Aber ich gehe nicht mit. Nicht mit dir.",
+  "Pass auf dich auf. Das meine ich ernst."
+ ],
+ "story.grund_1_allein": [
+  "Das ist der Markt. Aber die Stände sind leer, und die Farben stimmen nicht.",
+  "Niemand ist neben dir. Deine Schritte klingen zu laut."
+ ],
+ "story.grund_2_allein": [
+  "Der Gildenkeller, nur tiefer, und die Wände atmen.",
+  "Hier hast du dein erstes Wesen gebannt. Damals war Kaja dabei."
+ ],
+ "story.grund_3_allein": [
+  "Der Hollerwald. Kein Wind, kein Vogel. Zwischen den Bäumen murmelt jemand: „…ruhig atmen…“",
+  "Tamas’ Stimme. Sie ist hier unten. Weiter."
+ ],
+ "story.grund_4_allein": [
+  "Das Moor, aber das Wasser steht in der Luft wie Glas.",
+  "Altfenn. Sie sind alle hier. So viele Stimmen, und keine antwortet dir."
+ ],
+ "story.grund_5_allein": [
+  "Der Grund selbst. Licht ohne Quelle. In der Mitte dreht sich etwas, gebaut aus Stimmen.",
+  "Die Sammlerin. Kaja hat es dir gesagt: Nicht bannen. Auflösen, dann kehren die Fragmente heim."
+ ],
+ "story.echo_hirsch_allein": [
+  "Aus der Sammlerin löst sich ein grauer Hirsch. Nur ein Echo, nicht Tamas."
+ ],
+ "story.echo_faehrmann_allein": [
+  "Eine lange Gestalt mit Laterne tritt aus ihr heraus. Der Fährmann, noch einmal. Halte durch."
+ ],
+ "story.grund_raus_allein": [
+  "Du kletterst zurück auf den Markt. Kaja sieht kurz herüber und dann wieder weg."
+ ],
+ "story.wahl_allein": [
+  "Die Sammlerin hört auf, sich zu drehen. Um dich schweben Lichter, tausende Stimmen.",
+  "Sie gehören dir nicht. Aber was machst du mit ihnen?",
+  "Der Grund wartet. Du hast die Wahl."
+ ],
+ "story.finale_allein": [
+  "Die Sammlerin hört auf, sich zu drehen. Dann löst sie sich auf, Stimme für Stimme.",
+  "Lichter steigen auf: eines zum Wald, viele zum Moor, eines zur Stadt.",
+  "Ein letztes Licht zögert, als suche es jemanden. Dann steigt es zum Markt hinauf.",
+  "Dann ist es still. Du gehst allein nach Hause."
+ ],
+ "story.finale_siegel_allein": [
+  "Du legst die Hand auf den Boden des Grunds.",
+  "Das Licht zieht sich zusammen, dann schließt sich der Grund wie ein Auge.",
+  "Die Stimmen verstummen. Auch die eine junge Stimme, die nach Kaja ruft.",
+  "Niemand ist da, der dir sagt, ob es richtig war."
+ ],
+ "story.finale_hueten_allein": [
+  "Du lässt die Lichter heimkehren. Aber der Grund bleibt offen.",
+  "Jemand muss aufpassen, dass er nicht wieder hungrig wird.",
+  "Ein Licht zieht zur Stadt, dorthin, wo Kaja wartet.",
+  "Von heute an wachst du über den Grund. Allein."
+ ],
+ "story.finale_vergeben_allein": [
+  "„Du hast genug gesammelt“, sagst du. „Du darfst sie gehen lassen. Und dich auch.“",
+  "Die Sammlerin öffnet sich wie eine Hand. Lichter steigen auf: zum Wald, zum Moor, zur Stadt.",
+  "Zuletzt steigt ein kleines Licht auf, ganz allein. „Danke. Jetzt darf ich auch heim.“",
+  "Der Grund wird still. Du bist der einzige Mensch, der das gesehen hat."
+ ]
 }

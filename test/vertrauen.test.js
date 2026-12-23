@@ -46,3 +46,11 @@ test('Jede Antwort, jeder Gruß und jedes Geschenk hat Text in beiden Sprachen',
     for (const k of ['story.wahl', 'story.finale_siegel', 'story.finale_hueten', 'story.abspann_siegel', 'story.abspann_hueten', 'talk.kaja_wahl', 'talk.ysolde_finale_siegel', 'talk.ysolde_finale_hueten', 'talk.tamas_finale_siegel', 'titel.hueter']) assert.ok(L[k], k);
   }
 });
+
+test('Verborgene Enden: Texte für „Allein“, „Die Sammlerin spricht“ und „Rian kehrt zurück“', () => {
+  for (const L of [de, en]) {
+    for (const k of ['story.sammlerin_spricht', 'ui.ende_vergeben', 'story.finale_vergeben', 'story.abspann_vergeben', 'talk.ysolde_finale_vergeben', 'story.rian_zurueck', 'talk.rian', 'talk.kaja_rian_da', 'story.abspann_allein', 'talk.kaja_finale_allein', 'story.wahl_allein', 'story.grund_raus_allein', 'story.echo_hirsch_allein', 'story.echo_faehrmann_allein']) assert.ok(L[k], k);
+    for (let i = 1; i <= 5; i++) assert.ok(L[`story.grund_${i}_allein`]);
+    for (const e of ['', '_siegel', '_hueten', '_vergeben']) assert.ok(L[`story.finale${e}_allein`], e);
+  }
+});

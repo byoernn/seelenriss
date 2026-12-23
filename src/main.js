@@ -16,7 +16,7 @@ import { werte } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
 import { openService, initServices } from './ui/services.js';
-import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED } from './world/world.js';
+import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED, addGeometry } from './world/world.js';
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
 import { charFrames, heldLook } from './art/chars.js';
@@ -154,9 +154,12 @@ const rissObj = getMap('hollerfurt').objects.find((o) => o.type === 'riss');
 
 // ---------- Gespräche ----------
 function say(key, who = null, then = null) {
+  // Verborgenes Ende „Allein“: Kaja ist nicht dabei, darum gibt es eigene Zeilen.
+  if (game.flags.allein && !game.flags.abspann && t(key + '_allein') !== key + '_allein') key += '_allein';
   log('dialog', { key });
   const lines = t(key);
-  game.dialog = { lines: Array.isArray(lines) ? lines : [lines], i: 0, who, then };
+  game.dialog = { lines: Array.isArray(lines) ? [...lines] : [lines], i: 0, who, then };
+  if (game.flags.allein && key.startsWith('story.abspann')) game.dialog.lines.unshift(t('story.abspann_allein'));
 }
 /** Kapitel 2 beginnt, wenn ein Charakter im Gildenriss den Rastpunkt nach Ebene 10 erreicht hat. */
 const KAPITEL2_RAST = 10;
@@ -165,7 +168,7 @@ function talkKey(target) {
   const F = game.flags;
   if (n === 'kaja') {
     if (F.finale && !F.ende) return 'talk.kaja_wahl';
-    if (F.finale) return 'talk.kaja_tief';
+    if (F.finale) return F.rianZurueck ? 'talk.kaja_rian_da' : 'talk.kaja_tief';
     if (F.kapitel3_ende) return 'talk.kaja_finale';
     if (F.faehrmann && !F.kapitel3_ende) return 'talk.kaja_grund';
     if (F.rianFetzen && !F.rian) return 'talk.kaja_rian';
@@ -188,6 +191,7 @@ function talkKey(target) {
     if (F.kapitel2_ende) return 'talk.ysolde_k2_danach';
     return game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach';
   }
+  if (n === 'rian') return 'talk.rian';
   if (n === 'tamas') return game.flags.finale ? (game.flags.ende === 'siegel' ? 'talk.tamas_finale_siegel' : 'talk.tamas_finale') : game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
   return 'talk.' + n;
 }
@@ -207,11 +211,12 @@ function openDialog(target) {
   if (key === 'talk.mara_k3') then = kap3('start', () => { F.kapitel3 = true; game.shake = 0.6; getMap('graufenn').objects.find((o) => o.name === 'moorriss').hidden = false; game.hint = { key: 'hint.kapitel3', t: 6 }; });
   if (key === 'talk.kaja_rian') then = kap3('rian', () => { F.rian = true; });
   if (key === 'talk.kaja_grund') then = kap3('ende', () => { F.kapitel3_ende = true; if (h.seelenanker < 1) h.seelenanker = 1; game.hint = { key: 'hint.kapitel3_ende', t: 6 }; });
+  if (key === 'talk.kaja_finale') F.allein = vertrauen(game.world, 'kaja') <= -2;
   if (key === 'talk.kaja_finale') then = () => choose([
     { label: t('ui.grund_hinab'), fn: () => { log('kapitel', { n: 4, stand: 'start' }); game.fade = { t: 0, then: () => enterRift('grund', 1) }; } },
     { label: t('ui.noch_nicht'), fn: () => {} },
   ]);
-  if (key === 'talk.kaja_tief') then = () => askGilde('tief');
+  if (key === 'talk.kaja_tief' || key === 'talk.kaja_rian_da') then = () => askGilde('tief');
   if (key === 'talk.kaja_wahl') then = () => endeWaehlen(null);
   if (key === 'talk.pfeife') then = () => { F.pfeife = true; target.obj.hidden = true; game.hint = { key: 'hint.pfeife', t: 5 }; persist(); };
   if (key === 'talk.linn_danke') then = () => { F.pfeifeZurueck = true; tat(game.world, 'pfeife'); h.heller = (h.heller || 0) + 25; h.moosbeeren = (h.moosbeeren || 0) + 2; game.hint = { key: 'hint.linn_dank', t: 5 }; log('auftrag', { was: 'pfeife' }); persist(); };
@@ -245,26 +250,47 @@ function frage(key, who, weiter) {
     say(`antwort.${k}.${a.id}_r`, who, weiter);
   } })));
 }
-/** Wahl am Schluss (M6): Heimkehren lassen, Versiegeln oder Hüten. Ohne run: nachträgliche Wahl bei Kaja. */
+/** Story-Wesen gebannt? Flagge oder ein Kernkristall dieses Wesens beim Charakter (Spielstände vor M6). */
+const storyGebannt = (st) => game.flags['gebannt_' + st] || [...game.hero.crystals, ...(game.hero.kasten || [])].some((a) => a?.story === st);
+/** Verborgenes Ende „Die Sammlerin spricht“: kein Story-Wesen zerschlagen, Grauhirsch und Fährmann gebannt. */
+const sammlerinSpricht = () => !game.flags.storyZerschlagen && storyGebannt('tamas') && storyGebannt('faehrmann');
+/** Verborgenes Ende „Rian kehrt zurück“: Kaja vertraut dir ganz, Rians Fetzen gefunden und Kaja davon erzählt. */
+const rianKehrtZurueck = () => vertrauen(game.world, 'kaja') >= 3 && game.flags.rianFetzen && game.flags.rian && !game.flags.allein;
+/** Wahl am Schluss (M6): Heimkehren lassen, Versiegeln, Hüten, verborgen: Ihr verzeihen. Ohne run: nachträgliche Wahl bei Kaja. */
 function endeWaehlen(run) {
-  choose(['heim', 'siegel', 'hueten'].map((ende) => ({ label: t('ui.ende_' + ende), fn: () => {
+  const spricht = sammlerinSpricht();
+  if (spricht && !game.flags.sammlerinGehoert) { game.flags.sammlerinGehoert = true; log('verborgen', { ende: 'sammlerin' }); return say('story.sammlerin_spricht', null, () => endeWaehlen(run)); }
+  const enden = ['heim', 'siegel', 'hueten', ...(spricht ? ['vergeben'] : [])];
+  choose(enden.map((ende) => ({ label: t('ui.ende_' + ende), fn: () => {
     game.flags.ende = ende;
     if (ende === 'hueten') game.hero.titel = 'hueter';
-    log('kapitel', { n: 4, stand: 'ende', ende });
+    const rian = (ende === 'heim' || ende === 'vergeben') && rianKehrtZurueck();
+    if (rian) { game.flags.rianZurueck = true; zeigeRian(); log('verborgen', { ende: 'rian' }); }
+    log('kapitel', { n: 4, stand: 'ende', ende, allein: !!game.flags.allein });
     persist();
-    say(ende === 'heim' ? 'story.finale' : 'story.finale_' + ende, null, () => {
+    const weiter = () => {
       if (run) { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; }
       else { game.flags.abspann = true; say(abspannKey(), null); }
-    });
+    };
+    say(ende === 'heim' ? 'story.finale' : 'story.finale_' + ende, null, rian ? () => say('story.rian_zurueck', null, weiter) : weiter);
   } })));
 }
-const abspannKey = () => game.flags.ende && game.flags.ende !== 'heim' ? 'story.abspann_' + game.flags.ende : 'story.abspann';
+/** Rian steht nach dem verborgenen Ende neben Kaja auf dem Markt. */
+function zeigeRian() {
+  const o = getMap('hollerfurt').objects;
+  if (o.some((x) => x.name === 'rian')) return;
+  const r = { type: 'person', name: 'rian', x: kaja.x + 26, y: kaja.y + 2, aussehen: 'rian', text: 'rian' };
+  o.push(r); addGeometry(getMap('hollerfurt'), r);
+  delete scenes.hollerfurt; // Szene neu aufbauen, damit Rian gezeichnet wird
+}
+const abspannKey = () => (game.flags.ende && game.flags.ende !== 'heim' ? 'story.abspann_' + game.flags.ende : 'story.abspann') ;
 
 // Prolog: Ein Riss bricht auf dem Marktplatz auf. Kaja rettet die Person und gibt ihr den ersten Bannkristall.
 rissObj.hidden = true;
 game.fade = { t: 0.25, done: true, to: 'hollerfurt', dir: 0 };
 const prolog = () => setTimeout(() => say('story.prolog', null, () => { rissObj.hidden = false; game.shake = 0.6; say('story.prolog2', kaja, () => { game.flags.prolog = false; game.hint = { key: 'hint.riss', t: 6 }; persist(); }); }), 400);
 restore().then((had) => {
+  if (had && game.flags.rianZurueck) zeigeRian();
   if (had && !game.flags.prolog) { rissObj.hidden = false; return; }
   if (!had) { game.hero.name = '…'; newCharacterScreen('ui.neu_start', prolog); } else prolog();
 });
@@ -308,13 +334,13 @@ function enterRift(art = null, ebene = 1) {
   refreshHero();
   game.run = createRun(seed, map, game.hero, spawns, TIEF[art] ? ebene : 1, TIEF[art]?.ort || 'gilde');
   game.run.regel = regel;
-  if (art === 'grund') game.run.begleiter = { x: game.run.p.x - 16, y: game.run.p.y + 4, dir: 0, moving: false, cd: 90 };
+  if (art === 'grund' && !game.flags.allein) game.run.begleiter = { x: game.run.p.x - 16, y: game.run.p.y + 4, dir: 0, moving: false, cd: 90 };
   if (T) T.ebene = ebene;
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene; spiele('riss');
   game.stats = runStats();
   log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
-  if (art === 'grund') setTimeout(() => { if (game.mode === 'riss' && game.art === 'grund' && !game.dialog) say('story.grund_' + ebene, kaja); }, 600);
+  if (art === 'grund') setTimeout(() => { if (game.mode === 'riss' && game.art === 'grund' && !game.dialog) say('story.grund_' + ebene, game.flags.allein ? null : kaja); }, 600);
   game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'grund' ? null : T ? { key: 'hint.tages_ebene', t: 4, vars: { n: ebene, regel: t('regel.' + T.info.regel) } } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
 function nextLevel() {
@@ -422,7 +448,7 @@ function leaveRift(how) {
   } else if (game.art === 'grund' || game.art === 'tief') {
     game.map = 'hollerfurt';
     player.x = kaja.x + 8; player.y = kaja.y + 26; player.dir = 3;
-    who = kaja;
+    who = game.flags.allein && !game.flags.finale ? null : kaja;
     if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = abspannKey(); who = null; }
     else if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = game.art === 'grund' ? 'story.grund_raus' : 'story.tief_raus';
   } else if (game.art === 'moor') {
@@ -478,7 +504,7 @@ function onEvents(run) {
     }
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
-    if (e.type === 'echo') say(e.name === 'Fährmann' ? 'story.echo_faehrmann' : 'story.echo_hirsch', kaja);
+    if (e.type === 'echo') say(e.name === 'Fährmann' ? 'story.echo_faehrmann' : 'story.echo_hirsch', game.flags.allein ? null : kaja);
     if (e.type === 'aufgeloest') { game.flags.finale = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; log('kapitel', { n: 4, stand: 'ende' }); say('story.wahl', null, () => endeWaehlen(run)); }
     if (e.type === 'boss' && e.story === 'faehrmann') { game.flags.faehrmannBesiegt = true; log('kapitel', { n: 3, stand: 'boss' }); }
     if (e.type === 'gesehen' && game.art === 'moor' && !game.tages) {
@@ -488,6 +514,9 @@ function onEvents(run) {
       else if (m?.c.story === 'faehrmann' && !game.flags.faehrmannGesehen) { game.flags.faehrmannGesehen = true; say('story.faehrmann'); }
     }
     if (e.type === 'gebannt' && run.mobs[e.id]?.c.story) game.hint = { key: 'hint.kern', t: 6 };
+    { const m = run.mobs[e.id], st = m?.c.story; // Verborgenes Ende „Die Sammlerin spricht“
+      if (st && !m.echo && st !== 'sammlerin' && e.type === 'gebannt') game.flags['gebannt_' + st] = true;
+      if (st && !m.echo && st !== 'sammlerin' && e.type === 'zerschlagen') game.flags.storyZerschlagen = true; }
     if (e.type === 'boss') { game.hero.fassungFrei = 2; game.hero.bossBesiegt = true; game.hint = { key: 'hint.boss_splitter', t: 4, vars: { n: e.splitter } }; if (run.r.chance((TIEF[game.art] || TIEF.gilde).cfg.ankerChance) && game.hero.seelenanker < 1) { game.hero.seelenanker = 1; game.hint = { key: 'hint.anker', t: 5 }; } }
   }
   run.events.length = 0;

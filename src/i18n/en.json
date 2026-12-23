@@ -1019,5 +1019,108 @@
   "My memories aren't coming back. Kaja explained it to me.",
   "But a woman named Liese brings me bread every day. I think I like her."
  ],
- "titel.hueter": "Guardian of the Ground"
+ "titel.hueter": "Guardian of the Ground",
+ "story.sammlerin_spricht": [
+  "The Collector pauses. For the first time a single voice speaks from her, quiet and old.",
+  "“You broke none of them. Not the stag, not the Ferryman. You kept them all.”",
+  "“I was the first. Altfenn, two hundred years ago. The rift took everyone, only not quite me.”",
+  "“I heard them calling. I collected every voice so none would be lost. Then I could not stop.”",
+  "“I no longer know my name.”"
+ ],
+ "ui.ende_vergeben": "Forgive her",
+ "story.finale_vergeben": [
+  "“You have collected enough,” you say. “You may let them go. And yourself too.”",
+  "The Collector opens like a hand. Lights rise: to the forest, to the moor, to the town.",
+  "Last, one small light rises, all alone. “Thank you. Now I may go home too.”",
+  "The Ground grows quiet. Not empty, just quiet. Like a house where everyone sleeps."
+ ],
+ "story.abspann_vergeben": [
+  "The rifts close, slowly, one after another.",
+  "Tamas remembers his sister. In Fennhaus, Ottlieb sings the old song again, and this time he knows every verse.",
+  "Fenno adds a new page to the archive: Altfenn. At the top stands a name nobody knew anymore.",
+  "The guild pays you 50 soul shards. Ysolde says it's too little.",
+  "Thank you for playing. Seelenriss goes on."
+ ],
+ "talk.ysolde_finale_vergeben": [
+  "Fenno says the rifts are getting smaller. All of them. That has never happened.",
+  "I don't know what you did down there. But I believe it was good."
+ ],
+ "story.rian_zurueck": [
+  "One light does not rise. It sinks, grows heavy, gains hands.",
+  "A young man stands before Kaja. Light hair, a jacket too thin. He looks around as if he just woke up.",
+  "“Kaja? You've grown so tall.”",
+  "Kaja says nothing. She just holds him and won't let go."
+ ],
+ "talk.rian": [
+  "Rian. Kaja's brother. For me it was a moment, for her ten years.",
+  "She told me everything. About you too. Thank you for not leaving her alone."
+ ],
+ "talk.kaja_rian_da": [
+  "He's really here. Sometimes I check whether he's still there.",
+  "The Deep Ground is still open. Do you want to go down? Rian keeps an eye on the market."
+ ],
+ "story.abspann_allein": "Kaja did not come with you. She waited at the market and only glanced at you when you came back.",
+ "talk.kaja_finale_allein": [
+  "You want to go into the Ground. I'll open the way from the market, right here.",
+  "But I'm not coming. Not with you.",
+  "Take care of yourself. I mean it."
+ ],
+ "story.grund_1_allein": [
+  "This is the market. But the stalls are empty, and the colours are wrong.",
+  "Nobody is beside you. Your steps sound too loud."
+ ],
+ "story.grund_2_allein": [
+  "The guild cellar, only deeper, and the walls breathe.",
+  "This is where you bound your first creature. Kaja was there then."
+ ],
+ "story.grund_3_allein": [
+  "The Holler forest. No wind, no bird. Between the trees someone murmurs: “…breathe calmly…”",
+  "Tamas's voice. It is down here. Onward."
+ ],
+ "story.grund_4_allein": [
+  "The moor, but the water hangs in the air like glass.",
+  "Altfenn. They are all here. So many voices, and none answers you."
+ ],
+ "story.grund_5_allein": [
+  "The Ground itself. Light without a source. In the middle something turns, built from voices.",
+  "The Collector. Kaja told you: do not bind her. Dissolve her, and the fragments go home."
+ ],
+ "story.echo_hirsch_allein": [
+  "A grey stag breaks away from the Collector. Only an echo, not Tamas."
+ ],
+ "story.echo_faehrmann_allein": [
+  "A tall figure with a lantern steps out of her. The Ferryman, once more. Hold on."
+ ],
+ "story.grund_raus_allein": [
+  "You climb back onto the market. Kaja glances over, then away."
+ ],
+ "story.wahl_allein": [
+  "The Collector stops turning. Lights float around you, thousands of voices.",
+  "They don't belong to you. But what do you do with them?",
+  "The Ground waits. The choice is yours."
+ ],
+ "story.finale_allein": [
+  "The Collector stops turning. Then she dissolves, voice by voice.",
+  "Lights rise: one to the forest, many to the moor, one to the town.",
+  "A last light hesitates, as if looking for someone. Then it rises towards the market.",
+  "Then it is quiet. You walk home alone."
+ ],
+ "story.finale_siegel_allein": [
+  "You lay your hand on the floor of the Ground.",
+  "The light draws together, then the Ground closes like an eye.",
+  "The voices fall silent. The one young voice calling for Kaja too.",
+  "Nobody is there to tell you whether it was right."
+ ],
+ "story.finale_hueten_allein": [
+  "You let the lights go home. But the Ground stays open.",
+  "Someone has to make sure it doesn't get hungry again.",
+  "One light drifts to the town, to where Kaja waits.",
+  "From today on you watch over the Ground. Alone."
+ ],
+ "story.finale_vergeben_allein": [
+  "“You have collected enough,” you say. “You may let them go. And yourself too.”",
+  "The Collector opens like a hand. Lights rise: to the forest, to the moor, to the town.",
+  "Last, one small light rises, all alone. “Thank you. Now I may go home too.”",
+  "The Ground grows quiet. You are the only person who saw it."
+ ]
 }

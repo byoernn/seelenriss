@@ -3,6 +3,8 @@ import { canvas, pen } from './noise.js';
 
 export const LOOKS = {
   held: { hair: '#5a3a22', hairL: '#7a5232', body: '#2f8a8a', bodyL: '#4fb0a8', bodyD: '#1f5a60', leg: '#3a2e4a', cape: '#6a3050', capeL: '#8a4068', skin: '#f0c09a', sword: true },
+  // Rian, Kajas Bruder (verborgenes Ende): gleiches helles Haar, schlichte Jacke, wirkt jünger.
+  rian: { hair: '#d8d0c0', hairL: '#f4f0e8', body: '#3a5a7a', bodyL: '#5a7a9a', bodyD: '#22384e', leg: '#2e2a3a', skin: '#e8b48a' },
   kaja: { hair: '#d8d0c0', hairL: '#f4f0e8', body: '#7a3a6a', bodyL: '#a05a8a', bodyD: '#4a2040', leg: '#3a2e3a', cape: '#2a2a44', capeL: '#3a3a5a', skin: '#e8b48a' },
   haendler: { hair: '#2a1a10', hairL: '#4a3020', body: '#c08a2a', bodyL: '#e0b050', bodyD: '#8a5a18', leg: '#4a3a2a', skin: '#d89a6a', apron: '#e8e0d0' },
   ysolde: { hair: '#2a1a30', hairL: '#4a3050', body: '#2c4678', bodyL: '#3a5a9a', bodyD: '#1f2f5a', leg: '#2a2a3a', cape: '#8e3329', capeL: '#b5473a', skin: '#e8b48a' },
