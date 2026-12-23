@@ -599,5 +599,21 @@
  "erfolg.haendler": "Neue Kleidung vom Markt",
  "sicherung.gespeichert": "Sicherung gespeichert.",
  "sicherung.uebergeben": "Sicherung an die App übergeben.",
- "sicherung.fehler": "Die Sicherung konnte nicht gespeichert werden."
+ "sicherung.fehler": "Die Sicherung konnte nicht gespeichert werden.",
+ "ui.platz": "Aktiver Platz",
+ "ui.build": "Build-Code",
+ "ui.build_kopieren": "Build-Code kopieren",
+ "ui.build_kopiert": "Kopiert",
+ "ui.build_info": "Der Code beschreibt Klasse, Level, Talente und Kristalle. Name und Aussehen stehen nicht darin. Fenno im Archiv kann Codes lesen.",
+ "ui.build_lesen": "Build-Code lesen",
+ "ui.build_zeigen": "Zeigen",
+ "build.format": "Das ist kein Build-Code von Seelenriss.",
+ "build.pruefsumme": "Der Code ist falsch abgetippt. Prüfe die Zeichen.",
+ "build.inhalt": "Der Code passt nicht zu diesem Spielstand.",
+ "ui.vorlage_info": "Ein Code gibt keine Talente und keine Kristalle. Du kannst seine Talente aber als Ziel markieren.",
+ "ui.vorlage_pfade": "Dein Charakter hat keinen der Talentpfade dieses Codes.",
+ "ui.vorlage_klasse": "Der Code gehört zu einer anderen Klasse. Als Vorlage geht er nur für die gleiche Klasse.",
+ "ui.vorlage_setzen": "Als Vorlage markieren",
+ "ui.vorlage_weg": "Vorlage entfernen",
+ "ui.vorlage_ziel": "Ziel"
 }

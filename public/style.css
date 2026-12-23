@@ -131,3 +131,7 @@ input[type=checkbox] { width: 22px; height: 22px; }
 /* Händlerware: noch nicht gekauft, goldener Rand */
 #service button.farbe.ware { border-color: #c9b48a !important; }
 #service button.farbe.ware[aria-pressed=true] { border-color: #7cf0d8 !important; }
+/* Build-Code */
+#service p.code { letter-spacing: 0.06em; color: #7cf0d8; user-select: all; -webkit-user-select: all; }
+#service .pfad .stufe.ziel { outline: 2px dashed #c9b48a; outline-offset: -2px; }
+#build-eingabe { text-transform: uppercase; min-width: 0; flex: 1; }

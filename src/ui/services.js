@@ -4,6 +4,7 @@ import W from '../content/wesen.json' with { type: 'json' };
 import CL from '../content/klassen.json' with { type: 'json' };
 import { ELEMENT_FARBE } from '../art/creatures.js';
 import { KLEIDUNG_START } from '../art/chars.js';
+import { buildVon, buildCode, buildLesen, vorlageFuer } from '../game/buildcode.js';
 import { ankaufRest, materialVerkaufen, besitztKleid, kleidNehmen } from '../game/laden.js';
 import { HAUT, HAAR, KLEIDUNG, FRISUREN, FORMEN, BAERTE, zufallsAussehen, heldLook, charFrames } from '../art/chars.js';
 import { log } from '../diag/log.js';
@@ -296,22 +297,32 @@ function charakter(box, h) {
     box.append(tb);
     if (seeleGefaehrdet(h)) box.append(el('p', 'warn', t('ui.seele_gefahr')));
     resonanzBlock(box, h);
+    // Build-Code zum Teilen (ohne Name und Aussehen)
+    const code = buildCode(buildVon(h));
+    box.append(el('p', 'label', t('ui.build')));
+    box.append(el('p', 'code', code));
+    box.append(row(button(ctx.kopiert ? t('ui.build_kopiert') : t('ui.build_kopieren'), async () => {
+      try { await navigator.clipboard.writeText(code); ctx.kopiert = true; } catch { ctx.kopiert = false; }
+      log('build', { aktion: 'kopieren', ok: ctx.kopiert }); rerender();
+    })));
+    box.append(el('p', 'hint', t('ui.build_info')));
   } else if (ctx.tab === 'talente') {
     box.append(el('p', 'hint', t('ui.talente_info').replace('{n}', Math.max(0, frei)) + (ruhend(h) ? ' ' + t('ui.talente_ruhen').replace('{n}', ruhend(h)) : '')));
     for (const pfad of h.pfade) {
-      const n = fortschritt(h, pfad), steps = PFADE[pfad];
-      box.append(el('p', 'label', `${t('pfad.' + pfad)} · ${n}/${steps.length}`));
+      const n = fortschritt(h, pfad), steps = PFADE[pfad], ziel = h.vorlage?.[pfad];
+      box.append(el('p', 'label', `${t('pfad.' + pfad)} · ${n}/${steps.length}${ziel ? ` · ${t('ui.vorlage_ziel')} ${ziel.n}` : ''}`));
       const bar = el('div', 'pfad');
       steps.forEach((opts, i) => {
         const got = h.talente.find((x) => x.pfad === pfad && x.stufe === i);
-        const d = el('span', 'stufe' + (got ? ' an' : '') + (opts.length > 1 ? ' gabel' : ''), String(i + 1));
+        const d = el('span', 'stufe' + (got ? ' an' : '') + (opts.length > 1 ? ' gabel' : '') + (ziel && i < ziel.n ? ' ziel' : ''), String(i + 1));
         d.title = opts.map((o) => fmtWerte(o)).join(' | ');
         bar.append(d);
       });
       box.append(bar);
       if (n < steps.length) {
         const opts = steps[n];
-        box.append(row(...opts.map((o, wahl) => button(`${opts.length > 1 ? t('ui.wahl') + ' ' + (wahl + 1) + ': ' : ''}${fmtWerte(o)}`, () => { lernen(h, pfad, wahl); log('talent', { pfad, stufe: n, wahl }); rerender(); }, { disabled: !kannLernen(h, pfad) }))));
+        const zielWahl = ziel && n < ziel.n && opts.length > 1 ? ziel.gabel[n === 3 ? 0 : 1] : -1;
+        box.append(row(...opts.map((o, wahl) => button(`${wahl === zielWahl ? '★ ' : ''}${opts.length > 1 ? t('ui.wahl') + ' ' + (wahl + 1) + ': ' : ''}${fmtWerte(o)}`, () => { lernen(h, pfad, wahl); log('talent', { pfad, stufe: n, wahl }); rerender(); }, { disabled: !kannLernen(h, pfad) }))));
       }
     }
     if (h.spiegel === 'bereit') {
@@ -504,6 +515,37 @@ function archiv(box) {
     box.append(g);
   }
   box.append(el('p', 'hint', t('ui.bestiarium_hilfe')));
+  buildLeser(box, ctx.game.hero);
+}
+
+// Build-Code lesen: zeigt den Build als Plan. Ein Code gibt nie Talente, Kristalle oder Level.
+function buildLeser(box, h) {
+  box.append(el('p', 'label', t('ui.build_lesen')));
+  const inp = el('input'); inp.id = 'build-eingabe'; inp.value = ctx.buildText || ''; inp.placeholder = 'SR1-XXXX-XXXX-XXXX-XXXX-XXXX';
+  inp.setAttribute('aria-label', t('ui.build_lesen')); inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 40;
+  box.append(row(inp, button(t('ui.build_zeigen'), () => {
+    ctx.buildText = inp.value; ctx.buildErg = buildLesen(inp.value);
+    log('build', { aktion: 'lesen', fehler: ctx.buildErg.fehler || null }); rerender();
+  })));
+  const r = ctx.buildErg;
+  if (!r) return;
+  if (r.fehler) { box.append(el('p', 'warn', t('build.' + r.fehler))); return; }
+  const b = r.build;
+  box.append(el('p', 'stock', `${t('klasse.' + b.klasse)} · ${t('ui.level')} ${b.level}`));
+  const tb = el('div', 'werte');
+  for (const p of b.pfade) {
+    const g = [3, 7].filter((s) => p.n > s).map((s, i) => `${t('ui.wahl')} ${p.gabel[i] + 1}`).join(', ');
+    tb.append(el('span', null, t('pfad.' + p.pfad)), el('b', null, `${p.n}/10${g ? ' · ' + g : ''}`));
+  }
+  b.kristalle.forEach((k, i) => tb.append(el('span', null, i < 3 ? `${t('ui.platz')} ${i + 1}` : `${t('ui.fassung')} ${i - 2}`),
+    el('b', null, k ? `${t('form.' + k.form)} · ${t('el.' + k.element)} · ${t('huelle.' + k.huelle)}` : t('ui.leer'))));
+  box.append(tb);
+  const v = vorlageFuer(h, b);
+  box.append(el('p', 'hint', v ? t('ui.vorlage_info') : t(b.klasse === h.klasse ? 'ui.vorlage_pfade' : 'ui.vorlage_klasse')));
+  const knoepfe = [];
+  if (v) knoepfe.push(button(t('ui.vorlage_setzen'), () => { h.vorlage = v; log('build', { aktion: 'vorlage' }); ctx.api.persist(); rerender(); }, { cls: 'primary' }));
+  if (h.vorlage) knoepfe.push(button(t('ui.vorlage_weg'), () => { delete h.vorlage; ctx.api.persist(); rerender(); }));
+  if (knoepfe.length) box.append(row(...knoepfe));
 }
 
 export function initServices() {

@@ -5,7 +5,7 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 | Datei | Inhalt |
 | --- | --- |
 | [spiel.md](spiel.md) | Lore, Charakter, Kampf, Wesen, Kristalle, Risse, Seele und Tod, Bildschirme, Daten, Tests, Meilensteine |
-| [m5.md](m5.md) | Entwurf M5: Kapitel 3, Finale, Klassen, Tagesriss, Build-Codes (wartet auf Abnahme) |
+| [m5.md](m5.md) | M5: Kapitel 3, Finale, Klassen, Tagesriss, Build-Codes (Story und 2 Klassen abgenommen am 23.12.2026) |
 | [architektur.md](architektur.md) | Architektur des Spiels nach arc42, Glossar |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
 
@@ -89,6 +89,15 @@ Teil 8: Marktstand des Händlers (Antwort des Inhabers vom 22.12.2026: „Laden 
 - Kristallkasten heißt jetzt Lagerkristall (Wunsch des Inhabers vom 22.12.2026). Nur Texte und Glossar, im Code bleibt `kasten`.
 - Neuer Erfolg `haendler` („Neue Kleidung vom Markt“), jetzt 15 Erfolge.
 - Startwerte in `wesen.json` unter `waehrung`: `kleidHeller` 40, `materialHeller` 2, `ankaufProTag` 20.
+
+## M5
+
+Antwort des Inhabers vom 23.12.2026: „Story passt, 2 Klassen, starte mit den Build-Codes“. Plan und offene Fragen: [m5.md](m5.md).
+
+Teil 1: Build-Codes.
+- Fenster „Charakter“, Reiter „Werte“: Build-Code und Knopf „Build-Code kopieren“.
+- Archiv bei Fenno: „Build-Code lesen“ zeigt Klasse, Level, Pfade, Gabelungen und Kristalle. Ein falsch abgetippter Code meldet einen Fehler.
+- „Als Vorlage markieren“ geht nur für die gleiche Klasse und nur für eigene Pfade. Ein Code gibt nie Talente, Kristalle oder Level.
 
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).

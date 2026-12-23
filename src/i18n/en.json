@@ -599,5 +599,21 @@
  "erfolg.haendler": "New clothes from the market",
  "sicherung.gespeichert": "Backup saved.",
  "sicherung.uebergeben": "Backup handed to the app.",
- "sicherung.fehler": "The backup could not be saved."
+ "sicherung.fehler": "The backup could not be saved.",
+ "ui.platz": "Active slot",
+ "ui.build": "Build code",
+ "ui.build_kopieren": "Copy build code",
+ "ui.build_kopiert": "Copied",
+ "ui.build_info": "The code describes class, level, talents and crystals. Name and looks are not in it. Fenno in the archive can read codes.",
+ "ui.build_lesen": "Read build code",
+ "ui.build_zeigen": "Show",
+ "build.format": "This is not a Seelenriss build code.",
+ "build.pruefsumme": "The code has a typo. Check the characters.",
+ "build.inhalt": "The code does not fit this game.",
+ "ui.vorlage_info": "A code gives no talents and no crystals. But you can mark its talents as a goal.",
+ "ui.vorlage_pfade": "Your character has none of the talent paths of this code.",
+ "ui.vorlage_klasse": "The code belongs to another class. It works as a template only for the same class.",
+ "ui.vorlage_setzen": "Mark as template",
+ "ui.vorlage_weg": "Remove template",
+ "ui.vorlage_ziel": "Goal"
 }
