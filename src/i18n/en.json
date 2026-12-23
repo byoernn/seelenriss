@@ -681,7 +681,7 @@
  "huelle.irrlicht": "Wisp",
  "huelle.schuppe": "Scale",
  "ui.test": "Test",
- "ui.test_info": "Test build only. The character gets level 45 and 10 binding crystals V. “Chapter 3 from the start” begins with Ysolde. “To the bog rift” jumps straight to the rift.",
+ "ui.test_info": "Test build only. The character gets level 45 (finale: 55) and 10 binding crystals V. “Chapter 3 from the start” begins with Ysolde, “To the bog rift” jumps to the rift, “To the finale” begins with Kaja at the market.",
  "ui.test_moor": "To the bog rift",
  "talk.ysolde_k3": [
   "Fenno has been asking for you. He has been sitting over old reports for days.",
@@ -775,5 +775,74 @@
  "erfolg.moorriss": "In the bog rift",
  "erfolg.faehrmann": "Stopped the ferryman",
  "stat.moorriss": "Deepest level in the bog rift",
- "ui.test_k3": "Chapter 3 from the start"
+ "ui.test_k3": "Chapter 3 from the start",
+ "talk.kaja_finale": [
+  "Are you ready? I am not. But I think nobody ever is.",
+  "The Ground lies beneath all rifts. I will open a way from the market, right here, where it all began.",
+  "I will go with you. I will watch your back."
+ ],
+ "ui.grund_hinab": "Down into the Ground",
+ "ui.noch_nicht": "Not yet",
+ "story.grund_1": [
+  "This is the market. But the stalls are empty, and the colours are wrong.",
+  "Kaja: “The Ground shows us what it knows of us. Stay close to me.”"
+ ],
+ "story.grund_2": [
+  "The guild cellar, only deeper, and the walls are breathing.",
+  "Kaja: “This is where you bound your first creature. Do you remember?”"
+ ],
+ "story.grund_3": [
+  "The Hollerwald. No wind, no birds. Between the trees someone murmurs: “…breathe calmly…”",
+  "Kaja: “Tamas's voice. It is down here. Keep going.”"
+ ],
+ "story.grund_4": [
+  "The bog, but the water hangs in the air like glass.",
+  "Kaja: “Altfenn … They are all here. I hear so many voices.”"
+ ],
+ "story.grund_5": [
+  "The Ground itself. Light without a source. In the middle something turns, built from voices.",
+  "Kaja: “That is her. The one who collects everything. Do not bind her. Dissolve her, and the fragments go home.”"
+ ],
+ "story.echo_hirsch": [
+  "A grey stag breaks away from the Collector. Kaja: “An echo! Only an echo, it is not Tamas!”"
+ ],
+ "story.echo_faehrmann": [
+  "A tall figure with a lantern steps out of her. Kaja: “The ferryman, once more. Hold on!”"
+ ],
+ "story.finale": [
+  "The Collector stops turning. Then she dissolves, voice by voice.",
+  "Lights rise: one towards the forest, many towards the bog, one towards the town.",
+  "One last light stays beside Kaja. A young voice says: “You did not run this time. Good, Kaja.”",
+  "Then all is quiet. Kaja cries and laughs at once. “Let us go home.”"
+ ],
+ "story.abspann": [
+  "The rifts are still there. But they no longer grow.",
+  "Tamas remembers his sister. In Fennhaus everyone knows their name again.",
+  "The guild pays you 50 soul shards. Ysolde says it is not enough.",
+  "Kaja stands at the market again. If you want, she opens the Deep Ground for you: deeper and deeper, as far as you get.",
+  "Thank you for playing. Seelenriss goes on."
+ ],
+ "story.grund_raus": [
+  "Kaja pulls you back to the market. “Not today. We will try again when you are ready.”"
+ ],
+ "story.tief_raus": [
+  "You climb back onto the market. Kaja nods at you. “Nobody has been that deep.”"
+ ],
+ "talk.kaja_tief": [
+  "The rifts are calm. But the Ground goes deeper than we thought.",
+  "Do you want to go down? Every level gets harder, and there is no end."
+ ],
+ "talk.tamas_finale": [
+  "I have a sister. Liese. She lives in Hollerfurt, two lanes away.",
+  "I knew it for twenty years, then not, and now again. Thank you."
+ ],
+ "talk.ysolde_finale": [
+  "The rifts no longer grow. Nobody has managed that in a hundred years.",
+  "The guild stays. Someone has to guard them. And you are now one of the best at it."
+ ],
+ "biom.grund": "Ground",
+ "biom.tief": "Deep Ground",
+ "erfolg.finale": "Dissolved the Ground",
+ "stat.tiefergrund": "Deepest level in the Deep Ground",
+ "ui.test_finale": "To the finale"
 }

@@ -29,6 +29,7 @@ export const ERFOLGE = [
   ['kapitel3', (w) => !!w.flags.kapitel3_ende],
   ['moorriss', (w, h) => (h.tiefsteMoor || 0) > 0],
   ['faehrmann', (w) => !!w.flags.faehrmann],
+  ['finale', (w) => !!w.flags.finale],
 ];
 
 /**
@@ -43,6 +44,7 @@ export function fortschritt(w, h, anzahl, jetzt = new Date().toISOString()) {
   R.gilde = Math.max(R.gilde || 0, h.tiefste || 0);
   R.wald = Math.max(R.wald || 0, h.tiefsteWald || 0);
   R.moor = Math.max(R.moor || 0, h.tiefsteMoor || 0);
+  R.tief = Math.max(R.tief || 0, h.tiefsteTief || 0);
   const ganz = (n) => Math.max(0, Math.floor(Number(n) || 0));
   return {
     v: 1, updatedAt: zeit, xp: ganz(h.xp), level: ganz(h.level),
@@ -52,6 +54,7 @@ export function fortschritt(w, h, anzahl, jetzt = new Date().toISOString()) {
       gildenriss: { label: text('stat.gildenriss'), value: ganz(R.gilde) },
       waldriss: { label: text('stat.waldriss'), value: ganz(R.wald) },
       moorriss: { label: text('stat.moorriss'), value: ganz(R.moor) },
+      tiefergrund: { label: text('stat.tiefergrund'), value: ganz(R.tief) },
       bestiarium: { label: text('stat.bestiarium'), value: bestiarAnteil(w.bestiar) },
       charaktere: { label: text('stat.charaktere'), value: ganz(anzahl) },
       gefallen: { label: text('stat.gefallen'), value: (w.gedenktafel || []).length },

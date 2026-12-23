@@ -681,7 +681,7 @@
  "huelle.irrlicht": "Irrlicht",
  "huelle.schuppe": "Schuppe",
  "ui.test": "Test",
- "ui.test_info": "Nur in der Testfassung. Der Charakter bekommt Level 45 und 10 Bannkristalle V. „Kapitel 3 von vorn“ beginnt bei Ysolde. „Zum Moorriss“ springt direkt vor den Riss.",
+ "ui.test_info": "Nur in der Testfassung. Der Charakter bekommt Level 45 (Finale: 55) und 10 Bannkristalle V. „Kapitel 3 von vorn“ beginnt bei Ysolde, „Zum Moorriss“ springt vor den Riss, „Zum Finale“ beginnt bei Kaja auf dem Markt.",
  "ui.test_moor": "Zum Moorriss",
  "talk.ysolde_k3": [
   "Fenno hat nach dir gefragt. Er sitzt seit Tagen über alten Berichten.",
@@ -775,5 +775,74 @@
  "erfolg.moorriss": "Im Moorriss",
  "erfolg.faehrmann": "Den Fährmann angehalten",
  "stat.moorriss": "Tiefste Ebene im Moorriss",
- "ui.test_k3": "Kapitel 3 von vorn"
+ "ui.test_k3": "Kapitel 3 von vorn",
+ "talk.kaja_finale": [
+  "Bist du bereit? Ich bin es nicht. Aber ich glaube, das ist man nie.",
+  "Der Grund liegt unter allen Rissen. Ich öffne uns einen Weg vom Markt aus, genau hier, wo alles anfing.",
+  "Ich gehe mit dir. Ich halte dir den Rücken frei."
+ ],
+ "ui.grund_hinab": "Hinab in den Grund",
+ "ui.noch_nicht": "Noch nicht",
+ "story.grund_1": [
+  "Das ist der Markt. Aber die Stände sind leer, und die Farben stimmen nicht.",
+  "Kaja: „Der Grund zeigt uns, was er von uns kennt. Bleib dicht bei mir.“"
+ ],
+ "story.grund_2": [
+  "Der Gildenkeller, nur tiefer, und die Wände atmen.",
+  "Kaja: „Hier hast du dein erstes Wesen gebannt. Weißt du noch?“"
+ ],
+ "story.grund_3": [
+  "Der Hollerwald. Kein Wind, kein Vogel. Zwischen den Bäumen murmelt jemand: „…ruhig atmen…“",
+  "Kaja: „Tamas’ Stimme. Sie ist hier unten. Weiter.“"
+ ],
+ "story.grund_4": [
+  "Das Moor, aber das Wasser steht in der Luft wie Glas.",
+  "Kaja: „Altfenn … Sie sind alle hier. Ich höre so viele Stimmen.“"
+ ],
+ "story.grund_5": [
+  "Der Grund selbst. Licht ohne Quelle. In der Mitte dreht sich etwas, gebaut aus Stimmen.",
+  "Kaja: „Das ist sie. Die alles sammelt. Nicht bannen. Lös sie auf, dann kehren die Fragmente heim.“"
+ ],
+ "story.echo_hirsch": [
+  "Aus der Sammlerin löst sich ein grauer Hirsch. Kaja: „Ein Echo! Nur ein Echo, es ist nicht Tamas!“"
+ ],
+ "story.echo_faehrmann": [
+  "Eine lange Gestalt mit Laterne tritt aus ihr heraus. Kaja: „Der Fährmann, noch einmal. Halte durch!“"
+ ],
+ "story.finale": [
+  "Die Sammlerin hört auf, sich zu drehen. Dann löst sie sich auf, Stimme für Stimme.",
+  "Lichter steigen auf: eines zum Wald, viele zum Moor, eines zur Stadt.",
+  "Ein letztes Licht bleibt bei Kaja stehen. Eine junge Stimme sagt: „Du bist nicht mehr gelaufen. Gut so, Kaja.“",
+  "Dann ist es still. Kaja weint und lacht zugleich. „Lass uns nach Hause gehen.“"
+ ],
+ "story.abspann": [
+  "Die Risse sind noch da. Aber sie wachsen nicht mehr.",
+  "Tamas erinnert sich an seine Schwester. In Fennhaus weiß jeder wieder seinen Namen.",
+  "Die Gilde zahlt dir 50 Seelensplitter. Ysolde sagt, das sei zu wenig.",
+  "Kaja steht wieder am Markt. Wenn du willst, öffnet sie dir den Tiefen Grund: tiefer, immer tiefer, so weit du kommst.",
+  "Danke fürs Spielen. Seelenriss geht weiter."
+ ],
+ "story.grund_raus": [
+  "Kaja zieht dich zurück auf den Markt. „Nicht heute. Wir versuchen es wieder, wenn du bereit bist.“"
+ ],
+ "story.tief_raus": [
+  "Du steigst zurück auf den Markt. Kaja nickt dir zu. „So tief war noch niemand.“"
+ ],
+ "talk.kaja_tief": [
+  "Die Risse sind ruhig. Aber der Grund geht tiefer, als wir dachten.",
+  "Willst du hinunter? Jede Ebene wird härter, und es gibt kein Ende."
+ ],
+ "talk.tamas_finale": [
+  "Ich habe eine Schwester. Liese. Sie wohnt in Hollerfurt, zwei Gassen weiter.",
+  "Ich wusste es zwanzig Jahre lang, dann nicht mehr, und jetzt wieder. Danke."
+ ],
+ "talk.ysolde_finale": [
+  "Die Risse wachsen nicht mehr. Das hat seit hundert Jahren niemand geschafft.",
+  "Die Gilde bleibt. Jemand muss sie bewachen. Und du bist jetzt einer der Besten darin."
+ ],
+ "biom.grund": "Grund",
+ "biom.tief": "Tiefer Grund",
+ "erfolg.finale": "Den Grund aufgelöst",
+ "stat.tiefergrund": "Tiefste Ebene im Tiefen Grund",
+ "ui.test_finale": "Zum Finale"
 }

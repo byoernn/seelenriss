@@ -359,11 +359,14 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Moosbeere | Pflanze im Graufenn. 5 Moosbeeren geben das Moor-Rezept für stärkere Heiltränke |
 | Moorriss | Dritter Riss, im Graufenn. Inseln und Stege, Stufe 40 bis 65 |
 | Abtauchen | Verhalten im Moorriss: Ein Wesen verschwindet im Wasser und taucht nahe beim Charakter wieder auf |
-| Grund | Ort, an dem alle Risse enden. Finale der Story (Entwurf M5) |
+| Grund | Ort, an dem alle Risse enden. Finale der Story mit 5 festen Ebenen |
 | Altfenn | Dorf im Moor, vor 200 Jahren in einem Riss verschwunden. Seine Seelen leben im Moorriss |
 | Fährmann | Story-Wesen auf Ebene 15 des Moorrisses. Bringt Seelen in den Grund |
+| Sammlerin | Endgegnerin im Grund. Sie wird aufgelöst, nicht gebannt |
+| Begleiterin | Figur, die im Riss mitgeht und hilft (Kaja im Grund) |
+| Echo | Abbild eines früheren Story-Wesens, das die Sammlerin ruft |
+| Tiefer Grund | Riss ohne Ende nach dem Finale. Die Stufe steigt mit jeder Ebene |
 | Fund | Gegenstand auf einer Karte, den man durch Ansprechen aufnimmt, zum Beispiel Linns Weidenpfeife |
-| Tiefer Grund | Endloser Riss nach dem Finale (Entwurf M5) |
 | Build-Code | Kurzer Text, der Klasse, Talente und Kristalle eines Charakters beschreibt, ohne Name und Aussehen (Entwurf M5) |
 | Koop | Gemeinsamer Abstieg mehrerer Personen (ab M6) |
 

@@ -163,6 +163,8 @@ function talkKey(target) {
   const n = target.text;
   const F = game.flags;
   if (n === 'kaja') {
+    if (F.finale) return 'talk.kaja_tief';
+    if (F.kapitel3_ende) return 'talk.kaja_finale';
     if (F.faehrmann && !F.kapitel3_ende) return 'talk.kaja_grund';
     if (F.rianFetzen && !F.rian) return 'talk.kaja_rian';
     if (F.rian) return 'talk.kaja_k3';
@@ -178,12 +180,13 @@ function talkKey(target) {
     if (F.tamas && !F.kapitel2_ende) return 'talk.ysolde_k2_ende';
     if (F.kapitel2 && !F.kapitel2_ende) return 'talk.ysolde_k2_nach';
     if (!F.kapitel2 && game.hero.rast >= KAPITEL2_RAST) return 'talk.ysolde_k2';
+    if (F.finale) return 'talk.ysolde_finale';
     if (F.kapitel3_ende) return 'talk.ysolde_k3_danach';
     if (F.kapitel2_ende && !F.altfenn) return 'talk.ysolde_k3';
     if (F.kapitel2_ende) return 'talk.ysolde_k2_danach';
     return game.hero.rast >= 5 ? 'talk.ysolde_boss' : 'talk.ysolde_nach';
   }
-  if (n === 'tamas') return game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
+  if (n === 'tamas') return game.flags.finale ? 'talk.tamas_finale' : game.flags.kapitel2_ende ? 'talk.tamas_danach' : 'talk.tamas';
   return 'talk.' + n;
 }
 function openDialog(target) {
@@ -202,6 +205,11 @@ function openDialog(target) {
   if (key === 'talk.mara_k3') then = kap3('start', () => { F.kapitel3 = true; game.shake = 0.6; getMap('graufenn').objects.find((o) => o.name === 'moorriss').hidden = false; game.hint = { key: 'hint.kapitel3', t: 6 }; });
   if (key === 'talk.kaja_rian') then = kap3('rian', () => { F.rian = true; });
   if (key === 'talk.kaja_grund') then = kap3('ende', () => { F.kapitel3_ende = true; if (h.seelenanker < 1) h.seelenanker = 1; game.hint = { key: 'hint.kapitel3_ende', t: 6 }; });
+  if (key === 'talk.kaja_finale') then = () => choose([
+    { label: t('ui.grund_hinab'), fn: () => { log('kapitel', { n: 4, stand: 'start' }); game.fade = { t: 0, then: () => enterRift('grund', 1) }; } },
+    { label: t('ui.noch_nicht'), fn: () => {} },
+  ]);
+  if (key === 'talk.kaja_tief') then = () => askGilde('tief');
   if (key === 'talk.pfeife') then = () => { F.pfeife = true; target.obj.hidden = true; game.hint = { key: 'hint.pfeife', t: 5 }; persist(); };
   if (key === 'talk.linn_danke') then = () => { F.pfeifeZurueck = true; h.heller = (h.heller || 0) + 25; h.moosbeeren = (h.moosbeeren || 0) + 2; game.hint = { key: 'hint.linn_dank', t: 5 }; log('auftrag', { was: 'pfeife' }); persist(); };
   if (key === 'talk.ysolde_k2') then = () => { game.flags.kapitel2 = true; game.hint = { key: 'hint.kapitel2', t: 6 }; log('kapitel', { n: 2, stand: 'start' }); persist(); };
@@ -249,12 +257,14 @@ const TIEF = {
   gilde: { cfg: W.gildenriss, rast: 'rast', tief: 'tiefste', ort: 'gilde' },
   wald: { cfg: W.waldriss, rast: 'rastWald', tief: 'tiefsteWald', ort: 'wald' },
   moor: { cfg: W.moorriss, rast: 'rastMoor', tief: 'tiefsteMoor', ort: 'moor' },
+  grund: { cfg: W.grund, rast: 'rastGrund', tief: 'tiefsteGrund', ort: 'grund' },
+  tief: { cfg: W.tiefergrund, rast: 'rastTief', tief: 'tiefsteTief', ort: 'grund' },
 };
 function enterRift(art = null, ebene = 1) {
   const tut = !game.flags.tutorial;
   art ||= tut ? 'tutorial' : 'uebung';
   const T = game.tages;
-  const seed = art === 'tutorial' ? 1337 : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
+  const seed = art === 'tutorial' ? 1337 : art === 'grund' ? 7000 + ebene : T ? ebenenSeed(T.info, ebene) : (Date.now() & 0x7fffffff);
   const story = T ? null : art === 'wald' && ebene === 5 && !game.flags.tamas ? 'tamas' : art === 'moor' && ebene === 15 && !game.flags.faehrmann ? 'faehrmann' : null;
   const { map, spawns } = createRift(seed, art, game.hero.level >= 3 ? 2 : 1, ebene, { story });
   const regel = T ? REGEL_WERTE[T.info.regel] : null;
@@ -262,12 +272,14 @@ function enterRift(art = null, ebene = 1) {
   refreshHero();
   game.run = createRun(seed, map, game.hero, spawns, TIEF[art] ? ebene : 1, TIEF[art]?.ort || 'gilde');
   game.run.regel = regel;
+  if (art === 'grund') game.run.begleiter = { x: game.run.p.x - 16, y: game.run.p.y + 4, dir: 0, moving: false, cd: 90 };
   if (T) T.ebene = ebene;
   game.riftScene = prepareScene(map);
   game.mode = 'riss'; game.seen.clear(); game.art = art; game.ebene = ebene; spiele('riss');
   game.stats = runStats();
   log('riss_rein', { art, ebene, seed, kammern: map.dungeon.rooms.length, wesen: spawns.map((sp) => `${sp.c.form}/${sp.c.element}/S${sp.c.stufe}${sp.c.boss ? '/Boss' : ''}/hp${sp.c.hp}`), held: heroInfo() });
-  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : T ? { key: 'hint.tages_ebene', t: 4, vars: { n: ebene, regel: t('regel.' + T.info.regel) } } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
+  if (art === 'grund') setTimeout(() => { if (game.mode === 'riss' && game.art === 'grund' && !game.dialog) say('story.grund_' + ebene, kaja); }, 600);
+  game.hint = art === 'tutorial' ? { key: 'tut.start', t: 6 } : art === 'grund' ? null : T ? { key: 'hint.tages_ebene', t: 4, vars: { n: ebene, regel: t('regel.' + T.info.regel) } } : TIEF[art] ? { key: isBossLevel(ebene) ? 'hint.ebene_boss' : 'hint.ebene', t: 3, vars: { n: ebene, riss: t('biom.' + art) } } : null;
 }
 function nextLevel() {
   const h = game.hero, R = TIEF[game.art];
@@ -285,6 +297,7 @@ function askGilde(art = 'gilde') {
   const gefahr = seeleGefaehrdet(h);
   const warn = art === 'gilde' ? gefahr : h.level < R.cfg.stufeVon && h.seelenanker === 0;
   if (gefahr && art !== 'gilde') game.hint = { key: 'hint.seele_gering', t: 8 };
+  if (art === 'tief') { choose(opts); return; }
   const pre = art === 'gilde' ? 'talk.keller' : art === 'moor' ? 'talk.moorriss' : 'talk.waldriss';
   say(warn ? pre + '_warnung' : pre, null, () => choose(opts));
 }
@@ -370,6 +383,12 @@ function leaveRift(how) {
     player.x = rs.x; player.y = rs.y + 26; player.dir = 0;
     who = null;
     if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = 'story.wald_raus';
+  } else if (game.art === 'grund' || game.art === 'tief') {
+    game.map = 'hollerfurt';
+    player.x = kaja.x + 8; player.y = kaja.y + 26; player.dir = 3;
+    who = kaja;
+    if (game.art === 'grund' && game.flags.finale && !game.flags.abspann) { game.flags.abspann = true; key = 'story.abspann'; who = null; }
+    else if (key === 'story.uebung_ende' || key === 'story.raus' || key === 'story.anker') key = game.art === 'grund' ? 'story.grund_raus' : 'story.tief_raus';
   } else if (game.art === 'moor') {
     game.map = 'graufenn';
     const rs = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
@@ -422,6 +441,8 @@ function onEvents(run) {
     }
     if (e.type === 'gesehen' && run.mobs[e.id]?.c.story === 'tamas' && !game.flags.fetzen) { game.flags.fetzen = true; say('story.fetzen'); }
     if (e.type === 'boss' && e.story === 'tamas') { game.flags.tamas = true; log('kapitel', { n: 2, stand: 'boss' }); }
+    if (e.type === 'echo') say(e.name === 'Fährmann' ? 'story.echo_faehrmann' : 'story.echo_hirsch', kaja);
+    if (e.type === 'aufgeloest') { game.flags.finale = true; game.hero.splitter = (game.hero.splitter || 0) + W.grund.lohnSplitter; log('kapitel', { n: 4, stand: 'ende' }); say('story.finale', null, () => { run.ende = 'geschafft'; game.fade = { t: 0, how: 'geschafft' }; }); }
     if (e.type === 'boss' && e.story === 'faehrmann') { game.flags.faehrmannBesiegt = true; log('kapitel', { n: 3, stand: 'boss' }); }
     if (e.type === 'gesehen' && game.art === 'moor' && !game.tages) {
       const m = run.mobs[e.id];
@@ -638,7 +659,7 @@ function draw() {
   if (game.mode === 'riss' && game.run) {
     const run = game.run;
     game.cam = drawScene(lx, game.riftScene, run.p, game.time, LW, LH, {
-      debug: settings.debug, actors: actors(run, game.time), floor: floorFx(run, game.time), drawPlayer: heroDrawer(run, heroFrames),
+      debug: settings.debug, actors: actors(run, game.time, run.begleiter ? (kaja.frames ||= charFrames(kaja.aussehen)) : null), floor: floorFx(run, game.time), drawPlayer: heroDrawer(run, heroFrames),
       fx: topFx(run, game.time), glows: glows(run),
     });
   } else {
@@ -689,6 +710,14 @@ $('btn-test-moor').addEventListener('click', () => {
   const r = getMap('graufenn').objects.find((o) => o.name === 'moorriss');
   player.x = r.x; player.y = r.y + 40; player.dir = 3;
   log('test', { was: 'moor' }); persist();
+});
+// Kapitel 3 ist fertig, das Finale beginnt bei Kaja auf dem Markt.
+$('btn-test-finale').addEventListener('click', () => {
+  if (!testStand(true)) return;
+  Object.assign(game.flags, { rian: true, faehrmann: true, kapitel3_ende: true });
+  game.hero.level = Math.max(game.hero.level, 55); game.hero.xp = Math.max(game.hero.xp, W.xp[54]); refreshHero(); game.hero.hp = game.hero.hpMax;
+  game.map = 'hollerfurt'; player.x = kaja.x + 8; player.y = kaja.y + 30; player.dir = 3;
+  log('test', { was: 'finale' }); persist();
 });
 // Kapitel 2 ist fertig, Kapitel 3 beginnt bei Ysolde im Gildenhaus.
 $('btn-test-k3').addEventListener('click', () => {

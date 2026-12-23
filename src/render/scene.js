@@ -16,6 +16,7 @@ const LIGHT = {
   schilfrand: { tint: 'rgba(120,150,130,0.24)', edge: 'rgb(34,48,46)', lamps: 0.7, dark: true },
   altfenn: { tint: 'rgba(110,120,150,0.28)', edge: 'rgb(28,32,46)', lamps: 0.75, dark: true },
   tiefwasser: { tint: 'rgba(70,100,130,0.32)', edge: 'rgb(16,24,36)', lamps: 0.8, dark: true },
+  grund: { tint: 'rgba(110,60,150,0.34)', edge: 'rgb(18,10,30)', lamps: 0.85, dark: true },
   waldherz: { tint: 'rgba(130,80,170,0.3)', edge: 'rgb(30,20,50)', lamps: 0.8, dark: true },
 };
 const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };

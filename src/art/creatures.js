@@ -34,7 +34,7 @@ export function creatureFrames(c) {
     const cv = canvas(W, Hh), x = cv.getContext('2d'), { p, shadow } = pen(x);
     shadow(ax - 9 * scale, ay - 2 * scale, 18 * scale, 5 * scale);
     const parts = FORM[c.form](k);
-    const pal = mode === 'erschoepft' ? ['#2a2238', '#4a4060', '#6a6080', '#8a80a0', '#c0b8d0'] : c.story ? ['#1e1a22', '#4a4650', '#7a7680', '#aaa6b0', '#ece8f2'] : P;
+    const pal = mode === 'erschoepft' ? ['#2a2238', '#4a4060', '#6a6080', '#8a80a0', '#c0b8d0'] : c.story === 'sammlerin' ? ['#1a1028', '#3a2458', '#6a4a90', '#a080c8', '#e8dcff'] : c.story ? ['#1e1a22', '#4a4650', '#7a7680', '#aaa6b0', '#ece8f2'] : P;
     for (const [cx, cy, rx, ry, tone] of parts) {
       for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) {
         const d = (i * i) / (rx * rx + 0.5) + (j * j) / (ry * ry + 0.5);
@@ -57,6 +57,12 @@ export function creatureFrames(c) {
       if (c.story === 'tamas') { // Geweih
         const g = '#d8d0c0', gy = ty - tr - 1;
         for (const sx of [-1, 1]) { for (let k = 0; k < 5; k++) P2(tx + sx * (2 + (k >> 1)), gy - k, g); P2(tx + sx * 5, gy - 3, g); P2(tx + sx * 6, gy - 4, g); P2(tx + sx * 2, gy - 5, g); }
+      } else if (c.story === 'sammlerin') { // aus allen Fetzen: Geweih des Hirschs, Laterne des Fährmanns, Irrlichter
+        const g = '#d8d0c0', gy = ty - tr - 1;
+        for (const sx of [-1, 1]) { for (let k = 0; k < 4; k++) P2(tx + sx * (2 + (k >> 1)), gy - k, g); P2(tx + sx * 5, gy - 3, g); }
+        const lx = tx + trx + 3, ly = ty + 2;
+        P2(lx, ly - 3, '#4a4450'); P2(lx, ly - 2, '#c8fff0'); P2(lx, ly - 1, '#7cf0d8');
+        for (const [i, j] of [[-trx - 3, -3], [-trx - 1, 3], [trx + 1, -tr - 2], [0, tr + 3], [-3, -tr - 4]]) P2(tx + i, ty + j, j % 2 ? '#c070f0' : '#c8fff0');
       } else if (c.story === 'faehrmann') { // Kapuze und Laterne
         for (let i = -trx; i <= trx; i++) P2(tx + i, ty - tr - 1, '#2a2430');
         for (let i = -trx + 1; i < trx; i++) P2(tx + i, ty - tr - 2, '#3a3440');

@@ -5,10 +5,10 @@ import { rng } from './rng.js';
 import { move, free } from '../world/world.js';
 import { T, WASSER } from '../world/tiles.js';
 
-const M = W.moorriss;
+const M = W.moorriss, G = W.grund;
 /** Geschosse fliegen im Moor über das Wasser, nur Wände und Hindernisse halten sie auf. */
 const flugFrei = (map, x, y) => free(map, x, y) || (map.biom === 'moor' && x >= 0 && y >= 0 && x < map.pw && y < map.ph && map.tiles[Math.floor(y / T) * map.w + Math.floor(x / T)] === WASSER);
-import { abilityOf } from '../gen/creature.js';
+import { abilityOf, createCreature } from '../gen/creature.js';
 import { werte } from '../game/stats.js';
 import { beuteChance } from '../game/items.js';
 
@@ -51,7 +51,7 @@ const ev = (run, type, data = {}) => run.events.push({ type, tick: run.tick, ...
 function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
   if (m.state === 'weg') return;
   m.wach = true;
-  if (m.state === 'erschoepft') { if (weapon || dmg > 0) smash(run, m); return; }
+  if (m.state === 'erschoepft') { if (m.c.story !== 'sammlerin' && (weapon || dmg > 0)) smash(run, m); return; } // Die Sammlerin zerbricht nicht, sie muss aufgelöst werden
   let d = dmg * elementFactor(element, m.c.element) * (m.st.geschwaecht ? 1.2 : 1);
   if (weapon) d *= weaponShare(run.hero.level, m.c.stufe) * (m.c.huelle === 'glas' ? M.glasWaffe : 1);
   if (run.w.jaeger && m.hp < m.hpMax * 0.5) d *= 1 + run.w.jaeger / 100;
@@ -59,6 +59,7 @@ function hurtMob(run, m, dmg, { element = null, weapon = false } = {}) {
   m.hp -= d; m.flash = 4;
   run.fx.push({ k: 'zahl', x: m.x, y: m.y - 20, v: d, t: 24, el: element });
   if (element) applyStatus(run, m, element, d);
+  if (m.c.story === 'sammlerin') sammlerinPhase(run, m);
   if (m.hp <= m.hpMax * 0.25) {
     m.hp = Math.max(1, m.hp); m.state = 'erschoepft'; m.t = Math.round(run.w.bannfenster * TICK); m.dash = null;
     ev(run, 'erschoepft', { id: m.id });
@@ -255,12 +256,13 @@ export function step(run, inp) {
   // Bannen: halten, 1,2 s, nah am erschöpften Wesen
   if (inp.bann) {
     const tgt = p.bann ? run.mobs[p.bann.id] : nearest(run, p.x, p.y, 48, (m) => m.state === 'erschoepft');
-    if (tgt && tgt.state === 'erschoepft' && bannGrade(h, tgt.c.stufe) && len(tgt.x - p.x, tgt.y - p.y) < 56) {
+    if (tgt && tgt.state === 'erschoepft' && (bannGrade(h, tgt.c.stufe) || tgt.c.story === 'sammlerin') && len(tgt.x - p.x, tgt.y - p.y) < 56) {
       if (!p.bann) { p.bann = { id: tgt.id, t: 0 }; ev(run, 'bann_start'); }
       if (++p.bann.t >= w.bannTicks) banish(run, tgt);
     } else p.bann = null;
   } else if (p.bann) { p.bann = null; ev(run, 'bann_abbruch'); }
 
+  stepBegleiter(run);
   // Regeneration aus Hüllen
   if (p.shot > 0) p.shot--;
   const reg = w.regeneration;
@@ -323,6 +325,14 @@ export function bannGrade(h, stufe) {
 
 function banish(run, m) {
   const h = run.hero, p = run.p;
+  if (m.c.story === 'sammlerin') { // Auflösen statt Bannen: kein Kristall, die Fragmente kehren zurück
+    m.state = 'weg'; p.bann = null;
+    for (const o of run.mobs) if (o.state !== 'weg' && o.echo) { o.state = 'weg'; run.fx.push({ k: 'bann', x: o.x, y: o.y - 8, t: 30 }); }
+    gainXp(run, m);
+    run.fx.push({ k: 'bann', x: m.x, y: m.y - 8, t: 30 }, { k: 'ring', x: m.x, y: m.y, r: 80, t: 20 });
+    ev(run, 'aufgeloest', { id: m.id });
+    return;
+  }
   const g = bannGrade(h, m.c.stufe);
   m.state = 'weg'; p.bann = null;
   h[BANN_KEY(g)] = bannVorrat(h, g) - 1;
@@ -450,6 +460,42 @@ function tauchen(run, m, d) {
     return true;
   }
   return false;
+}
+
+/** Sammlerin: Bei 70 % und 45 % Leben ruft sie ein Echo aus den Fetzen, die man kennt. */
+const ECHOS = [
+  { name: 'Grauhirsch', form: 'springer', element: 'moder', eigenschaft: 'zehrt', huelle: 'pelz' },
+  { name: 'Fährmann', form: 'schlaengler', element: 'frost', eigenschaft: 'zieht', huelle: 'schuppe' },
+];
+function sammlerinPhase(run, m) {
+  m.phase ||= 0;
+  if (m.phase >= G.phasen.length || m.hp > m.hpMax * G.phasen[m.phase]) return;
+  const E = ECHOS[m.phase++];
+  const c = createCreature(run.seed + 911 * m.phase, { stufe: m.c.stufe - 4, form: E.form, element: E.element, eigenschaft: E.eigenschaft, huelle: E.huelle, selten: false });
+  c.name = E.name; c.story = 'echo'; c.hp = Math.round(c.hp * 1.5);
+  const v = norm(run.p.x - m.x, run.p.y - m.y);
+  let x = m.x - v.y * 40, y = m.y + v.x * 40;
+  if (!free(run.map, x, y)) { x = m.x; y = m.y + 20; }
+  run.mobs.push({ id: run.mobs.length, c, x, y, raum: m.raum, hp: c.hp, hpMax: c.hp, state: 'jagt', t: 20, aim: { x: 0, y: 1 }, st: {}, flash: 0, wach: true, dash: null, verh: 'kammer', rudel: 0, home: { x, y }, ziel: null, versteckt: false, echo: true });
+  run.fx.push({ k: 'ring', x, y, r: 30, t: 20 });
+  ev(run, 'echo', { id: run.mobs.length - 1, name: E.name });
+}
+
+/** Begleiterin (Kaja im Grund): folgt dem Helden, gibt im Kampf einen Schild und heilt bei wenig Leben. */
+function stepBegleiter(run) {
+  const b = run.begleiter, p = run.p, h = run.hero;
+  if (!b) return;
+  const zx = p.x - p.face.x * 20 - 10, zy = p.y - p.face.y * 14 + 4, d = len(zx - b.x, zy - b.y);
+  b.moving = d > 6;
+  if (d > 140) { b.x = p.x; b.y = p.y + 2; } // nachholen
+  else if (b.moving) { const v = norm(zx - b.x, zy - b.y), sp = Math.min(d, 2.6); move(run.map, b, v.x * sp, v.y * sp); b.dir = Math.abs(v.x) > Math.abs(v.y) ? (v.x < 0 ? 1 : 2) : (v.y < 0 ? 3 : 0); }
+  if (b.cd > 0) { b.cd--; return; }
+  const kampf = run.mobs.some((m) => m.state === 'jagt' || m.state === 'anlauf');
+  if (!kampf) return;
+  b.cd = G.kajaTicks;
+  if (h.hp < h.hpMax * 0.4) { h.hp = Math.min(h.hpMax, h.hp + Math.round(h.hpMax * G.kajaHeilung)); ev(run, 'kaja', { was: 'heilung' }); }
+  else { p.shield = Math.max(p.shield, G.kajaSchild); p.shieldT = 150; ev(run, 'kaja', { was: 'schild' }); }
+  run.fx.push({ k: 'ring', x: p.x, y: p.y - 6, r: 24, t: 14 });
 }
 
 function attack(run, m, F) {

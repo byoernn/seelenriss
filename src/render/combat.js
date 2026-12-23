@@ -13,9 +13,11 @@ const EL = (el) => (el ? ELEMENT_FARBE[el] : ['#20182c', '#6a6080', '#b0a8c8', '
 const frameCache = new WeakMap();
 const framesOf = (c) => { if (!frameCache.has(c)) frameCache.set(c, creatureFrames(c)); return frameCache.get(c); };
 
-/** Liste für die Sortierung nach Fuß-Y. */
-export function actors(run, t) {
+/** Liste für die Sortierung nach Fuß-Y. bframes: Bilder der Begleiterin, falls eine mitgeht. */
+export function actors(run, t, bframes = null) {
   const list = [];
+  const b = run.begleiter;
+  if (b && bframes) list.push({ sortY: b.y, draw: (x, cam) => drawPerson(x, { x: b.x, y: b.y, dir: b.dir || 0, moving: !!b.moving, frames: bframes }, cam, t) });
   for (const m of run.mobs) {
     if (m.state === 'weg') continue;
     list.push({ sortY: m.y, draw: (x, cam) => drawMob(x, m, cam, t) });

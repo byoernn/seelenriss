@@ -383,5 +383,28 @@
    150,
    260
   ]
+ },
+ "grund": {
+  "ebenen": 5,
+  "stufeVon": 56,
+  "leben": 0.9,
+  "rast": 5,
+  "ankerChance": 0,
+  "sammlerinLeben": 1.6,
+  "phasen": [
+   0.7,
+   0.45
+  ],
+  "kajaSchild": 45,
+  "kajaTicks": 420,
+  "kajaHeilung": 0.15,
+  "lohnSplitter": 50
+ },
+ "tiefergrund": {
+  "ebenen": 999,
+  "stufeVon": 60,
+  "leben": 0.9,
+  "rast": 5,
+  "ankerChance": 0.15
  }
 }

@@ -37,15 +37,27 @@ export const stufeMoor = (ebene) => Math.min(W.moorriss.stufeBis, W.moorriss.stu
 /** Riss-Boss auf jeder 5. Ebene, vor dem Rastpunkt. */
 export const isBossLevel = (ebene) => ebene % 5 === 0;
 
-/** Baut eine Riss-Ebene. art: 'tutorial', 'uebung', 'gilde', 'wald' oder 'moor'. */
+/** Stufe im Grund (Finale): 56 bis 64 über 5 Ebenen. Im Tiefen Grund: 60 plus Ebene, ohne Grenze. */
+export const stufeGrund = (ebene) => W.grund.stufeVon + 2 * (ebene - 1);
+export const stufeTief = (ebene) => W.tiefergrund.stufeVon + ebene;
+// Der Grund zeigt Orte aus dem Spiel, verzerrt: Markt, Gildenkeller, Wald, Moor, zuletzt den Grund selbst.
+const GRUND_BAU = ['dungeon', 'dungeon', 'wald', 'moor', 'dungeon'];
+const GRUND_HUELLEN = [GILDE, GILDE, WALD, MOOR, [...GILDE, ...WALD, ...MOOR]];
+const TIEF_BAU = ['dungeon', 'wald', 'moor'];
+
+/** Baut eine Riss-Ebene. art: 'tutorial', 'uebung', 'gilde', 'wald', 'moor', 'grund' (Finale) oder 'tief' (Tiefer Grund). */
 export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = {}) {
-  const tut = art === 'tutorial', gilde = art === 'gilde', wald = art === 'wald', moor = art === 'moor', rund = wald || moor;
+  const grund = art === 'grund', tief = art === 'tief';
+  const bau = grund ? GRUND_BAU[ebene - 1] : tief ? TIEF_BAU[ebene % 3] : art;
+  const tut = art === 'tutorial', gilde = art === 'gilde', wald = bau === 'wald', moor = bau === 'moor', rund = wald || moor;
   if (gilde) stufe = stufeFor(ebene);
   if (wald) stufe = stufeWald(ebene);
   if (moor) stufe = stufeMoor(ebene);
-  const boss = (gilde || wald || moor) && isBossLevel(ebene);
-  const d = moor ? createMoor(seed, { inseln: 5 + Math.min(3, Math.floor(ebene / 4)) }) : wald ? createWald(seed, { lichtungen: 6 + Math.min(3, Math.floor(ebene / 4)) })
-    : createDungeon(seed, tut ? { rooms: 5, w: 52, h: 36 } : gilde ? { rooms: 6 + Math.min(4, Math.floor(ebene / 4)), w: 64, h: 44 } : { rooms: 7, w: 60, h: 42 });
+  if (grund) stufe = stufeGrund(ebene);
+  if (tief) stufe = stufeTief(ebene);
+  const boss = (gilde || wald || moor || tief) && isBossLevel(ebene) || (grund && ebene === 5);
+  const d = grund && ebene === 5 ? createDungeon(seed, { rooms: 3, w: 44, h: 34 }) : moor ? createMoor(seed, { inseln: 5 + Math.min(3, Math.floor(ebene / 4)) }) : wald ? createWald(seed, { lichtungen: 6 + Math.min(3, Math.floor(ebene / 4)) })
+    : createDungeon(seed, tut ? { rooms: 5, w: 52, h: 36 } : gilde || tief ? { rooms: 6 + Math.min(4, Math.floor(ebene / 4)), w: 64, h: 44 } : { rooms: 7, w: 60, h: 42 });
   const r = rng(mix(seed, 7));
   const map = {
     name: 'riss', light: 'riss', w: d.w, h: d.h, pw: d.pw, ph: d.ph, tiles: d.tiles,
@@ -123,7 +135,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
   }
   // Wesen
   const spawns = [];
-  const huellen = moor ? MOOR : wald ? WALD : GILDE;
+  const huellen = grund ? GRUND_HUELLEN[ebene - 1] : moor ? MOOR : wald ? WALD : GILDE;
   let rudel = 0;
   d.order.forEach((room, i) => {
     if (i === 0) return;
@@ -131,7 +143,8 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
     if (boss && room === core) list = [{ boss: true, selten: true, stufe: stufe + 2 }, {}];
     // Story-Wesen: Der Grauhirsch trägt einen Erinnerungsfetzen des Gildenjägers Tamas Rell.
     if (boss && room === core && opts.story === 'tamas') list = [{ boss: true, selten: true, stufe: stufe + 2, form: 'springer', element: 'moder', eigenschaft: 'zehrt', huelle: 'pelz', story: 'tamas' }, { huelle: 'pelz' }, { huelle: 'pelz' }];
-    if (boss && room === core && moor) { const B = MOORBOSSE[ebene % 15 || 15] || MOORBOSSE[5]; list = [{ boss: true, selten: true, stufe: stufe + 2, form: B.form, element: B.element, eigenschaft: B.eigenschaft, huelle: B.huelle, titel: B.name, story: opts.story === 'faehrmann' && ebene === 15 ? 'faehrmann' : undefined }, { ...B.gefolge }, { ...B.gefolge }]; }
+    if (boss && room === core && grund) list = [{ boss: true, selten: true, stufe: stufe + 2, form: 'wirbler', element: 'moder', eigenschaft: 'sammelt', huelle: 'irrlicht', titel: 'Sammlerin', story: 'sammlerin' }];
+    else if (boss && room === core && moor && !tief) { const B = MOORBOSSE[ebene % 15 || 15] || MOORBOSSE[5]; list = [{ boss: true, selten: true, stufe: stufe + 2, form: B.form, element: B.element, eigenschaft: B.eigenschaft, huelle: B.huelle, titel: B.name, story: opts.story === 'faehrmann' && ebene === 15 ? 'faehrmann' : undefined }, { ...B.gefolge }, { ...B.gefolge }]; }
     const rudelId = rund && list.length >= 2 && !list.some((x) => x.boss) && r.chance(0.45) ? ++rudel : 0;
     list.forEach((spec, k) => {
       const opt = { stufe: tut ? 1 : stufe + (r.chance(0.3) ? 1 : 0), huellen, selten: tut ? false : undefined, ...spec };
@@ -141,7 +154,8 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       if (spec.titel) c.name = spec.titel;
       if (spec.story === 'tamas') { c.story = spec.story; c.name = 'Grauhirsch'; c.eigenschaften = ['zehrt', 'teilt']; }
       if (spec.story === 'faehrmann') { c.story = spec.story; c.eigenschaften = ['zehrt', 'zieht']; }
-      if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
+      if (spec.story === 'sammlerin') { c.story = spec.story; c.eigenschaften = ['sammelt', 'zehrt']; c.hp = Math.round(c.hp * W.grund.sammlerinLeben); }
+      if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (grund ? W.grund.leben : tief ? W.tiefergrund.leben : gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
       const { x, y } = spot(room);
       if (moor && c.huelle === 'schuppe') c.hp = Math.round(c.hp * W.moorriss.schuppeLeben);
       const sp = { x, y, c, raum: room.index };
@@ -157,6 +171,6 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       spawns.push(sp);
     });
   });
-  map.light = moor ? (ebene <= 5 ? 'schilfrand' : ebene <= 10 ? 'altfenn' : 'tiefwasser') : wald ? (ebene <= 5 ? 'waldrand' : ebene <= 10 ? 'dickicht' : 'waldherz') : gilde ? (ebene <= 5 ? 'riss' : ebene <= 10 ? 'gewoelbe' : 'kanal') : 'riss';
+  map.light = grund || tief ? 'grund' : moor ? (ebene <= 5 ? 'schilfrand' : ebene <= 10 ? 'altfenn' : 'tiefwasser') : wald ? (ebene <= 5 ? 'waldrand' : ebene <= 10 ? 'dickicht' : 'waldherz') : gilde ? (ebene <= 5 ? 'riss' : ebene <= 10 ? 'gewoelbe' : 'kanal') : 'riss';
   return { map, spawns, core, stufe, boss };
 }
