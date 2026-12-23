@@ -14,7 +14,8 @@ export function renderGround(map) {
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
     return g(i, j) * (1 - sx) * (1 - sy) + g(i + 1, j) * sx * (1 - sy) + g(i, j + 1) * (1 - sx) * sy + g(i + 1, j + 1) * sx * sy;
   };
-  const sparkle = [];
+  const sparkle = [], moor = map.biom === 'moor';
+  const PG = moor ? P.MOORGRAS : P.GRAS, PW = moor ? P.MOORWASSER : P.WASSER;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const t0 = tile(Math.floor(px / T), Math.floor(py / T));
     let c;
@@ -29,7 +30,7 @@ export function renderGround(map) {
         let k = d > 0.8 ? 0 : d > 0.55 ? 1 : d > 0.3 ? 2 : 3;
         if (d < 0.12) k = b < 0.5 ? 5 : 4;
         if (k <= 2 && noise(px * 0.5 + py, py * 2, 5) > 0.82 && b < 0.4) k = 4;
-        c = P.WASSER[k];
+        c = PW[k];
         if (k <= 2 && hash(px, py * 7) > 0.994) sparkle.push([px, py]);
       } else if (fs > 0.5) {
         const sx = px + ((Math.floor(py / 5) & 1) ? 3 : 0), cx = Math.floor(sx / 6), cy = Math.floor(py / 5), mx = sx % 6, my = py % 5;
@@ -52,7 +53,7 @@ export function renderGround(map) {
         let k = v < 0.42 ? 1 : v < 0.62 ? 2 : v < 0.82 ? 3 : 4;
         if (near > 0.42) k = Math.max(0, k - 2); else if (near > 0.36) k = Math.max(1, k - 1);
         if (hash(px, py) > 0.992 && near < 0.3) k = 5;
-        c = P.GRAS[k];
+        c = PG[k];
       }
     }
     const ly = py % T;
@@ -205,16 +206,31 @@ function decorate(map, x, field) {
     const a = Math.floor(hash(k, 1) * map.pw), b = Math.floor(hash(k, 2) * map.ph);
     if (field(a, b, ERDE) > 0.3 || field(a, b, PFLASTER) > 0.3 || field(a, b, WASSER) > 0.3) continue;
     if (k % 6 === 0) {
-      const col = ['#f2e6a0', '#e98fb0', '#f4f4f4', '#b9a0f0'][k % 4];
+      const col = map.biom === 'moor' ? ['#f4f4f0', '#e8e4d8', '#c8a8d8', '#f4f4f0'][k % 4] : ['#f2e6a0', '#e98fb0', '#f4f4f4', '#b9a0f0'][k % 4];
       p('#2f6a3c', a, b + 1); p(col, a, b); p(col, a + 1, b - 1);
     } else {
       p('#24503a', a, b + 1); p('#24503a', a + 2, b + 1); p('#5a9c46', a, b); p('#7db852', a + 1, b - 1); p('#5a9c46', a + 2, b); p('#a3cf63', a + 1, b - 2);
     }
   }
-  for (let k = 0; k < n / 4; k++) {
+  const moor = map.biom === 'moor';
+  for (let k = 0; k < (moor ? n * 0.8 : n / 4); k++) {
     const a = Math.floor(hash(k, 9) * map.pw), b = Math.floor(hash(k, 8) * map.ph), fw = field(a, b, WASSER);
-    if (fw < 0.3 || fw > 0.48) continue;
-    for (let i = 0; i < 3; i++) { x.fillStyle = '#3f8240'; x.fillRect(a + i * 2, b - 4 - (i % 2), 1, 5); p('#a3cf63', a + i * 2, b - 5 - (i % 2)); }
+    if (fw < (moor ? 0.2 : 0.3) || fw > (moor ? 0.52 : 0.48)) continue;
+    if (moor && fw < 0.3) continue;
+    for (let i = 0; i < 3; i++) { x.fillStyle = moor ? '#4a6a3a' : '#3f8240'; x.fillRect(a + i * 2, b - 4 - (i % 2), 1, 5); p('#a3cf63', a + i * 2, b - 5 - (i % 2)); }
     p('#8a5a3a', a + 2, b - 7);
+  }
+  if (!moor) return;
+  // Entengrütze und Seerosen auf dem offenen Moorwasser
+  for (let k = 0; k < n / 3; k++) {
+    const a = Math.floor(hash(k, 31) * map.pw), b = Math.floor(hash(k, 37) * map.ph);
+    if (field(a, b, WASSER) < 0.95) continue;
+    if (k % 5 === 0) {
+      for (let j = -2; j <= 2; j++) for (let i = -3; i <= 3; i++) if (i * i / 9 + j * j / 4 <= 1 && !(i === 1 && j <= 0 && j >= -1)) p(i < 0 && j < 0 ? '#5a8048' : '#3e6436', a + i, b + j);
+      if (k % 15 === 0) { p('#f0e8f4', a - 1, b - 1); p('#f0e8f4', a, b - 2); p('#d8a8c8', a, b - 1); }
+    } else {
+      const r = 2 + Math.floor(hash(k, 41) * 5);
+      for (let q = 0; q < r * 3; q++) p(hash(k, q) > 0.5 ? '#4e6e3a' : '#3a5630', a + Math.floor((hash(q, k) * 2 - 1) * r * 1.6), b + Math.floor((hash(k + q, 3) * 2 - 1) * r * 0.8));
+    }
   }
 }

@@ -631,5 +631,34 @@
  "regel.ladung": "Crystals charge twice as fast",
  "erfolg.tagesriss": "First daily rift scored",
  "erfolg.tagesriss_7": "7 daily rifts in a row",
- "stat.tagesserie": "Daily rifts in a row"
+ "stat.tagesserie": "Daily rifts in a row",
+ "hint.moosbeere": "Moss berry gathered ({n})",
+ "hint.gesperrt": "A fallen tree blocks the way north.",
+ "talk.schild_moor": [
+  "North: Graufenn, Fennhaus."
+ ],
+ "talk.schild_fennhaus": [
+  "Fennhaus. South: Hollerfelder, Hollerfurt."
+ ],
+ "talk.mara": [
+  "Mara Schilf. I've cut peat here for … for many years.",
+  "Yesterday I couldn't remember my cow's name. Today I forgot it again.",
+  "Sometimes someone sings in the mist over the water. I'd rather not listen."
+ ],
+ "talk.linn": [
+  "I'm Linn! Grandpa Ottlieb lives in the big house.",
+  "Moss berries grow on the islands. Wilma in town makes something good from them, Grandpa says.",
+  "The jetties are old, but they hold. Mostly."
+ ],
+ "talk.ottlieb": [
+  "Sit down. We rarely get visitors here in the fen.",
+  "My grandfather sang a song about the village of Altfenn. It stood where the deep water is today.",
+  "“Who crosses the water does not come home, he only travels on.” That is all I remember of it."
+ ],
+ "ui.moosbeeren": "Moss berries: {n}",
+ "ui.moorrezept": "Learn recipe ({n} moss berries)",
+ "ui.moorrezept_info": "Wilma knows a fen recipe. For {n} moss berries your healing potions then heal {p}% instead of 40%.",
+ "ui.moorrezept_hat": "Fen recipe learned: your healing potions heal {p}%.",
+ "ui.beere_verkaufen": "Sell moss berry (+{n} Heller)",
+ "biom.graufenn": "Graufenn"
 }

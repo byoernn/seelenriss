@@ -631,5 +631,34 @@
  "regel.ladung": "Kristalle laden doppelt so schnell",
  "erfolg.tagesriss": "Ersten Tagesriss gewertet",
  "erfolg.tagesriss_7": "7 Tagesrisse in Folge",
- "stat.tagesserie": "Tagesrisse in Folge"
+ "stat.tagesserie": "Tagesrisse in Folge",
+ "hint.moosbeere": "Moosbeere gesammelt ({n})",
+ "hint.gesperrt": "Ein umgestürzter Baum versperrt den Weg nach Norden.",
+ "talk.schild_moor": [
+  "Nach Norden: Graufenn, Fennhaus."
+ ],
+ "talk.schild_fennhaus": [
+  "Fennhaus. Nach Süden: Hollerfelder, Hollerfurt."
+ ],
+ "talk.mara": [
+  "Mara Schilf. Ich steche hier Torf, seit … seit vielen Jahren.",
+  "Gestern wusste ich den Namen meiner Kuh nicht mehr. Heute habe ich ihn wieder vergessen.",
+  "Im Nebel über dem Wasser singt manchmal jemand. Ich höre lieber nicht hin."
+ ],
+ "talk.linn": [
+  "Ich bin Linn! Opa Ottlieb wohnt im großen Haus.",
+  "Auf den Inseln wachsen Moosbeeren. Wilma in der Stadt macht daraus etwas Gutes, sagt Opa.",
+  "Die Stege sind alt, aber sie halten. Meistens."
+ ],
+ "talk.ottlieb": [
+  "Setz dich. Hier im Fenn kommt selten Besuch.",
+  "Mein Großvater sang ein Lied vom Dorf Altfenn. Es stand dort, wo heute das tiefe Wasser ist.",
+  "„Wer über das Wasser fährt, kehrt nicht heim, er fährt nur weiter.“ Mehr weiß ich nicht mehr davon."
+ ],
+ "ui.moosbeeren": "Moosbeeren: {n}",
+ "ui.moorrezept": "Rezept lernen ({n} Moosbeeren)",
+ "ui.moorrezept_info": "Wilma kennt ein Moor-Rezept. Für {n} Moosbeeren heilen deine Heiltränke danach {p} % statt 40 %.",
+ "ui.moorrezept_hat": "Moor-Rezept gelernt: Deine Heiltränke heilen {p} %.",
+ "ui.beere_verkaufen": "Moosbeere verkaufen (+{n} Heller)",
+ "biom.graufenn": "Graufenn"
 }

@@ -15,7 +15,7 @@ export function loadMap(json) {
     return ob;
   });
   const map = {
-    name: props.name, light: props.licht || 'nachmittag',
+    name: props.name, light: props.licht || 'nachmittag', biom: props.biom || null,
     w: json.width, h: json.height, pw: json.width * T, ph: json.height * T,
     tiles: Uint8Array.from(ground.data), objects: objs, solids: [], walk: [], doors: [], talk: [], rifts: [],
   };
@@ -47,6 +47,9 @@ export function addGeometry(map, o) {
     case 'laterne': s.push(box(o.x - 1, o.y - 3, 4, 3)); o.sortY = o.y; break;
     case 'schild': s.push(box(o.x - 1, o.y - 3, 4, 3)); o.sortY = o.y; map.talk.push({ ...box(o.x - 14, o.y - 10, 30, 24), text: o.text, obj: o }); break;
     case 'zaun': s.push(box(o.x, o.y - 4, o.laenge * 7 - 5, 4)); o.sortY = o.y; break;
+    case 'steg': map.walk.push(box(o.x, o.y, o.breite, o.hoehe)); o.sortY = -1; o.floor = true; break;
+    case 'schilf': o.sortY = o.y; break;
+    case 'stamm': o.sortY = o.y; break;
     case 'bruecke': map.walk.push(box(o.x + 4, o.y - 60, o.breite - 8, 56)); o.sortY = -1; o.floor = true; break;
     case 'person':
       s.push(box(o.x + 3, o.y - 5, 10, 5)); o.sortY = o.y;
@@ -66,7 +69,7 @@ export function addGeometry(map, o) {
     case 'beet': s.push(box(o.x, o.y - 6, o.breite, 6)); o.sortY = o.y; break;
     case 'fenster': o.sortY = -1; o.wall = true; break;
     case 'teppich': o.sortY = -1; o.floor = true; break;
-    case 'rand': map.doors.push({ ...box(o.x, o.y, o.breite, o.hoehe), ziel: o.ziel, dir: o.seite, zx: o.zx, zy: o.zy }); o.sortY = -1; o.hidden = true; break;
+    case 'rand': map.doors.push({ ...box(o.x, o.y, o.breite, o.hoehe), ziel: o.ziel, dir: o.seite, zx: o.zx, zy: o.zy, flag: o.flag }); o.sortY = -1; o.hidden = true; break;
     case 'pilze': o.sortY = o.y; break;
     case 'nebel': map.nebel = { x0: o.x, y0: o.y, x1: o.x + o.breite, y1: o.y + o.hoehe, quelle: { x: o.qx, y: o.qy } }; o.sortY = -1; o.hidden = true; break;
     case 'feld': s.push(box(o.x, o.y - 3, o.breite, 3)); o.sortY = o.y; break;
@@ -122,7 +125,7 @@ export function doorAt(map, who, dy, dx = 0) {
   const b = feetBox(who.x, who.y);
   for (const d of map.doors) {
     const area = { x: d.x, y: d.y - 4, w: d.w, h: d.h + 8 };
-    if (hit(b, area) && ((d.dir === 'up' && dy < 0) || (d.dir === 'down' && dy > 0) || (d.dir === 'ost' && dx > 0) || (d.dir === 'west' && dx < 0))) return d;
+    if (hit(b, area) && ((d.dir === 'up' && dy < 0) || (d.dir === 'down' && dy > 0) || (d.dir === 'ost' && dx > 0) || (d.dir === 'west' && dx < 0) || (d.dir === 'nord' && dy < 0) || (d.dir === 'sued' && dy > 0))) return d;
   }
   return null;
 }

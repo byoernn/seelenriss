@@ -130,7 +130,7 @@ function tiled(name, w, h, data, objects, props = {}) {
   writeFileSync('src/content/karten/herberge.json', JSON.stringify(map));
 }
 // ---------- Weitere Innenräume ----------
-function interior(name, W, H, objects, extra = {}) {
+function interior(name, W, H, objects, extra = {}, aussen = 'hollerfurt') {
   const g = [];
   const gap = Math.floor(W / 2) - 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -140,7 +140,7 @@ function interior(name, W, H, objects, extra = {}) {
     g.push(t);
   }
   const ex = gap * 16;
-  const o = [{ type: 'ausgang', x: ex, y: (H - 1) * 16 + 14, breite: 32, ziel: 'hollerfurt' }, ...objects];
+  const o = [{ type: 'ausgang', x: ex, y: (H - 1) * 16 + 14, breite: 32, ziel: aussen }, ...objects];
   const map = tiled(name, W, H, g, o, { name, start: `${ex + 16},${(H - 1) * 16 - 8}`, licht: 'innen', ...extra });
   writeFileSync(`src/content/karten/${name}.json`, JSON.stringify(map));
 }
@@ -182,7 +182,7 @@ interior('archiv', 16, 11, [
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let t = GRAS;
     if (x < 67 && (y === weg(x) || y === weg(x) + 1)) t = ERDE;
-    if ((x === 20 || x === 21) && y < weg(x) && y > 8) t = ERDE; // Weg zu den Feldern
+    if ((x === 20 || x === 21) && y < weg(x)) t = ERDE; // Weg zu den Feldern und weiter ins Graufenn
     if ((x === 26 || x === 27) && y > weg(x) && y < 38) t = ERDE; // Weg zum Gehöft
     if (x >= bach(y) && x <= bach(y) + 2) t = WASSER;
     if (x >= 6 && x <= 34 && y >= 4 && y <= 16 && !(x === 20 || x === 21)) t = ERDE; // Felder
@@ -214,6 +214,10 @@ interior('archiv', 16, 11, [
   // Seelennebel ab Kapitel 2: dicht im Hollerwald, dünner bis zum Bach. qx, qy: Quelle (der Waldriss).
   o.push({ type: 'nebel', x: 44 * 16, y: 0, breite: 46 * 16, hoehe: 50 * 16, qx: 64 * 16, qy: (weg(64) + 1) * 16 - 12 });
   o.push({ type: 'rand', x: 0, y: 23 * 16, breite: 14, hoehe: 48, seite: 'west', ziel: 'hollerfurt', zx: 59 * 16 - 4, zy: 16 * 16 + 4 });
+  // Nach Norden ins Graufenn. Bis zum Ende von Kapitel 2 sperrt ein umgestürzter Baum den Weg.
+  o.push({ type: 'rand', x: 19 * 16, y: 0, breite: 64, hoehe: 14, seite: 'nord', ziel: 'graufenn', zx: 21 * 16, zy: 47 * 16, flag: 'kapitel2_ende' });
+  o.push({ type: 'stamm', x: 18 * 16 + 2, y: 2 * 16 + 6, ohne: 'kapitel2_ende' });
+  o.push({ type: 'schild', x: 23 * 16, y: 3 * 16 + 4, text: 'schild_moor' });
   // Kräuter-Stellen und Wildtier-Reviere
   for (const [x, y] of [[12, 30], [44, 10], [50, 34], [70, 14], [74, 32], [80, 22], [66, 40], [8, 44]]) o.push({ type: 'kraut', x: x * 16, y: y * 16 });
   for (const [x, y, art] of [[48, 18, 'reh'], [56, 36, 'hase'], [72, 20, 'reh'], [78, 36, 'keiler'], [12, 22, 'hase']]) o.push({ type: 'revier', x: x * 16, y: y * 16, art });
@@ -245,4 +249,88 @@ interior('archiv', 16, 11, [
   const map = tiled('hollerfelder', W, H, g, o, { name: 'hollerfelder', start: '40,392', licht: 'nachmittag' });
   writeFileSync('src/content/karten/hollerfelder.json', JSON.stringify(map));
 }
+// ---------- Graufenn (Moor nördlich der Hollerfelder) ----------
+// 90 × 50 Kacheln: Weiler Fennhaus im Westen auf festem Grund, im Osten Wasser mit Inseln und Stegen.
+// Auf der Insel im Nordosten öffnet sich in Kapitel 3 der Moorriss.
+{
+  const W = 90, H = 50, g = [];
+  const INSELN = [[50, 27, 5], [64, 27, 5], [64, 12, 6], [81, 12, 6], [64, 41, 5]];
+  const TEICHE = [[7, 8, 4], [31, 9, 3], [6, 44, 3], [38, 44, 4]];
+  const inKreis = (x, y, [cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+  const wasser = (x, y) => {
+    if (TEICHE.some((k) => inKreis(x, y, k))) return true;
+    if (x < 37 + Math.round(Math.sin(y * 0.3) * 1.6 + Math.sin(y * 0.11) * 1.6)) return false; // Ufer mit Buchten
+    if (INSELN.some((k) => inKreis(x, y, k))) return false;
+    const v = Math.sin(x * 0.17) + Math.sin(y * 0.21 + x * 0.05) + Math.cos((x + y) * 0.09);
+    return v > -1.6 || x > 40;
+  };
+  const wegZeile = (y) => y === 27 || y === 28;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let t = wasser(x, y) ? WASSER : GRAS;
+    if ((x === 20 || x === 21) && y >= 27) t = ERDE; // vom Südrand zum Weiler
+    if (wegZeile(y) && x >= 8 && x <= 37) t = ERDE; // durch den Weiler zum ersten Steg
+    // Pfade über die Inseln, nur zwischen den Stegen
+    if (t !== WASSER && wegZeile(y) && x >= 46 && x <= 65) t = ERDE;
+    if (t !== WASSER && (x === 64 || x === 65) && y >= 12 && y <= 41) t = ERDE;
+    if (t !== WASSER && (y === 12 || y === 13) && x >= 64 && x <= 82) t = ERDE;
+    g.push(t);
+  }
+  const at = (x, y) => g[y * W + x];
+  const o = [];
+  // Stege: waagerecht (2 Kacheln hoch) und senkrecht (2 Kacheln breit), immer von Ufer zu Ufer.
+  const steg = (x0, y0, x1, y1) => o.push({ type: 'steg', x: x0 * 16, y: y0 * 16, breite: (x1 - x0 + 1) * 16, hoehe: (y1 - y0 + 1) * 16 });
+  steg(37, 27, 45, 28); steg(55, 27, 59, 28); steg(64, 18, 65, 22); steg(70, 12, 75, 13); steg(64, 32, 65, 36);
+  // Weiler Fennhaus: 3 Häuser mit Reetdach, eines mit Innenraum (Ottlieb).
+  o.push({ type: 'haus', name: 'fennhaus', x: 9 * 16, y: 26 * 16 + 8, breite: 80, dach: 'reet', ziel: 'fennhaus' });
+  o.push({ type: 'haus', name: 'torfhaus', x: 24 * 16, y: 25 * 16 + 8, breite: 64, dach: 'reet' });
+  o.push({ type: 'haus', name: 'schuppen', x: 11 * 16, y: 37 * 16 + 8, breite: 60, dach: 'reet' });
+  o.push({ type: 'fass', x: 30 * 16, y: 26 * 16 }, { type: 'kiste', x: 8 * 16, y: 38 * 16 }, { type: 'zaun', x: 6 * 16, y: 40 * 16, laenge: 12 });
+  o.push({ type: 'person', name: 'mara', x: 28 * 16, y: 31 * 16, aussehen: 'mara', text: 'mara' });
+  o.push({ type: 'person', name: 'linn', x: 34 * 16, y: 42 * 16, aussehen: 'linn', text: 'linn' });
+  o.push({ type: 'schild', x: 23 * 16, y: 45 * 16, text: 'schild_fennhaus' });
+  o.push({ type: 'rand', x: 19 * 16, y: H * 16 - 14, breite: 64, hoehe: 14, seite: 'sued', ziel: 'hollerfelder', zx: 21 * 16, zy: 2 * 16 + 12 });
+  // Moorriss: erscheint mit Kapitel 3 auf der Insel im Nordosten.
+  o.push({ type: 'riss', name: 'moorriss', x: 82 * 16, y: 13 * 16, kapitel: 3 });
+  // Moosbeeren auf den Inseln und am Rand des Weilers
+  for (const [x, y] of [[49, 24], [62, 30], [61, 10], [66, 43], [84, 15], [5, 30], [27, 46]]) o.push({ type: 'kraut', art: 'moosbeere', x: x * 16, y: y * 16 });
+  for (const [x, y] of [[14, 18], [30, 36], [52, 29]]) o.push({ type: 'kraut', x: x * 16, y: y * 16 });
+  const busy = (x, y, r) => {
+    for (const ob of o) {
+      if (ob.type === 'haus') { if (x > ob.x - r - 8 && x < ob.x + ob.breite + r + 8 && y > ob.y - 70 && y < ob.y + r + 14) return true; continue; }
+      if (ob.type === 'steg') { if (x > ob.x - r && x < ob.x + ob.breite + r && y > ob.y - r && y < ob.y + ob.hoehe + r + 10) return true; continue; }
+      if (Math.abs(ob.x - x) < r + 12 && Math.abs(ob.y - y) < r + 10) return true;
+    }
+    const tx = Math.floor(x / 16), ty = Math.floor(y / 16);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const xx = tx + i, yy = ty + j;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) return true;
+      if (at(xx, yy) !== GRAS) return true;
+    }
+    return false;
+  };
+  const amWasser = (px, py) => { const tx = Math.floor(px / 16), ty = Math.floor(py / 16); if (at(tx, ty) !== GRAS) return false; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (at(tx + i, ty + j) === WASSER) return true; return false; };
+  // Schilf am Ufer
+  for (let y = 8; y < H * 16; y += 12) for (let x = 8; x < W * 16; x += 12) {
+    const px = x + Math.floor(rnd() * 8) - 4, py = y + Math.floor(rnd() * 8) - 4;
+    if (amWasser(px, py) && rnd() < 0.42 && !o.some((ob) => ob.type === 'steg' && px > ob.x - 14 && px < ob.x + ob.breite + 14 && py > ob.y - 14 && py < ob.y + ob.hoehe + 20)) o.push({ type: 'schilf', x: px, y: py });
+  }
+  // Weiden und wenige Bäume, Büsche, Steine
+  for (let y = 14; y < H * 16 + 10; y += 22) for (let x = 6; x < W * 16; x += 22) {
+    const px = x + Math.floor(rnd() * 14) - 7, py = y + Math.floor(rnd() * 14) - 7;
+    const tx = px / 16, ty = py / 16, rand = Math.min(tx, ty, W - tx, H - ty);
+    const p = rand < 2.5 ? 0.8 : 0.07;
+    const r = rnd();
+    if (r < p && !busy(px, py, 14)) o.push({ type: 'baum', art: rnd() < 0.7 ? 'weide' : undefined, x: px, y: py, groesse: rnd() < 0.3 ? 2 : 1 });
+    else if (r < p + 0.05 && !busy(px, py, 10)) o.push({ type: rnd() < 0.6 ? 'busch' : 'stein', x: px, y: py });
+  }
+  for (const ob of o) if (ob.art === undefined && 'art' in ob) delete ob.art;
+  const map = tiled('graufenn', W, H, g, o, { name: 'graufenn', start: `${21 * 16},${47 * 16}`, licht: 'nachmittag', biom: 'moor' });
+  writeFileSync('src/content/karten/graufenn.json', JSON.stringify(map));
+}
+interior('fennhaus', 14, 10, [
+  { type: 'person', name: 'ottlieb', x: 136, y: 100, aussehen: 'ottlieb', text: 'ottlieb', reichweite: 30 },
+  { type: 'kamin', x: 150, y: 48 }, { type: 'regal', x: 20, y: 48 },
+  { type: 'tisch', x: 64, y: 130 }, { type: 'fenster', x: 92, y: 40 },
+  { type: 'fass', x: 186, y: 130 }, { type: 'teppich', x: 80, y: 112, breite: 48 },
+], {}, 'graufenn');
 console.log('Karten geschrieben');

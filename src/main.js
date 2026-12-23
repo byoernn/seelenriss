@@ -7,6 +7,8 @@ import schleifereiJson from './content/karten/schleiferei.json';
 import schmiedeJson from './content/karten/schmiede.json';
 import archivJson from './content/karten/archiv.json';
 import hollerfelderJson from './content/karten/hollerfelder.json';
+import graufennJson from './content/karten/graufenn.json';
+import fennhausJson from './content/karten/fennhaus.json';
 import { load, save, wipe, all } from './save/store.js';
 import { newCharacter, soulTear, memorial, migrate } from './game/soul.js';
 import { seeleGefaehrdet } from './game/geld.js';
@@ -37,7 +39,7 @@ import { log, metric, initDiag, setDiag, flushDiag, addSink, diagOn, diagCount, 
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
-const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson, schmiede: schmiedeJson, archiv: archivJson, hollerfelder: hollerfelderJson };
+const MAPS = { hollerfurt: hollerfurtJson, herberge: herbergeJson, gildenhaus: gildenhausJson, schleiferei: schleifereiJson, schmiede: schmiedeJson, archiv: archivJson, hollerfelder: hollerfelderJson, graufenn: graufennJson, fennhaus: fennhausJson };
 const maps = {}, scenes = {};
 const getMap = (n) => (maps[n] ||= loadMap(MAPS[n]));
 const getScene = (n) => (scenes[n] ||= prepareScene(getMap(n)));
@@ -419,6 +421,7 @@ function kraeuterZeigen(map) {
   (map.herbs || []).forEach((o, i) => { o.hidden = now - (k[map.name + i] || 0) < NACHWACHSEN; });
   for (const r of map.rifts) if (r.obj.kapitel) r.obj.hidden = !game.flags['kapitel' + r.obj.kapitel];
   for (const o of map.objects) if (o.flag) o.hidden = !game.flags[o.flag];
+  for (const o of map.objects) if (o.ohne) o.hidden = !!game.flags[o.ohne];
   if (map.nebel && game.flags.kapitel2 && !game.flags.nebelGesehen && game.map === map.name) { game.flags.nebelGesehen = true; game.hint = { key: 'hint.seelennebel', t: 7 }; log('kapitel', { n: 2, stand: 'seelennebel' }); }
 }
 function sammeln(map) {
@@ -426,8 +429,9 @@ function sammeln(map) {
   (map.herbs || []).forEach((o, i) => {
     if (o.hidden || Math.abs(player.x - o.x) > 9 || Math.abs(player.y - o.y) > 7) return;
     o.hidden = true; game.world.kraut[map.name + i] = Date.now();
-    game.hero.kraeuter = (game.hero.kraeuter || 0) + 1; spiele('kraut');
-    game.hint = { key: 'hint.kraut', t: 2.5, vars: { n: game.hero.kraeuter } };
+    const beere = o.art === 'moosbeere', feld = beere ? 'moosbeeren' : 'kraeuter';
+    game.hero[feld] = (game.hero[feld] || 0) + 1; spiele('kraut');
+    game.hint = { key: beere ? 'hint.moosbeere' : 'hint.kraut', t: 2.5, vars: { n: game.hero[feld] } };
     log('kraut', { karte: map.name, n: game.hero.kraeuter });
   });
 }
@@ -470,11 +474,17 @@ function updateWorld(dt) {
   if (player.moving) {
     if (Math.abs(dx) > Math.abs(dy) * 1.1) player.dir = dx < 0 ? 1 : 2; else player.dir = dy < 0 ? 3 : 0;
     move(map, player, dx * SPEED * dt, dy * SPEED * dt);
-    const door = doorAt(map, player, dy, dx);
+    let door = doorAt(map, player, dy, dx);
+    if (door?.flag && !game.flags[door.flag]) {
+      // Gesperrter Weg (umgestürzter Baum vor dem Graufenn): zurück und Hinweis
+      player.y += door.dir === 'nord' ? 6 : door.dir === 'sued' ? -6 : 0;
+      if (game.hint?.key !== 'hint.gesperrt') game.hint = { key: 'hint.gesperrt', t: 4 };
+      door = null;
+    }
     if (door) {
       const target = getMap(door.ziel);
-      const seite = door.dir === 'ost' || door.dir === 'west';
-      game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' ? 3 : door.dir === 'ost' ? 2 : door.dir === 'west' ? 1 : 0, pos: seite ? { x: door.zx, y: door.zy } : door.dir === 'up' ? { ...target.start } : null };
+      const seite = ['ost', 'west', 'nord', 'sued'].includes(door.dir);
+      game.fade = { t: 0, to: door.ziel, dir: door.dir === 'up' || door.dir === 'nord' ? 3 : door.dir === 'ost' ? 2 : door.dir === 'west' ? 1 : 0, pos: seite ? { x: door.zx, y: door.zy } : door.dir === 'up' ? { ...target.start } : null };
     }
     sammeln(map);
     const rift = riftAt(map, player);
@@ -539,7 +549,7 @@ function heartChoice() {
 
 function update(dt) {
   game.time += dt;
-  wechsle(game.mode === 'riss' ? (game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'hollerfelder' ? 'umland' : 'stadt');
+  wechsle(game.mode === 'riss' ? (game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'hollerfelder' || game.map === 'graufenn' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);

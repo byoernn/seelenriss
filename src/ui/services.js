@@ -75,16 +75,23 @@ function splitterBlock(box, h) {
 }
 
 // ---------- Kräuterstube: Heiltränke aus Hollerkraut ----------
-const MAX_TRAENKE = 5;
+const MAX_TRAENKE = 5, MOORREZEPT = 5;
 function kraeuterstube(box, h) {
   box.append(el('p', 'stock', `${t('ui.kraeuter')}: ${h.kraeuter || 0} · ${t('ui.traenke')}: ${h.traenke || 0} / ${MAX_TRAENKE}`));
-  box.append(el('p', 'hint', t('ui.trank_info').replace('{k}', TRANK.kraeuter).replace('{p}', Math.round(TRANK.heilung * 100)).replace('{s}', TRANK.abklingen)));
+  box.append(el('p', 'hint', t('ui.trank_info').replace('{k}', TRANK.kraeuter).replace('{p}', Math.round((h.moorrezept ? TRANK.heilungStark : TRANK.heilung) * 100)).replace('{s}', TRANK.abklingen)));
   box.append(row(button(t('ui.brauen').replace('{k}', TRANK.kraeuter), () => {
     h.kraeuter -= TRANK.kraeuter; h.traenke = (h.traenke || 0) + 1; log('trank', { traenke: h.traenke }); rerender();
   }, { cls: 'primary', disabled: (h.kraeuter || 0) < TRANK.kraeuter || (h.traenke || 0) >= MAX_TRAENKE }),
   button(t('ui.trank_kaufen').replace('{n}', G.trankHeller), () => {
     h.heller -= G.trankHeller; h.traenke = (h.traenke || 0) + 1; log('trank', { traenke: h.traenke, heller: G.trankHeller }); rerender();
   }, { disabled: h.heller < G.trankHeller || (h.traenke || 0) >= MAX_TRAENKE })));
+  if ((h.moosbeeren || 0) > 0 || h.moorrezept) {
+    box.append(el('p', 'label', t('ui.moosbeeren').replace('{n}', h.moosbeeren || 0)));
+    if (h.moorrezept) box.append(el('p', 'hint', t('ui.moorrezept_hat').replace('{p}', Math.round(TRANK.heilungStark * 100))));
+    else box.append(el('p', 'hint', t('ui.moorrezept_info').replace('{n}', MOORREZEPT).replace('{p}', Math.round(TRANK.heilungStark * 100))),
+      row(button(t('ui.moorrezept').replace('{n}', MOORREZEPT), () => { h.moosbeeren -= MOORREZEPT; h.moorrezept = true; log('trank', { rezept: 'moor' }); rerender(); }, { cls: 'primary', disabled: (h.moosbeeren || 0) < MOORREZEPT })));
+    if (h.moorrezept) box.append(row(button(t('ui.beere_verkaufen').replace('{n}', G.beereHeller), () => { h.moosbeeren--; h.heller += G.beereHeller; log('heller', { grund: 'moosbeere' }); rerender(); }, { disabled: (h.moosbeeren || 0) < 1 })));
+  }
   box.append(el('p', 'stock', fmtHeller(h.heller)));
   box.append(row(button(t('ui.kraut_verkaufen').replace('{n}', G.krautHeller), () => {
     h.kraeuter--; h.heller += G.krautHeller; log('heller', { grund: 'kraut' }); rerender();

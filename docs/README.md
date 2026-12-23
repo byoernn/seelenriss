@@ -104,6 +104,11 @@ Teil 2: Tagesriss.
 - Kein Seelenreißen, kein Tod: Der Charakter kommt so zurück, wie er hineinging. Nur der erste Versuch des Tages zählt und gibt Seelensplitter und Material.
 - Serie von Tagen in Folge, 2 neue Erfolge, neuer Wert für die App. Keine Rangliste mit anderen Personen.
 
+Teil 3: Graufenn.
+- Neues Gebiet nördlich der Hollerfelder: Moor mit Stegen, Inseln, Schilf und Weiden. Bis zum Ende von Kapitel 2 sperrt ein umgestürzter Baum den Weg.
+- Weiler Fennhaus mit Mara, Linn und Ottlieb (Haus mit Innenraum). Ihre Gespräche deuten auf Kapitel 3 hin.
+- Moosbeeren und das Moor-Rezept bei Wilma (Heiltränke heilen 55 %).
+
 Noch offen in M4:
 - Wildtiere jagen: später, nicht in M4 (Antwort des Inhabers vom 22.12.2026).
 - Abnahme von M4 und Deploy auf `main`: nur auf Anweisung des Inhabers. Vorher Secret `TG_SALT` setzen.

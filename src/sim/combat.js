@@ -160,7 +160,7 @@ function line(run, x, y, dir, l, w, dmg, seite, element, soul = 0) {
 
 /** Ein Tick. inp: { mx, my, hit, dodge, cast (0..2 oder -1), bann (gehalten) } */
 /** Heiltrank aus der Kräuterstube. */
-export const TRANK = { heilung: 0.4, abklingen: 10, kraeuter: 3 };
+export const TRANK = { heilung: 0.4, heilungStark: 0.55, abklingen: 10, kraeuter: 3 };
 
 export function step(run, inp) {
   if (run.ende) return;
@@ -175,7 +175,7 @@ export function step(run, inp) {
   if (p.cdTrank > 0) p.cdTrank--;
   // Heiltrank: 40 % Leben, 10 s Abklingzeit
   if (inp.trank && (h.traenke || 0) > 0 && !p.cdTrank && h.hp < h.hpMax) {
-    h.traenke--; h.hp = Math.min(h.hpMax, h.hp + Math.round(h.hpMax * TRANK.heilung)); p.cdTrank = TRANK.abklingen * TICK;
+    h.traenke--; h.hp = Math.min(h.hpMax, h.hp + Math.round(h.hpMax * (h.moorrezept ? TRANK.heilungStark : TRANK.heilung))); p.cdTrank = TRANK.abklingen * TICK;
     run.fx.push({ k: 'zahl', x: p.x, y: p.y - 26, v: '+', t: 24, el: 'moder' }); ev(run, 'trank');
   }
   if (p.iframes > 0) p.iframes--;

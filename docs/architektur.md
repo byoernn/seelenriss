@@ -354,7 +354,9 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`. Begriffe des Spiels:
 | Festkomma | Zahlen als Ganzzahl mit festem Teiler, hier 256 |
 | Tagesriss | Abstieg mit festem Startwert für alle (ab M5) |
 | Anderwelt | Die andere Dimension hinter den Rissen (Entwurf M5, `m5.md`) |
-| Graufenn | Moor nördlich der Hollerfelder mit dem Weiler Fennhaus (Entwurf M5) |
+| Graufenn | Moor nördlich der Hollerfelder mit dem Weiler Fennhaus. Offen nach dem Ende von Kapitel 2 |
+| Steg | Begehbarer Weg aus Brettern über Moorwasser |
+| Moosbeere | Pflanze im Graufenn. 5 Moosbeeren geben das Moor-Rezept für stärkere Heiltränke |
 | Moorriss | Dritter Riss, im Graufenn (Entwurf M5) |
 | Grund | Ort, an dem alle Risse enden. Finale der Story (Entwurf M5) |
 | Tiefer Grund | Endloser Riss nach dem Finale (Entwurf M5) |

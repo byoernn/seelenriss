@@ -75,6 +75,7 @@ export function house(o) {
 }
 
 export function tree(o) {
+  if (o.art === 'weide') return willow(o);
   const s = o.groesse === 2 ? 1.3 : 1, R = Math.ceil(46 * s);
   return make(R * 2, R + 12, R, R + 4, (x, { f, p, shadow }, a, b) => {
     shadow(a - 14 * s + 6, b - 3, 30 * s, 8);
@@ -95,6 +96,83 @@ export function tree(o) {
     for (let k = 0; k < 14; k++) p('#a3cf63', a + Math.floor(hash(o.x, k) * 18 - 12), b + Math.floor(hash(o.y, k) * 16 * s - 44 * s));
   });
 }
+
+/** Weide im Moor: kurzer, schiefer Stamm, hängende Zweige in Grau-Grün. */
+function willow(o) {
+  const s = o.groesse === 2 ? 1.25 : 1, R = Math.ceil(40 * s);
+  return make(R * 2, R + 14, R, R + 6, (x, { f, p, shadow }, a, b) => {
+    shadow(a - 16 * s + 6, b - 3, 32 * s, 8);
+    f('#3a3024', a - 3, b - 12, 6, 12); f('#5a4a36', a - 3, b - 12, 2, 12); f('#3a3024', a - 1, b - 18, 4, 7); p('#2a2018', a + 2, b - 3);
+    const pal = ['#1e3028', '#2c4434', '#3e5a40', '#5a7650', '#7e9668'];
+    const cx = a, cy = b - Math.round(30 * s);
+    for (let L = 0; L < 5; L++) for (let j = -16; j <= 10; j++) for (let i = -20; i <= 20; i++) {
+      const rx = 20 * s - L * 1.4, ry = 12 * s - L;
+      if (rx <= 0 || ry <= 0 || (i * i) / (rx * rx) + (j * j) / (ry * ry) > 1) continue;
+      const lit = (-i - j) / (rx * 1.6), nn = hash(o.x + i, o.y + j);
+      if (L > 0 && lit + nn * 0.5 < 0.35 + L * 0.08) continue;
+      if (L >= 3 && (i > 2 || j > 1)) continue;
+      p(pal[L], cx + i, cy + j);
+    }
+    // hängende Zweige: senkrechte Striche bis weit unter die Krone
+    for (let k = 0; k < 26; k++) {
+      const i = Math.round((hash(o.x, k) * 2 - 1) * 19 * s), len = 8 + Math.floor(hash(o.y, k) * 16 * s);
+      const top = cy + Math.round(Math.sqrt(Math.max(0, 1 - (i * i) / (400 * s * s))) * 8 * s);
+      const col = k % 3 === 0 ? pal[3] : k % 3 === 1 ? pal[2] : pal[1];
+      for (let j = 0; j < len; j++) if (hash(i, j + k) > 0.12) p(col, cx + i + (j > len * 0.7 ? Math.sign(i) : 0), top + j);
+      p(pal[4], cx + i, top);
+    }
+  });
+}
+
+/** Steg aus Brettern über Moorwasser. Waagerecht, wenn breiter als hoch. Begehbar über die ganze Fläche. */
+export function jetty(o) {
+  const w = o.breite, h = o.hoehe, quer = w >= h;
+  return make(w + 4, h + 8, 2, 2, (x, { f, p }, a, b) => {
+    f('rgba(10,16,14,.45)', a + 2, b + 3, w, h);
+    if (quer) {
+      for (let i = 0; i < w; i += 4) {
+        const k = hash(o.x + i, o.y), c = k > 0.8 ? '#8a6c48' : k > 0.4 ? '#7a5c3c' : '#6a4e32';
+        f(c, a + i, b + 1, 3, h - 2); f('#3a2a1a', a + i + 3, b + 1, 1, h - 2); p('#a8865a', a + i, b + 1);
+        if (k > 0.9) p('#3a2a1a', a + i + 1, b + Math.floor(h / 2));
+      }
+      for (let i = 2; i < w; i += 28) { f('#2a1e14', a + i, b - 1, 3, 3); f('#2a1e14', a + i, b + h - 2, 3, 4); }
+    } else {
+      for (let j = 0; j < h; j += 4) {
+        const k = hash(o.x, o.y + j), c = k > 0.8 ? '#8a6c48' : k > 0.4 ? '#7a5c3c' : '#6a4e32';
+        f(c, a + 1, b + j, w - 2, 3); f('#3a2a1a', a + 1, b + j + 3, w - 2, 1); p('#a8865a', a + 1, b + j);
+      }
+      for (let j = 2; j < h; j += 28) { f('#2a1e14', a - 1, b + j, 3, 3); f('#2a1e14', a + w - 2, b + j, 3, 3); }
+    }
+  });
+}
+
+/** Schilf mit Rohrkolben am Wasserrand. */
+export const reeds = (o) => make(18, 26, 9, 23, (x, { f, p, shadow }, a, b) => {
+  shadow(a - 6, b - 1, 13, 3, 0.25);
+  for (let k = 0; k < 9; k++) {
+    const i = Math.round((hash(o.x, k) * 2 - 1) * 6), hgt = 10 + Math.floor(hash(o.y, k) * 10), lean = hash(k, o.x) > 0.5 ? 1 : -1;
+    for (let j = 0; j < hgt; j++) p(j < 3 ? '#2c4434' : j < hgt - 4 ? '#4a6a3a' : '#7a9a58', a + i + (j > hgt * 0.6 ? lean : 0), b - j);
+    if (k % 3 === 0) { f('#5a3a22', a + i + lean, b - hgt - 4, 2, 5); p('#7a5232', a + i + lean, b - hgt - 4); p('#4a6a3a', a + i + lean, b - hgt - 5); }
+  }
+});
+
+/** Umgestürzter Baum mit Wurzelteller. Er sperrt den Weg ins Graufenn bis Kapitel 3. */
+export const fallenLog = (o) => make(76, 30, 4, 24, (x, { f, p, shadow }, a, b) => {
+  shadow(a, b - 3, 70, 7);
+  for (let i = 0; i < 58; i++) {
+    const top = b - 12 - Math.round(Math.sin(i * 0.4) * 0.6);
+    f('#3a2a1c', a + i, top, 1, 11); f('#5a4430', a + i, top + 1, 1, 6); f('#6e5638', a + i, top + 1, 1, 2);
+    if (hash(o.x + i, 3) > 0.85) p('#2a1e14', a + i, top + 4);
+    if (hash(o.x + i, 7) > 0.9) { p('#5a7a46', a + i, top); p('#7a9a58', a + i, top - 1); }
+  }
+  // Wurzelteller rechts
+  for (let j = -12; j <= 10; j++) for (let i = -7; i <= 7; i++) {
+    if ((i * i) / 49 + (j * j) / 144 > 1) continue;
+    p(hash(i + o.x, j) > 0.55 ? '#4a3a28' : '#5e4a30', a + 64 + i, b - 8 + j);
+  }
+  for (let k = 0; k < 10; k++) { const j = Math.floor(hash(o.x, k) * 22) - 12; f('#3a2a1c', a + 70, b - 8 + j, 3 + (k % 3), 1); }
+  f('#6a4e32', a + 58, b - 12, 2, 10);
+});
 
 export const bush = (o) => make(30, 22, 15, 18, (x, { p, shadow }, a, b) => {
   shadow(a - 9, b - 2, 20, 5);
@@ -183,6 +261,13 @@ export const field = (o) => make(o.breite + 4, 18, 1, 14, (x, { f, p }, a, b) =>
 });
 
 export const herb = (o) => make(14, 14, 7, 11, (x, { f, p, shadow }, a, b) => {
+  if (o.art === 'moosbeere') {
+    shadow(a - 5, b - 1, 11, 3, 0.25);
+    for (const [i, j] of [[-4, -1], [-2, -2], [0, -1], [2, -2], [4, -1], [-3, 0], [3, 0], [1, -3], [-1, -3]]) p(j < -2 ? '#7a9a58' : '#4a6a3a', a + i, b + j);
+    for (const [i, j] of [[-3, -3], [2, -4], [0, -5], [4, -3], [-1, -4]]) { p('#b02a3a', a + i, b + j); p('#e04a5a', a + i, b + j - 1); }
+    p('#ffd0d8', a + 2, b - 5); p('#ffd0d8', a - 3, b - 4);
+    return;
+  }
   shadow(a - 4, b - 1, 9, 3, 0.25);
   for (const [i, j] of [[-3, -2], [3, -2], [-2, -4], [2, -4], [0, -5], [-1, -1], [1, -1]]) p(j < -3 ? '#5a9c46' : '#3f8240', a + i, b + j);
   f('#2f6a3c', a, b - 4, 1, 4);
@@ -310,6 +395,9 @@ export function spriteFor(o) {
     case 'schild': return sign(o);
     case 'zaun': return fence(o);
     case 'bruecke': return bridge(o);
+    case 'steg': return jetty(o);
+    case 'schilf': return reeds(o);
+    case 'stamm': return fallenLog(o);
     case 'beet': return bed(o);
     case 'feld': return field(o);
     case 'pilze': { const s = mushrooms(o); s.lights = [[o.x, o.y - 4, 14, 'riss']]; return s; }

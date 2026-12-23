@@ -15,6 +15,9 @@ export const LOOKS = {
   bauer: { hair: '#8a8478', hairL: '#b8b2a6', body: '#6a5a3a', bodyL: '#8a7a50', bodyD: '#4a3a22', leg: '#3a3028', skin: '#c98d5e', skinD: '#a86e46', apron: '#7a9a50', beard: 1, kraeftig: true },
   tamas: { hair: '#4e4858', hairL: '#7e7490', body: '#3a5a3a', bodyL: '#5a7a4a', bodyD: '#22381f', leg: '#3a2e22', skin: '#8a5636', skinD: '#6c3e26', cape: '#5a4a2a', capeL: '#7a6a3a', frisur: 'zoepfe', bow: true },
   jorek: { hair: '#2a2430', hairL: '#4a4050', body: '#3a4a6a', bodyL: '#5a6a8a', bodyD: '#222c44', leg: '#2a2a32', skin: '#c98d5e', skinD: '#a86e46', apron: '#e8e0d0', beard: 1 },
+  mara: { hair: '#6a4a2a', hairL: '#8a6a42', body: '#5a5a3a', bodyL: '#7a7a50', bodyD: '#3a3a22', leg: '#3a3028', skin: '#e0a07a', apron: '#7a6a4a', frisur: 'kopftuch' },
+  ottlieb: { hair: '#d8d4cc', hairL: '#f4f0ea', body: '#4a5a5a', bodyL: '#6a7a7a', bodyD: '#2a3a3a', leg: '#3a3a3a', skin: '#c98d5e', skinD: '#a86e46', beard: true },
+  linn: { hair: '#d8b050', hairL: '#f0d070', body: '#4a7a8a', bodyL: '#6a9aaa', bodyD: '#2a4a5a', leg: '#3a3a4a', skin: '#f0c09a', frisur: 'zoepfe' },
   olm: { hair: '#8a6a4a', hairL: '#a88a6a', body: '#7a3a2a', bodyL: '#9a5a3a', bodyD: '#4a2018', leg: '#3a2a20', skin: '#f0b890', apron: '#efe4cc', beard: true },
 };
 
