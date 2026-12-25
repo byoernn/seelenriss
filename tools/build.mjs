@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync, st
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 import { schreibeSchrift } from './schrift.mjs';
+import { stamp } from './sw-hashes.mjs';
 
 const serve = process.argv.includes('--serve');
 // --test: Testfassung mit Testcharakter für den Waldriss, Ausgabe nach dist-test/. Nie veröffentlichen.
@@ -37,7 +38,7 @@ if (serve) {
   console.log(out + '/ gebaut');
 }
 
-/** Schreibt dist/sw.js mit allen Dateien und einer Version aus ihrem Inhalt. */
+/** Schreibt dist/sw.js mit allen Dateien, ihren Fingerabdrücken und einer Version aus ihrem Inhalt. */
 function writeServiceWorker() {
   const files = [];
   const walk = (dir) => {
@@ -54,5 +55,6 @@ function writeServiceWorker() {
   const version = hash.digest('hex').slice(0, 12);
   const list = ['./', ...files.filter((f) => f !== 'index.html')].concat(['index.html']);
   const tpl = readFileSync('tools/sw.template.js', 'utf8');
-  writeFileSync(out + '/sw.js', tpl.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(list)));
+  const sw = tpl.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(list));
+  writeFileSync(out + '/sw.js', stamp(sw, (f) => readFileSync(join(out, f))));
 }

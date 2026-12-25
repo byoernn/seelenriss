@@ -26,7 +26,10 @@ export function baueSchrift() {
     glyphs.push(new opentype.Glyph({ name: 'u' + ch.codePointAt(0).toString(16), unicode: ch.codePointAt(0), advanceWidth: (w + 1) * U, path }));
   }
   const font = new opentype.Font({ familyName: 'Seelenriss Pixel', styleName: 'Regular', unitsPerEm: 10 * U, ascender: 8 * U, descender: -2 * U, glyphs });
-  return Buffer.from(font.toArrayBuffer());
+  // opentype.js schreibt die aktuelle Uhrzeit in die Datei. Feste Zeit, damit jeder Build dieselbe Schrift und Version ergibt.
+  const RealDate = globalThis.Date;
+  globalThis.Date = class extends RealDate { constructor() { super(0); } };
+  try { return Buffer.from(font.toArrayBuffer()); } finally { globalThis.Date = RealDate; }
 }
 
 export function schreibeSchrift(out) {

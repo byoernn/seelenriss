@@ -134,7 +134,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
 - `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
-- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
+- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Der Service Worker übernimmt sie nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES`, geschrieben von `tools/build.mjs`; Regel: `truegames-core/docs/versionen.md`). Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
 

@@ -14,3 +14,9 @@ test('Webschrift aus der Pixelschrift: gültig, alle Zeichen, Grundlinie unter Z
   const a = f.charToGlyph('a').getBoundingBox();
   assert.equal(a.y1, 0, '„a“ steht auf der Grundlinie');
 });
+
+test('Schrift: gleicher Inhalt zu jeder Uhrzeit', async () => {
+  const a = baueSchrift();
+  await new Promise((r) => setTimeout(r, 1100));
+  assert.ok(a.equals(baueSchrift()));
+});
