@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (spiel.md, Kapitel 1)
+Stand: 25.12.2026 · Status: Neustart am 22.12.2026. M4 abgenommen, M5 in Arbeit (Branch `neustart`)
 
 | Datei | Inhalt |
 | --- | --- |
