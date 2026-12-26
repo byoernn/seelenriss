@@ -15,7 +15,8 @@ import { seeleGefaehrdet } from './game/geld.js';
 import { werte } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
-import { openService, initServices } from './ui/services.js';
+import { openService, closeService, initServices } from './ui/services.js';
+import { createNavigation } from 'truegames-core/navigation';
 import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED, addGeometry } from './world/world.js';
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
@@ -693,6 +694,7 @@ function update(dt) {
   wechsle(game.mode === 'riss' ? (game.art === 'grund' || game.art === 'tief' ? 'grund' : game.art === 'moor' ? 'moor' : game.art === 'wald' ? 'wald' : 'gilde') : game.map === 'graufenn' ? 'fenn' : game.map === 'hollerfelder' ? 'umland' : 'stadt');
   if (game.hint && (game.hint.t -= dt) <= 0) game.hint = null;
   if (game.shake) game.shake = Math.max(0, game.shake - dt);
+  if (!$('settings').hidden) return; // Einstellungen halten das Spiel an
   if (game.mode === 'riss') updateRift(dt); else updateWorld(dt);
 }
 
@@ -764,6 +766,18 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bannBtn.addEven
 const kBtns = [0, 1, 2].map((i) => { const b = $('btn-k' + i); b.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.cast = i; }); return b; });
 $('btn-gear').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
 $('btn-close').addEventListener('click', () => { $('settings').hidden = true; });
+
+// Zurück-Taste (truegames-core, docs/architektur.md, Kapitel 8.12): schließt zuerst Fenster. In einem Riss öffnet sie die
+// Einstellungen und hält das Spiel an; das nächste „Zurück“ verlässt es. In der Welt ist der Stapel leer, der Stand ist dort gesichert.
+const nav = createNavigation({ home: '', links: null });
+let angehalten = false;
+const pruefeRiss = nav.watch($('settings'), { isOpen: () => game.mode === 'riss' && !angehalten, onBack: () => { angehalten = true; $('btn-gear').click(); } });
+nav.watch($('service'), { isOpen: () => !$('service').hidden && !$('service-close').hidden, onBack: closeService });
+nav.watch($('settings'), { isOpen: () => !$('settings').hidden && !angehalten, onBack: () => $('btn-close').click() });
+function pruefeZurueck() {
+  if (angehalten && $('settings').hidden) angehalten = false;
+  pruefeRiss();
+}
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
 initKlang(); setzePegel(settings.musik, settings.ton);
@@ -899,6 +913,7 @@ function frame(now) {
   out.draw(low, settings.crt);
   drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
   syncButtons();
+  pruefeZurueck();
   const fms = performance.now() - t0;
   perf.frames++; perf.ms += fms; if (dt > 0.05 - 1e-4) perf.slow++; perf.worst = Math.max(perf.worst, raw); perf.t += dt;
   if (perf.t >= 10) {

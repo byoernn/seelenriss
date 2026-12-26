@@ -178,6 +178,8 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Sicherungsdatei: JSON mit Version und Prüfsumme (SHA-256 über den Inhalt). Die Prüfsumme erkennt beschädigte Dateien, nicht absichtliche Änderungen.
 - `navigator.storage.persist()` bittet den Browser, die Daten nicht zu löschen.
 
+Zurück-Taste: `createNavigation()` aus `truegames-core` (Kern, Kapitel 8.12). „Zurück“ schließt zuerst das offene Fenster. In einem Riss öffnet es die Einstellungen und hält das Spiel an. Das nächste „Zurück“ verlässt das Spiel. Offene Einstellungen halten das Spiel immer an. Test: `npm run build && npm run e2e`.
+
 ### 8.6 Sprachen
 
 Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.PluralRules`, Sprache aus Einstellung, sonst `navigator.languages`, sonst Deutsch. Wesen-Namen entstehen pro Sprache aus eigenen Silbenlisten.
