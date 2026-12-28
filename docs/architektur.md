@@ -133,10 +133,10 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Verworfen: GitHub Pages wie `polimetris`. Für Koop braucht es später ohnehin einen Worker, und der Katalog-Host würde wechseln.
 - Bauen mit esbuild zu statischen Dateien. Achtung: Deploy nur auf ausdrückliche Anweisung des Inhabers.
 - Größe: erster Download höchstens 8 MB, Musik wird nachgeladen und gecacht.
-- `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
+- `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Workers Logs speichert unerwartete Fehler des Servers höchstens 7 Tage (`truegames-core`, `docs/betrieb.md`). Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
 - Version: Sie steht nur in `package.json`. Diagnose und Einstellungen lesen sie dort, der Build schreibt `version.txt`. Jede Änderung für Spielende bekommt einen Eintrag in `CHANGELOG.md`. Ein Test vergleicht beide.
-- Header: `public/_headers` setzt die Content-Security-Policy (nur eigener Host, keine Einbettung in fremde Seiten), `nosniff` und `no-referrer`. Die Browser-Tests laufen mit denselben Headern.
-- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
+- Header: `public/_headers` setzt die Content-Security-Policy (nur eigener Host, keine Einbettung in fremde Seiten), `nosniff` und `same-origin`. Die Browser-Tests laufen mit denselben Headern.
+- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Der Service Worker übernimmt sie nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES`, geschrieben von `tools/build.mjs`; Regel: `truegames-core/docs/versionen.md`). Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
 
@@ -180,6 +180,8 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - Wenn das Schreiben fehlschlägt, zeigt das Spiel einen Hinweis. Das nächste Speichern versucht es erneut.
 - Sicherungsdatei: JSON mit Version und Prüfsumme (SHA-256 über den Inhalt). Die Prüfsumme erkennt beschädigte Dateien, nicht absichtliche Änderungen.
 - `navigator.storage.persist()` bittet den Browser, die Daten nicht zu löschen.
+
+Zurück-Taste: `createNavigation()` aus `truegames-core` (Kern, Kapitel 8.12). „Zurück“ schließt zuerst das offene Fenster. In einem Riss öffnet es die Pause und sichert den Lauf. Das nächste „Zurück“ verlässt das Spiel. Offene Einstellungen halten das Spiel immer an. Test: `test-browser/zurueck.test.js`.
 
 ### 8.6 Sprachen
 

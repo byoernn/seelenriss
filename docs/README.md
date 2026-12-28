@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (spiel.md, Kapitel 1)
+Stand: 25.12.2026 · Status: Neustart am 22.12.2026. M4 abgenommen, M5 in Arbeit (Branch `neustart`)
 
 | Datei | Inhalt |
 | --- | --- |
@@ -17,7 +17,6 @@ Stand: 22.12.2026 · Status: Neustart am 22.12.2026, neues Design im Entwurf (sp
 - [x] Röhren-Effekt (Antwort vom 22.12.2026): weiche Kanten und Leuchten wie Composite, keine Streifen. **Vorschlag:** Standard „leicht“.
 - [ ] Größe: **Vorschlag:** Hollerfurt 2 × 2 Bildschirme mit 9 Orten (spiel.md, Stadtplan), Umland 3 × 3 Bildschirme.
 - [ ] Neue Person Wilma Tann, Kräuterkundige, für Heiltränke. Damit ist auch die alte Frage „Heilen im Riss“ beantwortet: mit Heiltränken.
-- [ ] Worker `seelenriss` vom Netz nehmen (Inhaber, Cloudflare-Dashboard).
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
@@ -168,12 +167,12 @@ Seit M4 Teil 4 nutzt Seelenriss den gemeinsamen Baustein (truegames-core 0.6.1, 
 - Keine Namen, kein Freitext, keine Spielstände im Protokoll.
 - Versand an `/api/v1/diag` beim eigenen Worker. Der Worker leitet per Service Binding `DIAG` an `truegames-diag` weiter. Dort bleiben die Einträge höchstens 7 Tage.
 - Datei speichern: `truegames-diag-seelenriss-<Lauf-ID>.json`. In der TrueGames-App gehen die Einträge an `window.TrueGames`.
-- Datenschutztext aus truegames-core, `docs/diagnose.md`, Kapitel 10, steht wörtlich in den Einstellungen unter dem Schalter (Englisch wie Käsekästchen 0.8.0). Seelenriss hat keine eigene Info-Seite.
+- Datenschutztext aus truegames-core, `docs/diagnose.md`, Kapitel 10, steht in den Einstellungen unter dem Schalter (Englisch wie Käsekästchen 0.8.0). Ergänzt ist ein Satz zu Fehlern des Servers (0.2.2). Seelenriss hat keine eigene Info-Seite.
 - Testfassung als Artifact: Diagnose ist an, ohne Versand. Die Einträge gehen in die Datenbank des Artifacts (Sammlung `diagnose`).
 
 Voraussetzungen vor dem Deploy (Inhaber):
 - [x] `truegames-diag` erlaubt `seelenriss` (Meldung der TrueGames-Session vom 22.12.2026).
-- [ ] Secret `TG_SALT` im Worker `seelenriss` setzen (Salz für den IP-Hash der Ratenbegrenzung).
+- [x] Secret `TG_SALT` im Worker `seelenriss` gesetzt (Salz für den IP-Hash der Ratenbegrenzung), geprüft am 28.12.2026.
 - [ ] Workers Builds muss `truegames-core` von GitHub installieren können, wie bei Käsekästchen.
 
 ## M3 Teil 2: Stand vom 22.12.2026

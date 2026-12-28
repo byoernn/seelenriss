@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an Seelenriss. Die Version steht nur in `package.json`. Der Build schreibt sie nach `version.txt`.
 
-## 0.7.0 – 23.12.2026
+## 0.7.0 – 28.12.2026
 
 ### Neu
 
@@ -29,6 +29,12 @@ Alle wichtigen Änderungen an Seelenriss. Die Version steht nur in `package.json
 ### Sicherheit
 
 - Header mit Content-Security-Policy. Fremde Seiten können das Spiel nicht einbetten.
+
+## 0.2.0 bis 0.2.2 – 26. bis 28.12.2026
+
+- Zurück-Taste schließt zuerst Fenster. Offene Einstellungen halten das Spiel an.
+- Updates kommen nur vollständig an: Jede Datei muss zu ihrem Fingerabdruck passen.
+- truegames-core 0.14.0. Serverfehler stehen im Protokoll. Lizenz GPL-3.0.
 
 ## 0.1.0 – 22.12.2026
 

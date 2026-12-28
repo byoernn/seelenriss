@@ -14,3 +14,7 @@ Status: Neustart am 22.12.2026 mit begehbarer Welt, Pixelgrafik und Röhren-Effe
 
 - Doku: [docs/README.md](docs/README.md)
 - Später für Koop: [truegames-core](https://github.com/byoernn/truegames-core)
+
+## Lizenz
+
+© 2026 byoernn. Der Code und die eigenen Inhalte stehen unter der [GNU General Public License 3.0](LICENSE).

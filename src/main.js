@@ -16,7 +16,8 @@ import { niederlageKosten, niederlageEndgueltig, seelenStand } from './game/geld
 import { werte, klasse } from './game/stats.js';
 import { erzeuge } from './game/items.js';
 import { ergaenze } from './game/crystals.js';
-import { openService, initServices } from './ui/services.js';
+import { openService, closeService, initServices } from './ui/services.js';
+import { createNavigation } from 'truegames-core/navigation';
 import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED, addGeometry } from './world/world.js';
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
@@ -956,6 +957,13 @@ $('btn-pause').addEventListener('click', pausieren);
 $('btn-weiter').addEventListener('click', weiter);
 $('btn-pause-einst').addEventListener('click', () => { $('settings').hidden = false; syncSettings(); });
 $('btn-close').addEventListener('click', () => { $('settings').hidden = true; });
+
+// Zurück-Taste (truegames-core, docs/architektur.md, Kapitel 8.12): schließt zuerst Fenster. In einem Riss öffnet sie die
+// Pause und sichert den Lauf; das nächste „Zurück“ verlässt das Spiel. In der Welt ist der Stapel leer, der Stand ist dort gesichert.
+const nav = createNavigation({ home: '', links: null });
+const pruefeZurueck = nav.watch($('pause'), { isOpen: () => game.mode === 'riss' && !!game.run && !game.run.zu && !game.pause, onBack: pausieren });
+nav.watch($('service'), { isOpen: () => !$('service').hidden && !$('service-close').hidden, onBack: closeService });
+nav.watch($('settings'), { isOpen: () => !$('settings').hidden, onBack: () => $('btn-close').click() });
 for (const b of document.querySelectorAll('[data-crt]')) b.addEventListener('click', () => { settings.crt = b.dataset.crt; saveSettings(); syncSettings(); });
 for (const k of ['musik', 'ton']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.addEventListener('click', () => { settings[k] = b.dataset[k]; setzePegel(settings.musik, settings.ton); saveSettings(); syncSettings(); if (k === 'ton') spiele('kraut'); });
 initKlang(); setzePegel(settings.musik, settings.ton);
@@ -1127,6 +1135,7 @@ function frame(now) {
     draw();
     out.draw(low, settings.crt);
     syncButtons();
+    pruefeZurueck();
   } catch (e) { bildFehler(e); }
   drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
   const fms = performance.now() - t0;
