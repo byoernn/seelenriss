@@ -3,6 +3,7 @@
 import { T, ERDE, PFLASTER, WASSER, DIELEN, WAND, MAUER, RISSBODEN, RISSWAND, WALDBODEN, WALDWAND, WALLS } from '../world/tiles.js';
 import { hash, noise, bayer, canvas, pen } from './noise.js';
 import * as P from './palette.js';
+import { waldMaler, waldSchmuck } from './wald.js';
 
 export function renderGround(map) {
   const W = map.pw, H = map.ph, cv = canvas(W, H), x = cv.getContext('2d');
@@ -16,6 +17,7 @@ export function renderGround(map) {
   };
   // Riss aus Stein: Wo weder Boden noch Wandfläche ist, bleibt das Bild offen. Dahinter liegt die Tiefe (render/tiefe.js).
   const tiefe = map.tiles.includes(RISSWAND) && map.tiles.includes(RISSBODEN);
+  const wald = map.tiles.includes(WALDBODEN) ? waldMaler(map, field) : null;
   const sparkle = [], moor = map.biom === 'moor';
   const PG = moor ? P.MOORGRAS : P.GRAS, PW = moor ? P.MOORWASSER : P.WASSER;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
@@ -24,7 +26,7 @@ export function renderGround(map) {
     if (tiefe && t0 === RISSWAND) { c = rissKante(tile, px, py); if (!c) continue; }
     else if (t0 === DIELEN || WALLS.has(t0)) c = indoor(map, tile, px, py, t0);
     else if (t0 === RISSBODEN) c = riftFloor(tile, px, py);
-    else if (t0 === WALDBODEN || t0 === WALDWAND || t0 === -1 && map.tiles.includes(WALDBODEN)) c = forest(px, py, field);
+    else if (t0 === WALDBODEN || t0 === WALDWAND || t0 === -1 && map.tiles.includes(WALDBODEN)) c = wald(px, py);
     else {
       const n = (noise(px, py, 7) - 0.5) * 0.28 + (hash(px, py) - 0.5) * 0.06, b = bayer(px, py);
       const fw = field(px, py, WASSER) + n, fp = field(px, py, ERDE) + n, fs = field(px, py, PFLASTER) + n * 0.6;
@@ -67,6 +69,7 @@ export function renderGround(map) {
     D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255;
   }
   x.putImageData(img, 0, 0);
+  if (map.tiles.includes(WALDBODEN)) waldSchmuck(map, x, field);
   decorate(map, x, field);
   return { canvas: cv, sparkle, tiefe };
 }
@@ -179,40 +182,6 @@ function riftFloor(tile, px, py) {
   if (py % 12 === 1 || (px + off) % 18 === 1) k = Math.min(4, k + 1); // Lichtkante der Platte
   if (hash(px * 7, py * 3) > 0.9985) return SEAM[1];
   return RF[Math.max(0, Math.min(4, k))];
-}
-
-// Waldriss: dunkler Moosboden mit Laub und Nebelflecken; dichte Baumkronen als Wand.
-const MOOS = [[22, 40, 36], [28, 50, 42], [34, 60, 46], [44, 72, 52], [58, 88, 60]];
-const KRONE = [[10, 22, 20], [16, 36, 30], [24, 52, 38], [36, 72, 48], [62, 104, 62], [92, 136, 74]];
-const LAUB = [[96, 70, 40], [120, 84, 44], [70, 52, 36]];
-function forest(px, py, field) {
-  const n = (noise(px, py, 9) - 0.5) * 0.36 + (hash(px, py) - 0.5) * 0.05;
-  const fw = field(px, py, WALDWAND) + n;
-  if (fw > 0.42) {
-    // Kronen: Punkte auf einem verschobenen Raster, je ein Kreis mit Licht von links oben
-    let front = -1e9, tone = 0;
-    const gx = Math.floor(px / 11), gy = Math.floor(py / 11);
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-      const cx = (gx + i) * 11 + hash(gx + i, gy + j) * 9, cy = (gy + j) * 11 + hash(gy + j, gx + i + 7) * 9, rad = 7 + hash(gx + i, gy + j + 3) * 3;
-      const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy) / rad;
-      if (d >= 1 || cy <= front) continue; // die vordere Krone (weiter unten) liegt oben
-      front = cy;
-      const lit = (-dx - dy) / rad;
-      tone = d > 0.86 ? 1 : lit > 0.75 ? 4 : lit > 0.2 ? 3 : lit > -0.45 ? 2 : 1;
-    }
-    if (fw < 0.5 && tone > 1) tone--;
-    if (tone >= 3 && hash(px * 3, py * 5) > 0.97) tone = 5;
-    return KRONE[tone];
-  }
-  // Schatten der Kronen auf dem Boden
-  const shade = fw > 0.3 ? 2 : fw > 0.2 ? 1 : 0;
-  const v = noise(px, py, 18) * 0.6 + noise(px + 40, py, 5) * 0.25 + bayer(px, py) * 0.2;
-  let k = v < 0.45 ? 1 : v < 0.62 ? 2 : v < 0.78 ? 3 : 4;
-  k = Math.max(0, k - shade);
-  const h = hash(px, py);
-  if (shade === 0 && h > 0.993) return LAUB[Math.floor(hash(py, px) * 3)];
-  if (shade === 0 && noise(px * 0.7, py * 0.7, 13) > 0.8 && bayer(px, py) < 0.35) return [74, 62, 104];
-  return MOOS[k];
 }
 
 /** Grasbüschel, Blumen und Schilf direkt in den Boden zeichnen. */

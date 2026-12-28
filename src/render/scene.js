@@ -3,6 +3,8 @@ import { renderGround } from '../art/terrain.js';
 import { spriteFor } from '../art/props.js';
 import { charFrames } from '../art/chars.js';
 import { canvas, hash } from '../art/noise.js';
+import { waldBaum, waldBusch, waldLicht } from '../art/wald.js';
+import { WALDBODEN } from '../world/tiles.js';
 import { tiefeFuer, drawTiefe } from './tiefe.js';
 import { nebelFuer, drawNebel, nebelDichte } from './nebel.js';
 
@@ -12,13 +14,13 @@ const LIGHT = {
   gewoelbe: { tint: 'rgba(160,90,60,0.26)', edge: 'rgb(50,30,40)', lamps: 0.75, dark: true },
   kanal: { tint: 'rgba(60,140,110,0.26)', edge: 'rgb(25,45,45)', lamps: 0.75, dark: true },
   riss: { tint: 'rgba(90,70,160,0.28)', edge: 'rgb(40,32,70)', lamps: 0.75, dark: true },
-  waldrand: { tint: 'rgba(120,170,140,0.22)', edge: 'rgb(40,60,60)', lamps: 0.7, dark: true },
-  dickicht: { tint: 'rgba(90,120,150,0.28)', edge: 'rgb(26,40,50)', lamps: 0.75, dark: true },
+  waldrand: { tint: 'rgba(190,190,110,0.22)', edge: 'rgb(52,66,58)', lamps: 0.7, dark: true },
+  dickicht: { tint: 'rgba(80,140,160,0.26)', edge: 'rgb(28,46,56)', lamps: 0.75, dark: true },
   schilfrand: { tint: 'rgba(120,150,130,0.24)', edge: 'rgb(34,48,46)', lamps: 0.7, dark: true },
   altfenn: { tint: 'rgba(110,120,150,0.28)', edge: 'rgb(28,32,46)', lamps: 0.75, dark: true },
   tiefwasser: { tint: 'rgba(70,100,130,0.32)', edge: 'rgb(16,24,36)', lamps: 0.8, dark: true },
   grund: { tint: 'rgba(110,60,150,0.34)', edge: 'rgb(18,10,30)', lamps: 0.85, dark: true },
-  waldherz: { tint: 'rgba(130,80,170,0.3)', edge: 'rgb(30,20,50)', lamps: 0.8, dark: true },
+  waldherz: { tint: 'rgba(150,90,190,0.26)', edge: 'rgb(38,26,62)', lamps: 0.8, dark: true },
 };
 const GLOW = { warm: [255, 210, 122], fire: [255, 150, 60], day: [200, 230, 255], riss: [124, 240, 216] };
 
@@ -42,7 +44,8 @@ export function prepareScene(map) {
   for (const o of map.objects) {
     if (o.type === 'riss') { items.push({ o, tear: true, sortY: o.y + 4 }); continue; }
     if (o.type === 'person') { o.frames = charFrames(o.aussehen); o.dir = 0; items.push({ o, person: true, sortY: o.sortY }); continue; }
-    const s = spriteFor(o);
+    const wald = o.wald && !o.art && map.tiles.includes(WALDBODEN) && { baum: waldBaum, busch: waldBusch }[o.type];
+    const s = wald ? wald(o, map.light) : spriteFor(o);
     if (s) items.push({ o, s, sortY: o.sortY, floor: o.floor, wall: o.wall });
   }
   const lights = [], smoke = [], fires = [];
@@ -51,7 +54,7 @@ export function prepareScene(map) {
     if (it.s?.smoke) smoke.push(it.s.smoke);
     if (it.s?.fire) fires.push(it.s.fire);
   }
-  return { map, ground, items, lights, smoke, fires, light: LIGHT[map.light] || LIGHT.nachmittag };
+  return { map, ground, wald: map.tiles.includes(WALDBODEN), items, lights, smoke, fires, light: LIGHT[map.light] || LIGHT.nachmittag };
 }
 
 /** Kamera: folgt der Figur, bleibt in der Karte, ganze Pixel. */
@@ -130,6 +133,7 @@ export function drawScene(x, sc, player, t, W, H, opt = {}) {
   }
   for (const [gx, gy, r, kind, a = 0.8] of opt.glows || []) { x.globalAlpha = a; x.drawImage(glowSprite(r, kind), gx - r - cam.x, gy - r - cam.y); }
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  if (sc.wald) waldLicht(x, sc.map.light, cam, t, W, H);
   opt.fx?.(x, cam);
   if (opt.debug) {
     x.strokeStyle = 'rgba(255,0,0,.8)';
