@@ -159,6 +159,7 @@ export function createRift(seed, art = 'tutorial', stufe = 1, ebene = 1, opts = 
       if (tut) { c.tutorial = true; c.schaden = Math.round(c.schaden * W.seele.tutorialSchaden); }
       if (spec.hp || !tut) { c.hp = Math.round(c.hp * (spec.hp || (grund ? W.grund.leben : tief ? W.tiefergrund.leben : gilde ? W.gildenriss.leben : wald ? W.waldriss.leben : moor ? W.moorriss.leben : 0.7))); }
       if (moor && !tief && !grund) c.schaden = Math.round(c.schaden * W.moorriss.schaden); // Das Moor ist den Helden weit voraus.
+      if (gilde && c.boss && ebene === 5) { c.hp = Math.round(c.hp * W.gildenriss.ersterBossLeben); c.schaden = Math.round(c.schaden * W.gildenriss.ersterBossSchaden); }
       const { x, y } = spot(room);
       if (moor && c.huelle === 'schuppe') c.hp = Math.round(c.hp * W.moorriss.schuppeLeben);
       const sp = { x, y, c, raum: room.index };

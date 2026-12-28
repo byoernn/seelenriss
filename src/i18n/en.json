@@ -865,7 +865,7 @@
  "ui.seelenstufe": "Soul rank",
  "wert.bannkraft": "Binding power",
  "ui.guete_info": "Every binding crystal works on every creature. A higher grade raises the chance: I ×1, II ×1.25, III ×1.5, IV ×1.75, V ×2. The chance depends on the gap between the creature and your soul rank. Every failure raises the chance on the same creature.",
- "ui.einsatz_info": "Binding: hold “Bind”. The bar charges your soul-power stake; release to throw the binding crystal. A quick tap throws at once with the smallest stake. Full bar: chance ×1.5. The stake is lost on a failure too.",
+ "ui.einsatz_info": "Binding: hold “Bind”. The bar charges your soul-power stake; release to throw the binding crystal. A quick tap throws at once with the smallest stake. Full bar: chance ×1.5, but it costs 5 times the soul power the creature yields. The stake is lost on a failure too.",
  "antwort.kaja_prolog.mit": "“Thank you for coming with me.”",
  "antwort.kaja_prolog.mit_r": "Of course. Nobody walks into a rift alone twice.",
  "antwort.kaja_prolog.folge": "“Show me what to do.”",

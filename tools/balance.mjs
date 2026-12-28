@@ -1,5 +1,5 @@
 // Balancing-Simulator: Ein Bot spielt Charaktere mit dem echten Kampf-Code von Level 1 durch die Risse.
-// Aufruf: node tools/balance.mjs [--laeufe 30] [--art klug,verschwender] [--klasse …] [--riss gilde,wald,moor] [--boss] [--setze seele.faehigkeit=0.2]
+// Aufruf: node tools/balance.mjs [--laeufe 30] [--ab 0: erster Startwert] [--art klug,verschwender] [--klasse …] [--riss gilde,wald,moor] [--boss] [--setze seele.faehigkeit=0.2]
 // Bots: „klug“ haushaltet mit Seelenkraft, „verschwender“ nutzt jede Fähigkeit, bannt mit vollem
 // Einsatz, zaubert auch ins Leere, heilt früh und bindet in der Stadt die Hälfte seiner Seelenkraft zu Splittern. Beide weichen gleich gut aus.
 import { fork } from 'node:child_process';
@@ -203,7 +203,7 @@ if (process.send && process.argv.includes('--kind')) {
   process.on('message', (m) => { if (!m) process.exit(0); process.send(leben(...m)); });
 } else if (import.meta.url === `file://${process.argv[1]}`) {
   const N = +arg('laeufe', 30), bots = String(arg('art', 'klug,verschwender')).split(','), klassen = String(arg('klasse', KLASSEN.join())).split(','), risse = String(arg('riss', 'gilde')).split(',');
-  const jobs = []; for (const k of klassen) for (const b of bots) for (let i = 0; i < N; i++) jobs.push([k, b, 5000 + i * 7919, risse]);
+  const jobs = []; for (const k of klassen) for (const b of bots) for (let i = 0; i < N; i++) jobs.push([k, b, 5000 + (i + +arg('ab', 0)) * 7919, risse]);
   const ergebnis = []; let j = 0;
   await Promise.all(Array.from({ length: Math.min(availableParallelism(), jobs.length) }, () => new Promise((fertig) => {
     const c = fork(process.argv[1], ['--kind', ...process.argv.slice(2)]);

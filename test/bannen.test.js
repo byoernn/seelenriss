@@ -69,7 +69,7 @@ test('Einsatz an Seelenkraft: tippen = kleinster Einsatz, halten = mehr, nie meh
   const { einsatzKosten, maxKraft, kannBannen } = await import('../src/sim/combat.js');
   const m = wesen(20);
   assert.equal(einsatzKosten(m, 0), 40, '10 % von 400');
-  assert.equal(einsatzKosten(m, 1), 600);
+  assert.equal(einsatzKosten(m, 1), 2000, '5-mal der Lohn: voller Einsatz ist Verschwendung');
   assert.equal(einsatzKosten(wesen(5, { tutorial: true }), 1), 0);
   const h = held(20, { seelenkraft: 10000, bannkristalle: 1 });
   assert.ok(Math.abs(bannChance(h, m, 1, 0, 1) - 1.5 * bannChance(h, m, 1)) < 1e-9);

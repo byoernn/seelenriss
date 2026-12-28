@@ -473,7 +473,7 @@ Entscheidung vom 23.12.2026 (ab M6, Details in `m6.md`, Kapitel 2): Das Bannen h
 - Fehlschlag: Das Wesen reißt sich los, bekommt 10 % Leben zurück, und das Bannfenster verliert 1 s. Jeder Fehlschlag erhöht die Chance beim selben Wesen um die Hälfte des Grundwerts (Startwert vom 23.12.2026).
 - Das Spiel zeigt die Chance über dem erschöpften Wesen. Es nimmt den kleinsten Bannkristall, der fast so gut ist wie der beste vorhandene.
 - Ein gebanntes Wesen gibt mehr Seelenkraft, wenn es stärker ist: ×2 bei 10 Stufen über der Seelenstufe, ×0,5 bei 10 Stufen darunter.
-- Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der Einsatz ist auch bei Fehlschlag weg. Er ist nie höher als die vorhandene Seelenkraft.
+- Jeder Bann kostet einen Einsatz an Seelenkraft. Tippen wirft sofort mit dem kleinsten Einsatz. Halten lädt einen Kraftbalken bis Chance ×1,5, Loslassen wirft. Der volle Balken kostet das 5-Fache der Seelenkraft, die das Wesen bei Erfolg bringt, der leere ein Zehntel. Der Einsatz ist auch bei Fehlschlag weg. Er ist nie höher als die vorhandene Seelenkraft.
 - Im Tutorial gelingt das Bannen immer. Die Sammlerin wird aufgelöst, nicht gebannt.
 
 Wenn man auf das erschöpfte Wesen neu schlägt, wird es zerschlagen. Ein gehaltener Schlag, Brand, Spuren und springende Funken zerschlagen es nicht. Es gibt dann Rohkristalle und Material. Beides gibt Seelenkraft.
@@ -585,7 +585,7 @@ Die Zahlen sind mit dem Balancing-Simulator abgestimmt (Abschnitt „Abstimmung�
 | --- | --- |
 | Schlag mit der Waffe | Kostenlos |
 | Kristall-Fähigkeit | 65 % von (20 · Stufe des Kristalls). Ein normales Wesen derselben Stufe bringt also 1 bis 2 Fähigkeiten. |
-| Heilen: 60 % der Seele | 90 % von (20 · Level), jederzeit. Wer zu früh heilt, verschenkt den Überschuss. |
+| Heilen: 90 % der Seele | 160 % von (20 · Level), jederzeit. Wer zu früh heilt, verschenkt den Überschuss. |
 | Bannen | Einsatz nach Kraftbalken (Kapitel 6) |
 | 1 Seelensplitter | 20 · Level |
 | Niederlage | 30 · Level² |
@@ -652,28 +652,41 @@ Ziel des Inhabers: Haushalten entscheidet. Kluge Spieler kommen durch. Verschwen
 
 `tools/balance.mjs` spielt Charaktere mit dem echten Kampf-Code von Level 1 durch die Risse. Beide Bots weichen gleich gut aus. Der kluge Bot spart Fähigkeiten auf, heilt spät und kehrt vor dem Boss um, wenn er eine Niederlage nicht übersteht. Der verschwenderische Bot nutzt jede Fähigkeit, heilt früh, bannt mit voller Kraft und bindet die Hälfte seiner Seelenkraft zu Splittern.
 
-Gildenriss, 30 Charaktere je Klasse und Bot (240 Läufe):
+Gildenriss, 60 Charaktere je Klasse und Bot (480 Läufe, 28.12.2026). Runde 2 ist mit Startwerten gemessen, die beim Abstimmen nicht vorkamen (`node tools/balance.mjs --laeufe 60 --ab 240`). Die Spanne ist der Bereich, in dem der wahre Wert mit 95 % Sicherheit liegt.
 
-| Messwert | Startwerte | Abgestimmt |
+| Messwert | Version 0.7.0 | Runde 2 |
 | --- | --- | --- |
-| Endgültig tot, kluger Bot (Ziel: 10 %) | 17 % | 23 % |
-| Endgültig tot, verschwenderischer Bot (Ziel: 90 %) | 18 % | 76 % |
-| Dauer der Bosse auf Ebene 5 / 10 / 15, kluger Bot | 29 / 22 / 17 s | 43 / 38 / 31 s |
-| Bannversuche mit Erfolg, kluger Bot | 54 % | 56 % |
+| Endgültig tot, kluger Bot (Ziel: 10 %) | 26 % (20 bis 31) | 13 % (9 bis 17) |
+| Endgültig tot, verschwenderischer Bot (Ziel: 90 %) | 82 % (77 bis 87) | 84 % (79 bis 88) |
+| Dauer der Bosse auf Ebene 5 / 10 / 15, kluger Bot | 46 / 37 / 31 s | 50 / 51 / 48 s |
+| Wie oft der kluge Bot Ebene 1 spielt (Schleifen) | 1,5-mal | 1,5-mal |
+
+| Wert | Startwert | Version 0.7.0 | Runde 2 |
+| --- | --- | --- | --- |
+| Schaden der Wesen auf Stufe 1 | ×2,5 | ×0,9 | ×0,54 |
+| Schaden je weiterer Stufe | +8 % | +28 % | +32 % |
+| Leben der Bosse, zusätzlich | ×1 | ×2,6 | ×3,8 |
+| Erster Boss (Ebene 5): Leben / Schaden, zusätzlich | – | – | ×0,7 / ×0,85 |
+| Kosten einer Fähigkeit | 20 % | 65 % | 65 % |
+| Heilen: Wirkung / Kosten | 40 % / 50 % | 60 % / 90 % | 90 % / 160 % |
+| Bannen mit vollem Balken, Kosten | ×1,5 | ×1,5 | ×5 |
+| Kosten einer Niederlage | 40 · Level^1,5 | 30 · Level² | 30 · Level² |
+
+Weitere Werte, seit Version 0.7.0 unverändert:
 
 | Wert | Startwert | Abgestimmt |
 | --- | --- | --- |
-| Schaden der Wesen auf Stufe 1 | ×2,5 | ×0,9 |
-| Schaden je weiterer Stufe | +8 % | +28 % |
-| Leben der Bosse, zusätzlich | ×1 | ×2,6 |
-| Kosten einer Fähigkeit | 20 % | 65 % |
-| Heilen: Wirkung / Kosten | 40 % / 50 % | 60 % / 90 % |
-| Kosten einer Niederlage | 40 · Level^1,5 | 30 · Level² |
 | Seele auf Level 0: Splitterschütze, Nebelweber | 120, 105 | 145, 125 |
 | Waldriss: Leben der Wesen | ×0,85 | ×1,05 |
 | Moorriss: Leben / Schaden der Wesen | ×0,85 / ×1 | ×0,9 / ×0,7 |
 
-Grund für den flachen Anfang: Mit den Startwerten lag mindestens die Hälfte der endgültigen Tode auf Ebene 1, bevor jemand haushalten konnte. Die späten Risse halten mit: Ein kluger Bot verliert je Ebene meist die 1- bis 4-fache Seele und trägt Seelenkraft für 2 bis 3 Niederlagen. Das Ziel 10 zu 90 ist nicht ganz erreicht. Grenze: Der Bot ist kein Mensch. Die Werte brauchen eine Probe am Handy.
+Grund für Runde 2: Heilen ist eine große, teure Entscheidung. Wer bis zum richtigen Moment wartet, bekommt fast die ganze Seele zurück. Wer früh heilt, verschenkt das meiste. Volle Kraftbalken beim Bannen sind teuer. Dafür treffen die Wesen schwächer und die Bosse halten mehr aus. Der erste Boss ist milder: In einer Zwischenmessung fielen dort 33 von 42 Toden des klugen Bots.
+
+Verworfen: Fähigkeiten für 120 %. Damit starben 11 % der klugen und 96 % der verschwenderischen Bots, aber der kluge Bot spielte Ebene 1 rund 14-mal, um Vorrat zu sammeln. Ab etwa 80 % beginnt dieses Schleifen. Der Test `test/balance.test.js` prüft es.
+
+Das Ziel 90 % für Verschwendung ist knapp verfehlt. Härtere Werte trafen in den Messungen auch den klugen Bot oder führten zum Schleifen.
+
+Grund für den flachen Anfang: Mit den Startwerten lag mindestens die Hälfte der endgültigen Tode auf Ebene 1, bevor jemand haushalten konnte. Die späten Risse halten mit: Ein kluger Bot verliert je Ebene meist die 1- bis 4-fache Seele und trägt Seelenkraft für 2 bis 3 Niederlagen. Grenze: Der Bot ist kein Mensch. Die Werte brauchen eine Probe am Handy.
 
 ### Alte Spielstände
 

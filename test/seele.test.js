@@ -35,13 +35,13 @@ test('Niederlage: Anker, dann Seelenkraft, sonst Tod; Hardcore immer Tod; Tutori
 });
 
 test('Fähigkeit und Heilen kosten Seelenkraft, der Waffenschlag nicht; Sparsamkeit senkt die Kosten', () => {
-  const h = held(5, { seelenkraft: 200 }); h.crystals[0] = zauber(); const F = Math.round(S.faehigkeit * 100), H = Math.round(S.heilenKosten * 100);
+  const h = held(5, { seelenkraft: 400 }); h.crystals[0] = zauber(); const F = Math.round(S.faehigkeit * 100), H = Math.round(S.heilenKosten * 100);
   const { run, m } = kampf(h); m.hp = m.hpMax = 1e6;
   assert.equal(faehigkeitKosten(run.w, h.crystals[0]), F);
-  step(run, { hit: true }); assert.equal(h.seelenkraft, 200);
-  step(run, { cast: 0 }); assert.equal(h.seelenkraft, 200 - F); assert.equal(run.bilanz.eingesetzt, F);
+  step(run, { hit: true }); assert.equal(h.seelenkraft, 400);
+  step(run, { cast: 0 }); assert.equal(h.seelenkraft, 400 - F); assert.equal(run.bilanz.eingesetzt, F);
   h.hp = 1; run.p.iframes = 999;
-  step(run, { heilen: true }); assert.equal(h.seelenkraft, 200 - F - H); assert.equal(h.hp, 1 + Math.round(h.hpMax * S.heilen));
+  step(run, { heilen: true }); assert.equal(h.seelenkraft, 400 - F - H); assert.equal(h.hp, 1 + Math.round(h.hpMax * S.heilen));
   for (let i = 0; i < 40; i++) step(run, {});
   h.seelenkraft = H - 1; step(run, { heilen: true }); assert.equal(h.seelenkraft, H - 1, 'reicht nicht'); assert.ok(run.events.some((e) => e.type === 'zu_wenig'));
   h.seelenkraft = 19; run.p.cds[0] = 0; const hp = m.hp;
@@ -78,7 +78,7 @@ test('Raub durch Wesen: Der Dieb trägt die Beute, der Sieger bekommt sie zurüc
 });
 
 test('Raub durch Kristalle: Seele aus Schaden, Seelenkraft aus dem Lohn, nie mehr als das Ziel hat', () => {
-  const h = held(5, { seelenkraft: 1000, hp: 10 }); h.crystals[0] = zauber({ eigenschaften: ['zehrt', 'sammelt'], abklingen: 1 });
+  const h = held(5, { seelenkraft: 1e5, hp: 10 }); h.crystals[0] = zauber({ eigenschaften: ['zehrt', 'sammelt'], abklingen: 1 });
   const { run, m } = kampf(h); m.hp = m.hpMax = 1e6; run.p.iframes = 9999; h.hp = 10;
   const xp = h.xp;
   for (let i = 0; i < 60; i++) { run.p.x = m.x + 12; run.p.y = m.y; run.p.cds[0] = 0; step(run, { cast: 0 }); }

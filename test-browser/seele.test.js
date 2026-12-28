@@ -20,11 +20,11 @@ const held = () => S.ev(() => { const h = window.__sr.game.hero; return { sk: h.
 test('Kosten stehen an den Knöpfen, Tippen setzt Seelenkraft ein', async () => {
   await S.held(); await ruhig();
   assert.equal(await S.page.locator('#btn-k0 .zahl').textContent(), '39');
-  assert.equal(await S.page.locator('#btn-heilen .zahl').textContent(), '18');
+  assert.equal(await S.page.locator('#btn-heilen .zahl').textContent(), '32');
   await S.tippen('#btn-k0'); await S.warten(150);
   assert.equal((await held()).sk, 61);
   await S.tippen('#btn-heilen'); await S.warten(150);
-  const h = await held(); assert.equal(h.sk, 43); assert.equal(h.hp, 20 + Math.round(h.max * 0.6));
+  const h = await held(); assert.equal(h.sk, 29); assert.equal(h.hp, Math.min(h.max, 20 + Math.round(h.max * 0.9)));
   await S.ev(() => { window.__sr.game.hero.seelenkraft = 3; }); await S.warten(150);
   assert.ok(await S.page.locator('#btn-k0.arm').count(), 'zu teuer: Knopf ist dunkel');
 });

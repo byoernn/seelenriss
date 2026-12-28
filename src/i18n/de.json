@@ -865,7 +865,7 @@
  "ui.seelenstufe": "Seelenstufe",
  "wert.bannkraft": "Bannkraft",
  "ui.guete_info": "Jeder Bannkristall passt auf jedes Wesen. Eine höhere Güte erhöht die Chance: I ×1, II ×1,25, III ×1,5, IV ×1,75, V ×2. Die Chance hängt vom Abstand zwischen Wesen und deiner Seelenstufe ab. Jeder Fehlschlag erhöht die Chance beim selben Wesen.",
- "ui.einsatz_info": "Bannen: Halte „Bannen“ gedrückt. Der Balken lädt den Einsatz an Seelenkraft, beim Loslassen fliegt der Bannkristall. Kurz tippen wirft sofort mit dem kleinsten Einsatz. Voller Balken: Chance ×1,5. Der Einsatz ist auch bei einem Fehlschlag weg.",
+ "ui.einsatz_info": "Bannen: Halte „Bannen“ gedrückt. Der Balken lädt den Einsatz an Seelenkraft, beim Loslassen fliegt der Bannkristall. Kurz tippen wirft sofort mit dem kleinsten Einsatz. Voller Balken: Chance ×1,5, aber er kostet das 5-Fache der Seelenkraft, die das Wesen bringt. Der Einsatz ist auch bei einem Fehlschlag weg.",
  "antwort.kaja_prolog.mit": "„Danke, dass du mitkommst.“",
  "antwort.kaja_prolog.mit_r": "Gern. Allein in einen Riss zu gehen, das tut niemand zweimal.",
  "antwort.kaja_prolog.folge": "„Zeig mir, was ich tun muss.“",
