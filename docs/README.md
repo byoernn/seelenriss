@@ -1,13 +1,20 @@
 # Dokumentation
 
-Stand: 25.12.2026 · Status: Neustart am 22.12.2026. M4 abgenommen, M5 in Arbeit (Branch `neustart`)
+Stand: 28.12.2026 · Status: Version 0.7.0 ist live. Version 0.8.0 (Runde 2) liegt auf `claude/qualitaet` und ist nicht live.
 
 | Datei | Inhalt |
 | --- | --- |
 | [spiel.md](spiel.md) | Lore, Charakter, Kampf, Wesen, Kristalle, Risse, Seele und Tod, Bildschirme, Daten, Tests, Meilensteine |
 | [m5.md](m5.md) | M5: Kapitel 3, Finale, Klassen, Tagesriss, Build-Codes (Story und 2 Klassen abgenommen am 23.12.2026) |
+| [runde2.md](runde2.md) | Runde 2: Auftrag und Ergebnis zu Schwierigkeit und Grafik |
 | [architektur.md](architektur.md) | Architektur des Spiels nach arc42, Glossar |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
+
+## Runde 2: offen (28.12.2026)
+
+- [ ] Version 0.8.0 nach `main` bringen, damit sie live geht.
+- [ ] Bannen mit vollem Kraftbalken kostet das 5-Fache statt das 1,5-Fache (Wert vom 23.12.2026). Bestätigen oder ändern.
+- [ ] Bildrate und Schwierigkeit am Handy prüfen.
 
 ## Neustart: offene Fragen (22.12.2026)
 
@@ -462,7 +469,7 @@ Neues Seelensystem (23.12.2026), von Claude festgelegt und leicht zu ändern:
 - [ ] **Vorschlag:** Boni auf die alte Seelenleiste heißen jetzt „Sparsamkeit“ (2 Punkte = 1 % weniger Kosten). Seelenschutz wirkt gegen Seelenangriffe, Raub und Gefahrenzonen.
 - [ ] **Vorschlag:** Abstimmung mit dem Balancing-Simulator: kluger Bot 23 % endgültig tot, verschwenderischer Bot 76 %, Ziel war 10 und 90 % (spiel.md, Kapitel 8). Fühlt sich das am Handy richtig an?
 - [ ] Vibration, Trefferpause und Zielen durch Ziehen am echten Handy prüfen.
-- [ ] **Vorschlag:** Version 0.7.0 für diesen Stand. Header in `public/_headers` nach dem Deploy an der echten Adresse prüfen.
+- [x] Version 0.7.0 für diesen Stand, live seit 28.12.2026. Header in `public/_headers` nach dem Deploy an der echten Adresse prüfen.
 - [ ] **Vorschlag:** Titelbild bei jedem Start, Namensvorschlag aus 20 eigenen Namen.
 - [ ] **Vorschlag:** Regeneration wirkt nur im Kampf. Sonst füllt Warten die Seele kostenlos.
 - [ ] Andere Riftmancer als Gegner und Wildtiere sind noch nicht gebaut.
