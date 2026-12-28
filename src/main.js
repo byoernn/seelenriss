@@ -22,6 +22,7 @@ import { loadMap, move, doorAt, talkAt, doorExit, riftAt, SPEED, addGeometry } f
 import { prepareScene, drawScene } from './render/scene.js';
 import { createOutput } from './render/crt.js';
 import { charFrames, heldLook } from './art/chars.js';
+import { creatureFrames } from './art/creatures.js';
 import { createInput } from './input/input.js';
 import { canvas } from './art/noise.js';
 import { text, wrap, measure } from './art/font.js';
@@ -892,7 +893,7 @@ function drawUi() {
     const fr = d.who.frames[0][0];
     lx.fillStyle = '#2a2238'; lx.fillRect(x0 + 6, y0 + 6, 36, 38);
     lx.imageSmoothingEnabled = false;
-    lx.drawImage(fr.cv, 2, 0, 16, 18, x0 + 8, y0 + 7, 32, 36);
+    lx.drawImage(fr.cv, fr.ox - 8, fr.oy - 30, 16, 18, x0 + 8, y0 + 7, 32, 36);
     tx = x0 + 50;
   }
   wrap(d.lines[d.i], W - (tx - x0) - 12).slice(0, 4).forEach((l, i) => text(lx, l, tx, y0 + 6 + i * 10, '#efe6d4'));
@@ -1155,7 +1156,7 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); game.acc = 0; });
 
 // Für Tests im Browser
-if (__TEST__) window.__sr = { diagText, askGilde, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, wuchtStand, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
+if (__TEST__) window.__sr = { creatureFrames, charFrames, heldLook, diagText, askGilde, beenden, pausieren, weiter, api, openDialog, tagesriss: () => tagesrissFrage(), openService: (n, o) => openService(n, game, api, o), game, player, settings, wuchtStand, getMap, btn, enterRift, persist, choose, get fps() { return fps; }, get drawMs() { return drawMs; } };
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

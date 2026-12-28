@@ -87,7 +87,7 @@ input[type=checkbox] { width: 22px; height: 22px; }
 .karte.leer { opacity: .5; }
 #service #service-close { position: sticky; bottom: 0; box-shadow: 0 -6px 10px rgba(30,24,48,.9); }
 #service-body .vorschau { display: flex; gap: 12px; justify-content: center; padding: 6px 0; }
-#service-body .vorschau canvas { image-rendering: pixelated; width: 80px; height: 128px; background: #2a2236; border-radius: 6px; }
+#service-body .vorschau canvas { image-rendering: pixelated; object-fit: cover; width: 80px; height: 108px; background: #2a2236; border-radius: 6px; }
 #service-body .row button.farbe { width: 44px; min-height: 44px; }
 /* Heilen, Hollertee, Seelenkristall, Kraftkristall: links neben „Ausweichen“ */
 #combat .v { width: 48px; height: 48px; }
@@ -160,7 +160,7 @@ input[type=checkbox] { width: 22px; height: 22px; }
 /* ---------- Charakter anlegen ---------- */
 #service-body .klassen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 #service-body .klassen button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; text-align: center; min-width: 0; }
-#service-body .klassen canvas { image-rendering: pixelated; width: 80px; height: 128px; margin: -8px 0 -2px; }
+#service-body .klassen canvas { image-rendering: pixelated; width: 98px; height: 126px; margin: -8px 0 -2px; }
 #service-body .klassen small { color: #a79fbd; }
 #service-body .klassen button[aria-pressed=true] small { color: #1e4a4a; }
 #service-body .anlegen { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; }
@@ -171,10 +171,10 @@ input[type=checkbox] { width: 22px; height: 22px; }
 #service-body .fuss { position: sticky; bottom: -10px; margin: 4px 0 -10px; padding: 6px 0 10px; background: #1e1830; flex-wrap: nowrap; }
 #service-body .fuss .primary { flex: 1; width: auto; margin: 0; min-height: 44px; }
 #service-body .klassen button:focus-visible { outline-offset: -4px; }
-@media (max-height: 370px) { #service-body .klassen canvas { width: 60px; height: 96px; } }
+@media (max-height: 370px) { #service-body .klassen canvas { width: 70px; height: 90px; } }
 #service-body .anlegen :is(.label, .hint, .info) { margin: 0 0 2px; line-height: 1.25; }
 #service-body .anlegen .row { margin: 2px 0 4px; }
 #service-body .aus { padding-left: 100px; }
 #service-body .aus .vorschau { float: left; position: sticky; top: 0; flex-direction: column; margin-left: -100px; padding: 0; gap: 4px; }
-#service-body .aus .vorschau canvas:nth-child(n+2) { width: 60px; height: 96px; margin: auto; }
+#service-body .aus .vorschau canvas:nth-child(n+2) { width: 56px; height: 72px; margin: auto; }
 #service-body .aus .label { margin: 0; }

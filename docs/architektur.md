@@ -70,7 +70,7 @@ Nicht Teil des Systems in Version 1: Server, Konten, Ranglisten, Cloud-Speicher,
 | Simulation | `src/sim/` | Kampf im Riss mit 30 Ticks pro Sekunde, Zufall mit Startwert. Reine Funktionen. | `world`, `gen`, `content` |
 | Erzeugung | `src/gen/` | Riss-Ebenen (Kammern und Gänge), Gefahrenzonen (`zonen.js`), Seelenwesen aus Bausteinen, Fähigkeit aus der Essenz | `sim/rng`, `world`, `content` |
 | Welt | `src/world/` | Karten laden (Tiled-JSON), Kollision, freie Bewegung, Türen, Gespräche. Reine Funktionen. | `content` |
-| Grafik | `src/art/` | Erzeugte Pixelgrafik: Titelbild (`titel.js`), Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen, Pixelschrift, Farbrampen | `world` |
+| Grafik | `src/art/` | Erzeugte Pixelgrafik: Titelbild (`titel.js`), Boden mit weichen Übergängen, Requisiten, Figuren mit Laufbildern, Wesen aus Pixel-Teilen (`creatures.js`), Wald je Abschnitt (`wald.js`), Tracht je Klasse (`chars.js`), Pixelschrift, Farbrampen | `world` |
 | Darstellung | `src/render/` | Szene ins kleine Bild zeichnen (Sortierung, Licht, Animation, Seelennebel), Kampf-Effekte und Leisten, Ausgabe mit Röhren-Shader | `art`, `world`, `content` |
 | Eingabe | `src/input/` | Touch-Stick, Tastatur → Richtung und Aktion | – |
 | Inhalte | `src/content/` | Karten im Format von Tiled, Bausteine der Wesen und Startwerte (`wesen.json`) | – |
@@ -136,7 +136,7 @@ hash(state);  // Prüfsumme für Tests und später Koop
 - `wrangler.toml` beschreibt den Worker `src/worker.js` mit Assets aus `dist/` (`run_worker_first` nur für `/api/*`) und dem Service Binding `DIAG` an `truegames-diag`. Workers Logs speichert unerwartete Fehler des Servers höchstens 7 Tage (`truegames-core`, `docs/betrieb.md`). Secret `TG_SALT` setzt nur der Inhaber. Cloudflare Workers Builds ist mit dem Repo verbunden (seit 22.12.2026): Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`. Jeder Push auf `main` deployt neu.
 - Version: Sie steht nur in `package.json`. Diagnose und Einstellungen lesen sie dort, der Build schreibt `version.txt`. Jede Änderung für Spielende bekommt einen Eintrag in `CHANGELOG.md`. Ein Test vergleicht beide.
 - Header: `public/_headers` setzt die Content-Security-Policy (nur eigener Host, keine Einbettung in fremde Seiten), `nosniff` und `same-origin`. Die Browser-Tests laufen mit denselben Headern.
-- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Der Service Worker übernimmt sie nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES`, geschrieben von `tools/build.mjs`; Regel: `truegames-core/docs/versionen.md`). Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
+- Start ohne Netz: Der Build schreibt `dist/sw.js`. Der Service Worker hält alle Dateien im Cache. Die Version ist ein Hash über alle Dateien. Eine neue Version löscht den alten Cache. Das Spiel fragt beim Start und bei der Rückkehr nach einer neuen Version, höchstens einmal pro Minute. Am Titelbild lädt es sich dann neu. Der Service Worker übernimmt sie nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES`, geschrieben von `tools/build.mjs`; Regel: `truegames-core/docs/versionen.md`). Das Spiel meldet den Service Worker nur über `https` oder `localhost` an.
 - Testfassung: `node tools/build.mjs --test` baut nach `dist-test/`, mit `__TEST__ = true`. Sie darf nicht veröffentlicht werden.
 - Katalog-Eintrag: `catalog/seelenriss.json` und `catalog/assets/`. Er kommt erst in `truegames-catalog`, wenn die Story fertig ist (spiel.md, Kapitel 14).
 
@@ -222,6 +222,7 @@ Wie in `truegames-core`, Kapitel 8.2: Kataloge `de.json` und `en.json`, `Intl.Pl
 | S14 | 23.12.2026 | Eine Leiste (Seele), Seelenkraft als Vorrat und Einsatz (spiel.md, Kapitel 8) | Entscheidung des Inhabers: eigener Reiz statt klassischem Rollenspiel | 2 Leisten Leben und Seele |
 | S15 | 23.12.2026 | Gefahrenzonen entstehen in `src/gen/zonen.js` mit eigenem Zufallsstrom | Karten und Wesen alter Startwerte bleiben gleich | Zonen im Strom der Karte |
 | S16 | 23.12.2026 | Trefferpause, Wackeln und Vibration liegen außerhalb der Simulation (`src/ui/wucht.js`), der Rückstoß liegt darin | Rückstoß ändert Orte und gehört zum Zustand; der Rest ist nur Darstellung | Alles in der Simulation |
+| S18 | 28.12.2026 | Bilder der Wesen entstehen erst, wenn der Kampf sie braucht. Das Laufbild folgt dem gelaufenen Weg und liegt nur in der Darstellung | Kurze Ladezeit trotz 10 Bildern je Wesen. Die Simulation bleibt unverändert | Alle Bilder beim Betreten des Risses |
 | S17 | 23.12.2026 | Zwischenbilder setzen die Orte nur beim Zeichnen (`src/render/zwischen.js`) | Die Simulation bleibt bei 30 Schritten und deterministisch | Simulation mit 60 Schritten |
 
 Der Inhaber hat das Festlegen der übrigen Punkte am 22.12.2026 an Claude übertragen und das Design am selben Tag abgenommen (M0).
@@ -500,3 +501,5 @@ Die englische Fassung nutzt diese Begriffe. `en.json` muss sie einhalten.
 | Trefferpause | hit stop |
 | Rückstoß | knockback |
 | Titelbild | title screen |
+| Tracht (Kennzeichen einer Klasse) | garb |
+| Waldrand, Dickicht, Waldherz | forest edge, thicket, forest heart |

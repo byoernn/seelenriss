@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an Seelenriss. Die Version steht nur in `package.json`. Der Build schreibt sie nach `version.txt`.
 
+## 0.8.0 – noch nicht veröffentlicht
+
+### Neu
+
+- Wesen blicken in ihre Laufrichtung und haben eigene Bilder für Laufen, Anlauf, Angriff, Treffer und Erschöpfung.
+- Waldriss mit drei Abschnitten: Waldrand, Dickicht und Waldherz haben eigene Farben, Bäume, Pflanzen und eigenes Licht.
+- Jede Klasse hat eine Tracht: Schild und Schulterplatten, Köcher und Feder, langes Gewand, wehender Schal.
+- Updates kommen von selbst an. Am Titelbild erscheint die neue Fassung sofort, sonst beim nächsten Start.
+
+### Geändert
+
+- Schwierigkeit: Heilen bringt fast die ganze Seele zurück, kostet aber mehr. Voll geladenes Bannen ist teuer. Wesen treffen schwächer. Bosse halten mehr aus, der erste Boss etwas weniger als die späteren.
+
 ## 0.7.0 – 28.12.2026
 
 ### Neu

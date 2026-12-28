@@ -79,10 +79,16 @@ export function heldLook(aussehen = 0, klasse = 'klingenwacht') {
   return {
     ...KLEIDUNG[a.kleidung % KLEIDUNG.length], skin, skinD, hair, hairL, leg: '#3a2e4a',
     frisur: FRISUREN[a.frisur % FRISUREN.length], kraeftig: a.form === 1, beard: a.bart, brille: !!a.brille,
+    tracht: KLASSEN_TRACHT[klasse] ? klasse : 'klingenwacht',
     sword: klasse === 'klingenwacht' || !klasse, bow: klasse === 'splitterschuetze', stab: klasse === 'nebelweber', klingen: klasse === 'klingenlaeufer',
   };
 }
 
+// Tracht je Klasse: ein Umriss und eine Farbe, die man im Kampf auf einen Blick erkennt. Haut, Haare und Kleidung bleiben frei.
+// Klingenwacht: breite Schultern und Schild, Rot. Splitterschütze: Köcher und Feder, Grün.
+// Nebelweber: langes Gewand und hoher Kragen, Violett. Klingenläufer: wehender Schal, Orange.
+const KLASSEN_TRACHT = { klingenwacht: ['#6e1c22', '#b8303a', '#e8685a'], splitterschuetze: ['#1c5230', '#349a4c', '#8ada78'], nebelweber: ['#3a2468', '#6c48b8', '#ac8cf0'], klingenlaeufer: ['#8a3c10', '#e8782a', '#ffc060'] };
+const EISEN = ['#4a4a5e', '#9094ac', '#dce0f0'];
 const O = '#1e1622', GLAS = '#c8c4d4', LINSE = '#a8d0e8';
 const ST = '#6a4a2a', STL = '#8a6a3a', KR = '#7cf0d8', KRL = '#d8fff4', KL = '#d8d8e8', KG = '#3c3640';
 
@@ -230,16 +236,72 @@ function drawChar(x, a, b, L, dir, frame) {
   else { if (beard === 1) { for (let i = 0; i < 6; i++) p(L.hair, a - 3 + i, top + 6 + (i % 2)); } p('#c07a6a', a, top + 7); }
 }
 
+/** Teile der Tracht hinter der Figur. seite: Blick nach links, hinten: Rückenansicht. */
+function trachtHinten({ f, p }, a, b, top, L, dir, frame) {
+  const [D, M, H] = KLASSEN_TRACHT[L.tracht], k = L.kraeftig ? 1 : 0, seite = dir === 1 || dir === 2, w = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+  if (L.tracht === 'splitterschuetze' && dir !== 3) { // Köcher mit drei Pfeilen über der Schulter
+    const x = seite ? a + 4 + k : a + 4 + k, y = seite ? top + 5 : top + 3;
+    f(O, x - 1, y, 5, 9); f('#6a4424', x, y + 1, 3, 8); f('#8e6234', x, y + 1, 1, 8);
+    for (let i = 0; i < 3; i++) { f(O, x - 1 + i * 2, y - 5 + (i & 1), 1, 5); f('#e8e4d4', x + i * 2 - 1, y - 5 + (i & 1), 1, 2); f(H, x + i * 2 - 1, y - 3 + (i & 1), 1, 2); }
+  }
+  if (L.tracht === 'klingenlaeufer') { // Schal weht hinter der Figur
+    const x = seite ? a + 3 : a + 4;
+    for (let i = 0; i < 9; i++) { const y = top + (seite ? 8 : 6) + Math.round(Math.sin(i * 0.8 + w * 1.4) * 1.4) + (seite ? 0 : Math.floor(i / 4)); f(O, x + i, y - 1, 1, 5 - (i > 6 ? 1 : 0)); f(i % 4 === 3 ? D : M, x + i, y, 1, 3 - (i > 6 ? 1 : 0)); if (i < 7) p(H, x + i, y); }
+  }
+  if (L.tracht === 'klingenwacht' && dir !== 3 && !seite) { f(O, a - 7 - k, top + 9, 14 + 2 * k, 11); f(D, a - 6 - k, top + 10, 12 + 2 * k, 9); }
+}
+/** Teile der Tracht vor der Figur. */
+function trachtVorn({ f, p }, a, b, top, L, dir, frame) {
+  const [D, M, H] = KLASSEN_TRACHT[L.tracht], k = L.kraeftig ? 1 : 0, seite = dir === 1 || dir === 2, w = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+  if (L.tracht === 'klingenwacht') {
+    const platte = (x, n) => { f(O, x - 1, top + 6, n + 2, 5); f(EISEN[1], x, top + 7, n, 3); f(EISEN[2], x, top + 7, n - 1, 1); f(EISEN[0], x, top + 9, n, 1); };
+    if (seite) {
+      platte(a - 2 - k, 5); f(O, a + 3 + k, top + 9, 4, 12); f(M, a + 3 + k, top + 9, 3, 11); f(H, a + 3 + k, top + 9, 1, 9); // kurzer Umhang
+      f(O, a - 7 - k, top + 10, 5, 10); f(M, a - 6 - k, top + 11, 3, 8); f(H, a - 6 - k, top + 11, 1, 7); f('#ffd9a0', a - 5 - k, top + 13, 1, 4); // Schild von der Seite
+    } else if (dir === 3) {
+      f(O, a - 6 - k, top + 9, 12 + 2 * k, 12); f(M, a - 5 - k, top + 9, 10 + 2 * k, 11); f(H, a - 5 - k, top + 9, 2, 10); f(D, a + 2 + k, top + 9, 3, 11); platte(a - 8 - k, 4); platte(a + 4 + k, 4);
+    } else { // Schild am linken Arm, Schulterplatten
+      platte(a - 8 - k, 4); platte(a + 4 + k, 4);
+      const x = a - 10 - k, y = top + 11 + w; f(O, x, y, 8, 8); f(O, x + 1, y + 8, 6, 1); f(O, x + 2, y + 9, 4, 1); f(M, x + 1, y + 1, 6, 7); f(M, x + 2, y + 8, 4, 1); f(H, x + 1, y + 1, 2, 6); f('#ffd9a0', x + 3, y + 2, 2, 6); f('#ffd9a0', x + 2, y + 3, 1, 3); f('#fff4dc', x + 3, y + 2, 1, 4);
+    }
+  }
+  if (L.tracht === 'splitterschuetze') {
+    // Stirnband mit langer Feder, Schulterriemen
+    if (dir === 3) { f(O, a - 1 - k, top + 7, 6, 11); f('#6a4424', a - k, top + 8, 4, 9); f('#8e6234', a - k, top + 8, 1, 9); for (let i = 0; i < 3; i++) { f(O, a - 1 - k + i * 2, top + 2, 1, 6); f(H, a - k + i * 2, top + 3, 1, 4); p('#e8e4d4', a - k + i * 2, top + 2); } }
+    else for (let i = 0; i < 7; i++) { p('#4a3020', seite ? a + 3 + k - i : a + 4 + k - i, top + 9 + i); }
+    f(M, a - (seite ? 4 : 5), top + 2, seite ? 8 : 10, 1); f(D, a + (seite ? 3 : 4), top + 2, 1, 1);
+    const x = seite ? a + 2 : dir === 3 ? a - 4 : a + 3, r = seite ? 1 : dir === 3 ? -1 : 1;
+    for (let i = 0; i < 7; i++) { f(O, x + r * (i >> 1) - 1, top + 1 - i, 4, 1); f(i > 4 ? '#f0f4d8' : i % 2 ? M : H, x + r * (i >> 1), top + 1 - i, 2, 1); } p(O, x + r * 3, top - 6); p(O, x + r * 3 + 1, top - 6);
+  }
+  if (L.tracht === 'nebelweber') { // Gewand bis zum Boden, breiter Saum, hoher Kragen
+    const o = seite ? 4 : 5; f(O, a - o - 1 - k, top + 15, 2 * o + 2 + 2 * k, 4); f(O, a - o - 2 - k, top + 18, 2 * o + 4 + 2 * k, b - top - 18);
+    f(M, a - o - k, top + 15, 2 * o + 2 * k, 4); f(M, a - o - 1 - k, top + 18, 2 * o + 2 + 2 * k, b - top - 19); f(H, a - o - k, top + 16, 2, b - top - 18); f(D, a + o - 2 + k, top + 15, 3, b - top - 16); f(D, a - 1 + w, top + 17, 1, b - top - 18);
+    f('#e0c8ff', a - o - 1 - k, b - 2, 2 * o + 2 + 2 * k, 1); f('#e0c070', a - o - k, top + 15, 2 * o + 2 * k, 1);
+    if (dir === 3) { f(O, a - 6, top + 5, 12, 5); f(M, a - 5, top + 6, 10, 4); f(H, a - 5, top + 6, 3, 1); }
+    else if (seite) { f(O, a + 1, top + 4, 5, 6); f(M, a + 2, top + 5, 3, 5); f(H, a + 2, top + 5, 1, 4); f(M, a - 3, top + 8, 6, 2); }
+    else { f(O, a - 7, top + 4, 3, 6); f(O, a + 4, top + 4, 3, 6); f(M, a - 6, top + 5, 2, 5); f(M, a + 4, top + 5, 2, 5); f(H, a - 6, top + 5, 1, 4); f(M, a - 4, top + 9, 8, 1); }
+  }
+  if (L.tracht === 'klingenlaeufer') { // Schal um Hals und Kinn, Gürtel, helle Wickel an den Beinen
+    if (dir === 3) f(M, a - 5, top + 7, 10, 3); else if (seite) { f(O, a - 5, top + 6, 9, 4); f(M, a - 4, top + 7, 8, 3); f(H, a - 4, top + 7, 4, 1); }
+    else { f(O, a - 6, top + 6, 12, 4); f(M, a - 5, top + 7, 10, 3); f(H, a - 5, top + 7, 5, 1); f(D, a + 2, top + 8, 3, 2); }
+    f(M, a - (seite ? 3 : 5) - k, top + 15, (seite ? 7 : 10) + 2 * k, 1);
+  }
+}
+
+export const BREIT = 28, HOCH = 36;
 /** Bilder-Atlas einer Figur: frames[dir][frame] = { cv, ox, oy } */
 export function charFrames(name) {
   const L = typeof name === 'object' ? name : LOOKS[name] || LOOKS.held, out = [];
   for (let dir = 0; dir < 4; dir++) {
     out[dir] = [];
     for (let fr = 0; fr < 4; fr++) {
-      const cv = canvas(20, 32), x = cv.getContext('2d');
-      if (dir === 2) { x.translate(20, 0); x.scale(-1, 1); }
-      drawChar(x, 10, 30, L, dir, fr);
-      out[dir][fr] = { cv, ox: 10, oy: 30 };
+      const cv = canvas(BREIT, HOCH), x = cv.getContext('2d'), S = pen(x);
+      if (dir === 2) { x.translate(BREIT, 0); x.scale(-1, 1); }
+      const a = BREIT / 2, b = HOCH - 2, top = b - 24 + (fr === 1 || fr === 3 ? -1 : 0);
+      if (L.tracht) trachtHinten(S, a, b, top, L, dir, fr);
+      drawChar(x, a, b, L, dir, fr);
+      if (L.tracht) trachtVorn(S, a, b, top, L, dir, fr);
+      out[dir][fr] = { cv, ox: a, oy: b };
     }
   }
   return out;

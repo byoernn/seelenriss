@@ -174,6 +174,8 @@ Die Klasse legt die Waffengattung, die Grundwerte und die möglichen Talentpfade
 | Splitterschütze | Armbrust, Fernkampf | Beweglich, trifft aus Abstand, weniger Leben |
 | Nebelweber (M5) | Stab, Nebelkugeln auf kurze Distanz | Wenig Leben. Waffentreffer laden keine Kristalle, Kristalle laden 30 % schneller |
 | Klingenläufer (M5) | Doppelklingen, Nahkampf | Sehr schnell, wenig Rüstung (60 %). Jeder 3. Treffer in Folge trifft doppelt, Ausweichen nach 2 s statt 3 s bereit |
+
+Jede Klasse trägt eine **Tracht**, die man an Umriss und Farbe erkennt: Klingenwacht mit Schild, Schulterplatten und Umhang in Rot, Splitterschütze mit Köcher und Feder in Grün, Nebelweber mit langem Gewand und hohem Kragen in Violett, Klingenläufer mit wehendem Schal in Orange. Haut, Haare und Kleidung bleiben frei wählbar.
 | Später | Stab, Doppelklingen, Wurfscheiben | |
 
 ### Werte
@@ -732,7 +734,8 @@ Das Spiel beginnt immer mit dem Titelbild: Hollerfurt bei Nacht, darüber der Ri
 - Andere Seitenverhältnisse zeigen etwas mehr Karte, zum Beispiel 20:9 auf vielen Handys.
 - 2.5D durch Ebenen: Boden, Objekte und Figuren nach Bildschirm-y sortiert, Dächer und Baumkronen über der Figur. Betritt man ein Haus, blendet das Dach aus oder ein Innenraum lädt.
 - Eine eigene Palette mit 32 Farben. Die Stadt ist warm und hell. Risse sind dunkel, gedeckt und von leuchtenden Nähten durchzogen.
-- Wesen bestehen aus Pixel-Teilen: Rumpf, Glieder, Kopf, Muster. Das Spiel setzt sie aus dem Startwert zusammen und färbt sie nach Element und Hülle. Jedes Wesen hat einen leuchtenden Kern.
+- Wesen bestehen aus Pixel-Teilen: Rumpf, Glieder, Kopf, Muster. Das Spiel setzt sie aus dem Startwert zusammen und färbt sie nach Element und Hülle. Jedes Wesen hat einen leuchtenden Kern. Es blickt in seine Laufrichtung und hat eigene Bilder für Ruhe, Laufen, Anlauf, Angriff, Treffer und Erschöpfung.
+- Der Waldriss hat drei Abschnitte. Waldrand (Ebene 1 bis 5): Laubbäume, Birken, Farn und Lichtstrahlen. Dickicht (6 bis 10): Tannen, Wurzeln und Glühkäfer. Waldherz (11 bis 15): kahle Seelenbäume, leuchtende Pilze und Sporen. Der Schmuck bleibt dunkler als Wesen und Ankündigungen.
 - Treffer zeigen Funken und Splitter aus Pixeln. Besiegte Wesen lösen sich in Licht auf.
 - Elemente haben neben der Farbe ein eigenes Zeichen und Muster. Farbe ist nie das einzige Merkmal.
 - Schrift: eine eigene Pixelschrift mit Umlauten und ß.
