@@ -25,6 +25,24 @@ test('Diagnose-Route: ohne Binding 404, falscher Typ 415, sonst weiter mit servi
   assert.equal((await worker.fetch(new Request('https://x/api/v1/games'), {})).status, 404);
 });
 
+test('Diagnose-Route: unerwarteter Fehler ist server_error, die Ursache steht nur im Protokoll', async (t) => {
+  for (const cause of [new TypeError('kaputt'), 'text', undefined]) {
+    const log = t.mock.method(console, 'error', () => {});
+    const r = await diagRoute(req('{"resourceLogs":["inhalt"]}'), { TG_SALT: 'geheim', DIAG: { ingest: () => Promise.reject(cause) } });
+    assert.equal(r.status, 500);
+    assert.deepEqual(await r.json(), { error: 'server_error' });
+    assert.equal(log.mock.callCount(), 1);
+    const [code, grund] = log.mock.calls[0].arguments;
+    assert.equal(code, 'server_error');
+    if (cause instanceof Error) assert.match(grund, /TypeError: kaputt[\s\S]*diag\.test\.js/); else assert.equal(grund, cause);
+    assert.doesNotMatch(JSON.stringify(log.mock.calls[0].arguments), /geheim|1\.2\.3\.4|inhalt/);
+    log.mock.restore();
+  }
+  const log = t.mock.method(console, 'error', () => {});
+  await diagRoute(req('kaputt'), { DIAG: {} }); // Ablehnung, kein Fehler des Servers
+  assert.equal(log.mock.callCount(), 0);
+});
+
 test('Diagnose im Client: aus als Standard, Einträge im OTLP-Format, Daten im body', () => {
   initDiag({ endpoint: null });
   assert.equal(diagOn(), false);

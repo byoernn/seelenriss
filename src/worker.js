@@ -11,7 +11,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/v1/diag') {
-      try { return await handleDiag(request, env, { service: SPIEL_ID }); } catch { return json({ error: 'server_error' }, 500); }
+      try { return await handleDiag(request, env, { service: SPIEL_ID }); } catch (e) {
+        // Ursache nur ins Protokoll, ohne Inhalt, Adresse und Kopfzeilen der Anfrage
+        console.error('server_error', e?.stack || e);
+        return json({ error: 'server_error' }, 500);
+      }
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404);
     return env.ASSETS.fetch(request);

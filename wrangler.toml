@@ -10,6 +10,12 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+# Unerwartete Fehler des Servers speichern, höchstens 7 Tage (truegames-core/docs/betrieb.md). Ohne Zugriffsdaten zu jeder Anfrage.
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = false
+
 # Diagnose: weiter an truegames-diag (truegames-core/docs/diagnose.md)
 [[services]]
 binding = "DIAG"
