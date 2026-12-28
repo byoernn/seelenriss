@@ -17,7 +17,6 @@ Stand: 25.12.2026 · Status: Neustart am 22.12.2026. M4 abgenommen, M5 in Arbeit
 - [x] Röhren-Effekt (Antwort vom 22.12.2026): weiche Kanten und Leuchten wie Composite, keine Streifen. **Vorschlag:** Standard „leicht“.
 - [ ] Größe: **Vorschlag:** Hollerfurt 2 × 2 Bildschirme mit 9 Orten (spiel.md, Stadtplan), Umland 3 × 3 Bildschirme.
 - [ ] Neue Person Wilma Tann, Kräuterkundige, für Heiltränke. Damit ist auch die alte Frage „Heilen im Riss“ beantwortet: mit Heiltränken.
-- [ ] Worker `seelenriss` vom Netz nehmen (Inhaber, Cloudflare-Dashboard).
 
 Die offenen Punkte des ersten Anlaufs weiter unten gelten weiter, soweit sie Regeln betreffen. Punkte zur Menü-Stadt sind durch den Neustart erledigt.
 
