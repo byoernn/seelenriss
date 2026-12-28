@@ -11,7 +11,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
 
 /** Header aus dist-test/_headers für alle Dateien, wie auf Cloudflare. */
 export const headerLesen = (s) => { const o = {}; let an = false; for (const z of s.split('\n')) { if (/^\S/.test(z)) an = z.trim() === '/*'; else if (an && z.includes(':')) { const i = z.indexOf(':'); o[z.slice(0, i).trim()] = z.slice(i + 1).trim(); } } return o; };
-export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {}, titel = false } = {}) {
+export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {}, titel = false, ersatz = null } = {}) {
   kopf = { ...headerLesen(readFileSync(join(DIR, '_headers'), 'utf8')), ...kopf };
   const server = http.createServer((q, a) => {
     let p = q.url.split('?')[0];
@@ -19,7 +19,7 @@ export async function starten({ w = 844, h = 390, sprache = 'de-DE', kopf = {}, 
     const f = join(DIR, p);
     if (!existsSync(f)) { a.statusCode = 404; return a.end(); }
     a.writeHead(200, { 'content-type': TYP[extname(f)] || 'application/octet-stream', ...kopf });
-    a.end(readFileSync(f));
+    a.end(ersatz?.get(p) ?? readFileSync(f)); // ersatz: neue Fassung einzelner Dateien (Update-Test)
   });
   await new Promise((r) => server.listen(0, r));
   const browser = await chromium.launch();

@@ -1159,5 +1159,11 @@ if (__TEST__) window.__sr = { diagText, askGilde, beenden, pausieren, weiter, ap
 
 // Start ohne Netz
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  try { navigator.serviceWorker.register('sw.js'); } catch { /* ohne Service Worker */ }
+  // Der Browser fragt sonst nur selten nach einer neuen Fassung. Sie gilt sofort, solange das Titelbild steht, sonst ab dem nächsten Start.
+  const hatte = !!navigator.serviceWorker.controller; let geprueft = 0;
+  navigator.serviceWorker.register('sw.js').then((r) => {
+    const pruefe = () => { if (!document.hidden && Date.now() - geprueft > 60000) { geprueft = Date.now(); r.update().catch(() => {}); } };
+    pruefe(); document.addEventListener('visibilitychange', pruefe);
+  }).catch(() => { /* ohne Service Worker */ });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatte && game.titel && $('settings').hidden) location.reload(); });
 }
