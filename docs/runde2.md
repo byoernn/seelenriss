@@ -1,6 +1,6 @@
 # Runde 2: Schwierigkeit und Grafik
 
-Stand: 28.12.2026 · Status: fertig auf `claude/qualitaet`, nicht live, Grundlage `8828476` (Version 0.7.0, live)
+Stand: 28.12.2026 · Status: fertig, als Version 0.8.0 am 28.12.2026 freigegeben, Grundlage `8828476` (Version 0.7.0)
 
 Auftrag über die Leitung vom 28.12.2026. Push nur auf `claude/qualitaet`. Nicht freigegeben: `main`, Merge, Pull Request, Tag, Release, Cloudflare, Secrets, andere Repos.
 

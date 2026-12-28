@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 28.12.2026 · Status: Version 0.7.0 ist live. Version 0.8.0 (Runde 2) liegt auf `claude/qualitaet` und ist nicht live.
+Stand: 28.12.2026 · Status: Version 0.8.0 (Runde 2) ist auf `main` und geht darüber live.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -12,8 +12,8 @@ Stand: 28.12.2026 · Status: Version 0.7.0 ist live. Version 0.8.0 (Runde 2) lie
 
 ## Runde 2: offen (28.12.2026)
 
-- [ ] Version 0.8.0 nach `main` bringen, damit sie live geht.
-- [ ] Bannen mit vollem Kraftbalken kostet das 5-Fache statt das 1,5-Fache (Wert vom 23.12.2026). Bestätigen oder ändern.
+- [x] Version 0.8.0 nach `main` bringen (Freigabe des Inhabers vom 28.12.2026).
+- [x] Bannen mit vollem Kraftbalken kostet das 5-Fache statt das 1,5-Fache (Wert vom 23.12.2026). Mit 0.8.0 freigegeben.
 - [ ] Bildrate und Schwierigkeit am Handy prüfen.
 
 ## Neustart: offene Fragen (22.12.2026)

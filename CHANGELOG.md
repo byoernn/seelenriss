@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an Seelenriss. Die Version steht nur in `package.json`. Der Build schreibt sie nach `version.txt`.
 
-## 0.8.0 – noch nicht veröffentlicht
+## 0.8.0 – 28.12.2026
 
 ### Neu
 
