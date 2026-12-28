@@ -27,6 +27,27 @@ export function actors(run, t, bframes = null) {
   return list;
 }
 
+// Gang und Blick je Wesen, nur für das Bild: Die Beine folgen dem gelaufenen Weg.
+const gaenge = new WeakMap();
+function gang(m, t) {
+  let g = gaenge.get(m); if (!g) gaenge.set(m, g = { x: m.x, y: m.y, weg: m.id * 3, zuletzt: -9, links: m.id % 2 === 1 });
+  const dx = m.x - g.x, dy = m.y - g.y, d = Math.hypot(dx, dy); g.x = m.x; g.y = m.y;
+  if (d > 0.02 && d < 24) { g.weg += d; g.zuletzt = t; }
+  const vx = m.state === 'anlauf' || m.state === 'erholung' || m.dash ? m.aim?.x || 0 : dx * 4;
+  if (m.state !== 'erschoepft' && m.state !== 'ruhe' && Math.abs(vx) > 0.25) g.links = vx < 0;
+  return g;
+}
+/** Welches Bild zeigt das Wesen gerade? Treffer geht vor Angriff, Angriff vor Laufen. */
+function bildVon(m, g, t) {
+  const F = framesOf(m.c), schritt = m.c.boss ? 9 : 4;
+  if (m.state === 'erschoepft') return F.bild('erschoepft');
+  if (m.flash > 0) return F.bild('treffer');
+  if (m.state === 'anlauf') return F.bild('anlauf');
+  if (m.dash || (m.state === 'erholung' && m.t > W.formen[m.c.form].erholung - 7)) return F.bild('angriff');
+  if (t - g.zuletzt < 0.12 && t >= g.zuletzt) return F.bild('lauf', Math.floor(g.weg / schritt) % 4);
+  return F.bild('ruhe', Math.floor(t * 3 + m.id) % 2);
+}
+
 function drawMob(x, m, cam, t, run) {
   if (m.versteckt && m.state === 'ruhe') {
     const b = tarnung(m), bx = Math.round(m.x) - b.ox - cam.x, by = Math.round(m.y) - b.oy - cam.y;
@@ -34,19 +55,19 @@ function drawMob(x, m, cam, t, run) {
     if ((t + m.id * 0.7) % 4 < 0.25) { x.fillStyle = EL(m.c.element)[4]; x.fillRect(bx + 11, by + 9, 1, 1); x.fillRect(bx + 15, by + 9, 1, 1); }
     return;
   }
-  const F = framesOf(m.c);
-  let fr = F.ruhe[Math.floor(t * 3 + m.id) % 2];
-  if (m.state === 'anlauf') fr = F.anlauf;
-  if (m.state === 'erschoepft') fr = F.erschoepft;
+  const g = gang(m, t), fr = bildVon(m, g, t);
   let ox = 0;
   if (m.state === 'erschoepft') ox = Math.round(Math.sin(t * 6 + m.id) * 1.5);
   if (m.state === 'anlauf') ox = (Math.floor(t * 30) % 2) ? 1 : -1;
-  const sx = Math.round(m.x) - fr.ox - cam.x + ox, sy = Math.round(m.y) - fr.oy - cam.y;
+  const mx = Math.round(m.x) - cam.x + ox, sy = Math.round(m.y) - fr.oy - cam.y;
+  // Die Bilder blicken nach rechts. Für links zeichnet eine gespiegelte Achse.
+  if (g.links) { x.save(); x.translate(mx + 1, 0); x.scale(-1, 1); } const sx = g.links ? -fr.ox : mx - fr.ox;
   if (m.flash > 0) { x.globalCompositeOperation = 'source-over'; x.filter = 'brightness(3)'; }
   x.drawImage(fr.cv, sx, sy);
   x.filter = 'none';
   // Helle Kontur in der Farbe des Elements: Das Wesen löst sich vom Boden. Seltene und Bosse leuchten stärker.
   x.globalAlpha = m.state === 'erschoepft' ? 0.9 : m.c.boss || m.c.selten ? 0.75 : 0.5; x.drawImage(umriss(fr.cv, m.state === 'erschoepft' ? '#7cf0d8' : EL(m.c.element)[3]), sx - 1, sy - 1); x.globalAlpha = 1;
+  if (g.links) x.restore();
   // Dieb: Er trägt geraubte Seele (rot) oder Seelenkraft (violett).
   if (m.dieb) {
     const bx = Math.round(m.x) - cam.x - 2, by = sy - 11 + Math.round(Math.sin(t * 5));
