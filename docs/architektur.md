@@ -177,6 +177,8 @@ hash(state);  // Prüfsumme für Tests und später Koop
 
 - IndexedDB mit Versionsnummer. Jede neue Version bringt eine Migration mit.
 - Welt und Charakter stehen in einer Transaktion (`saveAll`). Eine geladene Sicherung ersetzt den Stand in einer Transaktion (`ersetzen`). Bricht sie ab, bleibt der alte Stand.
+- Zwei Fenster: Jedes Schreiben setzt vorher eine neue Marke (`localStorage`, Schlüssel `seelenriss.marke`). Steht dort eine fremde Marke, schreibt das Fenster nicht und lädt neu. Es prüft die Marke auch beim Zurückkehren. In IndexedDB darf die Marke nicht stehen: Beim Schließen der Seite käme die Antwort zu spät. Test: `test-browser/fenster.test.js`.
+- `commit()` schließt jedes Schreiben sofort ab. Sonst geht der letzte Stand verloren, wenn die Seite gleich danach schließt.
 - Wenn das Schreiben fehlschlägt, zeigt das Spiel einen Hinweis. Das nächste Speichern versucht es erneut.
 - Sicherungsdatei: JSON mit Version und Prüfsumme (SHA-256 über den Inhalt). Die Prüfsumme erkennt beschädigte Dateien, nicht absichtliche Änderungen.
 - `navigator.storage.persist()` bittet den Browser, die Daten nicht zu löschen.

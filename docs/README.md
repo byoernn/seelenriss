@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 28.12.2026 · Status: Version 0.8.0 (Runde 2) ist auf `main` und geht darüber live.
+Stand: 31.12.2026 · Status: Version 0.8.1 (Runde 2 und Schutz bei zwei Fenstern) ist auf `main` und geht darüber live.
 
 | Datei | Inhalt |
 | --- | --- |

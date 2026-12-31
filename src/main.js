@@ -9,7 +9,7 @@ import archivJson from './content/karten/archiv.json';
 import hollerfelderJson from './content/karten/hollerfelder.json';
 import graufennJson from './content/karten/graufenn.json';
 import fennhausJson from './content/karten/fennhaus.json';
-import { load, saveAll, ersetzen, wipe, all, beiFehler } from './save/store.js';
+import { load, ladeWelt, saveAll, ersetzen, wipe, all, beiFehler, beiVeraltet, veraltet } from './save/store.js';
 import { laufSichern, laufLaden } from './sim/laufstand.js';
 import { newCharacter, niederlage, memorial, migrate } from './game/soul.js';
 import { niederlageKosten, niederlageEndgueltig, seelenStand } from './game/geld.js';
@@ -134,9 +134,14 @@ async function persist() {
   } : null;
   // Im Tagesriss gilt der Stand vor dem Abstieg (der Charakter kommt unverändert zurück).
   await saveAll([['world', 'stand', game.world], ['characters', h.id, T ? T.snap : h]]);
+  if (veraltet()) return; // Ein anderes Fenster war neuer, diese Seite lädt neu
   schreibeFortschritt(p);
   andere = (await all('characters')).filter((c) => !c.tot && c.id !== game.hero.id).length;
 }
+// Zwei Fenster: Der neuere Stand gilt. Nicht auf `storage` hören: Im Riss speichert das andere Fenster alle paar Sekunden. Dieses Fenster lädt neu und zeigt wieder das Titelbild.
+beiVeraltet(() => { log('speicher', { was: 'anderes_fenster' }); flushDiag(true); location.reload(); });
+const zurueckImFenster = () => { if (!document.hidden) veraltet(); };
+document.addEventListener('visibilitychange', zurueckImFenster); addEventListener('focus', zurueckImFenster);
 let fehlerZeit = -1e9;
 beiFehler((art) => {
   log('fehler', { speicher: art });
@@ -145,7 +150,7 @@ beiFehler((art) => {
   game.hint = { key: art === 'kein_speicher' ? 'hint.kein_speicher' : 'hint.speicher_fehler', t: 10 };
 });
 async function restore() {
-  const w = await load('world', 'stand');
+  const w = await ladeWelt();
   if (!w) return false;
   game.world = { ...newWorld(), ...w }; game.flags = game.world.flags;
   const h = await load('characters', w.aktiv);

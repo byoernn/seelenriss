@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Seelenriss. Die Version steht nur in `package.json`. Der Build schreibt sie nach `version.txt`.
 
+## 0.8.1 – 31.12.2026
+
+### Behoben
+
+- War das Spiel in zwei Fenstern offen, zum Beispiel in der App und im Browser-Tab, überschrieb das ältere Fenster den neueren Stand. Jetzt gilt der neuere Stand. Das ältere Fenster lädt neu und zeigt das Titelbild.
+- Wer das Spiel direkt nach einem Ereignis schloss, verlor manchmal den letzten Stand. Jetzt ist er sofort gespeichert.
+
 ## 0.8.0 – 28.12.2026
 
 ### Neu
